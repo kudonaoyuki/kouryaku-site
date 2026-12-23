@@ -1,0 +1,390 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 第16章　オブジェクト指向とプログラミングパラダイム | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 第16章　オブジェクト指向とプログラミングパラダイム。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch16.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="cur" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第16章　オブジェクト指向とプログラミングパラダイム -->
+<h1>第16章　オブジェクト指向とプログラミングパラダイム</h1>
+<p>― データと処理をまとめる</p>
+<p><strong>データと、そのデータを扱う処理をひとまとめにする。「設計図」と「実物」の関係でコードを読む。</strong></p>
+<h3>この章でできるようになること</h3>
+<ul>
+<li>クラス・インスタンス・メソッドの関係を、コードで指し示せる</li>
+<li>継承・オーバーライド・オーバーロードの違いを説明できる</li>
+<li>手続型・構造化・オブジェクト指向・関数型の考え方の違いを言える</li>
+</ul>
+<table>
+<tr><th><strong>目安日数（1日30分の場合）</strong><strong>3日</strong><br>1日目 16-1〜16-3、2日目 16-4〜16-5、3日目 16-6〜確認問題</th><th><strong>試験での重要度</strong><strong>★★☆</strong><br>出題数・配点は公式資料に記載なし。オーバーライド・オーバーロード・パラダイムがシラバスに明記。科目Bの連結リストなどもクラスで書かれる</th></tr>
+</table>
+<div class="point">
+<p><strong>■ この章のポイント</strong></p>
+<ul>
+<li><strong>クラス</strong>は、データ（<strong>属性</strong>）と処理（<strong>メソッド</strong>）をひとまとめにした<strong>設計図</strong>。クラスから作った実物が<strong>インスタンス</strong>（<strong>オブジェクト</strong>）。</li>
+<li><strong>継承</strong>は、あるクラスの性質を引き継いで、新しいクラスを作ること。引き継いだメソッドを、新しいクラスで書きかえるのが<strong>オーバーライド</strong>。</li>
+<li><strong>オーバーロード</strong>は、同じ名前で、引数の型や数が違うメソッドを複数用意すること。オーバーライドとは別物。</li>
+<li>プログラムの組み立て方の考え方を<strong>プログラミングパラダイム</strong>と呼ぶ。<strong>手続型</strong>・<strong>構造化</strong>・<strong>オブジェクト指向</strong>・<strong>関数型</strong>があり、PythonやTypeScriptは複数を使える<strong>多重パラダイム</strong>の言語。</li>
+</ul>
+</div>
+<h2>16-1 クラスとインスタンス</h2>
+<p>第7章で、顧客の情報を辞書（オブジェクト）でまとめました。でも、顧客は何千人もいて、どの顧客にも「名前・電話番号・応対件数」があり、「応対を1件記録する」という同じ処理をします。そこで、<strong>データの形と、そのデータに対する処理を、1つの設計図にまとめたもの</strong>を作ります。これが<strong>クラス</strong>（class＝種類・部類）です。</p>
+<p>クラスから作った1つ1つの実物を<strong>インスタンス</strong>（instance＝実例）、または<strong>オブジェクト</strong>（object＝物）と呼びます。クラスは「顧客カードの書式」、インスタンスは「山田さんのカード」「佐藤さんのカード」です。</p>
+<p><strong>コード16-1 顧客のクラスを作り、インスタンスを2つ作る</strong> <small>（Python）</small></p>
+<pre><code>class Customer:
+    def __init__(self, name, phone):
+        self.name = name
+        self.phone = phone
+        self.calls = 0
+
+    def record_call(self):
+        self.calls = self.calls + 1
+
+a = Customer("山田", "0761234567")
+b = Customer("佐藤", "0767654321")
+a.record_call(); a.record_call(); b.record_call()
+print(a.name, a.calls, b.name, b.calls)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>山田 2 佐藤 1</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>Customer というクラス（設計図）を定義する</td><td>クラス名は、単語の先頭を大文字にする習慣（パスカルケース。第17章）</td></tr>
+<tr><td><strong>2</strong></td><td>インスタンスを作るときに、最初に必ず実行される特別なメソッド</td><td><code>__init__</code> （イニット）は initialize（初期化）の略。<strong>コ</strong><strong>ンストラクタ</strong>と呼ぶ。self は「作られている、そのインスタンス自身」</td></tr>
+<tr><td><strong>3〜5</strong></td><td>インスタンスに、名前・電話番号・応対件数の<strong>属性</strong>を持たせる</td><td><code>self.name</code> は「このインスタンスの name」。インスタンスごとに別々の値を持つ</td></tr>
+<tr><td><strong>6</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>7</strong></td><td>応対を1件記録する<strong>メソッド</strong></td><td>メソッドは、クラスの中に書いた関数。最初の引数はself</td></tr>
+<tr><td><strong>8</strong></td><td>自分の応対件数を1増やす</td><td>どのインスタンスの件数を増やすかは、呼び出し方で決まる</td></tr>
+<tr><td><strong>9</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>10</strong></td><td>山田さんのインスタンスを作って a に入れる</td><td>クラス名を関数のように呼ぶと、 <code>__init__</code> が実行されてインスタンスができる</td></tr>
+<tr><td><strong>11</strong></td><td>佐藤さんのインスタンスを作って b に入れる</td><td>同じ設計図から、別の実物を作る</td></tr>
+<tr><td><strong>12</strong></td><td>山田さんに2回、佐藤さんに1回、応対を記録する</td><td><code>a.record_call()</code> は「a の record_call を呼ぶ」。self には a が入る</td></tr>
+<tr><td><strong>13</strong></td><td>それぞれの名前と件数を表示する</td><td>山田 2、佐藤 1。インスタンスごとにデータが分かれている</td></tr>
+</table>
+<p><strong>コード16-2 クラスを3つの書き方で</strong> <small>（同じ意味の行を横にそろえて並べています）</small></p>
+<table>
+<tr><th>擬似言語</th><th>Python</th><th>TypeScript</th></tr>
+<tr><td><code style="white-space:pre">（クラス Customer は</code></td><td><code style="white-space:pre">class Customer:</code></td><td><code style="white-space:pre">  class Customer {</code></td></tr>
+<tr><td><code style="white-space:pre"> メンバ変数 name, calls を持つ）</code></td><td><code style="white-space:pre">    def __init__(self, name):</code></td><td><code style="white-space:pre">    calls = 0;</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">        self.name = name</code></td><td><code style="white-space:pre">    constructor(public name: string) {}</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">        self.calls = 0</code></td><td><code style="white-space:pre"></code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">    def record_call(self):</code></td><td><code style="white-space:pre">    recordCall(): void {</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">        self.calls += 1</code></td><td><code style="white-space:pre">      this.calls += 1;</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">    }</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">  }</code></td></tr>
+<tr><td><code style="white-space:pre">Customer: a ←  Customer("山田")</code></td><td><code style="white-space:pre">a = Customer("山田")</code></td><td><code style="white-space:pre">  const a = new Customer("山田");</code></td></tr>
+<tr><td><code style="white-space:pre">a.recordCall()</code></td><td><code style="white-space:pre">a.record_call()</code></td><td><code style="white-space:pre">  a.recordCall();</code></td></tr>
+<tr><td><code style="white-space:pre">（a.name と a.calls を表示する）</code></td><td><code style="white-space:pre">print(a.name, a.calls)</code></td><td><code style="white-space:pre">  console.log(a.name, a.calls);</code></td></tr>
+</table>
+<p><strong>▶ Python列の実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>山田 1</code></pre>
+<p><strong>▶ TypeScript列の実行結果（TypeScript 7.0＋Node.jsで動作確認済み）</strong></p>
+<pre><code>山田 1</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>3つの違い</strong></th></tr>
+<tr><td><code>2〜3</code></td><td><code>TypeSc</code>riptは、属性（フィールド）を <code>calls = 0;</code> のようにクラスの中に書く。 <code>constructor(public name:</code> <code>string)</code> は「引数 name を受け取って、そのまま属性にする」短い書き方</td></tr>
+<tr><td>5〜6</td><td>自分自<code>身を、</code>Pythonは <code>self</code> 、TypeScriptは <code>this</code> と書く。Pythonは引数に self を書くが、TypeScriptは書かない。 <code>+= 1</code> は「1を足して入れ直す」の短い書き方（擬似言語にはない）</td></tr>
+<tr><td>9</td><td>インスタンスを作るとき、TypeScriptは <code>new</code> をつける。擬似言語は「クラス名: 変数名 ← クラス名(引数)」と宣言する</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">クラス<small>　class</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>データ（属性）と処理（メソッド）をひとまとめにした、オブジェクトの設計図</p>
+<p class="tc-ana"><strong>たとえ：</strong>たい焼きの型。型は1つでも、そこから中身の違うたい焼きを何個でも作れる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>class＝種類・部類（学校のクラスと同じ語）。「同じ種類の物の性質を書いたもの」。属性はattribute、処理はmethod</dd>
+<dt><strong>② 仕組み</strong></dt><dd>属性とメソッドを定義し、クラスを呼ぶ（TypeScriptは new）とインスタンスができる。インスタンスを作るときに、コンストラクタで初期値を入れる</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>プログラムが大きくなると、データとそれを扱う関数がばらばらになり、どの関数がどのデータを変えるのか分からなくなった。まとめて管理するために生まれた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>スマホアプリの画面の部品（ボタン・入力欄）、ゲームのキャラクター、Webフレームワークの多くの部品が、クラスで作られている</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>内製CRMに「顧客」「応対記録」「オペレーター」のようなクラスがあるかは<strong>職場で確認</strong>。データベースの表（第5巻）とクラスが対応していることが多い</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>クラス</strong>は設計図。<strong>インスタンス</strong>は設計図から作った実物。<strong>モジュール</strong>（第5章）はファイル単位の部品のまとまり</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「クラスを使わないとプログラムは書けない」は誤解。関数だけでも書ける。データと処理がまとまる場面で使うと読みやすくなる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　おなじしゅるいのものをつくるための「せっけいず」</li>
+<li><strong>中学生</strong>　データと、それを扱う処理をひとまとめにした設計図</li>
+<li><strong>高校生</strong>　属性とメソッドを定義した型。インスタンス生成の雛形になる</li>
+<li><strong>IT未経験の社会人</strong>　「顧客カードの書式」と、そのカードでできる手続きを決めたもの</li>
+<li><strong>専門家</strong>　状態と振る舞いをカプセル化する型定義。継承とポリモーフィズムを持つ</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：たい焼きの型から作ったたい焼きは焼いたら変わらないが、インスタンスは作ったあとも、メソッドで中のデータが変わっていく</p>
+</div>
+</div>
+</div>
+<div class="tc">
+<h3 class="term tc-name">インスタンス<small>　instance</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>クラス（設計図）から作った、1つ1つの実物</p>
+<p class="tc-ana"><strong>たとえ：</strong>たい焼きの型から焼いた、1つ1つのたい焼き。あんこ入りもクリーム入りもある</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>instance＝実例・具体例（for instance＝たとえば）。オブジェクト（object＝物）とも呼ぶ。作ることを「インスタンス化」と言う</dd>
+<dt><strong>② 仕組み</strong></dt><dd>クラスを呼ぶと、新しいインスタンスがメモリに作られ、属性の置き場所がインスタンスごとに用意される。変数には、そのインスタンスへの参照（第5章）が入る</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>同じ形のデータを何個でも作り、それぞれが自分の値を持つようにするため</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>通販サイトの「注文」1件1件、SNSの「投稿」1件1件は、プログラムの中ではそれぞれ1つのインスタンス</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>CRMの画面に表示されている1人の顧客の情報は、プログラムの中では1つのインスタンス（または辞書）として扱われていることが多い</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>インスタンス</strong>は実物（山田さんのカード）。<strong>クラス</strong>は設計図（カードの書式）。<strong>属性</strong>はインスタンスが持つデータ（名前・件数）</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「インスタンスを別の変数に代入すると、コピーができる」は誤解。同じインスタンスを指す参照がもう1つ増えるだけ（第5章5-4）</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　せっけいずからつくった、ひとつひとつのもの</li>
+<li><strong>中学生</strong>　クラスから作った1つ1つの実物。それぞれが自分のデータを持つ</li>
+<li><strong>高校生</strong>　クラスを具体化した個々のオブジェクト。固有の属性値を保持する</li>
+<li><strong>IT未経験の社会人</strong>　書式に沿って作った、1枚1枚の顧客カード</li>
+<li><strong>専門家</strong>　クラスの実体。固有の状態を持ち、参照を介して操作される</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：たい焼きは1つずつ手に取れるが、インスタンスは目に見えず、変数の中の参照を通してしか触れない</p>
+</div>
+</div>
+</div>
+<h2>16-2 カプセル化 ― 中身を守る</h2>
+<p>クラスの外から、属性を勝手に書きかえられると困ることがあります。たとえば、応対件数がマイナスになるのは変です。そこで、<strong>属性を外から直接さわらせず、メソッドを通してだけ変えさせる</strong>考え方を<strong>カプセル化</strong>（encapsulation＝カプセルに包むこと）と呼びます。</p>
+<ul>
+<li>TypeScriptでは <code>private</code> をつけた属性は、クラスの外から使うと型チェックでエラーになる。</li>
+<li>Pythonには強制する仕組みはなく、名前の先頭に <code>_</code> をつけて「内部用なので、外からさわらないで」という約束を示す（PEP 8）。</li>
+</ul>
+<h2>16-3 継承とオーバーライド</h2>
+<p><strong>継承</strong>（inheritance＝受け継ぐこと）は、あるクラス（<strong>スーパークラス</strong>、親クラス）の属性とメソッドを引き継いで、新しいクラス（<strong>サブクラス</strong>、子クラス）を作ることです。共通の部分を親に書き、違う部分だけを子に書けば、同じコードを何度も書かずに済みます。</p>
+<p>引き継いだメソッドを、子クラスで<strong>同じ名前のまま書きかえる</strong>ことを<strong>オーバーライド</strong>（override＝上書きする）と呼びます。</p>
+<p><strong>コード16-3 継承とオーバーライド</strong> <small>（Python）</small></p>
+<pre><code>class Customer:
+    def __init__(self, name):
+        self.name = name
+
+    def greeting(self):
+        return f"{self.name}様、お電話ありがとうございます"
+
+class VipCustomer(Customer):
+    def greeting(self):
+        return f"{self.name}様、いつもご利用ありがとうございます"
+
+for c in [Customer("山田"), VipCustomer("佐藤")]:
+    print(c.greeting())</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>山田様、お電話ありがとうございます
+佐藤様、いつもご利用ありがとうございます</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1〜3</strong></td><td>親クラス Customer。名前を持つ</td><td></td></tr>
+<tr><td><strong>5〜6</strong></td><td>あいさつの文を返すメソッド</td><td>f文字列（第2章）で名前を埋め込む</td></tr>
+<tr><td><strong>8</strong></td><td>Customer を<strong>継承</strong>して VipCustomer を作る</td><td><code>class 子(親):</code> と書く。 <code>__init__</code> と name は親から引き継ぐので、書かなくてよい</td></tr>
+<tr><td><strong>9〜10</strong></td><td>greeting を<strong>オーバーライド</strong>する</td><td>親と同じ名前のメソッドを書くと、VIPのインスタンスでは、こちらが使われる</td></tr>
+<tr><td><strong>12</strong></td><td>ふつうの顧客とVIPの顧客を1人ずつ、順に c に入れる</td><td></td></tr>
+<tr><td><strong>13</strong></td><td>それぞれのあいさつを表示する</td><td>同じ <code>c.greeting()</code> でも、インスタンスのクラスによって違うメソッドが動く</td></tr>
+</table>
+<p>最後の2行のように、<strong>同じ呼び方で、オブジェクトの種類によって違う動きをする</strong>性質を<strong>ポリモーフィズム</strong>（polymorphism＝多態性。poly＝多くの、morph＝形）と呼びます。呼ぶ側は「どの種類の顧客か」を if で分けなくて済みます。</p>
+<div class="tc">
+<h3 class="term tc-name">継承<small>　inheritance</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>あるクラスの属性とメソッドを引き継いで、新しいクラスを作ること</p>
+<p class="tc-ana"><strong>たとえ：</strong>親から受け継いだ家業を、子が自分なりに少し変えて続ける</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>inheritance＝相続・遺伝。引き継ぐ元をスーパークラス（親）、引き継いだ先をサブクラス（子）と呼ぶ。is-a 関係（「VIP顧客は顧客の一種」）</dd>
+<dt><strong>② 仕組み</strong></dt><dd><code>class 子(親):</code> （Python）、 <code>class 子 extends 親</code>（TypeScript）と書く。子は親の属性とメソッドをそのまま使え、必要なものだけ追加・オーバーライドする</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>似たクラスで同じコードを何度も書くと、直すときに何か所も直す必要があった。共通部分を1か所にまとめるために生まれた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>スマホアプリの画面部品（「ボタン」を引き継いだ「丸いボタン」）、ゲームの「敵キャラ」を引き継いだ「ボス」</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>「顧客」を引き継いだ「法人顧客」「個人顧客」のような作りがCRMにあるかは<strong>職場で確認</strong></dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>継承</strong>は性質を引き継ぐ（is-a）。<strong>オーバーライド</strong>は引き継いだメソッドを書きかえる。<strong>集約・コンポ</strong><strong>ジション</strong>は、別のクラスを部品として持つ（has-a）</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「継承はどんどん使うとよい」は誤解。何段も重ねると、どこで何が決まっているか追いにくくなる。部品として持つ方がよいことも多い</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　おやのクラスのとくちょうを、こどものクラスがうけつぐこと</li>
+<li><strong>中学生</strong>　元のクラスの性質を受け継いで、新しいクラスを作ること</li>
+<li><strong>高校生</strong>　上位クラスの属性・操作を下位クラスが引き継ぐ機構。差分だけを定義する</li>
+<li><strong>IT未経験の社会人</strong>　共通の書式を引き継ぎ、特別な項目だけ足した書式を作ること</li>
+<li><strong>専門家</strong>　クラス間の is-a 関係による実装・型の継承。過度な継承は結合度を高める</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：家業は人が判断して変えるが、継承では子が書かなかった部分は、親の定義がそのまま自動で使われる</p>
+</div>
+</div>
+</div>
+<h2>16-4 オーバーロード ― 同じ名前で、引数が違う</h2>
+<p><strong>オーバーロード</strong>（overload＝多重定義）は、<strong>同じ名前で、引数の型や数が違う</strong>メソッド（関数）を複数用意し、呼び出すときの引数によって使い分けることです。JavaやC#でよく使います。</p>
+<table>
+<tr><th></th><th><strong>オーバーライド</strong></th><th><strong>オーバーロード</strong></th></tr>
+<tr><td>意味</td><td>親から<strong>引き継いだ</strong>メソッドを、子で<strong>書きかえ</strong><strong>る</strong></td><td><strong>同じクラスの中</strong>で、同じ名前・違う引数のメソッドを<strong>複数作る</strong></td></tr>
+<tr><td>引数</td><td>親と同じ</td><td>それぞれ違う（型・数）</td></tr>
+<tr><td>どれが動くか</td><td>インスタンスの種類で決まる（実行時）</td><td>引数の型・数で決まる（ふつうはコンパイル時）</td></tr>
+<tr><td>覚え方</td><td>over＋ride（上に乗る＝上書き）</td><td>over＋load（荷を重ねる＝多重に定義）</td></tr>
+</table>
+<p>Pythonには、Javaのような本当のオーバーロードはありません（同じ名前で2回定義すると、あとのものだけが残る）。代わりに、引数の初期値（ <code>def f(a, b=0):</code> ）などを使います。TypeScriptには、呼び出し方の「型だけ」を複数書くオーバーロードの書き方があります。</p>
+<p><strong>コード16-4 TypeScriptのオーバーロード（型の書き方を2つ用意する）</strong> <small>（TypeScript）</small></p>
+<pre><code>function fmt(x: number): string;
+function fmt(x: string): string;
+function fmt(x: number | string): string {
+  return typeof x === "number" ? x.toFixed(1) + "秒" : "「" + x + "」";
+}
+console.log(fmt(12), fmt("山田"));</code></pre>
+<p><strong>▶ 実行結果（TypeScript 7.0＋Node.jsで動作確認済み）</strong></p>
+<pre><code>12.0秒 「山田」</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>数を受け取って文字列を返す fmt の「呼び出し方」を宣言する</td><td>中身はまだ書かない。オーバーロードの1つ目</td></tr>
+<tr><td><strong>2</strong></td><td>文字列を受け取って文字列を返す呼び出し方を宣言する</td><td>2つ目</td></tr>
+<tr><td><strong>3</strong></td><td>実際の中身。数か文字列（ <code>number <ins class="fix" title="修正 4-013: バックスラッシュ除去">|</ins> string</code> ）を受け取る</td><td><code><ins class="fix" title="修正 4-013: バックスラッシュ除去">|</ins></code> は「または」の型（ユニオン型）</td></tr>
+<tr><td><strong>4</strong></td><td>数なら小数1けたにして「秒」をつけ、文字列なら「」で囲んで返す</td><td><code>typeof x === "number"</code> で型を調べ、条件式で分ける</td></tr>
+<tr><td><strong>5</strong></td><td>中身の終わり</td><td></td></tr>
+<tr><td><strong>6</strong></td><td>数と文字列で呼び出して表示する</td><td>「12.0秒」と「「山田」」になる</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">オーバーライドとオーバーロード<small>　override / overload</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>オーバーライドは引き継いだメソッドの書きかえ。オーバーロードは同じ名前で引数違いを複数作ること</p>
+<p class="tc-ana"><strong>たとえ：</strong>オーバーライドは、親のレシピを自分の家の味に書きかえる。オーバーロードは「カレー（甘口）」「カレー（辛口）」と同じ名前で作り分ける</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>override＝上に乗って打ち消す（上書き）。overload＝荷を重ねる（多重定義）。名前が似ているが、意味は別</dd>
+<dt><strong>② 仕組み</strong></dt><dd>オーバーライドは、子クラスで親と同じ名前・同じ引数のメソッドを書き、インスタンスの種類で動く方が決まる。オーバーロードは、同じ名前で引数の型・数を変え、呼び出しの引数で決まる</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>オーバーライドは、共通の呼び方のまま種類ごとに違う動きをさせるため。オーバーロードは、似た処理に同じ名前を使えるようにするため</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>Javaの <code>println</code> は、数・文字列などに合わせたオーバーロードが用意されている。画面部品の「描く」メソッドは、部品ごとにオーバーライドされている</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>AIが書いたクラスで、親と同じ名前のメソッドがあればオーバーライド。どちらのメソッドが動くかを、インスタンスのクラスから確かめる</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>オーバーライド</strong>は親子の間（継承が必要）。<strong>オーバーロード</strong>は同じクラスの中（継承は不要）。<strong>ポリ</strong><strong>モーフィズム</strong>は、オーバーライドで実現される性質</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「Pythonでも、同じ名前の関数を2つ書けばオーバーロードになる」は誤解。あとから定義した方で上書きされ、前のものは消える</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　「かきかえ」と「おなじなまえで、つくりわけ」のちがい</li>
+<li><strong>中学生</strong>　引き継いだ処理の書きかえと、同じ名前で引数違いの処理を作ること</li>
+<li><strong>高校生</strong>　再定義と多重定義。前者は実行時、後者は引数の型で決まる</li>
+<li><strong>IT未経験の社会人</strong>　引き継いだ手順の差し替えと、同名で条件別の手順を用意すること</li>
+<li><strong>専門家</strong>　動的ディスパッチによる再定義と、シグネチャによる静的な多重定義</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：カレーは見れば甘口か辛口か分かるが、オーバーロードは引数の型を見て、機械が自動でどれを使うか決める</p>
+</div>
+</div>
+</div>
+<h2>16-5 プログラミングパラダイム</h2>
+<p><strong>パラダイム</strong>（paradigm＝ものの見方の枠組み）は、プログラムを<strong>どういう考え方で組み立てるか</strong>のことです。シラバスには、手続型・構造化・オブジェクト指向・関数型・多重パラダイムが挙がっています。</p>
+<table>
+<tr><th><strong>パラダイム</strong></th><th><strong>考え方</strong></th><th><strong>例</strong></th></tr>
+<tr><td><strong>手続型</strong></td><td>命令を順番に並べ、変数の値を変えながら処理を進める</td><td>C、COBOL、この巻の第2〜6章の書き方</td></tr>
+<tr><td><strong>構造化</strong></td><td>プログラムを<strong>順次・選択・繰返し</strong>の3つの組合せだけで書き、goto（好きな所へ飛ぶ命令）を使わない</td><td>第4章の if・for・while</td></tr>
+<tr><td><strong>オブジェクト指向</strong></td><td>データと処理をまとめたオブジェクトを組み合わせ、オブジェクトどうしのやりとりで処理を進める</td><td>Java、C#、この章のクラス</td></tr>
+<tr><td><strong>関数型</strong></td><td>値を変えずに、関数の組合せで答えを作る。同じ引数なら同じ答え（副作用なし）を大事にする</td><td>Haskell、JavaScriptの map・filter</td></tr>
+<tr><td><strong>多重パラダイム</strong></td><td>1つの言語で、複数の考え方を使い分けられる</td><td>Python、TypeScript、C++</td></tr>
+</table>
+<h3>■ 構造化 ― 3つの形だけで書ける</h3>
+<p>「どんなプログラムも、<strong>順次</strong>（上から順に）・<strong>選択</strong>（if）・<strong>繰返し</strong>（while）の3つの組合せで書ける」ことが知られています（<strong>構造化定理</strong>）。昔のプログラムは goto で好きな所へ飛んでいたため、流れが絡み合って読めなくなっていました（スパゲッティコード）。構造化プログラミングは、それを防ぐ考え方です。</p>
+<h3>■ 関数型 ― 値を変えずに作る</h3>
+<p><strong>コード16-5 同じ計算を、手続型と関数型で書く</strong> <small>（Python）</small></p>
+<pre><code>times = [180, 240, 600, 195]
+
+total = 0
+for t in times:
+    if t &lt; 300:
+        total = total + t
+print(total)
+
+print(sum(filter(lambda t: t &lt; 300, times)))
+print(sum(map(lambda t: t // 60, times)))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>615
+615
+20</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>応対時間のリスト</td><td></td></tr>
+<tr><td><strong>3〜7</strong></td><td><strong>手続型</strong>：total の値を変えながら、300秒未満だけを足す</td><td>変数を書きかえて進める、この巻でずっと使ってきた書き方</td></tr>
+<tr><td><strong>9</strong></td><td><strong>関数型</strong>：300秒未満だけを取り出し（filter）、合計する（sum）</td><td>filter＝ふるいにかける。変数を書きかえず、関数を組み合わせて答えを作る</td></tr>
+<tr><td><strong>10</strong></td><td>各時間を分に変え（map）、合計する</td><td>map＝それぞれに同じ関数を当てはめる。180→3、240→4、600→10、195→3</td></tr>
+</table>
+<p>関数型の考え方では、<strong>同じ引数なら、いつも同じ答えを返し、外の変数を変えない</strong>関数（<strong>純粋関数</strong>）を大事にします。外の変数を変えること（画面への表示、ファイルへの書込み、グローバル変数の書きかえ）を<strong>副作用</strong>と呼びます。副作用が少ないと、テストがしやすく、同時に動かしても安全です（第5章の再入可能）。</p>
+<div class="tc">
+<h3 class="term tc-name">関数型プログラミング<small>　functional programming</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>値を書きかえず、関数を組み合わせて答えを作るプログラミングの考え方</p>
+<p class="tc-ana"><strong>たとえ：</strong>料理の工程を「洗う→切る→焼く」と、材料を受け取って次へ渡す流れ作業で考える。前の工程の材料をあとから書きかえない</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>functional＝関数の。数学の関数（同じ入力から同じ出力）の考え方をプログラムに持ち込んだ。λ（ラムダ）計算という理論が土台</dd>
+<dt><strong>② 仕組み</strong></dt><dd>純粋関数（副作用なし）を、map・filter のような関数で組み合わせる。関数を値として渡したり返したりする（高階関数）。データは書きかえず、新しく作る</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>変数の書きかえが多いと、いつどこで値が変わったか追いにくく、同時に動かすと壊れやすい。それを避けるために研究されてきた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>Webの画面を作るライブラリ（Reactなど）、データの大量処理、Excelの数式（セルの値から別のセルを計算する）も近い考え方</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>AIが書いたTypeScriptやPythonで、 <code>map</code> ・ <code>filter</code> ・ <code>lambda</code> （アロー関数 <code>=&gt;</code> ）を見たら、関数型の書き方。「何を、どの関数に通しているか」を読む</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>関数型</strong>は値を変えず関数を組み合わせる。<strong>手続型</strong>は値を変えながら順に進める。<strong>オブジェクト指向</strong>はデータと処理をまとめる。今の言語は、たいてい全部を使える</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「関数型は関数を使うプログラムのこと」は誤解。どの書き方でも関数は使う。大事なのは、副作用を減らし値を変えないこと</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　あたいをかきかえずに、かんすうをくみあわせてつくるかんがえかた</li>
+<li><strong>中学生</strong>　値を書きかえず、関数をつなげて答えを作るプログラムの書き方</li>
+<li><strong>高校生</strong>　副作用のない関数の合成を中心とするパラダイム。不変データを用いる</li>
+<li><strong>IT未経験の社会人</strong>　前の工程の結果を書きかえず、受け渡していく流れ作業の作り方</li>
+<li><strong>専門家</strong>　参照透過な関数と高階関数を基本とするパラダイム。λ計算に基づく</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：流れ作業は人が材料を運ぶが、関数型では「運ぶ」こともなく、新しい値が次々に作られるだけで、元の値はそのまま残る</p>
+</div>
+</div>
+</div>
+<div class="tip">
+<p><strong>● 今の会社では：内製CRMの作りを、パラダイムで眺める</strong></p>
+<ul>
+<li>Webのシステムでは、画面の部品はオブジェクト指向や関数型、データの処理は手続型、と1つのシステムの中で使い分けられていることが多いです。</li>
+<li>内製CRMで、クラスを中心に書いているか、関数を中心に書いているか、使っているフレームワークの決まりは<strong>職場で確認</strong>（第20章）。</li>
+</ul>
+</div>
+<p><strong>★ 試験ではこう出る</strong></p>
+<ul>
+<li>科目Aでは「オーバーライドの説明」「カプセル化・継承・ポリモーフィズムの説明」を選ぶ問題が出る。科目Bでは、連結リストや木のノードがクラスで書かれ、 <code>p.next</code> のようにメンバ変数を読む（第8章8-6）。</li>
+</ul>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong> クラスとインスタンスの関係の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> クラスは設計図で、インスタンスはクラスから作った1つ1つの実物である</li><li data-k="イ"><strong>イ</strong> インスタンスはクラスの設計図で、クラスはそこから作った実物である</li><li data-k="ウ"><strong>ウ</strong> クラスとインスタンスは同じ意味である</li><li data-k="エ"><strong>エ</strong> 1つのクラスからは、インスタンスを1つしか作れない</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ウ">
+<p class="qz-stem"><strong>問2</strong> 親クラスから引き継いだメソッドを、子クラスで同じ名前のまま書きかえることを何と呼ぶか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> オーバーロード</li><li data-k="イ"><strong>イ</strong> カプセル化</li><li data-k="ウ"><strong>ウ</strong> オーバーライド</li><li data-k="エ"><strong>エ</strong> インスタンス化</li></ol>
+</div>
+
+<pre><code>class A:
+    def hello(self):
+        return "A"
+
+class B(A):
+    def hello(self):
+        return "B" + super().hello()
+
+print(B().hello())</code></pre>
+<div class="qz" data-qid="問3" data-ans="ウ">
+<p class="qz-stem"><strong>問3</strong> 次のコードで表示されるものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> A</li><li data-k="イ"><strong>イ</strong> B</li><li data-k="ウ"><strong>ウ</strong> BA</li><li data-k="エ"><strong>エ</strong> AB</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="エ">
+<p class="qz-stem"><strong>問4</strong> 構造化プログラミングの基本となる3つの形の組合せとして、正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 宣言・代入・goto</li><li data-k="イ"><strong>イ</strong> 継承・カプセル化・ポリモーフィズム</li><li data-k="ウ"><strong>ウ</strong> 入力・処理・出力</li><li data-k="エ"><strong>エ</strong> 順次・選択・繰返し</li></ol>
+</div>
+<p><strong>まとめ問題</strong></p>
+
+<pre><code>class Counter:
+    def __init__(self):
+        self.n = 0
+    def up(self):
+        self.n += 1
+        return self
+
+c1 = Counter()
+c2 = c1
+c3 = Counter()
+c1.up().up()
+c3.up()
+print(c1.n, c2.n, c3.n)</code></pre>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong> 次のコードを実行したときに表示される値の組合せとして、正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 2 0 1</li><li data-k="イ"><strong>イ</strong> 2 2 1</li><li data-k="ウ"><strong>ウ</strong> 2 2 3</li><li data-k="エ"><strong>エ</strong> 1 1 1</li></ol>
+</div>
+<div class="pager"><span><a href="ch15.html">← 第15章　プログラムで計算する</a></span><span><a href="ch17.html">第17章　読みやすく、直しやすいコード →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch16" data-qid="問1">
+<p><strong>問1 答え ア</strong>クラスは設計図、インスタンスは実物（16-1）。イは逆。ウは別の意味。エは1つのクラスから何個でも作れる（16-1のコードでも2つ作った）。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch16" data-qid="問2">
+<p><strong>問2 答え ウ</strong>オーバーライド（16-3）。アは同じ名前で引数が違うメソッドを複数作ること。イは中身を外から直接さわらせない考え方。エはクラスからインスタンスを作ること。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch16" data-qid="問3">
+<p><strong>問3 答え ウ</strong> B は A を継承し、hello をオーバーライドしている。B の hello は "B" に、親の hello（ <code>super().hello()</code> ＝"A"）をつないで返すので "BA"（16-3）。検算：Python 3.14で実行し BA を確認。 <code>super()</code> は「親クラスの」という意味。アは親のメソッドだけが動くと考えた誤り。イは super() の部分を見落とした誤り。エはつなぐ順番の取り違え。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch16" data-qid="問4">
+<p><strong>問4 答え エ</strong>順次・選択・繰返しの3つで、どんなプログラムも書ける（16-5の構造化定理）。イはオブジェクト指向の特徴。ウは処理の流れの見方（IPO）で、構造化の3つの形ではない。アの goto は、構造化で使わないようにする命令。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch16" data-qid="ボス">
+<p><strong>まとめ問題 答え イ</strong> c2 ＝ c1 は同じインスタンスを指す参照の代入で、コピーではない（16-1のインスタンスの「よくある誤解」、第5章5-4）。 <code>up()</code> は self を返すので <code>c1.up().up()</code> で同じインスタンスを2回増やし、n は2。c2 も同じインスタンスなので2。c3 は別のインスタンスで1。検算：Python 3.14で実行し「2 2 1」を確認。アは c2 をコピーと考えた誤り。ウは c3 も同じインスタンスと考えた誤り。エは <code>up().up()</code> を1回と数えた誤り。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

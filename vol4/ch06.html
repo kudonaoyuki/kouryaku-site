@@ -1,0 +1,321 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 第6章　擬似言語とトレース | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 第6章　擬似言語とトレース。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css">
+<link rel="stylesheet" href="../tools.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch06.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="cur" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第6章　擬似言語とトレース -->
+<h1>第6章　擬似言語とトレース</h1>
+<p>― 試験の言葉でコードを読む</p>
+<p><strong>試験の言葉「擬似言語」を、Pythonと見比べながら読む。トレース表で、変数の値を1行ずつ追う力をつける。</strong></p>
+<h3>この章でできるようになること</h3>
+<ul>
+<li>擬似言語の宣言・代入・選択・繰返し・関数を、Pythonに読みかえられる</li>
+<li>要素番号が1から始まる配列と、0から始まる配列を、取り違えずに読める</li>
+<li>トレース表を作って、プログラムの実行結果を手で求められる</li>
+</ul>
+<table>
+<tr><th><strong>目安日数（1日30分の場合）</strong><strong>4日</strong><br>1日目 6-1〜6-2、2日目 6-3〜6-4、3日目 6-5、4日目 6-6〜確認問題</th><th><strong>試験での重要度</strong><strong>★★★</strong><br>出題数・配点は公式資料に記載なし。科目Bは擬似言語で出題されるので、この章が科目Bの入口そのもの</th></tr>
+</table>
+<div class="point">
+<p><strong>■ この章のポイント</strong></p>
+<ul>
+<li><strong>擬似言語</strong>は、試験のために決められた、日本語まじりのプログラムの書き方。特定の言語を知らなくても読めるように作られている。記述形式は問題冊子に毎回載っている。</li>
+<li>擬似言語の <strong>←</strong> は代入、<strong>＝</strong>は比較、<strong>mod</strong> は剰余。ブロックは <strong>endif</strong>・<strong>endwhile</strong>・<strong>endfor</strong> で閉じる。</li>
+<li>配列の<strong>要素番号</strong>は、問題文に「1から始まる」と書かれることが多い。<strong>Pythonは0から</strong>。読みかえるときは1ずれる。</li>
+<li><strong>トレース表</strong>は、変数を列、実行の順番を行にした表。1行ずつ、値が変わるたびに書き込んで追う。</li>
+<li>既存のコードを変えるときは、その変数や関数を<strong>使っている所すべて</strong>への影響を考える。</li>
+</ul>
+</div>
+<h2>6-1 擬似言語とは</h2>
+<p><strong>擬似言語</strong>（ぎじげんご）は、基本情報技術者試験の科目Bで使われる、プログラムの書き方です。「擬似」は「本物に似せた」という意味で、本物のプログラム言語ではありません。実行できる環境（インタプリタやコンパイラ）もありません。</p>
+<p>なぜ試験で本物の言語を使わないのでしょう。受験する人が使っている言語は、Python、Java、C、JavaScriptとばらばらです。特定の言語で出題すると、その言語を知っている人だけが有利になります。そこで、<strong>どの言語を学んだ人でも読める、共通の書き方</strong>として擬似言語が使われています。シラバス案でも、科目Bでは「プログラム言語について、擬似言語を扱う」としています。</p>
+<div class="warn">
+<p><strong>▲ 注意：記述形式は、問題冊子に載っている</strong></p>
+<p>擬似言語の記述形式（書き方の決まり）は、IPAの資料「試験で使用する情報技術に関する用語・プログラム言語など」の別紙に定められ、問題冊子の最初にも毎回載っています。問題文中に注記があれば、そちらが優先されます。<strong>新しい制度（2027年度〜）で記述形式が変わるかは公式資料に記載がない</strong>ので、受験前に最新の公開問題で確かめてください。</p>
+</div>
+<h2>6-2 擬似言語の記法</h2>
+<p>IPAの記述形式（Ver.5.1の別紙2）と、令和8年度の科目B公開問題で使われている書き方をまとめます。</p>
+<table>
+<tr><th><strong>擬似言語の書き方</strong></th><th><strong>意味</strong></th><th><strong>Pythonでは</strong></th></tr>
+<tr><td><code>○整数型: f(整数型: n)</code></td><td>関数の宣言。戻り値の型、関数名、引数の型と名前</td><td><code>def f(n):</code></td></tr>
+<tr><td><code>○p(整数型: n)</code></td><td>手続の宣言（戻り値がない）</td><td><code>def p(n):</code></td></tr>
+<tr><td><code>整数型: x</code></td><td>変数の宣言</td><td>（宣言はない。代入で作られる）</td></tr>
+<tr><td><code>整数型: x ← 0</code></td><td>宣言と同時に代入（初期化）</td><td><code>x = 0</code></td></tr>
+<tr><td><code>/* 注釈 */ // 注釈</code></td><td>注釈（コメント）。実行されない</td><td><code># 注釈</code></td></tr>
+<tr><td><code>x ← 式</code></td><td>代入</td><td><code>x = 式</code></td></tr>
+<tr><td><code>f(引数, …)</code></td><td>手続・関数の呼出し</td><td><code>f(引数, …)</code></td></tr>
+<tr><td><code>return 式</code></td><td>値を返して、関数を終える</td><td><code>return 式</code></td></tr>
+<tr><td><code>if (条件) … elseif (条件) … else …</code> endif</td><td><code>選</code>択処理。上から評価し、最初に真の所だけ実行</td><td><code>if … elif … else:</code></td></tr>
+<tr><td><code>while (条件) … endwhile</code></td><td>前判定の繰返し（条件が真の間）</td><td><code>while 条件:</code></td></tr>
+<tr><td><code>do … while (条件)</code></td><td>後判定の繰返し</td><td>（ <code>while True:</code> ＋ <code>break</code> ）</td></tr>
+<tr><td><code>for (制御記述) … endfor</code></td><td>繰返し。制御記述は日本語で書く</td><td><code>for … in …:</code></td></tr>
+<tr><td><code>整数型の配列: a ← {1, 2, 3}</code></td><td>配列の宣言と初期化</td><td><code>a = [1, 2, 3]</code></td></tr>
+<tr><td><code>a[i]</code></td><td>配列の i 番目の要素</td><td><code>a[i - 1]</code> （1から始まる場合）</td></tr>
+<tr><td><code>aの要素数</code></td><td>配列の要素の数</td><td><code>len(a)</code></td></tr>
+<tr><td><code>{}</code></td><td>要素が0個の配列</td><td><code>[]</code></td></tr>
+<tr><td><code>未定義の値</code></td><td>値が入っていないこと</td><td><code>None</code></td></tr>
+<tr><td><code>true false</code></td><td>論理型の値</td><td><code>True False</code></td></tr>
+<tr><td><code>.</code></td><td>メンバ変数・メソッドへのアクセス（第16章）</td><td><code>.</code></td></tr>
+</table>
+<div class="box"><p><strong>言葉メモ</strong>制御記述：for の（）の中に書く、くり返し方の説明。「i を 1 から n まで 1 ずつ増やす」のように日本語で書く／メンバ変数：クラス（第16章）の中に持つ変数</p></div>
+<p>演算子と優先順位は、第3章3-4の表のとおりです。 <code>not</code> ・単項の<code>＋ −</code> が最も高く（かっこの次）、 <code>and</code> 、 <code>or</code> の順に低くなります。</p>
+<h2>6-3 擬似言語をPythonに読みかえる</h2>
+<p>擬似言語の問題を読むときは、頭の中でPythonに読みかえると、意味がつかみやすくなります。次は、配列の中でいちばん大きい値を探す関数です。</p>
+<p><strong>コード6-1 最大値を探す関数を、擬似言語とPythonで（要素番号は1から）</strong> <small>（同じ意味の行を横にそろえて並べています）</small></p>
+<table>
+<tr><th>擬似言語</th><th>Python</th></tr>
+<tr><td><code style="white-space:pre">○ 整数型: maxOf(整数型の配列: a)</code></td><td><code style="white-space:pre">def max_of(a):</code></td></tr>
+<tr><td><code style="white-space:pre"> 整数型: m, i</code></td><td><code style="white-space:pre"></code></td></tr>
+<tr><td><code style="white-space:pre"> m ←  a[1]</code></td><td><code style="white-space:pre">    m = a[0]</code></td></tr>
+<tr><td><code style="white-space:pre"> for (i を 2 から aの要素数 まで 1 ずつ増やす)</code></td><td><code style="white-space:pre">    for i in range(2, len(a) + 1):</code></td></tr>
+<tr><td><code style="white-space:pre">   if (a[i] ＞ m)</code></td><td><code style="white-space:pre">        if a[i - 1] &gt; m:</code></td></tr>
+<tr><td><code style="white-space:pre">     m ←  a[i]</code></td><td><code style="white-space:pre">            m = a[i - 1]</code></td></tr>
+<tr><td><code style="white-space:pre">   endif</code></td><td><code style="white-space:pre"></code></td></tr>
+<tr><td><code style="white-space:pre"> endfor</code></td><td><code style="white-space:pre"></code></td></tr>
+<tr><td><code style="white-space:pre"> return m</code></td><td><code style="white-space:pre">    return m</code></td></tr>
+<tr><td><code style="white-space:pre">（呼び出して表示する）</code></td><td><code style="white-space:pre">print(max_of([3, 8, 2, 9, 4]))</code></td></tr>
+</table>
+<p><strong>▶ Python列の実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>9</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td>1</td><td>整数の配列 a を受け取り、整数を返す関数 maxOf を宣言する</td><td>戻り値の型「整数型」を <code>○</code> の直後に書くのが擬似言語の形</td></tr>
+<tr><td>2</td><td>変数 m（最大値の候補）と i（数える変数）を宣言する</td><td>擬似言語は使う変数を先に宣言する。Pythonは宣言しないので空欄</td></tr>
+<tr><td>3</td><td>m に、配列の<strong>1番目</strong>の要素を入れる</td><td>「とりあえず先頭がいちばん大きい」<code>と仮に</code>決めてから比べる。Pythonは0から数えるので <code>a[0]</code></td></tr>
+<tr><td>4</td><td>i を2から要素数まで1ずつ増やしてくり返す</td><td><code>1番目</code>は3行目で使ったので2番目から<code>。Python</code>の<code>range</code> は終わりの数を含まないので <code>len(a) + 1</code></td></tr>
+<tr><td>5</td><td>i 番目の要素が m より大きいか調べる</td><td>Pythonは0から数えるので、擬似言語の i 番目は <code>a[i -</code> <code>1]</code></td></tr>
+<tr><td>6</td><td>大きければ、m をその値に入れかえる</td><td>新しい「いちばん大きい候補」になる</td></tr>
+<tr><td>9</td><td>最後に残った m を返す</td><td>全部と比べ終わったので、m が最大値</td></tr>
+</table>
+<p>PythonとTypeScriptでは、配列を <code>for x in a:</code> のように、<strong>要素そのものを順に取り出す</strong>書き方もよく使います。ここでは擬似言語と行をそろえるため、わざと要素番号で書いています。</p>
+<h2>6-4 要素番号の数え方 ― 1から？0から？</h2>
+<p>配列の要素の位置を表す番号を、擬似言語では<strong>要素番号</strong>、一般には<strong>添字</strong>（そえじ。英語で index＝見出し・指標）と呼びます。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 231 856 144" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図6-1 同じ配列でも、要素番号が1から始まるか0から始まるかで、番号が1ずれる" style="--mw:702px"><text x="61" y="259" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="start">擬似言語（1から始まる場合）</text><rect x="324.0" y="238" width="62.4" height="35" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="355.2" y="261" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">3</text><text x="355.2" y="290" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">1</text><rect x="386.4" y="238" width="62.4" height="35" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="417.59999999999997" y="261" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">8</text><text x="417.59999999999997" y="290" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">2</text><rect x="448.8" y="238" width="62.4" height="35" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="480.0" y="261" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">2</text><text x="480.0" y="290" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">3</text><rect x="511.2" y="238" width="62.4" height="35" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="542.4" y="261" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">9</text><text x="542.4" y="290" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">4</text><rect x="573.6" y="238" width="62.4" height="35" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="604.8000000000001" y="261" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">4</text><text x="604.8000000000001" y="290" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">5</text><text x="660" y="259" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="start">a[4] は 9</text><text x="61" y="334" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="start">Python・TypeScript（0から）</text><rect x="324.0" y="313" width="62.4" height="35" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="355.2" y="336" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">3</text><text x="355.2" y="365" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">0</text><rect x="386.4" y="313" width="62.4" height="35" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="417.59999999999997" y="336" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">8</text><text x="417.59999999999997" y="365" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">1</text><rect x="448.8" y="313" width="62.4" height="35" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="480.0" y="336" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">2</text><text x="480.0" y="365" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">2</text><rect x="511.2" y="313" width="62.4" height="35" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="542.4" y="336" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">9</text><text x="542.4" y="365" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">3</text><rect x="573.6" y="313" width="62.4" height="35" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="604.8000000000001" y="336" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">4</text><text x="604.8000000000001" y="365" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">4</text><text x="660" y="334" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="start">a[3] が 9</text></svg></div><figcaption>図6-1 同じ配列でも、要素番号が1から始まるか0から始まるかで、番号が1ずれる</figcaption></figure>
+<ul>
+<li>令和8年度の科目B公開問題では、配列を使う問題の冒頭に「ここで、配列の要素番号は 1 から始まる。」と注記されています。記述形式そのものには「何番から始まるか」の決まりはないので、<strong>問題文の注記を必ず確かめます</strong>。</li>
+<li>Python・TypeScript・Java・C など、多くの言語は<strong>0から</strong>数えます。</li>
+</ul>
+<table>
+<tr><th></th><th><strong>1から始まる（擬似言語）</strong></th><th><strong>0から始まる（Python）</strong></th></tr>
+<tr><td>先頭の要素</td><td><code>a[1]</code></td><td><code>a[0]</code></td></tr>
+<tr><td>最後の要素</td><td><code>a[aの要素数]</code></td><td><code>a[len(a) - 1]</code> （または <code>a[-1]</code> ）</td></tr>
+<tr><td>全部をくり返す</td><td>i を 1 から要素数まで</td><td><code>for i in range(len(a)):</code> （0〜要素数−1）</td></tr>
+</table>
+<div class="warn">
+<p><strong>▲ 注意：「1ずれ」のバグ</strong></p>
+<p>番号が1つずれる間違いは、プロでもよくする失敗で、「<strong>off-by-one エラー</strong>」（1つずれの誤り）と呼ばれます。読みかえるときは、<strong>先頭と最後の要素</strong>の番号だけを確かめると、ずれに気づきやすくなります。</p>
+</div>
+<div class="tc">
+<h3 class="term tc-name">要素番号（添字）<small>　index</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>配列の中の何番目の要素かを表す番号</p>
+<p class="tc-ana"><strong>たとえ：</strong>下駄箱の番号。番号を言えば、その箱の靴を出し入れできる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>index＝ラテン語の「指し示すもの」（人差し指＝index finger）。添字は、数学で a₁ のように右下に添える小さな字から</dd>
+<dt><strong>② 仕組み</strong></dt><dd><code>a[i]</code> と書くと、i 番目の要素を読み書きできる。番号は1から（擬似言語の多くの問題）か、0から（多くの言語）始まる。範囲の外を指すとエラー</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>たくさんの値を1つの名前でまとめて扱い、番号で区別するために生まれた。0から始まるのは、先頭からの「ずれ（オフセット）」で番地を計算するから</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>Excelの行番号（1から）、列の番号、マンションの部屋番号。表の位置を番号で指すのは同じ考え</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>CSVの列を番号で読むとき、「1列目」が <code>row[0]</code> になる。ずれると、電話番号の列に氏名が入るような事故になる</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>要素番号</strong>は位置の番号。<strong>要素</strong>は中身の値。<strong>要素数</strong>は中身の個数（ <code>len</code> ）。最後の要素番号は、0から始まるなら要素数−1</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「どの言語でも0から」は誤解。擬似言語の問題は1からが多く、R・Fortran・Julia（第18章）も1から</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　ならんだ箱の、何ばん目かをあらわす番号</li>
+<li><strong>中学生</strong>　配列の中で、何番目の値かを指す番号。0から数える言語が多い</li>
+<li><strong>高校生</strong>　配列要素の位置を示す整数。基点が0か1かは言語・問題による</li>
+<li><strong>IT未経験の社会人</strong>　一覧表の何行目かを指す番号。1行目を0と数える仕組みもある</li>
+<li><strong>専門家</strong>　配列の基点からのオフセット。範囲外参照は例外や未定義動作になる</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：下駄箱の番号は1から始まるのが普通だが、プログラムは0から数えることが多く、「1番の箱」が2つ目になる</p>
+</div>
+</div>
+</div>
+<h2>6-5 トレース表で追う</h2>
+<p><strong>トレース</strong>は、プログラムを頭の中で1行ずつ実行し、変数の値の変化を表に書いて追うことです（0-4）。科目Bの「既存プログラムの解読と変数の追跡」の中心になる技です。</p>
+<h3>■ トレース表の作り方</h3>
+<ol>
+<li><strong>列</strong>に、変数の名前を並べる。配列の要素を見るなら <code>a[i]</code> の列も作る。いちばん右に「出力・戻り値」の列。</li>
+<li><strong>行</strong>は、変数の値が変わるたび、または条件を調べるたびに1行増やす。</li>
+<li>条件を調べた行には、その結果（真／偽）を書く。</li>
+<li>繰返しでは、<strong>毎回の条件判定</strong>を必ず書く。最後の「偽になって抜ける」1回を忘れない。</li>
+</ol>
+<p>6-3の maxOf に {3, 8, 2, 9, 4} を渡したときのトレース表です。</p>
+<table>
+<tr><th><strong>手順</strong></th><th><strong>i</strong></th><th><strong>a[i]</strong></th><th><strong>a[i] ＞ m ?</strong></th><th><strong>m</strong></th><th><strong>メモ</strong></th></tr>
+<tr><td>1</td><td>−</td><td>−</td><td>−</td><td>3</td><td>3行目：m ← a[1]</td></tr>
+<tr><td>2</td><td>2</td><td>8</td><td>8＞3 真</td><td>8</td><td>6行目で入れかえ</td></tr>
+<tr><td>3</td><td>3</td><td>2</td><td>2＞8 偽</td><td>8</td><td></td></tr>
+<tr><td>4</td><td>4</td><td>9</td><td>9＞8 真</td><td>9</td><td>6行目で入れかえ</td></tr>
+<tr><td>5</td><td>5</td><td>4</td><td>4＞9 偽</td><td>9</td><td></td></tr>
+<tr><td>6</td><td>−</td><td>−</td><td>−</td><td>9</td><td>繰返しが終わり、9 を返す</td></tr>
+</table>
+<h3>■ コードを読む練習</h3>
+<p>次の関数 digitSum に 472 を渡したとき、何が返るでしょう。答えを見る前に、下のトレース表の空欄に、自分で値を書き込んでください。<strong>ここで、</strong> <code>÷</code> <strong>は商の整数部分を求めるものとします</strong>（試験では、こうした約束が問題文に書かれます）。</p>
+<p><strong>コード6-2 各けたの数字を足す関数（実行結果は巻末の解答・解説編に）</strong> <small>（同じ意味の行を横にそろえて並べています）</small></p>
+<table>
+<tr><th>擬似言語</th><th>Python</th></tr>
+<tr><td><code style="white-space:pre">○ 整数型: digitSum(整数型: n)</code></td><td><code style="white-space:pre">def digit_sum(n):</code></td></tr>
+<tr><td><code style="white-space:pre"> 整数型: s ←  0</code></td><td><code style="white-space:pre">    s = 0</code></td></tr>
+<tr><td><code style="white-space:pre"> while (n ＞ 0)</code></td><td><code style="white-space:pre">    while n &gt; 0:</code></td></tr>
+<tr><td><code style="white-space:pre">   s ←  s ＋ (n mod 10)</code></td><td><code style="white-space:pre">        s = s + (n % 10)</code></td></tr>
+<tr><td><code style="white-space:pre">   n ←  n ÷  10</code></td><td><code style="white-space:pre">        n = n // 10</code></td></tr>
+<tr><td><code style="white-space:pre"> endwhile</code></td><td><code style="white-space:pre"></code></td></tr>
+<tr><td><code style="white-space:pre"> return s</code></td><td><code style="white-space:pre">    return s</code></td></tr>
+<tr><td><code style="white-space:pre">（呼び出して表示する）</code></td><td><code style="white-space:pre">print(digit_sum(472))</code></td></tr>
+</table>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td>2</td><td>合計 s を 0 で始める</td><td>足し算の入れ物は0から（初期化）</td></tr>
+<tr><td>3</td><td>n が0より大きい間くり返す</td><td>けたがなくなる（n が0になる）まで続ける。継続条件</td></tr>
+<tr><td>4</td><td>n を10で割ったあまり（一の位）を s に足す</td><td><code>mod 10</code> は「一の位の数字」を取り出す定番の書き方</td></tr>
+<tr><td>5</td><td>n を10で割った商を n に入れる</td><td>一の位を捨てて、けたを1つ右へずらす。472→47→4→0</td></tr>
+<tr><td>7</td><td>s を返す</td><td>全部のけたの数字の合計</td></tr>
+</table>
+<table>
+<tr><th><strong>手順</strong></th><th><strong>n（前）</strong></th><th><strong>n mod 10</strong></th><th><strong>s（後）</strong></th><th><strong>n（後）</strong></th></tr>
+<tr><td>1</td><td>472</td><td></td><td></td><td></td></tr>
+<tr><td>2</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>3</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>4</td><td>0</td><td>（n ＞ 0 が偽で抜ける）</td><td>−</td><td>−</td></tr>
+</table>
+<p>答えは、巻末の解答・解説編（この章の問3の解説）で確かめてください。コードは制作時に実際に動かして確かめてありますが、練習のため、実行結果はここに載せていません。</p>
+<div class="tool" data-tool="trace"></div><div class="tc">
+<h3 class="term tc-name">トレース<small>　trace</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>プログラムを1行ずつ実行したつもりで、変数の値の変化を追うこと</p>
+<p class="tc-ana"><strong>たとえ：</strong>家計簿。お金の出入りを1行ずつ書くと、最後の残高がなぜその額か分かる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>trace＝跡をたどる（tracing paper＝なぞる紙と同じ語源）。紙と鉛筆で追うことを「机上トレース」とも呼ぶ</dd>
+<dt><strong>② 仕組み</strong></dt><dd>変数を列、実行の順を行にした表に、代入や条件判定のたびに値を書く。繰返しは毎回の判定と、抜ける最後の1回まで書く</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>プログラムは見ただけでは結果が分からない。動かせない場面（試験、レビュー）でも、正しく動くかを確かめるために使われてきた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>銀行の通帳の記帳も、1行ずつの「残高の変化の記録」という意味でトレースに近い</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>既存のコードを直す前に、問題の起きたデータでトレースすると、どの行で値がおかしくなるかが分かる（第17章のデバッグ）</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>トレース</strong>は人が値を追う。<strong>デバッガ</strong>は道具で1行ずつ止めて値を見る（第17章）。<strong>ログ</strong>は実行中に値を記録に残す</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「全部の行を書く必要はない」と省くと、最後の1回（抜けるときの判定）を見落として、繰返しの回数を間違える</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　プログラムを1行ずつ、紙の上で動かしてみること</li>
+<li><strong>中学生</strong>　変数の値が1行ごとにどう変わるかを、表に書いて追うこと</li>
+<li><strong>高校生</strong>　実行順に変数値を記録し、処理結果や誤りを手作業で確かめる方法</li>
+<li><strong>IT未経験の社会人</strong>　処理の途中の値を表にして、結果の理由を確かめる点検作業</li>
+<li><strong>専門家</strong>　実行状態の逐次記録。机上での検証やデバッグに用いる</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：家計簿は実際に起きたことを書くが、トレースは「こう動くはず」を書くので、自分の思い込みで書き間違えることがある</p>
+</div>
+</div>
+</div>
+<h2>6-6 科目Bの読み方の手順</h2>
+<p>シラバス案の科目Bは、プログラミング全般として「要求事項の把握、詳細設計、実装、既存プログラムの解読・変更、テスト、デバッグ」を挙げています。問題を解く手順に直すと、次のようになります。</p>
+<ol>
+<li><strong>要求を把握する</strong>：プログラムの説明文を読み、「何を受け取り、何を返すか」を1行でメモする。</li>
+<li><strong>入出力の例を作る</strong>：小さな例（要素が3〜5個の配列など）を自分で決める。</li>
+<li><strong>空欄の前後を読む</strong>：空欄があれば、その前に何が決まり、後で何に使われるかを見る。</li>
+<li><strong>トレースする</strong>：選択肢を1つずつ空欄に入れ、例でトレースして、要求どおりの結果になるものを選ぶ。</li>
+<li><strong>境目を確かめる</strong>：最初と最後の要素、0個・1個のとき、等号のある・なし（<code>＜</code>と <code>≦</code> ）を確かめる。</li>
+</ol>
+<div class="tip">
+<p><strong>● 今の会社では：既存のコードを読んで、変更の影響を考える</strong></p>
+<p>内製CRMの開発に加わると、「この項目の名前を変えて」「この計算を直して」と頼まれることがあります。そのとき、直す場所だけでなく、<strong>その変数や関数を使っているすべての場所</strong>を探します。</p>
+<ul>
+<li>VS CodeやCursorでは、名前を右クリックして「すべての参照を検索」（Find All References）ができる。</li>
+<li>関数の引数や戻り値の形を変えると、呼び出している側を全部直す必要がある。</li>
+<li>直したあと、もとの動きが壊れていないかテストで確かめる（第17章の回帰テスト）。</li>
+<li>実際の変更の流れ（誰がレビューするか、どこで試すか）は<strong>職場で確認</strong>（第20章）。</li>
+</ul>
+</div>
+<div class="tc">
+<h3 class="term tc-name">影響範囲<small>　impact scope</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>プログラムの一部を変えたとき、その変更で動きが変わるかもしれない範囲</p>
+<p class="tc-ana"><strong>たとえ：</strong>会議の時間を変えたときに、連絡しなければならない参加者の一覧</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>impact＝衝撃・影響、scope＝範囲。変更の前に影響範囲を調べることを「影響調査」「影響分析」と呼ぶ</dd>
+<dt><strong>② 仕組み</strong></dt><dd>変えた変数・関数・データ項目を使っている場所を、検索や呼出しの関係から洗い出す。そこから呼ばれる先、さらに呼ぶ元へとたどる</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>1か所を直したら、思わぬ別の機能が壊れる事故が多かった。直す前に影響を見積もり、テストする範囲を決めるために行う</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>銀行のシステム更新で、ある機能の修正が別の機能の障害を起こし、ATMが止まる、といった事故は影響範囲の見落としから起きる</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>CRMで顧客の項目名を変えると、画面・帳票・CSV出力・集計のどこに影響するかを調べる必要がある</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>影響範囲</strong>は変更で影響を受ける所。<strong>スコープ</strong>（第5章）は名前が使える範囲。<strong>テスト範囲</strong>は確かめる所で、影響範囲をもとに決める</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「直した行だけ確かめればよい」は誤解。その行の結果を使う所すべてで、動きが変わる可能性がある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　なおしたところのせいで、かわってしまうかもしれない所</li>
+<li><strong>中学生</strong>　プログラムの一部を変えたとき、動きが変わるかもしれない範囲</li>
+<li><strong>高校生</strong>　変更箇所の依存関係をたどって求める、影響を受ける部分の集合</li>
+<li><strong>IT未経験の社会人</strong>　決まりを1つ変えたとき、見直しが要る書類や手順の範囲</li>
+<li><strong>専門家</strong>　依存グラフ上で変更点から到達可能な要素。回帰テストの範囲決定に使う</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：会議の参加者は名簿で分かるが、コードの影響範囲は検索しても見つからない間接的な使われ方（文字列で名前を組み立てる等）がある</p>
+</div>
+</div>
+</div>
+<div class="box">
+<p><strong>★ 試験ではこう出る</strong></p>
+<ul>
+<li>科目Bは「プログラム中の空欄に入れる正しい答え」や「関数を呼んだときの戻り値」を選ぶ形が中心（公開問題の形式）。要素番号の注記と、 <code>÷</code> の扱いなどの約束を、問題文から最初に拾う。</li>
+</ul>
+</div>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong> 擬似言語の <code>x ← x ＋ 1</code> と同じ意味のPythonのコードはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> <code>x == x + 1</code></li><li data-k="イ"><strong>イ</strong> <code>x + 1 = x</code></li><li data-k="ウ"><strong>ウ</strong> <code>x = x + 1</code></li><li data-k="エ"><strong>エ</strong> <code>x &lt;- x + 1</code></li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong> 要素番号が1から始まる配列 a ＝ {5, 7, 1, 6} で、 <code>a[aの要素数]</code> の値はどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 5</li><li data-k="イ"><strong>イ</strong> 7</li><li data-k="ウ"><strong>ウ</strong> 1</li><li data-k="エ"><strong>エ</strong> 6</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="イ">
+<p class="qz-stem"><strong>問3</strong> 6-5の「コードを読む練習」の digitSum(472) が返す値はどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 7</li><li data-k="イ"><strong>イ</strong> 13</li><li data-k="ウ"><strong>ウ</strong> 472</li><li data-k="エ"><strong>エ</strong> 274</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ア">
+<p class="qz-stem"><strong>問4</strong> 次の擬似言語の関数 f に 5 を渡したとき、返る値はどれか。</p>
+<div class="box">
+
+<pre><code>○ 整数型: f(整数型: n)
+  整数型: r ←  1
+  整数型: i
+  for (i を 1 から n まで 1 ずつ増やす)
+    if (i mod 2 ＝ 1)
+      r ←  r ×  i
+    endif
+  endfor
+  return r</code></pre>
+</div>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 15</li><li data-k="イ"><strong>イ</strong> 120</li><li data-k="ウ"><strong>ウ</strong> 9</li><li data-k="エ"><strong>エ</strong> 8</li></ol>
+</div>
+<div class="box">
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong> 要素番号が1から始まる配列 a の中で、値が k と等しい要素の個数を返す関数を作りたい。空欄に入るものとして正しいものはどれか。</p>
+<div class="box">
+
+<pre><code>○ 整数型: countOf(整数型の配列: a, 整数型: k)
+  整数型: c ←  0
+  整数型: i
+  for (i を 1 から aの要素数 まで 1 ずつ増やす)
+    if (   空欄   )
+      c ←  c ＋ 1
+    endif
+  endfor
+  return c</code></pre>
+</div>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> <code>a[i] ← k</code></li><li data-k="イ"><strong>イ</strong> <code>a[i] ＝ k</code></li><li data-k="ウ"><strong>ウ</strong> <code>a[i ＋ 1] ＝ k</code></li><li data-k="エ"><strong>エ</strong> <code>i ＝ k</code></li></ol>
+</div>
+</div>
+<div class="pager"><span><a href="ch05.html">← 第5章　関数</a></span><span><a href="ch07.html">第7章　配列と文字列 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch06" data-qid="問1">
+<p><strong>問1 答え ウ</strong>擬似言語の <code>←</code> は代入で、Pythonの <code>=</code> にあたる（6-2）。アの <code>==</code> は比較で、値は変わらない。イは左右が逆で、Pythonでは文法エラー。エはPythonでは「x が −x＋1 より小さいか」という比較になってしまう。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch06" data-qid="問2">
+<p><strong>問2 答え エ</strong>要素数は4なので <code>a[4]</code> 。1から数えるので4番目の 6（6-4）。ウは0から数えて a[3] とした誤り（Pythonの<code>a[3]</code> は 6 だが、ここでは擬似言語で1から）。アは先頭、イは2番目の値。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch06" data-qid="問3">
+<p><strong>問3 答え イ</strong> n は 472→47→4→0 と変わり、n mod 10 は 2, 7, 4。s は 2→9→13 と増え、13 を返す（6-5）。トレース表：手順1 n=472, mod=2, s=2, n後=47／手順2 n=47, mod=7, s=9, n後=4／手順3 n=4, mod=4, s=13, n後=0／手順4 n=0 で抜ける。検算：同じ意味のPythonを実行し 13 を確認。アは十の位の数字 7 だけを答えた誤り。ウは何もしていない値。エは各けたを逆に並べた数で、足していない。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch06" data-qid="問4">
+<p><strong>問4 答え ア</strong> i が奇数（i mod 2 ＝ 1）のときだけ r に掛けるので、1×1×3×5＝15（6-2・6-5）。検算：同じ意味のPythonを実行し 15 を確認。イは全部を掛けた 5!（120）。ウは奇数を足した 1＋3＋5。エは偶数（i mod 2 ＝ 0）のときに掛けたと取り違えた誤りで、1×2×4＝8。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch06" data-qid="ボス">
+<p><strong>まとめ問題 答え イ</strong> i 番目の要素が k と等しいかを比べるので <code>a[i] ＝ k</code> （擬似言語の<code>＝</code>は比較）。検算：a＝{2, 5, 2, 7, 2}、k＝2 のとき、イを入れた同じ意味のPythonで 3 が返ることを確認。アは代入で、配列を k で書きかえてしまう（擬似言語では条件にも書けない）。ウは1つずれていて、最後の回で要素数を超える番号を読む（off-by-one）。エは番号 iと値 k を比べていて、要素の中身を見ていない。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol4.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../tools.js" defer></script><script src="../app.js" defer></script></body></html>

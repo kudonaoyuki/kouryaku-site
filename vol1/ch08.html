@@ -1,0 +1,83 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第1巻 第8章 DHCP ― 設定を自動で配る係 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第1巻 第8章 DHCP ― 設定を自動で配る係。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol1/ch08.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第1巻 ネットワークの基礎</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 ネットワークとは何か ― 全体像</a><a class="" href="ch02.html">第2章 数の準備 ― ビット・2進数・通信速度</a><a class="" href="ch03.html">第3章 LANの中身 ― ケーブル・スイッチ・無線LAN</a><a class="" href="ch04.html">第4章 通信の「階層」 ― OSI参照モデルとTCP/IP</a><a class="" href="ch05.html">第5章 IPアドレス ― ネットワークの住所</a><a class="" href="ch06.html">第6章 ルーターと住所の変換 ― 外へ出る道</a><a class="" href="ch07.html">第7章 TCP・UDP・ポート番号 ― 届け方と部屋番号</a><a class="cur" href="ch08.html">第8章 DHCP ― 設定を自動で配る係</a><a class="" href="ch09.html">第9章 DNS ― 名前を住所に変える</a><a class="" href="ch10.html">第10章 Webの仕組み ― ブラウザで何が起きているか</a><a class="" href="ch11.html">第11章 メールの仕組み ― 先輩が聞かれた質問に答える</a><a class="" href="ch12.html">第12章 回線と拠点をつなぐ ― WAN・インターネット回線・VPN・モバイル</a><a class="" href="ch13.html">第13章 ネットワークの入口を守る ― セキュリティへの橋渡し</a><a class="" href="ch14.html">第14章 「ネットが見られない」を切り分ける ― 実践とネットワーク管理</a><a class="" href="ch15.html">第15章 職場で確認すること ― 自分の会社のネットワーク図を描く</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録（シラバス対応表・用語集・出典一覧）</a></nav><main><!-- title: 第8章 DHCP ― 設定を自動で配る係 -->
+<h1>第8章　DHCP ― 設定を自動で配る係</h1>
+<p>新しいPCは、受付で「座席表」をもらってから仕事を始める。</p>
+<div class="point">
+<p><strong>この章のポイント</strong></p>
+<p>DHCPは、LANにつないだ機器にIPアドレスなどの設定を自動で配る仕組み。</p>
+<p>やり取りはDISCOVER → OFFER → REQUEST → ACKの4段階（頭文字で「DORA」）。最初はまだ住所がないのでブロードキャストで叫ぶ。</p>
+<p>配られるのはIPアドレス・サブネットマスク・デフォルトゲートウェイ・DNSサーバーなど。住所は期限つきの貸し出し（リース）。</p>
+</div>
+
+<h2>8-1 手で設定する場合と自動の場合</h2>
+<p>PCがインターネットを名前（URL）で利用するには、ふつうIPアドレス、サブネットマスク、デフォルトゲートウェイ、DNSサーバーの4つが必要です（第5・6・9章）。これを1台ずつ手で入力すると…</p>
+<table>
+<tr><th></th><th>手で設定（固定IP）</th><th>自動（DHCP）</th></tr>
+<tr><td>手間</td><td>1台ずつ入力。台数が多いと大変</td><td>つなぐだけ</td></tr>
+<tr><td>間違い</td><td>打ち間違い、他のPCと同じ番号を使う（重複）と両方つながらなくなる</td><td>DHCPサーバーが重複しないように配る</td></tr>
+<tr><td>変更</td><td>DNSサーバーが変わったら全台設定し直し</td><td>DHCPサーバーの設定を変えれば、次の更新で全台に反映</td></tr>
+<tr><td>向いている機器</td><td>プリンター、サーバー、ネットワーク機器など住所が変わると困るもの</td><td>社員のPC・スマホなど、たくさんある機器</td></tr>
+</table>
+<p>なお、DHCPでも「この機器（このMACアドレス）にはいつも同じIPを配る」という予約の設定ができます。</p>
+
+<h2>8-2 DHCPのやり取りの流れ</h2>
+<p>DHCPのやり取りは、新入社員が受付で座席表をもらう流れにたとえられます。（RFC 2131）</p>
+<div class="anim" data-anim="dhcp"></div>
+<details class="mo-alt"><summary>図8-1（同じ内容の、動かない図）を見る</summary><figure><svg class="redrawn" viewBox="0 0 380 446" role="img" aria-label="図8-1 DHCPの4段階" style="max-width:100%;height:auto"><rect x="10" y="10" width="150" height="56" rx="8" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="85.0" y="32.5" font-size="15" fill="#1a1a1a" font-weight="700" text-anchor="middle">新しいPC</text><text x="85.0" y="53.5" font-size="13" fill="#555" text-anchor="middle">＝新入社員</text><rect x="220" y="10" width="150" height="56" rx="8" fill="#eaf0fa" stroke="#2f5ea8" stroke-width="2"/><text x="295.0" y="32.5" font-size="15" fill="#1f4e9c" font-weight="700" text-anchor="middle">DHCPサーバー</text><text x="295.0" y="53.5" font-size="13" fill="#555" text-anchor="middle">＝受付</text><path d="M85,66 L85,376" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 4"/><path d="M295,66 L295,376" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 4"/><g data-step="1"><path d="M87,112 L284.4,112.0" fill="none" stroke="#c96a12" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 4"/><polygon points="293,112 283.4,117.8 283.4,106.2" fill="#c96a12"/><text x="190" y="84" font-size="13" fill="#1a1a1a" font-weight="700" text-anchor="middle">① DISCOVER（全員宛て）</text><text x="190" y="102" font-size="13" fill="#1a1a1a" text-anchor="middle">「受付はどこですか？」</text><text x="190" y="131" font-size="11.5" fill="#6b7280" text-anchor="middle">まだ住所がないので、ブロードキャストで叫ぶ</text></g><g data-step="2"><path d="M293,194 L95.6,194.0" fill="none" stroke="#1f4e9c" stroke-width="3" stroke-linejoin="round"/><polygon points="87,194 96.6,188.2 96.6,199.8" fill="#1f4e9c"/><text x="190" y="166" font-size="13" fill="#1a1a1a" font-weight="700" text-anchor="middle">② OFFER</text><text x="190" y="184" font-size="13" fill="#1a1a1a" text-anchor="middle">「この席（192.168.10.25）はどう？」</text></g><g data-step="3"><path d="M87,276 L284.4,276.0" fill="none" stroke="#c96a12" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 4"/><polygon points="293,276 283.4,281.8 283.4,270.2" fill="#c96a12"/><text x="190" y="248" font-size="13" fill="#1a1a1a" font-weight="700" text-anchor="middle">③ REQUEST（全員宛て）</text><text x="190" y="266" font-size="13" fill="#1a1a1a" text-anchor="middle">「その席をください」</text><text x="190" y="295" font-size="11.5" fill="#6b7280" text-anchor="middle">受付が複数いても「この受付の案に決めた」と全員に伝わる</text></g><g data-step="4"><path d="M293,356 L95.6,356.0" fill="none" stroke="#1f4e9c" stroke-width="3" stroke-linejoin="round"/><polygon points="87,356 96.6,350.2 96.6,361.8" fill="#1f4e9c"/><text x="190" y="328" font-size="13" fill="#1a1a1a" font-weight="700" text-anchor="middle">④ ACK</text><text x="190" y="346" font-size="13" fill="#1a1a1a" text-anchor="middle">「決定。座席表一式をどうぞ。期限は○日」</text><rect x="30" y="384" width="320" height="54" rx="8" fill="#e6f5f2" stroke="#1e8a7a" stroke-width="2"/><text x="190.0" y="405.8" font-size="11.5" fill="#1e8a7a" text-anchor="middle">座席表一式＝IPアドレス・サブネットマスク・</text><text x="190.0" y="425.2" font-size="11.5" fill="#1e8a7a" text-anchor="middle">デフォルトゲートウェイ・DNSサーバー・貸出期限</text></g></svg><figcaption>図8-1　新入社員が受付で座席表をもらう流れ＝DHCPの4段階（点線の矢印＝全員宛て、実線＝その相手宛て）（図の中身：新しいPC＝新入社員、DHCPサーバー＝受付。① DISCOVER（全員宛て）「受付はどこですか？」まだ住所がないので、ブロードキャストで叫ぶ。② OFFER「この席（192.168.10.25）はどう？」③ REQUEST（全員宛て）「その席をください」受付が複数いても「この受付の案に決めた」と全員に伝わる。④ ACK「決定。座席表一式をどうぞ。期限は○日」座席表一式＝IPアドレス・サブネットマスク・デフォルトゲートウェイ・DNSサーバー・貸出期限）</figcaption></figure></details>
+
+<p>DHCPはUDPを使い、サーバーは67番、クライアント（PC）は68番のポートを使います。住所はリース（lease＝貸し出し）で、期限があります。PCは期限が来る前に延長を頼みます。使い終わったら返すこともできます（DHCPRELEASE）。</p>
+<p>DISCOVERはブロードキャストなので、ルーターを越えません。DHCPサーバーが別のネットワークにある場合は、ルーターやL3スイッチに「中継（DHCPリレー）」の設定が必要です。</p>
+
+<h2>8-3 配られるもの</h2>
+<table>
+<tr><th>配られる設定</th><th>何に使う？</th><th>章</th></tr>
+<tr><td>IPアドレス</td><td>自分の住所</td><td>第5章</td></tr>
+<tr><td>サブネットマスク</td><td>どこまでが同じネットワークか</td><td>第5章</td></tr>
+<tr><td>デフォルトゲートウェイ</td><td>外に出るときの渡し先</td><td>第6章</td></tr>
+<tr><td>DNSサーバー</td><td>名前を住所に変える問い合わせ先</td><td>第9章</td></tr>
+<tr><td>リース期間</td><td>この住所を使ってよい期限</td><td>この章</td></tr>
+<tr><td>その他（必要に応じて）</td><td>ドメイン名、時刻サーバー（NTP）など</td><td>—</td></tr>
+</table>
+<div class="warn">
+<h3>169.254.x.x になっていたら</h3>
+<p>Windowsでは、DHCPサーバーから住所をもらえなかったとき、169.254.で始まるアドレスを自分で仮につけることがあります（APIPA＝Automatic Private IP Addressing）。ipconfigでこれが見えたら、「DHCPから住所をもらえていない」サインです。ケーブル・Wi-Fi・DHCPサーバーを疑います（第14章）。</p>
+</div>
+
+<div class="tc">
+<h3 class="tc-name">重要用語　DHCP　Dynamic Host Configuration Protocol（機器の設定を動的に行うプロトコル）</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>① 一言で</strong>LANにつないだ機器に、IPアドレスなどの設定を自動で配る仕組み</p>
+<p class="tc-ana"><strong>② たとえ</strong>会社の受付。新入社員に座席表（席番号・内線表・連絡先）を期限つきで渡す</p>
+<dl class="tc-seven"><dt>③ 仕組み</dt><dd>DISCOVER→OFFER→REQUEST→ACK。UDPの67・68番。住所は期限つきで貸し出し（リース）、期限前に延長する</dd><dt>④ なぜ必要か</dt><dd>手作業による入力ミスや住所の重複を防ぎ、たくさんの機器をすぐ使えるようにするため</dd><dt>⑤ 現場では</dt><dd>キッティングしたPCをつなぐとすぐネットが使える理由。ipconfig /release・/renew で取り直す</dd><dt>⑥ 関連用語</dt><dd>リース、ブロードキャスト、固定IP、APIPA、DHCPリレー</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong>ネットにつないだら、「あなたの住所はこれだよ」って自動で教えてくれる係。</li><li><strong>中学生</strong>転校生に、先生が席と出席番号を決めて教えてくれるのと同じ。自分で勝手に決めなくていい。</li><li><strong>高校生</strong>DHCPサーバーが、IPアドレス・マスク・ゲートウェイ・DNSを期限つきで貸し出す。最初は全員宛てに問い合わせる。</li><li><strong>IT未経験の社会人</strong>PCをLANにつなぐだけで使えるのはこれのおかげ。止まると新しくつないだPCが「ネットにつながらない」になる。</li><li><strong>専門家</strong>UDP 67/68を使うクライアント・サーバー型の構成プロトコル。DORAでリースを確立し、T1・T2のタイマーで更新する。セグメントをまたぐ場合はリレーエージェントが必要。</li></ol></div>
+<h4>たとえの「ずれ」</h4>
+<p>受付は1人ですが、DHCPサーバーは複数いることがあり、PCは最初に届いた案を選ぶことが多いです。勝手に置かれた家庭用ルーターがDHCPサーバーとして動き出すと、社内のPCに間違った住所を配ってしまうトラブルになります。</p>
+</div>
+</div>
+
+<h3>■ 今の会社ではどこで出てくるか</h3>
+<p>キッティングしたPCをLANにつないだら、すぐ使える理由がDHCPです。IPの設定を「自動的に取得する」にしておけば、拠点を移動しても、その拠点のDHCPサーバーが住所を配ってくれます。</p>
+<p>DHCPサーバーがどこにあるか（ルーターか、Windowsサーバーか、L3スイッチか）、固定IPにしている機器の一覧はどこにあるかは職場で確認。</p>
+<p>勝手に持ち込まれた無線LANルーターなどをLANにつながない理由の1つが、上の「たとえのずれ」のトラブルです。</p>
+
+<h2>確認問題　第8章</h2>
+<div class="qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong>　DHCPで、クライアントが最初に送信するメッセージはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　DHCPDISCOVER</li><li data-k="イ">イ　DHCPOFFER</li><li data-k="ウ">ウ　DHCPACK</li><li data-k="エ">エ　DHCPREQUEST</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　DHCPでクライアントに通知される情報として、一般的でないものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　ユーザーのログインパスワード</li><li data-k="イ">イ　デフォルトゲートウェイのIPアドレス</li><li data-k="ウ">ウ　DNSサーバーのIPアドレス</li><li data-k="エ">エ　IPアドレスとサブネットマスク</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="イ">
+<p class="qz-stem"><strong>問3</strong>　DHCPDISCOVERがブロードキャストで送られる主な理由はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　通信を暗号化するため</li><li data-k="イ">イ　クライアントはまだIPアドレスもDHCPサーバーの場所も知らないため</li><li data-k="ウ">ウ　インターネット上の全てのサーバーに知らせるため</li><li data-k="エ">エ　TCPの3ウェイハンドシェイクを省略するため</li></ol>
+</div>
+<div class="box ans">
+<h3>答えと解説（第8章）</h3>
+<div class="ans-item" data-qid="問1"><p><strong>問1　ア</strong>　順番はDISCOVER→OFFER→REQUEST→ACK。ウは最後（サーバーからの確定）、イはサーバーからの提案、エはクライアントの2回目のメッセージです。</p></div>
+<div class="ans-item" data-qid="問2"><p><strong>問2　ア</strong>　DHCPはネットワークの設定を配る仕組みで、パスワードは配りません。エ〜ウは代表的な配布項目です。</p></div>
+<div class="ans-item" data-qid="問3"><p><strong>問3　イ</strong>　アのような暗号化の働きはありません。ウのブロードキャストは同じネットワーク内だけでルーターを越えません。エのDHCPはそもそもUDPを使うので、TCPの手順を省く話ではありません。</p></div>
+</div>
+<div class="pager"><span><a href="ch07.html">← 第7章 TCP・UDP・ポート番号 ― 届け方と部屋番号</a></span><span><a href="ch09.html">第9章 DNS ― 名前を住所に変える →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../motion.js"></script><script src="../app.js" defer></script></body></html>

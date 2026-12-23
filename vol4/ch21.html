@@ -1,0 +1,383 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 解答・解説編 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 解答・解説編。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch21.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="cur" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 解答・解説編 -->
+<h1>解答・解説編</h1>
+<p>確認問題とまとめ問題の答えです。正解の理由に加えて、<strong>「なぜ他の選択肢が違うか」</strong>も書いています。計算やコードの出力を問う問題は、すべてPythonで実際に実行して確かめています（検算）。間違えた問題は、本文の該当する節をもう一度読んでから、解説を読み直してください。</p>
+<h3>■ 第1章　プログラムとは何か</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch01" data-qid="問1">
+<p><strong>問1 答え エ</strong>ソースコードは人が書く元の文章（1-2）。アは機械語。ウは実行結果やログ。イはライブラリの一覧（依存関係の一覧）で、ソースコードそのものではない。</p>
+</div>
+<div class="ans-item" data-ch="ch01" data-qid="問2">
+<p><strong>問2 答え ウ</strong> 1行目は引用符で囲まれた文字列なので「3 + 4」がそのまま表示され、2行目は式なので計算されて 7 が表示される（1-3）。検算：実際にPython 3.14で実行し「3 + 4」「7」の順に表示されることを確認。アとエは1行目も計算されると考えた誤り、イは2行目も文字として扱われると考えた誤り。</p>
+</div>
+<div class="ans-item" data-ch="ch01" data-qid="問3">
+<p><strong>問3 答え エ</strong>公式ドキュメントのとおり、型チェックのあと型は消され、JavaScriptとして動く（1-4）。アはJavaとJavaScriptを混同している。イはふつう変換してから動かすので誤り。ウは型チェックが見つけるのはデータの種類の食い違いだけで、計算の考え方の間違いは見つけないので誤り。</p>
+</div>
+<div class="ans-item" data-ch="ch01" data-qid="問4">
+<p><strong>問4 答え エ</strong> Pythonは動的に型を確かめるので、その行を実行した瞬間に TypeError で止まる。それより前の行は実行される（1-5のコード）。アは静的な型チェック（TypeScriptのtsc）の動き。ウとイのように自動で変換する言語もある（JavaScriptは "53" になる）が、Pythonはしない。</p>
+</div>
+<div class="ans-item" data-ch="ch01" data-qid="問5">
+<p><strong>問5 答え ウ</strong> pip はパッケージ管理ツールで、PyPIから部品をダウンロードし、インストールまで行う（1-6）。アは言語処理系の役割。イは公開（PyPIへのアップロード）は別の操作。エは標準ライブラリは最初から入っているのでインストール不要。</p>
+</div>
+<div class="ans-item" data-ch="ch01" data-qid="ボス">
+<p><strong>まとめ問題 答え ア</strong>型チェックが見つけるのはデータの種類の食い違いだけで、計算の考え方や仕様の間違いは見つけない（1-5の注意）。動きの正しさはテスト（第17章）と、コードを読むこと（第19章）で確かめる。イは型チェックの範囲を広く考えすぎ。ウはAIのコードも同じように型チェックできる。エはTypeScriptの型は実行前に確かめて、実行時には消えるので誤り。</p>
+</div>
+</div>
+<h3>■ 第2章　変数とデータ型</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch02" data-qid="問1">
+<p><strong>問1 答え エ</strong> 1行目で 5、2行目で 5＋2＝7、3行目で 7×3＝21（2-2の代入の順番）。検算：Python 3.14で実行し 21 を確認。アは代入で値が変わらないと考えた誤り、イは3行目を見落とした誤り、ウは <ins class="fix" title="修正 4-011: 17は5×3＋2。説明が計算と合っていなかった">5×3＋2＝17 のように、2を足す前に3を掛けて順番を取り違えた</ins>誤り。</p>
+</div>
+<div class="ans-item" data-ch="ch02" data-qid="問2">
+<p><strong>問2 答え エ</strong>電話番号は計算しないので文字列で持つ。整数にすると先頭の0が消える（2-3のコード）。アは「数字でできていれば数」という誤解。イは桁数と型は関係がない。ウは「あるかないか」だけを表すので、番号そのものを保存できない。</p>
+</div>
+<div class="ans-item" data-ch="ch02" data-qid="問3">
+<p><strong>問3 答え ア</strong>型を書かなくても、入れた値 100 から number と推論される（2-6）。イは型推論を知らない誤り（何でも入る<code>any</code> という型もあるが、推論ではそうならない）。ウは let／const は「代入しなおせるか」の違いで、型とは別。エは静的な型チェックなので実行前に決まる。</p>
+</div>
+<div class="ans-item" data-ch="ch02" data-qid="問4">
+<p><strong>問4 答え ア</strong> None は値の不在を表すただ1つの値で、比較は <code>is None</code> （2-7）。ウとイは「0」「空文字」と「値がない」を混同している。エは最初に何を入れてもよく、None を入れる決まりはない。</p>
+</div>
+<div class="ans-item" data-ch="ch02" data-qid="ボス">
+<p><strong>まとめ問題 答え エ</strong> Pythonは型ヒントを実行時に確かめないので1行目は通る（2-6）。2行目で None と整数を足そうとしてTypeError で止まる（2-7）。検算：Python 3.14で実行し「unsupported operand type(s) for +: 'NoneType' and 'int'」のTypeErrorを確認。アは None と 0 の混同。ウはTypeScriptのtscのような静的チェックの動きで、Python本体はしない。イは足し算の結果を表示しようとして止まるので誤り。</p>
+</div>
+</div>
+<h3>■ 第3章　演算と式</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch03" data-qid="問1">
+<p><strong>問1 答え エ</strong> 17＝5×3＋2 なので、整数除算（商）は 3、剰余（あまり）は 2（3-1）。検算：Python 3.14で <code>print(17 // 5,</code> <code>17 % 5)</code> を実行し「3 2」を確認。イの 3.4 は <code>/</code> の答え。ウは商とあまりが逆。アの 0.4 は小数部分で、あまりではない。</p>
+</div>
+<div class="ans-item" data-ch="ch03" data-qid="問2">
+<p><strong>問2 答え ア</strong>優先順位どおり、3*4＝12 と 6//4＝1 を先に計算し、2＋12−1＝13（3-4）。検算：Python 3.14で実行し 13 を確認。イは 6/4＝1.5 を引いた 12.5 で、 <code>//</code> を <code>/</code> と取り違えた誤り。ウは (2+3)*4−1 と足し算を先にした誤り。エは優先順位を無視して左から順に (((2+3)*4)−6)//4 と計算した誤り。</p>
+</div>
+<div class="ans-item" data-ch="ch03" data-qid="問3">
+<p><strong>問3 答え イ</strong></p>
+<p><code>count != 0</code> が False なので、短絡評価で右の <code>total / count</code> は計算されず、全体は False（3-5）。検算：</p>
+<p>Python 3.14で実行し False を確認。アは短絡評価を知らない誤り。ウは and の左が偽なら全体も偽。エは and の結果は（ここでは）論理型の False。</p>
+</div>
+<div class="ans-item" data-ch="ch03" data-qid="問4">
+<p><strong>問4 答え イ</strong> Pythonの <code>round()</code> は、ちょうど半分のとき偶数の方へ丸める（偶数丸め）ので 4（3-6）。検算：Python 3.14で実行し 4 を確認。アは四捨五入と考えた誤り。ウは丸めていない。エはエラーにはならない。</p>
+</div>
+<div class="ans-item" data-ch="ch03" data-qid="ボス">
+<p><strong>まとめ問題 答え ア</strong>平日は月〜金で 0〜4 なので <code>day &lt; 5</code> 。9時を含み18時を含まないので <code>9 &lt;= hour and hour &lt; 18</code> 。全部「かつ」でつなぐ（3-2・3-3）。検算：Pythonで全7曜日×24時間の168通りを調べ、アだけが仕様と一致することを確認。イは <code>or</code> のため土日でも9〜17時なら True、さらに優先順位で <code>and</code> が先に計算されるので、平日なら夜中でもTrue になる。ウは土曜（5）を含み、9時を含まず18時を含んでしまう。エは <code>not</code> で平日と休日が逆になる。</p>
+</div>
+</div>
+<h3>■ 第4章　選択と繰返し</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch04" data-qid="問1">
+<p><strong>問1 答え ウ</strong>上から順に調べ、最初に真の所だけ実行する（4-1）。85と80は最初の <code>&gt;= 80</code> が真で「A」。60は2つ目の <code>&gt;= 60</code>が真で「B」。59はどれも偽で「C」。検算：Python 3.14で4つの値を実際に入れて確認。</p>
+</div>
+<div class="ans-item" data-ch="ch04" data-qid="問2">
+<p><strong>問2 答え イ</strong></p>
+<p><code>range(2, 7)</code> は 2, 3, 4, 5, 6 の5つ（7の手前まで）（4-3）。検算： <code>len(range(2, 7))</code> が 5。ウは7も含めた誤り、</p>
+<p>エは0から数えた誤り、アは2も含めなかった誤り。</p>
+</div>
+<div class="ans-item" data-ch="ch04" data-qid="問3">
+<p><strong>問3 答え ウ</strong>終了条件「0以下」の否定が継続条件。「以下（&lt;=）」の否定は「より大きい（&gt;）」（4-4）。アは終了条件をそのまま書いた誤りで、最初から残高があると1回も実行されない。イは等号を残した誤りで、残高がちょうど0でも続けてしまう。エは向きが逆。</p>
+</div>
+<div class="ans-item" data-ch="ch04" data-qid="問4">
+<p><strong>問4 答え エ</strong>外側が3回、内側が4回なので、4行目は 3×4＝12回実行される（4-6）。検算：Python 3.14で実行し 12 を確認。ウは回数を足し算にした誤り。アとイは片方の繰返しだけ数えた誤り。</p>
+</div>
+<div class="ans-item" data-ch="ch04" data-qid="問5">
+<p><strong>問5 答え エ</strong>後判定は中身を実行した後に条件を調べるので、少なくとも1回は実行される（4-4）。アは前判定の説明。イは擬似言語の while には継続条件（真の間続ける）を書くので誤り。ウは最初から偽のとき、前判定は0回・後判定は1回で違う。</p>
+</div>
+<div class="ans-item" data-ch="ch04" data-qid="ボス">
+<p><strong>まとめ問題 答え イ</strong> i は 1→3→5→7 と変わる。i が7のとき <code>7 &lt; 7</code> は偽なので、7は足されずに抜ける。合計は 1＋3＋5＝9。意図（1〜7の奇数の合計＝16）と違う。継続条件は <code>i &lt;= n</code> が正しい（4-4の等号の注意）。検算：Python 3.14で実行し9、 <code>i &lt;= n</code> に直すと 16 になることを確認。ア・エの16は直した後の値。ウは値は合っているが、意図と違うことを見落としている。</p>
+</div>
+</div>
+<h3>■ 第5章　関数</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch05" data-qid="問1">
+<p><strong>問1 答え ウ</strong>内側の f(3) が先に実行されて 3×2＋1＝7、それを外側に渡して f(7)＝7×2＋1＝15（5-2の「内側の呼出しが先」）。検算：Python 3.14で実行し 15 を確認。アは f を1回だけ呼んだ値。イは外側で +1 を忘れた誤り。エは外側で ×2 を忘れ、7＋1 とした誤り。</p>
+</div>
+<div class="ans-item" data-ch="ch05" data-qid="問2">
+<p><strong>問2 答え ア</strong>ローカル変数のスコープは関数の中だけで、関数が終わると消える（5-3）。ウはグローバル変数の説明に近い。イは呼出しのたびに新しく作られるので残らない。エはグローバル変数の説明。</p>
+</div>
+<div class="ans-item" data-ch="ch05" data-qid="問3">
+<p><strong>問3 答え イ</strong>リストの中身の書きかえ（nums[0] = 99）は外の a にも見えるが、整数の入れ直し（k = 99）は外の b を変えない（5-4）。検算：Python 3.14で実行し「99 1」を確認。アはリストも変わらないと考えた誤り。ウとエは整数も参照渡しで変わると考えた誤り。</p>
+</div>
+<div class="ans-item" data-ch="ch05" data-qid="問4">
+<p><strong>問4 答え エ</strong>再入可能は、同時に複数から呼ばれても正しく動く性質で、呼出しごとにデータを分ける（5-7）。アは再配置可能。イは（逐次）再使用可能。ウは再使用不可能なプログラムの説明。</p>
+</div>
+<div class="ans-item" data-ch="ch05" data-qid="ボス">
+<p><strong>まとめ問題 答え エ</strong> add の中の <code>total = n + 10</code> は、関数の中で新しく作ったローカル変数 total への代入で、外の total（0）とは別物（5-3）。戻り値 15 が x に入り、外の total は 0 のまま。検算：Python 3.14で実行し「15 0」を確認。アは中の total が外の total を書きかえると考えた誤り（そうするには <code>global total</code> が必要）。ウは戻り値とグローバル変数を取り違えている。イは、関数の中で外と同じ名前に代入するのは文法上正しく、エラーにならない。</p>
+</div>
+</div>
+<h3>■ 第6章　擬似言語とトレース</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch06" data-qid="問1">
+<p><strong>問1 答え ウ</strong>擬似言語の <code>←</code> は代入で、Pythonの <code>=</code> にあたる（6-2）。アの <code>==</code> は比較で、値は変わらない。イは左右が逆で、Pythonでは文法エラー。エはPythonでは「x が −x＋1 より小さいか」という比較になってしまう。</p>
+</div>
+<div class="ans-item" data-ch="ch06" data-qid="問2">
+<p><strong>問2 答え エ</strong>要素数は4なので <code>a[4]</code> 。1から数えるので4番目の 6（6-4）。ウは0から数えて a[3] とした誤り（Pythonの<code>a[3]</code> は 6 だが、ここでは擬似言語で1から）。アは先頭、イは2番目の値。</p>
+</div>
+<div class="ans-item" data-ch="ch06" data-qid="問3">
+<p><strong>問3 答え イ</strong> n は 472→47→4→0 と変わり、n mod 10 は 2, 7, 4。s は 2→9→13 と増え、13 を返す（6-5）。トレース表：手順1 n=472, mod=2, s=2, n後=47／手順2 n=47, mod=7, s=9, n後=4／手順3 n=4, mod=4, s=13, n後=0／手順4 n=0 で抜ける。検算：同じ意味のPythonを実行し 13 を確認。アは十の位の数字 7 だけを答えた誤り。ウは何もしていない値。エは各けたを逆に並べた数で、足していない。</p>
+</div>
+<div class="ans-item" data-ch="ch06" data-qid="問4">
+<p><strong>問4 答え ア</strong> i が奇数（i mod 2 ＝ 1）のときだけ r に掛けるので、1×1×3×5＝15（6-2・6-5）。検算：同じ意味のPythonを実行し 15 を確認。イは全部を掛けた 5!（120）。ウは奇数を足した 1＋3＋5。エは偶数（i mod 2 ＝ 0）のときに掛けたと取り違えた誤りで、1×2×4＝8。</p>
+</div>
+<div class="ans-item" data-ch="ch06" data-qid="ボス">
+<p><strong>まとめ問題 答え イ</strong> i 番目の要素が k と等しいかを比べるので <code>a[i] ＝ k</code> （擬似言語の<code>＝</code>は比較）。検算：a＝{2, 5, 2, 7, 2}、k＝2 のとき、イを入れた同じ意味のPythonで 3 が返ることを確認。アは代入で、配列を k で書きかえてしまう（擬似言語では条件にも書けない）。ウは1つずれていて、最後の回で要素数を超える番号を読む（off-by-one）。エは番号 iと値 k を比べていて、要素の中身を見ていない。</p>
+</div>
+</div>
+<h3>■ 第7章　配列と文字列</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch07" data-qid="問1">
+<p><strong>問1 答え ア</strong>スライスは「1番から、4番の手前まで」なので、1・2・3番の 7, 1, 9（7-2）。検算：Python 3.14で実行し [7, 1, 9] を確認。イは1から数えた誤り。ウは4番も含めた誤り。エは番号を2から始めた誤り。</p>
+</div>
+<div class="ans-item" data-ch="ch07" data-qid="問2">
+<p><strong>問2 答え ア</strong>先頭にそろえて比べると、A＝A、A＝A、B＝B と全部一致するので、ずらす前の0文字目で見つかる（7-4）。検算： <code>"AABAAB".find("AAB")</code> と、本文の関数 find_pattern がどちらも 0 を返すことを確認。エは2回目の出現の位置。</p>
+</div>
+<div class="ans-item" data-ch="ch07" data-qid="問3">
+<p><strong>問3 答え イ</strong> "-" で分割すると ["090", "1111", "2222"] の3つになり、1番（0から数えて2つ目）は "1111"（7-3）。検算：Python 3.14で実行し「3 1111」を確認。アは0から数えることを忘れた誤り。ウは区切りの数（2）と要素数を取り違えた誤り。エは文字列全体の長さと先頭の文字。</p>
+</div>
+<div class="ans-item" data-ch="ch07" data-qid="問4">
+<p><strong>問4 答え イ</strong>連想配列はキーで値を引くデータ構造（7-6）。アは配列。ウはスタック（第8章）。エは同じキーに代入すると上書きされるので誤り。</p>
+</div>
+<div class="ans-item" data-ch="ch07" data-qid="ボス">
+<p><strong>まとめ問題 答え ア</strong> i＝0, 1, 2 で、t[0][2]＝3、t[1][1]＝5、t[2][0]＝7 を足す（右上から左下への斜め）。3＋5＋7＝15（7-1の2次元配列）。検算：Python 3.14で実行し 15 を確認。イは列番号を2のまま固定して、3列目（3＋6＋9）を足した誤り。ウは1行目の合計。エは3行目の合計。左上から右下の斜め（1＋5＋9）も15になるので、どちらの斜めかをトレースで確かめることが大事。</p>
+</div>
+</div>
+<h3>■ 第8章　データ構造（1）</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch08" data-qid="問1">
+<p><strong>問1 答え イ</strong> 1・2を積んで pop で 2、3を積んで pop で 3、最後に残った 1（8-2のLIFO）。検算：Pythonのリストで同じ操作をして [2, 3, 1] を確認。アはキュー（FIFO）と考えた誤り。エは全部積んでから取り出した順。</p>
+</div>
+<div class="ans-item" data-ch="ch08" data-qid="問2">
+<p><strong>問2 答え イ</strong>最初の dequeue で先頭の A が出て、列は B, C, D。次に出るのは先頭の B（8-3のFIFO）。検算：deque で同じ操作をして B を確認。エはスタックと考えた誤り（最後に入れた D）。アはすでに出ている。</p>
+</div>
+<div class="ans-item" data-ch="ch08" data-qid="問3">
+<p><strong>問3 答え エ</strong> p の「次」を、消すノードの「次」につなぎかえれば、消すノードは飛ばされる（8-4）。アは p を進めるだけで、つながりは変わらない。ウは p が自分を指して輪になってしまう。イは p より後ろが全部切り離される（直後の1つだけでなく、その先もすべて失う）。</p>
+</div>
+<div class="ans-item" data-ch="ch08" data-qid="問4">
+<p><strong>問4 答え エ</strong>連結リストはつなぎ目をかえるだけで挿入・削除できる（8-4の表）。アは配列の特徴で、連結リストは先頭からたどる。ウはポインタの分、多く使う。イは配列の特徴で、連結リストはばらばらでよい。</p>
+</div>
+<div class="ans-item" data-ch="ch08" data-qid="ボス">
+<p><strong>まとめ問題 答え イ</strong> 2行目で q の次を「5のノード」にし、3行目で先頭（3）の次を q にする。3 → 4 → 5 → 8 になる（8-4の挿入の順番）。検算：同じ操作をPythonのクラスで行い、たどった値が [3, 4, 5, 8] になることを確認。アは先頭の前に入れたと考えた誤り（それには head ← q が必要）。ウは2行目を書き忘れたときの結果で、5より後ろを失う（なお、2行目と3行目の順番を逆にすると、q が自分自身を指して、たどりが終わらなくなる）。エは5のノードの後ろに入れたと考えた誤り。</p>
+</div>
+</div>
+<h3>■ 第9章　データ構造（2）</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch09" data-qid="問1">
+<p><strong>問1 答え ア</strong> 30＜40 で左へ、30＞20 で右へ進み、20の右の子に入る（9-2）。検算：本文の insert 関数で同じ順に入れ、20の節の right が30になることを確認。イは20の場所（すでに入っている）。ウは40より大きいときの道。エは10は20の左の子で、30はそこまで行かない。</p>
+</div>
+<div class="ans-item" data-ch="ch09" data-qid="問2">
+<p><strong>問2 答え イ</strong>後行順は「左→右→自分」なので、根の50は全部の子孫を訪れたあと、最後に訪れる（9-3の表）。検算：post関数の結果の最後が 50。アは先頭（中間順・後行順の最初）。ウは中間順の最後。エは後行順の最後から2番目。</p>
+</div>
+<div class="ans-item" data-ch="ch09" data-qid="問3">
+<p><strong>問3 答え ウ</strong> 15 mod 7＝1 で番地1。22 mod 7＝1 で衝突し、番地2。8 mod 7＝1 で衝突し、2もふさがっているので番地3（9-5）。検算：本文のコードの size を7にして実行し、8が番地3に入ることを確認。アは衝突を考えていない。イは22の場所。</p>
+</div>
+<div class="ans-item" data-ch="ch09" data-qid="問4">
+<p><strong>問4 答え イ</strong> B+木は多分木で背が低く、葉が連結されて範囲検索に強い（9-4）。アは逆で、低いことが利点。ウはハッシュ表の話で、しかも衝突は起きる。エはデータを入れて節があふれると分割して形を直す。</p>
+</div>
+<div class="ans-item" data-ch="ch09" data-qid="ボス">
+<p><strong>まとめ問題 答え ア</strong>目的が違うので、求める性質が違う（9-6の表）。イはデータ構造用では衝突は必ず起きる。ウはどちらも「ハッシュ」なので鍵で戻すことはしない（鍵で戻すのは暗号化）。エは使うこと自体はできるが、計算が重く、番地の計算には向かない（使えないわけではない）。</p>
+</div>
+</div>
+<h3>■ 第10章　再帰と分割統治</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch10" data-qid="問1">
+<p><strong>問1 答え イ</strong> g(0)＝1、g(1)＝2、g(2)＝4、g(3)＝8、g(4)＝16（2の4乗）（10-1）。検算：Python 3.14で実行し 16 を確認。アは g(3) の値。ウは1回多く掛けた値（g(5)）。エは掛け算を足し算と考えた誤りなど。</p>
+</div>
+<div class="ans-item" data-ch="ch10" data-qid="問2">
+<p><strong>問2 答え エ</strong>終了条件がないと呼出しが止まらず、コールスタックがあふれる。Pythonでは RecursionError（10-3）。アは呼出しは続くので誤り。ウとイのような自動の補いはない。</p>
+</div>
+<div class="ans-item" data-ch="ch10" data-qid="問3">
+<p><strong>問3 答え ア</strong>小さく分け（分割）、それぞれを解き（統治）、答えを合わせる（統合）（10-5）。ほかの選択肢は、まだ解いていない答えを合わせたり、分ける前に解いたりしていて成り立たない。</p>
+</div>
+<div class="ans-item" data-ch="ch10" data-qid="問4">
+<p><strong>問4 答え ウ</strong> fib(n−1) と fib(n−2) の中で、同じ fib(18) などを何度も計算し直している（10-4）。メモ化で速くなる。アは終了条件（n ≦ 2）はある。イとエは遅さの主な原因ではない。</p>
+</div>
+<div class="ans-item" data-ch="ch10" data-qid="ボス">
+<p><strong>まとめ問題 答え イ</strong> h(3) が h(2) と h(1) を呼び、h(2) が h(1) と h(0) を呼ぶ。呼出しは h(3), h(2), h(1), h(0), h(1) の5回。戻り値はh(1)＝1、h(0)＝0 から、h(2)＝1、h(3)＝1＋1＝2（10-2・10-4）。検算：呼出しの回数を数える変数をつけてPython 3.14で実行し、5回と2を確認。アは回数を少なく数えた誤り。ウは戻り値をフィボナッチの4番目（3）と取り違えた誤り。エは h(2) だけを数えたような誤り。</p>
+</div>
+</div>
+<h3>■ 第11章　整列と探索</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch11" data-qid="問1">
+<p><strong>問1 答え イ</strong> 4と2を入れかえ→[2,4,5,1,3]、4と5はそのまま、5と1を入れかえ→[2,4,1,5,3]、5と3を入れかえ→[2,4,1,3,5]（11-3）。検算：<ins class="fix" title="修正 4-007: 内部の関数名を除去">バブルソートの1回分と同じ処理を</ins>Pythonで実行し [2, 4, 1, 3, 5] を確認。アは完成形。ウは<ins class="fix" title="修正 4-006: [2,1,4,3,5]は2回目の後の並び([2,1,3,4,5])でも1回目の途中でもない">1回目の途中にも、2回目の後にも現れない並びで、入れかえを手順どおり追っていない誤り</ins>。エは最初の1回の入れかえだけをした状態。</p>
+</div>
+<div class="ans-item" data-ch="ch11" data-qid="問2">
+<p><strong>問2 答え イ</strong> 1回目：最小の2を先頭の6と入れかえ→[2,4,9,6,7]。2回目：残り[4,9,6,7]の最小は4で、すでに先頭なので変わらない→[2,4,9,6,7]（11-2）。検算：Pythonで2回分だけ実行して確認。アは3回目の後。ウは挿入ソートの1回目。エは入れかえる位置を間違えた誤り。</p>
+</div>
+<div class="ans-item" data-ch="ch11" data-qid="問3">
+<p><strong>問3 答え エ</strong> 2分探索法は並んだデータで範囲を半分ずつにする（11-9）。アは並んでいることが前提。イは線形探索法。ウは1回で見つかるのは、たまたま真ん中にあったときだけ。</p>
+</div>
+<div class="ans-item" data-ch="ch11" data-qid="問4">
+<p><strong>問4 答え ア</strong>安定な整列の定義（11-10）。イの内部整列は、データを全部メモリに置いて並べる整列（ディスクを使うのは外部整列）。ウは大きい順。エは再帰で書いた整列のことで、安定かどうかとは別。</p>
+</div>
+<div class="ans-item" data-ch="ch11" data-qid="問5">
+<p><strong>問5 答え イ</strong> 0から数えると、i 番の左の子は 2i＋1。2×3＋1＝7（11-8）。アは 2i（1から数える場合の式）を当てはめた誤り。ウは右の子（2i＋2）。エは隣の番号。</p>
+</div>
+<div class="ans-item" data-ch="ch11" data-qid="ボス">
+<p><strong>まとめ問題 答え ア</strong> 1回目：(1＋7)÷2＝4、a[4]＝15＜19 なので lo＝5。2回目：(5＋7)÷2＝6、a[6]＝23＞19 なので hi＝5。3回目：(5＋5)÷2＝5、a[5]＝19 で見つかる。mid は 4, 6, 5（11-9）。検算：同じ意味のPython（1から数える形にそろえたもの）で mid を記録し [4, 6, 5] を確認。イは2回目の大小を逆にした誤り。ウは<ins class="fix" title="修正 4-008: 最初のmidは(1＋7)÷2＝4で切り上げではない。3,5は0から数えたときの最初の2回分">0から数えたときの mid（3, 5, 4 のうち最初の2つ）で、要素番号が1から始まるこの問題とは合わない誤り</ins>。エは3回目を数え忘れた誤り。</p>
+</div>
+</div>
+<h3>■ 第12章　計算量</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch12" data-qid="問1">
+<p><strong>問1 答え ウ</strong> n が5倍になると、O(n²) の手間は 5²＝25倍。2秒×25＝50秒（12-3）。検算：Pythonで 2 * (5000 / 1000) ** 2を計算し 50.0 を確認。アは O(n) と考えて5倍にした誤り。イは倍率25をそのまま秒にした誤り。エは<ins class="fix" title="修正 4-009: 100秒は2秒×50ではなく、10倍の2乗(100)をそのまま秒とした誤りという趣旨に修正">5倍ではなく10倍と見て 10²＝100 を秒にそのまま当てはめた</ins>誤り。</p>
+</div>
+<div class="ans-item" data-ch="ch12" data-qid="問2">
+<p><strong>問2 答え ウ</strong>最高次の項 4n³ だけを残し、係数4も捨てて O(n³)（12-2）。アは係数を残している。イは小さい項を残している。エは係数の大きさで選んでいるが、n が大きいと n³ の項が効く。</p>
+</div>
+<div class="ans-item" data-ch="ch12" data-qid="問3">
+<p><strong>問3 答え ア</strong> 2分探索法は1回ごとに候補が半分になるので、約 log₂1024＝10 回（2¹⁰＝1024）。最悪でも11回程度（12-2・12-5）。検算：本文の binary 関数で 0〜1023 の各値を探し、最大回数が11回（log₂1024＋1）であることを確認。およその回数として選択肢の中ではアが最も近い。イは √1024。ウは線形探索の平均。エは線形探索の最悪。</p>
+</div>
+<div class="ans-item" data-ch="ch12" data-qid="問4">
+<p><strong>問4 答え ウ</strong> 2重の繰返しで、内側は「i より後ろ全部」なので、比べる回数は n(n−1)÷2 回。係数と小さい項を捨ててO(n²)（12-4）。検算：n＝100 で回数を数え 4950＝100×99÷2 を確認。「全部の組を比べる」形はO(n²)。エは繰返しを1重と見た誤り。</p>
+</div>
+<div class="ans-item" data-ch="ch12" data-qid="ボス">
+<p><strong>まとめ問題 答え ア</strong> Aは全部の組を比べるので 10万×(10万−1)÷2 ≒ 50億回（O(n²)）。Bはハッシュ表の探索が平均 O(1) なので、1人1回で約10万回（O(n)）（12-4・第9章9-5）。検算：Pythonで 100000 * 99999 // 2 を計算し 4999950000 を確認。イはAとBが逆。ウとエは、2つの方法の計算量の違いを見落としている。</p>
+</div>
+</div>
+<h3>■ 第13章　グラフとアルゴリズム</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch13" data-qid="問1">
+<p><strong>問1 答え イ</strong>幅優先は近い順なので、1 → 2, 3（1つ隣）の順。3番目は3（13-3）。検算：本文のBFSのコードで [1, 2, 3, 4, 5, 6, 7] を確認。ウは深さ優先探索の3番目（1, 2, 4）。</p>
+</div>
+<div class="ans-item" data-ch="ch13" data-qid="問2">
+<p><strong>問2 答え エ</strong>深く進んで戻るのはスタック（再帰）、近い順に広げるのはキュー（13-2・13-3）。アは逆。ハッシュ表は「訪れたか」を速く調べるのに使うことはあるが、順番の管理ではない。</p>
+</div>
+<div class="ans-item" data-ch="ch13" data-qid="問3">
+<p><strong>問3 答え ア</strong> A→C（2）→B（1）→D（5）で 2＋1＋5＝8。A→B→D は 4＋5＝9、A→C→D は 2＋8＝10（13-5の表）。検算：本文のダイクストラ法のコードで D＝8 を確認。イとウは遠回りの道。エは存在しない道の値。</p>
+</div>
+<div class="ans-item" data-ch="ch13" data-qid="問4">
+<p><strong>問4 答え イ</strong>ダイクストラ法は確定した頂点を見直さないので、負の重みがあると間違えることがある（13-5・13-6）。アの頂点の数は関係ない。ウの有向グラフでも、重みが負でなければ使える。エの重みが等しいときも正しく動く（幅優先探索と同じ結果）。</p>
+</div>
+<div class="ans-item" data-ch="ch13" data-qid="ボス">
+<p><strong>まとめ問題 答え ウ</strong> S→A→B→C は 3＋2＋1＝6、S→B→C は 6＋1＝7、S→A→C は 3＋5＝8 なので、最短は6で S→A→B→C（13-5）。検算：ダイクストラ法のコードで C＝6、ひとつ前の頂点がB、Bのひとつ前がAであることを確認。アは距離は合っているが道が違う（その道は7）。イは S→B→C の距離で、最短ではない。エは遠回り。</p>
+</div>
+</div>
+<h3>■ 第14章　論理と言語の数学</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch14" data-qid="問1">
+<p><strong>問1 答え ア</strong> A∩B＝{3, 4} で2個、A∪B＝{1, 2, 3, 4, 5} で5個（14-1）。検算：Pythonの set で <code>len(A &amp; B), len(A | B)</code> を計算し (2, 5) を確認。イは和集合で重なりを2回数えた誤り（4＋3）。ウは積と和が逆。</p>
+</div>
+<div class="ans-item" data-ch="ch14" data-qid="問2">
+<p><strong>問2 答え ア</strong>「ならば」が偽になるのは、P が真なのに Q が偽のときだけ（14-2）。検算：本文のコードで、False になるのは「True False」の行だけであることを確認。ウとエは、P が偽なら約束をやぶったことにならないので真。</p>
+</div>
+<div class="ans-item" data-ch="ch14" data-qid="問3">
+<p><strong>問3 答え エ</strong>かっこの中を先に後置にして「a b −」「c d ＋」、それを掛けるので最後に × （14-4）。検算：a＝7, b＝2, c＝3, d＝1 として、本文の rpn 関数で「7 2 − 3 1 ＋ ×」を計算し 20.0＝(7−2)×(3＋1) を確認。アは a×(b＋(c−d)) を表す、別の式になってしまう。ウは前置記法（ポーランド記法）。イは中置記法のまま。</p>
+</div>
+<div class="ans-item" data-ch="ch14" data-qid="問4">
+<p><strong>問4 答え ア</strong> 8と2を積み、− で 8−2＝6、3を積み、× で 6×3＝18（14-4）。検算：rpn("8 2 - 3 *") が 18.0。イは引き算の順番を逆（2−8）にした誤り。ウは 8−2×3 と中置で読んだ誤り。エは足し算と取り違えた誤りなど。</p>
+</div>
+<div class="ans-item" data-ch="ch14" data-qid="問5">
+<p><strong>問5 答え ウ</strong> 1の個数が偶数のときに受理する。「0110」は1が2個で受理（14-6）。検算：本文の accept 関数で、ウだけがTrue。アは1個、イは3個、エは1個で、どれも奇数。</p>
+</div>
+<div class="ans-item" data-ch="ch14" data-qid="ボス">
+<p><strong>まとめ問題 答え ウ</strong> 4つのマスは、AB が 01 と 11、CD が 00 と 01 の2×2の固まりになる。固まりの中で変わらないのは B＝1 とC＝0 なので、B ∧ ¬C（14-3）。検算：16通りすべてで、元の4つの組合せの「または」と B ∧ ¬C が一致することをPythonで確認。イは A が0の組合せ（0100など）も真なので誤り。アは D が0の組合せ（0100）も真なので誤り。エは4つのうち1つ（0100）しか表していない。</p>
+</div>
+</div>
+<h3>■ 第15章　プログラムで計算する</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch15" data-qid="問1">
+<p><strong>問1 答え ア</strong>合計40÷8＝5。偏差の2乗は 9, 1, 1, 1, 0, 0, 4, 16 で合計32、÷8で分散4、平方根で標準偏差2（15-1）。検算：<code>statistics.mean</code> が 5、 <code>statistics.pstdev</code> が 2.0。イは分散（4）を標準偏差と取り違えた誤り。ウは中央値（4.5）を平均と取り違えた誤り。</p>
+</div>
+<div class="ans-item" data-ch="ch15" data-qid="問2">
+<p><strong>問2 答え イ</strong> Aの1行目 (1, 2) と Bの1列目 (2, 1) を掛けて足すと 1×2＋2×1＝4（15-3）。検算：本文の行列の掛け算のコードで [[4, 6], [10, 12]] を確認。アは同じ位置どうしを掛けた（1×2）誤り。ウは1行2列、エは2行1列の値。</p>
+</div>
+<div class="ans-item" data-ch="ch15" data-qid="問3">
+<p><strong>問3 答え イ</strong>絶対誤差は |196−200|＝4、相対誤差は 4÷200＝0.02（2％）（15-6）。検算：Pythonで <code>abs(196 - 200) / 200</code>が 0.02。アは絶対誤差。ウは 4÷100 と割る数を間違えた誤り。エは 196÷200 で、比の値そのもの。</p>
+</div>
+<div class="ans-item" data-ch="ch15" data-qid="問4">
+<p><strong>問4 答え イ</strong> x − f(x)÷f′(x) ＝ 5 − (25−9)÷10 ＝ 5 − 1.6 ＝ 3.4（15-7）。検算：Pythonで <code>5 - (5*5 - 9) / (2*5)</code> が 3.4。アは真の解（何回かくり返すと近づく）。エは引く量（1.6）だけ。ウは<ins class="fix" title="修正 4-010: 4.6は5−0.4。引く量1.6ではなく0.4(4分の1)になっている">引く量が1.6ではなく0.4（4分の1）になっていて、割り算を取り違えた</ins>誤り。</p>
+</div>
+<div class="ans-item" data-ch="ch15" data-qid="問5">
+<p><strong>問5 答え ウ</strong> 0.75÷(1−0.75)×4 ＝ 3×4 ＝ 12分（15-8）。検算：Pythonで <code>0.75 / (1 - 0.75) * 4</code> が 12.0。アは ρ÷(1−ρ)の 3 を分だと考えた誤り。イは平均応対時間そのもの。エは待ち時間＋応対時間（系にいる時間）と考えた誤りで、平均待ち時間ではない。</p>
+</div>
+<div class="ans-item" data-ch="ch15" data-qid="ボス">
+<p><strong>まとめ問題 答え ウ</strong> 1分あたりの到着は 12÷60＝0.2件、1分あたりの応対は 1÷4＝0.25件。利用率 ρ＝0.2÷0.25＝0.8。平均待ち時間は 0.8÷(1−0.8)×4 ＝ 16 分（ 15-8 ）。検算： Python で計算し 0.8 と 16.0 を確認（小数の誤差で16.000000000000004 になるため、丸めて確認）。イは待ち時間を平均応対時間とした誤り。アは時間の単位をそろえず 12×4÷100 のように計算した誤り。エは μ÷λ と逆に割った誤り（逆にすると1を超え、列が無限に伸びることになる）。</p>
+</div>
+</div>
+<h3>■ 第16章　オブジェクト指向とプログラミングパラダイム</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch16" data-qid="問1">
+<p><strong>問1 答え ア</strong>クラスは設計図、インスタンスは実物（16-1）。イは逆。ウは別の意味。エは1つのクラスから何個でも作れる（16-1のコードでも2つ作った）。</p>
+</div>
+<div class="ans-item" data-ch="ch16" data-qid="問2">
+<p><strong>問2 答え ウ</strong>オーバーライド（16-3）。アは同じ名前で引数が違うメソッドを複数作ること。イは中身を外から直接さわらせない考え方。エはクラスからインスタンスを作ること。</p>
+</div>
+<div class="ans-item" data-ch="ch16" data-qid="問3">
+<p><strong>問3 答え ウ</strong> B は A を継承し、hello をオーバーライドしている。B の hello は "B" に、親の hello（ <code>super().hello()</code> ＝"A"）をつないで返すので "BA"（16-3）。検算：Python 3.14で実行し BA を確認。 <code>super()</code> は「親クラスの」という意味。アは親のメソッドだけが動くと考えた誤り。イは super() の部分を見落とした誤り。エはつなぐ順番の取り違え。</p>
+</div>
+<div class="ans-item" data-ch="ch16" data-qid="問4">
+<p><strong>問4 答え エ</strong>順次・選択・繰返しの3つで、どんなプログラムも書ける（16-5の構造化定理）。イはオブジェクト指向の特徴。ウは処理の流れの見方（IPO）で、構造化の3つの形ではない。アの goto は、構造化で使わないようにする命令。</p>
+</div>
+<div class="ans-item" data-ch="ch16" data-qid="ボス">
+<p><strong>まとめ問題 答え イ</strong> c2 ＝ c1 は同じインスタンスを指す参照の代入で、コピーではない（16-1のインスタンスの「よくある誤解」、第5章5-4）。 <code>up()</code> は self を返すので <code>c1.up().up()</code> で同じインスタンスを2回増やし、n は2。c2 も同じインスタンスなので2。c3 は別のインスタンスで1。検算：Python 3.14で実行し「2 2 1」を確認。アは c2 をコピーと考えた誤り。ウは c3 も同じインスタンスと考えた誤り。エは <code>up().up()</code> を1回と数えた誤り。</p>
+</div>
+</div>
+<h3>■ 第17章　読みやすく、直しやすいコード</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch17" data-qid="問1">
+<p><strong>問1 答え イ</strong> 2つ目以降の単語の先頭を大文字にするのがキャメルケース（17-2）。アはスネークケース。ウは大文字スネークケース（定数）。エはケバブケース。</p>
+</div>
+<div class="ans-item" data-ch="ch17" data-qid="問2">
+<p><strong>問2 答え エ</strong>境目（1と100）と、その1つ外側（0と101）を選ぶ（17-6）。アは境目の外側（異常系）を試していない。ウは同値分割の代表値で、境目を試していない。イは正常系の代表1つだけ。</p>
+</div>
+<div class="ans-item" data-ch="ch17" data-qid="問3">
+<p><strong>問3 答え ア</strong> IndexError はリストの範囲の外の番号を使ったエラー。0から数えるので、3番があるには要素数が4以上必要（17-7の表、第6章）。検算： <code>names = ["a", "b", "c"]</code> で <code>print(names[3])</code> を実行し、同じ IndexError を確認。イはNameError。ウは数に [ ] を使うと TypeError。エは ZeroDivisionError。</p>
+</div>
+<div class="ans-item" data-ch="ch17" data-qid="問4">
+<p><strong>問4 答え ウ</strong>影響範囲が広く、保守性と再入可能性を下げるから（17-4、第5章）。アはPythonでも使える（第10章の fib の例）。イとエのような決まりはない。</p>
+</div>
+<div class="ans-item" data-ch="ch17" data-qid="ボス">
+<p><strong>まとめ問題 答え ウ</strong></p>
+<p><code>score &gt; 60</code> では、60ちょうどが「合格」に入らず「不合格」になる。正しくは <code>score &gt;= 60</code> （17-6の限界値分析）。検算：Python 3.14で、−1, 0, 59, 60, 100, 101 を入れて結果を調べ、60だけが期待（合格）と違うことを確認。アは0は範囲内なので「不合格」になり正しい。イは100は「合格」で正しい。エは59は「不合格」で正しい。</p>
+</div>
+</div>
+<h3>■ 第18章　データの書き方とプログラム言語の地図</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch18" data-qid="問1">
+<p><strong>問 1答えア</strong></p>
+<p><code>[ ]</code> はリストで、 "VIP" が 1 つ（ 18-2 ）。検算： <code>json.loads</code> で読み、 <code>len(data["tags"])</code> が 1 、</p>
+<p><code>type(data["calls"])</code> が int、 <code>data["memo"]</code> が None であることを確認。イは引用符がないので数。ウは null（Pythonでは None）で、文字列ではない。エはJSONではキーを必ず <code>"</code> で囲む。</p>
+</div>
+<div class="ans-item" data-ch="ch18" data-qid="問2">
+<p><strong>問2 答え エ</strong>項目を <code>"</code> で囲むと、中のカンマは区切りとして扱われない（18-1の注意、18-2のコード）。アはデータが変わってしまう。ウは列が増えてずれる。イは囲めば扱える。</p>
+</div>
+<div class="ans-item" data-ch="ch18" data-qid="問3">
+<p><strong>問3 答え ウ</strong> YAMLは字下げで階層を表し、設定ファイルに多い（18-1）。アは表だけ。イはタグで囲む。エは事務処理のプログラム言語で、データ記述言語ではない。</p>
+</div>
+<div class="ans-item" data-ch="ch18" data-qid="問4">
+<p><strong>問4 答え エ</strong> Rは統計解析のための言語（18-3の表）。アのCOBOLは銀行などの事務処理。ウのFortranは科学技術計算で、Webの画面はJavaScript。イのPHPはWebのサーバー側で、組込みはCなど。</p>
+</div>
+<div class="ans-item" data-ch="ch18" data-qid="ボス">
+<p><strong>まとめ問題 答え ウ</strong>文字コードを取り違えると文字化けする（第2巻（コンピューターとOS）2-6）。CSVには型の情報がないので、Excelが数字だけの列を数として読み、先頭の0を消す（18-1の注意、第2章）。アは区切り文字の違いなら列がずれる（文字化けではない）、0が消えるのはファイルの大きさとは関係ない。イはCSVには型の情報がない（だからこそExcelが推測する）。エはCSVとJSONは別の形。</p>
+</div>
+</div>
+<h3>■ 第19章　社内CRMのコードを読む入口</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch19" data-qid="問1">
+<p><strong>問1 答え エ</strong>シグネチャから、見つからないとき None が返ると分かる。呼ぶ側で None を調べずに使うと、AttributeError や TypeError になる（19-2・19-3、第2章）。イは型ヒントは str なので、整数を渡すのは誤り。ウは前提にしてはいけない（None がありうる）。アの命名は観点の1つだが、この場合いちばん大事なのは None の扱い。</p>
+</div>
+<div class="ans-item" data-ch="ch19" data-qid="問2">
+<p><strong>問2 答え ウ</strong>プレースホルダ <code>?</code> で、SQLの命令と値を分けて渡している（19-5）。ア・イ・エは、入力された値を命令の文字列に直接つないでいるので、値の中の記号で命令の意味が変わりうる（SQLインジェクションの原因。第3巻（セキュリティ））。イの f文字列も、連結と同じく危険。</p>
+</div>
+<div class="ans-item" data-ch="ch19" data-qid="問3">
+<p><strong>問3 答え エ</strong>エスケープすると、記号がHTMLのタグとして解釈されず、文字として表示される（19-5のコード、第3巻のXSS対策）。アは記号がタグとして動く危険がある。ウの暗号化は表示できなくなり、目的が違う。イの長さの確認（バリデーション）だけでは、記号は残る。</p>
+</div>
+<div class="ans-item" data-ch="ch19" data-qid="ボス">
+<p><strong>まとめ問題 答え ウ</strong></p>
+<p><strong>まとめ問題 答え ウ</strong><code>[^0-9]</code> は半角の数字以外をすべて消すので、全角の「０９６…」は全部消えて空の文字列になり、見つからない（19-3の観点の表）。検算：Python 3.14で <code>re.sub(r"[^0-9]", "", "０９６－１２３－４５６７")</code> が空の文字列 '' になることを確認。直すなら全角→半角の変換（ <code>unicodedata.normalize("NFKC", …)</code>）を足し、全角のテストケースを加える（第17章）。アは見つからない原因はコードの形の扱いで、故障ではない。イは VIP の判定は見つかったあとの処理で関係ない。エは言語の問題ではなく、書いた処理の仕様の問題。</p>
+</div>
+</div>
+<h3>■ 第20章　職場で確認すること</h3>
+<div class="ans">
+<div class="ans-item" data-ch="ch20" data-qid="問1">
+<p><strong>問1 答え ア</strong>目的と現在の理解を添えると、相手が答えやすい（20-1の質問のしかた）。イは何を答えればよいか分かりにくい。ウはパスワードを書いてはいけない（20-1の注意）。エはAIは会社の実際の環境を知らないので、職場で確かめる必要がある。</p>
+</div>
+<div class="ans-item" data-ch="ch20" data-qid="問2">
+<p><strong>問2 答え エ</strong>書くのは「どこにあるか」「誰に聞くか」「どういう決まりか」まで（20-1）。ア・イ・ウは、秘密の情報・個人情報・会社の資産で、紙に書き写してはいけない。</p>
+</div>
+<div class="ans-item" data-ch="ch20" data-qid="問3">
+<p><strong>問3 答え ウ</strong> AIのコードも、人が書いたコードと同じく、レビューとテストの流れに乗せる（第19章・20-1のC）。アは確かめていない。イは境目や異常の場合、安全、会社の決まりを確かめていない。エはAIの自己評価は保証にならない。</p>
+</div>
+<div class="ans-item" data-ch="ch20" data-qid="ボス">
+<p><strong>まとめ問題 答え ウ</strong>データベースは、データを表（辞書の集まりに近い形）で持ち、索引（B+木・ハッシュ）で速く探し、条件（集合の考え方）で絞り込み、プレースホルダで安全に命令を渡す（20-3の表）。アは数値計算の話で、データベースとのつながりは小さい。イとエも、データベースを学ぶ前の復習としては優先度が低い。</p>
+</div>
+</div>
+<div class="pager"><span><a href="ch20.html">← 第20章　職場で確認すること</a></span><span><a href="wsheet.html">ワークシート →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

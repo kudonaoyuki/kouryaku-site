@@ -1,0 +1,79 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第2巻 第5章 ストレージとファイルシステム | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第2巻 第5章 ストレージとファイルシステム。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css">
+<link rel="stylesheet" href="../tools.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol2/ch05.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第2巻 コンピューターとOSの基礎</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 コンピューターの全体像</a><a class="" href="ch02.html">第2章 データの表し方</a><a class="" href="ch03.html">第3章 CPU</a><a class="" href="ch04.html">第4章 メモリ</a><a class="cur" href="ch05.html">第5章 ストレージとファイルシステム</a><a class="" href="ch06.html">第6章 バスと入出力</a><a class="" href="ch07.html">第7章 OSの役割</a><a class="" href="ch08.html">第8章 プロセスとタスク管理</a><a class="" href="ch09.html">第9章 メモリ管理と仮想記憶</a><a class="" href="ch10.html">第10章 Windowsを分解する</a><a class="" href="ch11.html">第11章 ソフトウェアの導入と管理</a><a class="" href="ch12.html">第12章 ターミナルとコマンド入門</a><a class="" href="ch13.html">第13章 システム構成と信頼性・仮想化</a><a class="" href="ch14.html">第14章 PCのスペック表を読む</a><a class="" href="ch15.html">第15章 「PCが重い・動かない」を切り分ける</a><a class="" href="ch16.html">第16章 職場で確認すること</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録 解答・解説／シラバス対応表／用語集／出典</a></nav><main><!-- title: 第5章 ストレージとファイルシステム -->
+<h1>第5章　ストレージとファイルシステム</h1>
+<p><em>― 物をしまう倉庫</em></p>
+<p>電源を切っても消えない場所に、決まったルールでしまう。</p>
+<div class="box"><h3>この章でできるようになること</h3><ul><li>HDDとSSDの違いを説明できる</li><li>ディスクのアクセス時間を計算できる</li><li>NTFS・FAT・ReFS・NFSの違いを言える</li></ul><p>目安日数（1日30分の場合）：3日　／　試験での重要度：★★☆（出題数・配点は公式資料に記載なし。シラバス案の用語の多さと計算問題の有無から判断）</p></div>
+<div class="point"><h3>この章のポイント</h3><ul><li>HDDは回る円盤を針で読む機械、SSDはフラッシュメモリで動く部品がない。SSDの方が速く、衝撃に強い。</li><li>HDDのアクセス時間＝シークタイム＋サーチタイム（平均は半回転）＋データ転送時間。</li><li>ファイルシステムは、記憶装置にファイルをしまうためのルール。Windowsの標準はNTFS。</li></ul></div>
+<h2>5-1 HDDとSSD</h2>
+<p>HDD（Hard Disk Drive）は、磁気を帯びた円盤（プラッタ）を高速で回し、磁気ヘッド（読み書きする針のような部品）をアームで動かして読み書きします。SSD（Solid State Drive）は、電源を切っても消えないフラッシュメモリ（USBメモリと同じ仲間）でできています。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 923 283" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図5-1" style="--mw:757px"><ellipse cx="180" cy="128" rx="120" ry="120" fill="#e9eef7" stroke="#1c2f5e" stroke-width="2.5"/><path d="M180,128 L180,8 A120,120 0 0 1 265,43 Z" fill="#9aa6be"/><ellipse cx="180" cy="128" rx="85" ry="85" fill="none" stroke="#1c2f5e" stroke-width="1.2" stroke-dasharray="4 4"/><ellipse cx="180" cy="128" rx="55" ry="55" fill="none" stroke="#1c2f5e" stroke-width="1.2" stroke-dasharray="4 4"/><ellipse cx="180" cy="128" rx="12" ry="12" fill="#1c2f5e"/><path d="M256,79 L435,228" fill="none" stroke="#c0651a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="435" cy="228" rx="11" ry="11" fill="#c0651a"/><path d="M300,47 L262,62" fill="none" stroke="#333" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/><text x="306" y="50" font-size="17.3" fill="#222" font-weight="400" text-anchor="start">セクタ（扇形の1区画）</text><text x="2" y="276" font-size="17.3" fill="#222" font-weight="400" text-anchor="start">トラック（同心円の1周）</text><text x="307" y="276" font-size="17.3" fill="#c0651a" font-weight="400" text-anchor="start">磁気ヘッド（アームで内外に動く）</text><rect x="615" y="47" width="300" height="185" rx="12" fill="#fff" stroke="#333" stroke-width="2"/><rect x="643" y="78" width="65" height="45" rx="3" fill="#1c2f5e"/><rect x="733" y="78" width="65" height="45" rx="3" fill="#1c2f5e"/><rect x="822" y="78" width="65" height="45" rx="3" fill="#1c2f5e"/><rect x="643" y="138" width="65" height="45" rx="3" fill="#7d89a3"/><rect x="733" y="138" width="65" height="45" rx="3" fill="#7d89a3"/><rect x="822" y="138" width="65" height="45" rx="3" fill="#fff" stroke="#333" stroke-width="1.2" stroke-dasharray="4 3"/><text x="854" y="166" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">制御</text><text x="763" y="262" font-size="17.3" fill="#1c2f5e" font-weight="700" text-anchor="middle">SSD：フラッシュメモリのチップ</text></svg></div><figcaption>図5-1　左：HDD（円盤を回してヘッドを動かす）。右：SSD（チップに電気的に読み書き。動く部品がない）（HDD：トラック＝同心円の1周、セクタ＝扇形の1区画、磁気ヘッドはアームで内外に動く／SSD：フラッシュメモリのチップと制御）</figcaption></figure>
+<table><tr><th></th><th>HDD</th><th>SSD</th></tr><tr><td>速さ</td><td>機械が動くのを待つので遅い</td><td>速い（特にランダムな読み書き）</td></tr><tr><td>衝撃・音</td><td>衝撃に弱い。回転音がする</td><td>衝撃に強い。無音</td></tr><tr><td>容量単価</td><td>安い。大容量向き（NAS・バックアップ）</td><td>HDDより高い</td></tr><tr><td>弱点</td><td>物理的な故障（ヘッドの接触など）</td><td>書き換え回数に上限がある（普通の事務用途では問題になりにくい）</td></tr></table>
+<p class="memo"><strong>言葉メモ</strong>　シリンダ：複数の円盤で、同じ位置のトラックを縦にまとめたもの ／ NVMe：Non-Volatile Memory Express＝SSDを速くつなぐ方式。スペック表の「NVMe SSD」</p>
+<h2>5-2 HDDのアクセス時間</h2>
+<p>HDDで1回データを読むには、3つの待ち時間がかかります。</p>
+<p>シークタイム（位置決め時間）：ヘッドを目的のトラックまで動かす時間。</p>
+<p>サーチタイム（回転待ち時間）：目的のセクタがヘッドの下に回ってくるまでの時間。平均は半回転分。</p>
+<p>データ転送時間：データを読み取る時間。データ量 ÷ データ転送速度。</p>
+<p>アクセス時間 ＝ 平均シークタイム ＋ 平均サーチタイム ＋ データ転送時間</p>
+<div class="box"><p><strong>例：回転数6,000回転／分、平均シークタイム10ミリ秒、転送速度20MB／秒、データ200KB</strong></p><p><strong>手順1</strong>　1回転の時間 ＝ 60秒 ÷ 6,000 ＝ 0.01秒 ＝ 10ミリ秒 → 平均サーチタイム（半回転）＝ 5ミリ秒</p><p><strong>手順2</strong>　データ転送時間 ＝ 200×10<sup>3</sup> バイト ÷ 20×10<sup>6</sup> バイト／秒 ＝ 0.01秒 ＝ 10ミリ秒</p><p><strong>答え</strong>　10 ＋ 5 ＋ 10 ＝ 25ミリ秒</p><p><strong>検算</strong>　Pythonで同じ式を計算して25.0 ✓。単位をミリ秒にそろえてから足す</p></div>
+<div class="warn"><p><strong>▲ 注意：回転数の単位</strong></p><p>回転数は「回転／分」（rpm）で書かれるので、60秒で割って1回転の時間を出すのを忘れない。7,200回転／分なら 60÷7,200＝約8.33ミリ秒、平均サーチタイムは約4.17ミリ秒。</p></div>
+<div class="tool" data-tool="hdd"></div><h2>5-3 デフラグメンテーション</h2>
+<p>ファイルの追加と削除をくり返すと、1つのファイルがディスクのあちこちに分かれて保存されます（フラグメンテーション＝断片化）。HDDではヘッドの移動が増えて遅くなるので、ばらばらの部分を並べ直します。これがデフラグメンテーション（デフラグ）です。SSDは場所による速さの差がほとんどないので、HDDと同じデフラグは不要です（Windowsの「ドライブの最適化」はSSDには別の処理をする）。</p>
+<h2>5-4 ファイルシステム</h2>
+<div class="tc">
+<h3 class="tc-name">重要用語　ファイルシステム　file system</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>① 一言で</strong>記憶装置のどこにどのファイルがあるかを管理するルールと仕組み</p>
+<p class="tc-ana"><strong>② たとえ</strong>図書館の分類と貸出台帳。本棚の場所と、誰が借りられるかを管理する</p>
+<dl class="tc-seven"><dt>③ 仕組み</dt><dd>ディスクを区画に分け、ファイル名・場所・大きさ・権限などを管理情報として記録する</dd><dt>④ なぜ必要か</dt><dd>ばらばらのデータの並びを、名前とフォルダで探せる「ファイル」として扱うため</dd><dt>⑤ 現場では</dt><dd>USBメモリのフォーマット、共有フォルダのアクセス権、クラウドストレージのフォルダ</dd><dt>⑥ 関連用語</dt><dd>NTFS、FAT、ReFS、NFS、フォルダ（ディレクトリ）、パス、フォーマット</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong>パソコンの中のお片付けのルール。どこに何があるかを書いたノート</li><li><strong>中学生</strong>ファイルの名前と置き場所を記録して、すぐ探せるようにする仕組み</li><li><strong>高校生</strong>ディスク上のデータをファイルとフォルダの木の形で管理する方式</li><li><strong>IT未経験の社会人</strong>NTFSやFATなどの保存形式。形式によりファイルの大きさや権限の扱いが違う</li><li><strong>専門家</strong>メタデータと割当て単位でストレージを抽象化し、名前空間と権限を提供する層</li></ol></div>
+<h4>たとえの「ずれ」</h4>
+<p>図書館の本は1冊がまとまって棚にあるが、ファイルはディスクのあちこちに分かれて置かれることがある</p>
+</div>
+</div>
+<table><tr><th>種類</th><th>特徴</th><th>主な使い道</th></tr><tr><td>FAT（File Allocation Table）</td><td>古くて単純。多くの機器で読める。FAT32は1ファイル4GBまで</td><td>USBメモリ、SDカード</td></tr><tr><td>NTFS（NT File System）</td><td>Windowsの標準。アクセス権、暗号化、障害に備えた記録（ジャーナリング）がある</td><td>WindowsのCドライブ</td></tr><tr><td>ReFS（Resilient File System）</td><td>データの破損を検出して修復する仕組みを持つ。大容量向き。起動ドライブには使えない</td><td>Windows Serverの大容量の保存先</td></tr><tr><td>NFS（Network File System）</td><td>ネットワークの先のファイルを、自分のディスクのように使うための仕組み（主にLinux・UNIX）</td><td>サーバーのファイル共有</td></tr></table>
+<p>ファイルはフォルダ（ディレクトリ）の中に入り、フォルダは木の枝のように重なります。ファイルの場所を表す文字列をパスと呼びます（例：C:\Users\sato\Documents\memo.txt）。一番上（ルート）から書くのが絶対パス、今いる場所から書くのが相対パスです（<a href="ch12.html">第12章</a>で使う）。</p>
+<table><tr><th>別の場所を指す仕組み</th><th>説明</th></tr><tr><td>シンボリックリンク</td><td>別のファイルやフォルダのパスを書いた特別なファイル。開くと本体に案内される。本体を消すとリンクは切れる</td></tr><tr><td>エイリアス（alias＝別名）</td><td>ファイルの別名。macOSでは、本体を移動しても追いかけられる別名ファイルをエイリアスと呼ぶ</td></tr><tr><td>（参考）ショートカット</td><td>Windowsの「〜へのショートカット」。考え方はシンボリックリンクに近い、Windowsの仕組み</td></tr></table>
+<p>アクセス方式</p>
+<p>順次アクセス：先頭から順番に読む（カセットテープのように）。</p>
+<p>直接アクセス：場所（番地やキー）を指定して、目的のデータにいきなり読みに行く。</p>
+<p>動的アクセス：同じファイルに対して、順次アクセスと直接アクセスを状況に応じて使い分ける方式。</p>
+<div class="tip"><p><strong>● 今の会社では：ファイルサーバーとクラウドストレージ</strong></p><ul><li>ファイルサーバー：社内に置いたサーバーやNAS（ネットワークにつなぐ記憶装置）の共有フォルダ。</li><li>中はNTFSなどで管理され、ネットワーク越しに使う。故障・停電・バックアップは自社で面倒を見る（<a href="ch13.html">第13章</a>のRAID）。</li><li>クラウドストレージ：事業者のサーバーにファイルを置き、インターネット経由で使うサービス。複数拠点（東京・栃木・千葉・石川）から同じファイルを扱いやすい反面、回線が止まると使えない。会社にファイルサーバーがあるか、クラウドストレージとの使い分け、アクセス権の決め方は職場で確認（<a href="ch16.html">第16章</a>のリスト）。</li></ul></div>
+<div class="box"><p><strong>★ 試験ではこう出る</strong></p><ul><li>回転数・シークタイム・転送速度からアクセス時間を求める計算（平均サーチタイム＝半回転）。</li><li>デフラグの目的、シンボリックリンクの説明、ファイルシステムの種類と特徴の組合せ。</li></ul></div>
+<h3>確認問題</h3><p>答えを選ぶと、その場で正解と解説が出ます。</p>
+<div class="q qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong>　回転数3,000回転／分、平均シークタイム15ミリ秒、データ転送速度50MB／秒のHDDで、1MBのデータを読むときの平均アクセス時間は何ミリ秒か（1MB＝10<sup>6</sup>バイト）。</p>
+<ol class="qz-ch"><li data-k="ア">ア 35</li><li data-k="イ">イ 45</li><li data-k="ウ">ウ 55</li><li data-k="エ">エ 65</li></ol>
+</div>
+<div class="q qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　デフラグメンテーションの目的として適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア ファイルを暗号化して盗み見を防ぐ</li><li data-k="イ">イ 削除したファイルを元に戻す</li><li data-k="ウ">ウ SSDの書き換え回数を増やす</li><li data-k="エ">エ 断片化して分散したファイルを連続した領域に並べ直し、HDDの読み書きを速くする</li></ol>
+</div>
+<div class="q qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong>　シンボリックリンクの説明として適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 別のファイルやフォルダの場所（パス）を記録しておき、参照すると本体に案内する特別なファイル</li><li data-k="イ">イ ファイルの中身をそのまま複製したもの</li><li data-k="ウ">ウ ファイルを圧縮して小さくしたもの</li><li data-k="エ">エ ネットワーク上のファイルを共有するための通信規約</li></ol>
+</div>
+<div class="q qz" data-qid="問4" data-ans="ア">
+<p class="qz-stem"><strong>問4</strong>　Windowsの起動ドライブ（Cドライブ）で標準的に使われ、アクセス権を設定できるファイルシステムはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア NTFS</li><li data-k="イ">イ FAT32</li><li data-k="ウ">ウ ReFS</li><li data-k="エ">エ NFS</li></ol>
+</div>
+<div class="q qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem">HDD（7,200回転／分、平均シークタイム8ミリ秒、転送速度200MB／秒）とSSD（平均アクセス時間0.1ミリ秒とする）で、4KB（4×10<sup>3</sup>バイト）のデータを1回読む。HDDの平均アクセス時間は、SSDのおよそ何倍か。</p>
+<ol class="qz-ch"><li data-k="ア">ア 約12倍</li><li data-k="イ">イ 約40倍</li><li data-k="ウ">ウ 約120倍</li><li data-k="エ">エ 約1,200倍</li></ol>
+</div>
+<div class="pager"><span><a href="ch04.html">← 第4章 メモリ</a></span><span><a href="ch06.html">第6章 バスと入出力 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch05" data-qid="問1">
+<p><strong>問1</strong>　答え：イ　1回転＝60÷3,000＝20ミリ秒 → 平均サーチタイム10ミリ秒。転送時間＝10<sup>6</sup>÷(50×10<sup>6</sup>)＝0.02秒＝20ミリ秒。15＋10＋20＝45ミリ秒（Pythonで45.0）。アはサーチタイムを入れ忘れ（15＋20）。ウは1回転分（20）を入れた値。</p>
+<p>エは転送時間を誤って40ミリ秒とした値。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch05" data-qid="問2">
+<p><strong>問2</strong>　答え：エ　デフラグは断片化したファイルを並べ直してヘッドの移動を減らす。アは暗号化、イは復元ソフトの役割。</p>
+<p>ウは逆で、SSDに不要な書き込みを増やすのは良くない。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch05" data-qid="問3">
+<p><strong>問3</strong>　答え：ア　シンボリックリンクは「場所を書いたメモ」のようなファイル。イはコピー。ウは圧縮。エはNFSなどの説明。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch05" data-qid="問4">
+<p><strong>問4</strong>　答え：ア　NTFSがWindowsの標準。イはUSBメモリなど向けで権限の仕組みがない。ウのReFSは起動ドライブに使えない 。エはネットワーク越しにファイルを使う仕組み。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch05" data-qid="ボス">
+<p><strong>まとめ問題</strong>　答え：ウ　HDD：8＋(60÷7,200÷2＝約4.17)＋(4×10<sup>3</sup>÷200×10<sup>6</sup>＝0.02)≒12.19ミリ秒。12.19÷0.1≒約122倍（Pythonで121.9）。小さなデータでは転送時間よりシークとサーチ（機械の待ち時間）が大半を占めることが分かる。アはSSDを1ミリ秒と読み違えた値、エは0.01ミリ秒と読み違えた値。<ins class="fix" title="修正 2-022: 約40倍はシークタイム（8ms）を足し忘れた値">イ（約40倍）はシークタイムを足し忘れた値（(4.17＋0.02)÷0.1≒42）。</ins></p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol2.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../tools.js" defer></script><script src="../app.js" defer></script></body></html>

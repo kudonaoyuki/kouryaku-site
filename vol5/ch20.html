@@ -1,0 +1,270 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5巻 第20章 社内CRMのデータを読む入口 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第5巻 第20章 社内CRMのデータを読む入口。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol5/ch20.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第5巻 データベースとCRM</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データベースとは何か</a><a class="" href="ch02.html">第2章 データモデル</a><a class="" href="ch03.html">第3章 表の基本</a><a class="" href="ch04.html">第4章 データベース設計</a><a class="" href="ch05.html">第5章 正規化</a><a class="" href="ch06.html">第6章 表を計算する</a><a class="" href="ch07.html">第7章 SQL（1）取り出す</a><a class="" href="ch08.html">第8章 SQL（2）まとめる</a><a class="" href="ch09.html">第9章 SQL（3）つなぐ</a><a class="" href="ch10.html">第10章 SQL（4）変える</a><a class="" href="ch11.html">第11章 表を作る・守る</a><a class="" href="ch12.html">第12章 誰が何をできるか</a><a class="" href="ch13.html">第13章 プログラムからSQLを使う</a><a class="" href="ch14.html">第14章 トランザクション</a><a class="" href="ch15.html">第15章 同時実行制御</a><a class="" href="ch16.html">第16章 速く探す</a><a class="" href="ch17.html">第17章 壊れても戻す</a><a class="" href="ch18.html">第18章 大きなデータを扱う</a><a class="" href="ch19.html">第19章 データを活かす入口</a><a class="cur" href="ch20.html">第20章 社内CRMのデータを読む入口</a><a class="" href="ch21.html">第21章 職場で確認すること</a><a class="" href="ch22.html">巻末 解答・解説編</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第20章 社内CRMのデータを読む入口 -->
+<h1>第20章 社内CRMのデータを読む入口</h1>
+<p class="subtitle">― AIが書いたSQLを1行ずつ</p>
+<div class="stagehead">
+<p>この巻で学んだことを、AI（Cursor）が書いたSQLを読む手順にまとめる。表のつながりの追い方と、セキュリティの4つの観点で、実際の職場で使える「読み方の型」を作る。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>2日 1日目 20-1〜20-2、2日目 20-3〜確認問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★☆☆ 出題数・配点は公式資料に記載なし。試験よりも、職場で使うための章。科目Bの「データの集計・加工」「ログの記録」の考え方にもつながる</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul><li>AIが書いたSQLは、製品→表→つなぎ方→行の条件→まとめ方→変える操作→速さ→安全の8つの観点の順に読む。</li><li>表のつながりは、表の一覧と外部キーから追い、E-R図（第4章）に描く。外部キーが定義されていなければ、列の名前（〜_id）とSQLの結合の条件から推し量り、先輩に確かめる。</li><li>安全の観点は4つ：プレースホルダ（入力をつなげない）、権限（必要最小限）、個人情報（不要な列を取らない・AIに見せない）、ログ（記録を残す・ログに個人情報を出さない）。第3巻（セキュリティ）の続き。</li><li>実際の表の構成・データは職場で確認する。会社の表の中身・顧客情報・パスワードは、この本にもワークシートにも、AIへの入力にも書かない（許可された範囲を除く）。</li></ul>
+</div>
+<h2 id="s20-1">20-1 AIが書いたSQLを読む8つの観点</h2>
+<p>Cursorのような道具は、「石川拠点のオペレーター別の、今月の応対件数を出して」と頼むと、SQLを書いてくれます。速くて便利ですが、第4巻（プログラミング）第19章と同じく、書かれたSQLが正しいとは限りません。そして、SQLは1文で何万行も読み、変え、消せます。</p>
+<p>この巻で学んだことを、読む順番にまとめると、次の8つの観点になります。</p>
+<figure id="fig20-1"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 971 337" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図20-1" style="--mw:796px"><path d="M912,127 L912,151 L125,151 L125,163" fill="none" stroke="#1c2f5e" stroke-width="2"/><polygon points="13,8 238,8 238,21 250,29 238,37 238,49 13,49" fill="#1c2f5e" stroke="#1c2f5e" stroke-width="1" stroke-linejoin="round"/><text x="125" y="36" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">① 製品</text><rect x="13" y="53" width="225" height="74" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="125.5" y="83.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">どのDB製品</text><text x="125.5" y="109.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">向けのSQLか</text><polygon points="253,8 478,8 478,21 490,29 478,37 478,49 253,49" fill="#1c2f5e" stroke="#1c2f5e" stroke-width="1" stroke-linejoin="round"/><text x="365" y="36" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">② 表</text><rect x="253" y="53" width="225" height="74" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="365.5" y="83.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">FROM・JOINの</text><text x="365.5" y="109.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">表と相関名</text><polygon points="493,8 718,8 718,21 730,29 718,37 718,49 493,49" fill="#1c2f5e" stroke="#1c2f5e" stroke-width="1" stroke-linejoin="round"/><text x="605" y="36" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">③ つなぎ方</text><rect x="493" y="53" width="225" height="74" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="605.5" y="83.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">結合の条件</text><text x="605.5" y="109.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">（直積？外部？）</text><rect x="733" y="8" width="225" height="41" rx="4" fill="#1c2f5e"/><text x="845" y="36" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">④ 行の条件</text><rect x="733" y="53" width="225" height="74" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="845.5" y="83.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">WHERE</text><text x="845.5" y="109.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">NULL・日付・AND/OR</text><polygon points="13,163 238,163 238,176 250,184 238,192 238,204 13,204" fill="#1c2f5e" stroke="#1c2f5e" stroke-width="1" stroke-linejoin="round"/><text x="125" y="191" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">⑤ まとめ方</text><rect x="13" y="208" width="225" height="74" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="125.5" y="238.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">GROUP BY</text><text x="125.5" y="264.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">COUNTの中身</text><polygon points="253,163 478,163 478,176 490,184 478,192 478,204 253,204" fill="#1c2f5e" stroke="#1c2f5e" stroke-width="1" stroke-linejoin="round"/><text x="365" y="191" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">⑥ 変える？</text><rect x="253" y="208" width="225" height="74" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="365.5" y="238.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">WHERE・件数</text><text x="365.5" y="264.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">トランザクション</text><polygon points="493,163 718,163 718,176 730,184 718,192 718,204 493,204" fill="#1c2f5e" stroke="#1c2f5e" stroke-width="1" stroke-linejoin="round"/><text x="605" y="191" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">⑦ 速さ</text><rect x="493" y="208" width="225" height="74" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="605.5" y="238.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">関数・前の%</text><text x="605.5" y="264.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">実行計画</text><rect x="733" y="163" width="225" height="41" rx="4" fill="#1c2f5e"/><text x="845" y="191" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">⑧ 安全</text><rect x="733" y="208" width="225" height="74" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="845.5" y="238.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">プレースホルダ</text><text x="845.5" y="264.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">権限・個人情報</text><text x="492" y="322" font-size="19.2" fill="#2f7a52" font-weight="700" text-anchor="middle">上から順に、1行ずつ「何をしているか・なぜか」を言えたら、実行してよいかを相談できる</text></svg></div><figcaption>図20-1　AIが書いたSQLを読む8つの観点。上から順に確かめる</figcaption></figure>
+<p class="tabcap">表20-1　8つの観点と、確かめること</p>
+<div class="tablewrap"><table>
+<thead><tr><th>観点</th><th>確かめること</th><th>この巻</th></tr></thead>
+<tbody>
+<tr><td>① 製品</td><td>どのDB製品向けか。日付の関数、LIMIT・TOP、型の扱いが合っているか</td><td>第3章・第7章・第8章</td></tr>
+<tr><td>② 表</td><td>FROM・JOIN の表を書き出し、相関名と対応させる</td><td>第9章</td></tr>
+<tr><td>③ つなぎ方</td><td>結合の条件があるか（直積になっていないか）。内部か外部か。0件の相手を残すべきか</td><td>第6章・第9章</td></tr>
+<tr><td>④ 行の条件</td><td>WHERE の NULL（= NULL）、日時の範囲（BETWEEN）、AND と OR、NOT IN</td><td>第3章・第7章・第9章</td></tr>
+<tr><td>⑤ まとめ方</td><td>GROUP BY と SELECT の列、COUNT(*) とCOUNT(列)、WHERE と HAVING、整数の割り算</td><td>第7章・第8章</td></tr>
+<tr><td>⑥ 変える操作</td><td>UPDATE・DELETE の WHERE、対象の件数、トランザクション、論理削除の条件</td><td>第10章・第14章</td></tr>
+</tbody></table>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>観点</th><th>確かめること</th><th>この巻</th></tr></thead>
+<tbody>
+<tr><td>⑦ 速さ</td><td>列にかけた関数、前に % がつく LIKE、SELECT *。実行計画で確かめる</td><td>第16章</td></tr>
+<tr><td>⑧ 安全</td><td>プレースホルダ、権限、個人情報、ログ（20-3）</td><td>第12章・第13章</td></tr>
+</tbody></table>
+</div>
+<h3>実際に読んでみる</h3>
+<p>例の表を使って、AIが書いたことにしたSQLを、8つの観点で読みます。頼んだ内容は「拠点別に、着信の平均通話時間を出して。応対がない拠点も出して」です。</p>
+<div class="codeblock"><div class="codecap">SQL 20-1　AIが書いたSQL（頼んだ内容：拠点別の着信の平均通話時間。応対がない拠点も出す）</div><pre><code>SELECT o.site,
+COUNT(c.call_id) AS calls,
+AVG(c.duration_sec) AS avg_sec
+FROM operators AS o
+LEFT JOIN calls AS c
+ON c.operator_id = o.operator_id
+WHERE c.direction = '着信'
+GROUP BY o.site
+ORDER BY avg_sec DESC;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>site</th><th>calls</th><th>avg_sec</th></tr></thead>
+<tbody>
+<tr><td>栃木</td><td>2</td><td>485.0</td></tr>
+<tr><td>石川</td><td>7</td><td>267.14285714285717</td></tr>
+<tr><td>千葉</td><td>1</td><td>240.0</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（3行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>拠点を出す</td><td>② o は operators。拠点は左の表の列なので、応対がない拠点でもNULLにならない</td></tr>
+<tr><td>2</td><td>応対番号がNULLでない行を数える</td><td>⑤ COUNT(列) なので、応対のない拠点は0になる（はず）</td></tr>
+<tr><td>3</td><td>通話秒数の平均を出す</td><td>⑤ AVG は小数を返す。応対がなければNULL</td></tr>
+<tr><td>4</td><td>operators（相関名 o）を左の表に</td><td>② ③ 応対がない拠点を残すため左にしている。ここまでは頼んだ内容どおり</td></tr>
+<tr><td>5〜6</td><td>calls（相関名 c）を、オペレーター番号で左外部結合する</td><td>③ 結合の条件はある（直積ではない）</td></tr>
+<tr><td>7</td><td>着信の行だけに絞る</td><td>④ ここが問題。右の表（calls）の条件を WHERE に書いたので、応対がない東京（大野さん）の行は c.directionがNULLで消える（第9章のSQL 9-4と同じ落とし穴）</td></tr>
+<tr><td>8</td><td>拠点ごとにまとめる</td><td>⑤</td></tr>
+<tr><td>9</td><td>平均の長い順に並べる</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>結果に「東京」がありません。頼んだ「応対がない拠点も出す」が満たされていません。直すには、着信の条件をON に移します。</p>
+<div class="codeblock"><div class="codecap">SQL 20-2　直したSQL ― 右の表の条件を ON に移す</div><pre><code>SELECT o.site,
+COUNT(c.call_id) AS calls,
+ROUND(AVG(c.duration_sec), 1) AS avg_sec
+FROM operators AS o
+LEFT JOIN calls AS c
+ON c.operator_id = o.operator_id AND c.direction = '着信'
+GROUP BY o.site
+ORDER BY avg_sec DESC;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>site</th><th>calls</th><th>avg_sec</th></tr></thead>
+<tbody>
+<tr><td>栃木</td><td>2</td><td>485.0</td></tr>
+<tr><td>石川</td><td>7</td><td>267.1</td></tr>
+<tr><td>千葉</td><td>1</td><td>240.0</td></tr>
+<tr><td>東京</td><td>0</td><td>NULL</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（4行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1〜2</td><td>拠点と、着信の件数を出す</td><td class="blank"></td></tr>
+<tr><td>3</td><td>平均を、小数点以下1桁に丸めて出す</td><td>読みやすさのため</td></tr>
+<tr><td>4〜6</td><td>operators を左にし、「番号が等しく、かつ着信」の条件で calls を左外部結合する</td><td>条件に合う相手がいない拠点（東京）も、NULLで埋めた行として残る</td></tr>
+<tr><td>7</td><td>拠点ごとにまとめる</td><td class="blank"></td></tr>
+<tr><td>8</td><td>平均の長い順に並べる</td><td>SQLiteでは、NULLは降順で最後に並ぶ（第7章のとおり、昇順では先頭）</td></tr>
+</tbody></table>
+</div>
+<p>このように、「エラーは出ないが、頼んだ内容と違う」SQLが、いちばん見落としやすい間違いです。結果の表を見て、頼んだ内容と比べることも、読む手順の一部です。</p>
+<h2 id="s20-2">20-2 表のつながりの追い方</h2>
+<p>社内CRMのSQLを読むには、まずどんな表が、どうつながっているかの地図が必要です。地図は、次の順番で作ります。</p>
+<p>1. 表の一覧を手に入れる（第19章のメタデータ。設計書、またはDBの一覧の機能）。</p>
+<p>2. 各表の列と型、主キーを書き出す（第3章のワークシート）。</p>
+<p>3. 外部キーを調べ、表と表の線を引く。</p>
+<p>4. 多重度（1対多など）を書き込み、E-R図にする（第4章、ワークシート専用1）。</p>
+<p>外部キーの定義は、DBMSのメタデータから取り出せます。SQLiteでは、次の関数で調べられます。</p>
+<div class="codeblock"><div class="codecap">SQL 20-3　calls の外部キーを調べる（SQLite）</div><pre><code>SELECT "table", "from", "to"
+FROM pragma_foreign_key_list('calls');</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>table</th><th>from</th><th>to</th></tr></thead>
+<tbody>
+<tr><td>operators</td><td>operator_id</td><td>operator_id</td></tr>
+<tr><td>customers</td><td>customer_id</td><td>customer_id</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（2行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>参照先の表、自分の列、参照先の列を出す</td><td>table・from・to はSQLの命令の言葉と同じつづりなので、" " で囲んで「列の名前」だと示している</td></tr>
+<tr><td>2</td><td>calls の外部キーの一覧から</td><td>pragma_foreign_key_list はSQLite独自の関数。ほかの製品では information_schema などで調べる</td></tr>
+</tbody></table>
+</div>
+<p>customers と operators への2本の線が分かります。第3章のSQLiteの注意（外部キーの検査が既定で無効）のように、外部キーが定義されていないデータベースもあります。その場合は、 customer_id のような列の名前や、既存のSQLの JOIN の条件から、つながりを推し量ります。推し量ったつながりは、必ず先輩や設計書で確かめます（名前が同じでも、違うものを指していることがある）。</p>
+<div class="warn"><p><strong>注意：AIに表の構成を見せる前に</strong></p>
+<p>「表の構成をCursorに読ませれば、SQLを正確に書いてくれる」のは確かです。しかし、表の構成（スキーマ）を外部のAIに送ってよいか、送るなら何まで（表と列の名前だけか、中身の例も含むか）は、会社の決まりで決まります。顧客の実データは送らないのが基本です（第3巻（セキュリティ））。職場で確認してから使います（第21章）。</p>
+</div>
+<h2 id="s20-3">20-3 セキュリティの観点でSQLを見る</h2>
+<p>第3巻（セキュリティ）の考え方を、SQLとデータベースに当てはめると、次の4つの観点になります。</p>
+<figure id="fig20-2"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 985 358" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図20-2" style="--mw:808px"><line x1="178" y1="123" x2="327" y2="140" stroke="#c0651a" stroke-width="1.8" stroke-dasharray="7 5"/><line x1="800" y1="123" x2="658" y2="140" stroke="#c0651a" stroke-width="1.8" stroke-dasharray="7 5"/><line x1="178" y1="232" x2="327" y2="198" stroke="#c0651a" stroke-width="1.8" stroke-dasharray="7 5"/><line x1="800" y1="232" x2="658" y2="198" stroke="#c0651a" stroke-width="1.8" stroke-dasharray="7 5"/><rect x="13" y="7" width="330" height="41" rx="5" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="178.0" y="33.8" font-size="20.4" fill="#222" font-weight="700" text-anchor="middle">プレースホルダ</text><rect x="13" y="50" width="330" height="74" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="178.0" y="80.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">入力をSQLにつなげていないか</text><text x="178.0" y="106.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">（第13章・第3巻）</text><rect x="642" y="7" width="330" height="41" rx="5" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="807.0" y="33.8" font-size="20.4" fill="#222" font-weight="700" text-anchor="middle">権限</text><rect x="642" y="50" width="330" height="74" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="807.0" y="80.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">必要以上の権限で</text><text x="807.0" y="106.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">動かしていないか（第12章）</text><rect x="13" y="232" width="330" height="41" rx="5" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="178.0" y="258.8" font-size="20.4" fill="#222" font-weight="700" text-anchor="middle">個人情報</text><rect x="13" y="275" width="330" height="74" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="178.0" y="305.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">不要な列を取っていないか</text><text x="178.0" y="331.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">AIや外部に見せていないか</text><rect x="642" y="232" width="330" height="41" rx="5" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="807.0" y="258.8" font-size="20.4" fill="#222" font-weight="700" text-anchor="middle">ログ</text><rect x="642" y="275" width="330" height="74" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="807.0" y="305.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">誰がいつ何をしたか残るか</text><text x="807.0" y="331.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">ログに個人情報はないか</text><rect x="327" y="126" width="331" height="75" rx="5" fill="#1c2f5e"/><text x="492.5" y="170.682" font-size="20.4" fill="#fff" font-weight="700" text-anchor="middle">AIが書いたSQL・コード</text></svg></div><figcaption>図20-2　セキュリティの4つの観点</figcaption></figure>
+<h3>① プレースホルダ</h3>
+<p>画面の入力を、SQLの文字列につなげていないか（第13章）。f文字列、+ でつなぐ、% で埋め込む、はすべて要注意です。</p>
+<h3>② 権限</h3>
+<p>アプリがデータベースに接続するユーザーの権限は、必要最小限か（第12章）。読むだけの画面のために、DELETE や表を作り変える権限を持ったユーザーで接続していないか。人がデータベースに直接接続する場合も同じです。</p>
+<h3>③ 個人情報の扱い</h3>
+<ul><li>SELECT * で、画面に表示しない電話番号まで取り出していないか。必要な列だけを書く（データの最小化）。</li><li>分析やテストのために、本番の顧客データを手元のPCやAIにコピーしていないか。テスト用には、架空のデータや、マスキング（電話番号の一部を * に置き換えるなど）したデータを使う。</li><li>エクスポートしたCSVを、どこに保存し、いつ消すか。</li></ul>
+<div class="codeblock"><div class="codecap">SQL 20-4　マスキング ― 電話番号の下4桁だけを見せる</div><pre><code>SELECT customer_id, name,
+CASE WHEN phone IS NULL THEN NULL
+ ELSE '***-****-' || substr(phone, -4)
+END AS phone_masked
+FROM customers
+WHERE customer_id &lt;= 104;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>customer_id</th><th>name</th><th>phone_masked</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>佐藤 一郎</td><td>***-****-0001</td></tr>
+<tr><td>102</td><td>鈴木 花子</td><td>***-****-0002</td></tr>
+<tr><td>103</td><td>高橋 健太</td><td>***-****-0003</td></tr>
+<tr><td>104</td><td>田中 美穂</td><td>NULL</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（4行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>顧客番号と名前を出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>電話番号がNULLなら、NULLのまま</td><td>第7章のCASE式。NULLに文字をつなげても結局NULLだが、意図をはっきりさせるため</td></tr>
+<tr><td>3</td><td>そうでなければ、下4桁だけを残し、前を * で隠した文字を作る</td><td>substr(文字, -4) は、最後から4文字を取り出す（SQLiteの関数）。</td></tr>
+<tr><td>4</td><td>CASE式の終わり。列の名前を phone_masked にする</td><td class="blank"></td></tr>
+<tr><td>5</td><td>customers から</td><td class="blank"></td></tr>
+<tr><td>6</td><td>顧客番号が104以下の行だけ</td><td>例を短くするため</td></tr>
+</tbody></table>
+</div>
+<h3>④ ログ</h3>
+<ul><li>誰が、いつ、どのデータを見た・変えたかの記録（監査ログ）が残る仕組みがあるか。個人情報の漏えいが疑われたときに、調べる手がかりになります（第3巻）。</li><li>逆に、アプリのエラーログやデバッグの表示に、SQLの中身ごと顧客の情報が出力されていないか。ログは多くの人が見られる場所に残ることがあります。</li><li>第17章のジャーナル（障害回復のログ）とは目的が違う記録です。</li></ul>
+<div class="tip"><p><strong>今の会社では：社内CRMのSQLを読み始めるときの約束</strong></p>
+<ul><li>実際の表の構成・データは、職場で確認します。この本の例の表と同じだと思い込みません。</li><li>会社の表の中身・顧客情報・パスワード・接続情報を、この本・ワークシート・個人のメモ・許可されていないAIに書かない。</li><li>本番のデータベースで、自分の判断だけでSQLを実行しない。特にデータを変えるSQLは、第10章の手順と、会社の承認の流れに従います。</li><li>読んで分からない所は、質問ノート（共通C）に書いて、先輩に聞きます。</li></ul>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> マスキング data masking</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：個人情報などの一部を、* などに置き換えて隠し、必要な人以外に見えないようにすること</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：領収書の宛名を一部塗りつぶしてから、資料に貼る。誰の領収書かは分からないが、金額や日付は使える</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>mask（覆い隠す・仮面）＋-ing。データの一部を覆い隠すこと</dd>
+<dt>② 仕組み</dt><dd>表示や書き出しのときに、電話番号の前の桁を * にする、名前を「山○」にする、などの変換をかける。元のデータは変えない方法と、写しを作って変える方法がある</dd>
+<dt>③ なぜ生まれたか</dt><dd>仕事に必要な情報（下4桁で本人確認、件数の集計）と、見せる必要のない情報を分け、漏えいの被害を小さくするため</dd>
+<dt>④ 世の中では</dt><dd>クレジットカードの番号の下4桁だけの表示、テスト用に作るダミーの顧客データ</dd>
+<dt>⑤ 会社では</dt><dd>オペレーター画面や分析用の書き出し、テスト環境のデータで使われているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>マスキングは見えなくする。暗号化（第3巻）は鍵があれば戻せる。匿名加工は個人を特定できないように加工すること（法律上の決まりがある。第3巻）</dd>
+<dt>⑦ よくある誤解</dt><dd>「マスキングしたデータなら、どこに出してもよい」は誤解。他の情報と組み合わせると、個人が分かることがある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 大事な所を「＊」でかくして、見えないようにすること</li><li><strong>中学生</strong> 個人情報の一部を記号に置き換えて、見えないようにすること</li><li><strong>高校生</strong> 機微な値を部分的に置換・隠蔽し、露出を抑える処理</li><li><strong>IT未経験の社会人</strong> 電話番号を下4桁だけ見せるように、個人情報の一部を隠すこと</li><li><strong>専門家</strong> 機微データを可逆・不可逆に置換し、不要な露出を防ぐ手法</li></ol></div>
+<p class="drift">たとえのずれ：塗りつぶした領収書は元に戻らないが、表示だけのマスキングでは、元のデータは表の中にそのまま残っている</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 監査ログ audit log</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：誰が、いつ、どのデータに、何をしたかを記録したもの。不正や事故のあとで調べるために使う</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：金庫の入退室の記録簿。誰がいつ開けたかが残るので、何かあったときに確かめられる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>audit（監査・検査）＋log（記録）。監査のための記録</dd>
+<dt>② 仕組み</dt><dd>ログイン、データの参照・変更・書き出しなどの操作を、利用者・日時・対象とともに記録し、書き換えられない所に保管する</dd>
+<dt>③ なぜ生まれたか</dt><dd>個人情報の漏えいや不正な変更が起きたとき、何が起きたかを確かめ、再発を防ぐため。記録があること自体が不正の抑止にもなる</dd>
+<dt>④ 世の中では</dt><dd>銀行の取引の記録、病院の電子カルテの閲覧の記録、クラウドの操作の記録</dd>
+<dt>⑤ 会社では</dt><dd>CRMで誰がどの顧客を見たか・変えたかが記録されているか、どこで見られるかは職場で確認（第3巻の個人情報の安全管理と関係）</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>監査ログは人の操作の記録。ジャーナル（第17章）は障害回復のための変更の記録。エラーログはプログラムの不具合の記録</dd>
+<dt>⑦ よくある誤解</dt><dd>「ログは多いほど安全」は誤解。ログに個人情報を書きすぎると、ログそのものが漏えいの原因になる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> だれが、いつ、なにをしたかを書いておく記録</li><li><strong>中学生</strong> 誰がいつどのデータに何をしたかを残す、確認用の記録</li><li><strong>高校生</strong> 利用者の操作を、主体・時刻・対象とともに記録した監査証跡</li><li><strong>IT未経験の社会人</strong> 顧客データを誰が見て、誰が変えたかを後で確かめる記録</li><li><strong>専門家</strong> 操作の主体・時刻・対象・結果を改ざん困難に記録した監査証跡</li></ol></div>
+<p class="drift">たとえのずれ：記録簿は書き忘れることもあるが、監査ログは仕組みで自動に残す。ただし、見る人がいなければ、記録があるだけで終わる</p>
+</div>
+</div>
+<p>★ 試験ではこう出る</p>
+<ul><li>科目Bには、データベースを直接扱う項目はありませんが、「データの集計・加工」や「ログの記録」のプログラムを読む問題で、この章の観点（どのデータを、どう数え、何を残すか）が役立ちます。科目Aでは、SQLインジェクション対策（プレースホルダ）、最小特権、監査ログの説明が問われます（第3巻）。</li></ul>
+<h2 id="s20-4">20-4 SQLを読む練習</h2>
+<div class="codeblock"><div class="codecap">SQL 20-5　AIが書いた集計SQLを、8つの観点で読む</div><pre><code>SELECT cu.prefecture,
+COUNT(DISTINCT c.customer_id) AS customers,
+COUNT(*) AS calls
+FROM calls AS c
+JOIN customers AS cu ON c.customer_id = cu.customer_id
+WHERE c.called_at &gt;= '2026-10-06'
+AND c.called_at &lt; '2026-10-08'
+GROUP BY cu.prefecture
+ORDER BY calls DESC, cu.prefecture;</code></pre></div>
+<p class="runnote">▶ 結果の表：自分で予想して書き込む（答えは巻末の解答・解説編。制作時にSQLiteで実行して確かめた結果を載せています）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>都道府県を出す</td><td>② cu は customers</td></tr>
+<tr><td>2</td><td>応対のあった顧客の人数（重複を除く）を数える</td><td>⑤ 同じ顧客が2回電話しても1人と数える</td></tr>
+<tr><td>3</td><td>応対の件数を数える</td><td>⑤</td></tr>
+<tr><td>4</td><td>calls（相関名 c）から</td><td>②</td></tr>
+<tr><td>5</td><td>customers を顧客番号で内部結合する</td><td>③ 応対記録の顧客は必ずいるので内部結合でよい</td></tr>
+<tr><td>6〜7</td><td>10月6日以上、10月8日より小さい応対に絞る</td><td>④ 第7章の「以上」「より小さい」の範囲。6日と7日の2日間</td></tr>
+<tr><td>8</td><td>都道府県ごとにまとめる</td><td>⑤</td></tr>
+<tr><td>9</td><td>件数の多い順、同じなら都道府県の文字の順に並べる</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>⑤</p>
+<p>0-4の calls から6日と7日の応対（7件）を選び、customers で都道府県を調べて、結果の表を書いてみてください。<strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　AIが書いた次のSQLの問題点として、最も適切なものはどれか。</p>
+<div class="codeblock"><pre><code>SELECT calls.call_id, customers.name
+FROM calls, customers
+WHERE calls.duration_sec &gt; 300;</code></pre></div>
+<ol class="qz-ch"><li data-k="ア">ア FROM句に表を2つ書いてはいけない決まりである</li><li data-k="イ">イ WHERE句に数値を書いてはいけない</li><li data-k="ウ">ウ 結合の条件がないため、直積の行ができる</li><li data-k="エ">エ 問題はない</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　本番の顧客データを使ってAIにSQLを考えさせたいと言われたときの対応として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 顧客の実データをそのままAIに貼り付ける</li><li data-k="イ">イ AIは秘密を守るので、確かめる必要はない</li><li data-k="ウ">ウ 電話番号だけ消せば、何を送ってもよい</li><li data-k="エ">エ 会社の決まりを確かめ、許される範囲（表と列の名前だけ、架空のデータなど）で使う</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ウ">
+<p class="qz-stem"><strong>問3</strong>　データのマスキングの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 重複したデータを1つにまとめる</li><li data-k="イ">イ データを暗号化して、鍵がないと読めないようにすることである</li><li data-k="ウ">ウ 個人情報などの一部を記号に置き換えて、見えないようにする</li><li data-k="エ">エ 表を分割して正規化する</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　監査ログの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 障害の回復のために、更新前と更新後の値を記録したもの</li><li data-k="イ">イ 誰が、いつ、どのデータに何をしたかを記録したもの</li><li data-k="ウ">ウ SQLの文法の誤りを記録したもの</li><li data-k="エ">エ データベースのバックアップのファイル</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="エ">
+<p class="qz-stem"><strong>まとめ問題</strong>　Cursorが「CRMの顧客検索の画面」のコードを書いた。中のSQLは SELECT * FROM customers WHERE name LIKE ? で、プレースホルダは使っている。先輩に「プレースホルダを使っているから、もうセキュリティは大丈夫だよね？」と聞かれた。最も適切な返事はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア はい。プレースホルダを使えば、セキュリティの問題はすべてなくなります</li><li data-k="イ">イ SELECT * は速いので、そのままがよいです</li><li data-k="ウ">ウ LIKE を使っているので、プレースホルダは意味がありません</li><li data-k="エ">エ SQLインジェクションの対策はできていますが、ほかにも、画面に出さない列まで SELECT * で取っていないか、接続ユーザーの権限は最小限か、検索の操作が記録されるか、エラーログに顧客情報が出ないかも確かめたいです</li></ol>
+</div>
+<div class="pager"><span><a href="ch19.html">← 第19章 データを活かす入口</a></span><span><a href="ch21.html">第21章 職場で確認すること →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch20" data-qid="問1">
+<p>問1答えウ　callsとcustomersをFROMに並べているのに、つなぐ条件（calls.customer_id = customers.customer_id）がないので直積になる（20-1の観点③、第6章）。ア・イは誤りで、書いてよい。エは問題を見落としている。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch20" data-qid="問2">
+<p>問2 答え エ　会社の決まりを確かめ、許された範囲で使う（20-2の注意、第3巻）。アは個人情報の外部への提供にあたるおそれがある。ウは、電話番号以外にも個人を特定できる情報が残る。イは確かめずに決めつけている。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch20" data-qid="問3">
+<p>問3 答え ウ　マスキングは一部を記号に置き換えて隠す（20-3）。イは暗号化（鍵があれば戻せる）。アは名寄せ（第19章）。エは正規化（第5章）。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch20" data-qid="問4">
+<p>問4 答え イ　誰が、いつ、何をしたかの記録（20-3）。アはジャーナル（第17章）。ウはエラーの記録。エはバックアップ。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch20" data-qid="ボス">
+<p>まとめ問題 答え エ　プレースホルダはSQLインジェクション対策で、セキュリティの観点の1つに過ぎない（20-3、図20-2）。個人情報の最小化（SELECT * をやめて必要な列だけ）、権限、ログも確かめる。アは言い過ぎ。ウは誤りで、LIKE でも値はプレースホルダで渡せる（第13章）。イは、不要な列を運ぶので、速さでも安全でも不利。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol5.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

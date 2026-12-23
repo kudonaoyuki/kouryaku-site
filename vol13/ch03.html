@@ -1,0 +1,478 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第13巻 第3章 人・取引先・情報の集め方と伝え方 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第13巻 第3章 人・取引先・情報の集め方と伝え方。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol13/ch03.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第13巻 情報処理安全確保支援士（新制度）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 方針とリスクアセスメント</a><a class="" href="ch02.html">第2章 規程・点検・監査・コンプライアンス</a><a class="cur" href="ch03.html">第3章 人・取引先・情報の集め方と伝え方</a><a class="" href="ch04.html">第4章 安全なシステムを企画・設計する</a><a class="" href="ch05.html">第5章 安全に作り、確かめ、運用する</a><a class="" href="ch06.html">第6章 暗号・マルウェア対策・データ保護・物理</a><a class="" href="ch07.html">第7章 監視とログ・ネットワーク・脆弱性・アカウント</a><a class="" href="ch08.html">第8章 インシデント管理</a></nav><main>
+<h1>第3章 人・取引先・情報の集め方と伝え方</h1>
+<p class="subtitle">― 内部不正を防ぎ、委託先を見て、外とつながる</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 3</p>
+<p>セキュリティの穴は、機械より先に「人」と「取引先」から開くことがあります。この章では、委託先に守ってもらう約束の作り方と確かめ方、社員の入社から退職までの守り方と内部不正の防ぎ方、そして攻撃や脆弱性の情報を集めて見極め、経営層や社外の仲間に伝える方法を、支援士の仕事として学びます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>4日　1日目 3-1、2日目 3-2、3日目 3-3、4日目 3-4〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆（この本の目安） 科目B（技能）の出題範囲の大項目1。小項目ごとの配点の割合は公式資料に書かれていない。委託先の監督の3つ（選ぶ・契約する・確かめる）と再委託、雇用の3つの時期と内部不正防止の5つの基本原則、不正のトライアングル（動機・機会・正当化）、脅威インテリジェンス・IoC・TLPの意味、CSIRT・ISAC・JPCERT/CC・IPAの届出制度の役目を結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>サプライチェーン（取引先や委託先のつながり）は攻撃の入口になる。IPAの10大脅威 2026の組織向けで2位。</li>
+<li>委託先の監督は「適切な委託先を選ぶ」「契約で約束する」「取扱いの状況を確かめ続ける」の3つ。再委託先まで目を配る。</li>
+<li>人的管理は、雇用前・雇用中・雇用の終了や変更の3つの時期で考える。教育・訓練、自己点検、懲戒手続もふくむ。</li>
+<li>内部不正は「動機・プレッシャー」「機会」「正当化」がそろうと起きやすい。IPAのガイドラインは、やりにくくする・見つかる・割に合わない・その気にさせない・言い訳させない、の5つの基本原則で防ぐ。</li>
+<li>脅威インテリジェンスは、集めた脅威情報を分析して判断に使える形にしたもの。IoC（侵害の痕跡）やTLP（共有してよい範囲の印）とセットで使う。</li>
+<li>情報は「集める → 確かめる → 自社に関係あるかで絞る → 影響を評価する → 伝える」の順に扱う。一次情報（発表元そのもの）で確かめる。</li>
+<li>連絡窓口として、経営層・現場・委託元と、JPCERT/CC・IPA・ISACなどの社外をつなぐ。情報は提供もする。</li>
+</ul>
+</div>
+<p>範囲は、IPA『情報処理安全確保支援士試験 シラバス（案）』Ver.0.1（2026年8月31日掲載）の、目標とする技能 大項目1「情報セキュリティマネジメントの組織的推進又は支援に関すること」の小項目1-6「サプライチェーンの情報セキュリティの推進」、1-8「人的管理」、1-10「情報セキュリティに関する動向・事例の収集と分析」、1-11「関係者とのコミュニケーション」と、関連する目標とする知識（中分類23の「サプライチェーンを狙った攻撃」、中分類24の「人的管理策」「関連組織・制度」、中分類25の「脅威インテリジェンス」「人的管理」）です。IPAは、内容を変更する可能性があると明記しています。人をだます攻撃の手口は<a href="../vol3/ch04.html">第3巻第4章（人をだます攻撃）</a>、コールセンターならではの守りは<a href="../vol3/ch16.html">第3巻第16章（コールセンターのセキュリティ）</a>、委託先とのつきあい方の基本は<a href="../vol8/ch19.html">第8巻第19章（ベンダーコントロール）</a>で学びました。この章はその上に、支援士として「仕組みを設計し、確かめ、伝える」力を積みます。</p>
+
+<h2 id="s3-1">3-1 サプライチェーンの情報セキュリティの推進</h2>
+<div class="memo"><p><strong>この節で求められる力（シラバス案の「目標とする技能の例」を言い直したもの）</strong></p>
+<ul>
+<li><span data-src="ipa-sc-syllabus-0.1">取引先・委託先との契約に、危なさを減らすための要求事項（守ってほしいこと）を設計して盛り込む力</span>。</li>
+<li><span data-src="ipa-sc-syllabus-0.1">取引先・委託先が、その要求事項にどこまで対応できているかを評価する力</span>。</li>
+</ul></div>
+
+<h3>サプライチェーンが攻撃の入口になる</h3>
+<p>サプライチェーン（supply chain＝供給の鎖）は、もともと原材料から製品が届くまでの会社のつながりのことです。セキュリティでは、自社の仕事を支えている取引先・委託先（仕事をたのむ相手）・使っているソフトウェアや製品の提供元まで、すべてのつながりを指します。自社だけを固めても、つながった相手が破られれば、そこから自社の情報が漏れたり、攻撃が入ってきたりします。</p>
+<p><span data-src="ipa-10threats-2026">IPAが2026年1月29日に公開した「情報セキュリティ10大脅威 2026」の組織向けの順位では、「サプライチェーンや委託先を狙った攻撃」が2位です。2019年に初めて選ばれ、8年連続8回目です。</span><span data-src="ipa-10threats-2026">この順位は、研究者や企業の実務担当者など約250名の「10大脅威選考会」の審議と投票で決まったものです。</span></p>
+<p><span data-src="ipa-10threats-2026-kaisetsu">解説書（組織編）は、この脅威の手口を大きく3つに分けています。</span></p>
+<ul>
+<li><strong>関連会社・委託先への攻撃</strong>：<span data-src="ipa-10threats-2026-kaisetsu">ねらった組織よりセキュリティの弱い関連会社や委託先を破り、そこが持っている、ねらった組織の秘密の情報を盗む。</span></li>
+<li><strong>ソフトウェアへのマルウェア（悪意のあるプログラム）の混入</strong>：<span data-src="ipa-10threats-2026-kaisetsu">広く使われているソフトウェアや、公式サイトのダウンロードのリンクを書き換え、使う人の機器を感染させる。</span></li>
+<li><strong>MSP経由の攻撃</strong>：MSP（Managed Service Provider＝システムの運用や管理を引き受ける事業者）が<span data-src="ipa-10threats-2026-kaisetsu">使う資産管理ソフトなどにマルウェアを仕込み、そのMSPのお客様の機器を感染させる。</span></li>
+</ul>
+<p>シラバス案の知識の側でも、<span data-src="ipa-sc-syllabus-0.1">ソフトウェアサプライチェーン攻撃（アップデート配信経路の悪用など）やOSSのメンテナ（管理する人）のアカウントの乗っ取り</span>などが用語例に挙がっています。ソフトウェアの側の守りは第4章・第5章で扱い、この節では取引先・委託先との約束と確認を扱います。</p>
+
+<h3>経営の目線：サプライチェーン全体に目を配る</h3>
+<p>経済産業省とIPAの「サイバーセキュリティ経営ガイドライン Ver3.0」（2023年3月24日公開）は、<span data-src="meti-csm-guide-v3">経営者が認識すべき3原則の2つ目に、委託先などをふくむサプライチェーン全体の対策への目配りを挙げています。重要10項目の指示9は「ビジネスパートナーや委託先等を含めたサプライチェーン全体の状況把握及び対策」で、取引先との契約でサイバーセキュリティの役割と責任の範囲をはっきりさせることを求めています。</span></p>
+
+<h3>委託先の監督 ― 選ぶ・契約する・確かめる</h3>
+<p>個人情報については、法律が委託元に責任を求めています。<span data-src="ppc-guideline-tsusoku">個人情報保護委員会のガイドライン（通則編）3-4-4「委託先の監督（法第25条関係）」は、個人データの取扱いを委託するとき、委託元が講じるべき安全管理措置（データを守るための手だて）と同じ水準の措置を委託先が講じるよう、委託先を監督することを求めています。</span><span data-src="ppc-guideline-tsusoku">その中身は、(1) 適切な委託先の選定、(2) 委託契約の締結、(3) 委託先における個人データ取扱状況の把握、の3つです。</span></p>
+<ul>
+<li><strong>選ぶ</strong>：<span data-src="ppc-guideline-tsusoku">委託先の安全管理措置が、委託する業務に沿って確実に行われていることを、あらかじめ確かめる。</span></li>
+<li><strong>契約する</strong>：<span data-src="ppc-guideline-tsusoku">委託元と委託先が合意した安全管理措置を契約に入れ、委託元が委託先の取扱状況を合理的に把握できるようにすることが望ましい。</span></li>
+<li><strong>確かめ続ける</strong>：<span data-src="ppc-guideline-tsusoku">定期的に監査を行うなどして契約の実施状況を調べ、委託の内容の見直しもふくめて評価することが望ましい。</span></li>
+</ul>
+<p>再委託（委託先が、さらに別の会社に仕事の一部をたのむこと）にも注意します。<span data-src="ppc-guideline-tsusoku">ガイドラインは、委託先が再委託しようとするとき、再委託先・再委託する業務・取扱方法について、委託元が事前に報告を受けるか承認することが望ましいとしています。委託元が監督を怠り、再委託先が不適切な取扱いをした場合は、委託元の法違反と判断されることがある</span>とも書いています。<span data-src="ipa-insider-guide">IPAの「組織における内部不正防止ガイドライン」も、委託先との取り決めは委託先までではなく、その先の再委託先にも守らせる必要があると書いています。</span></p>
+<figure id="fig3-1"><svg viewBox="0 0 380 450" role="img" aria-label="委託の連鎖。委託元から自社（委託先）へ、自社から再委託先へ仕事が流れ、それぞれの矢印で契約の要求事項を決める。左の点線は、状況の報告と確認が上へ戻る流れ" style="max-width:100%;height:auto">
+<rect x="40" y="10" width="330" height="76" rx="8" fill="#1f4e9c"/>
+<text x="205" y="40" font-size="17" fill="#fff" text-anchor="middle">委託元（例：通販会社）</text>
+<text x="205" y="66" font-size="14" fill="#fff" text-anchor="middle">顧客の個人データについて責任を持つ</text>
+<line x1="110" y1="86" x2="110" y2="134" stroke="#1a1a1a" stroke-width="2"/><polygon points="103,132 117,132 110,140" fill="#1a1a1a"/>
+<text x="124" y="106" font-size="14" fill="#1a1a1a">業務を委託し、個人データを預ける</text>
+<text x="124" y="126" font-size="14" fill="#555">契約で要求事項を決める</text>
+<rect x="40" y="140" width="330" height="76" rx="8" fill="#3d6bb3"/>
+<text x="205" y="170" font-size="17" fill="#fff" text-anchor="middle">自社コールセンター（委託先）</text>
+<text x="205" y="196" font-size="14" fill="#fff" text-anchor="middle">預かったデータで顧客対応をする</text>
+<line x1="110" y1="216" x2="110" y2="264" stroke="#1a1a1a" stroke-width="2"/><polygon points="103,262 117,262 110,270" fill="#1a1a1a"/>
+<text x="124" y="236" font-size="14" fill="#1a1a1a">一部を再委託（例：CRMの保守）</text>
+<text x="124" y="256" font-size="14" fill="#555">事前の報告・承認、同じ水準の約束</text>
+<rect x="40" y="270" width="330" height="76" rx="8" fill="#6b8fc9"/>
+<text x="205" y="300" font-size="17" fill="#fff" text-anchor="middle">再委託先（例：開発会社）</text>
+<text x="205" y="326" font-size="14" fill="#fff" text-anchor="middle">保守の作業で個人データにふれる</text>
+<path d="M40,308 H22 V48 H32" fill="none" stroke="#999" stroke-width="2" stroke-dasharray="5 4"/>
+<polygon points="32,42 32,54 40,48" fill="#999"/>
+<text x="9" y="120" font-size="14" fill="#555" writing-mode="tb">報告・監査で状況を確かめる</text>
+<rect x="40" y="362" width="330" height="78" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="205" y="388" font-size="15" fill="#1f4e9c" text-anchor="middle">委託元は、委託先を通じて（または自ら）</text>
+<text x="205" y="410" font-size="15" fill="#1f4e9c" text-anchor="middle">再委託先の状況まで確かめることが</text>
+<text x="205" y="432" font-size="15" fill="#1f4e9c" text-anchor="middle">望ましい（個人情報保護委員会の指針）</text>
+</svg><figcaption>図3-1 委託の連鎖と、それぞれのつなぎ目で決めること（会社名と業務の例は架空）。コールセンターは、委託元から見れば「委託先」、再委託先から見れば「委託元」の両方の立場になる</figcaption></figure>
+
+<h3>契約に盛り込む要求事項を設計する</h3>
+<p>「ちゃんと守ってください」とだけ書いた契約では、何をどこまで守れば合格なのかが分かりません。支援士は、委託する業務と情報の重要度を見て、具体的な約束に分けて設計します。<span data-src="ipa-insider-guide">IPAの内部不正防止ガイドラインも、委託する業務の内容と情報の重要度に応じて、契約の前にセキュリティ対策を確かめて合意し、契約の期間中も実施状況を確かめることを求めています。</span></p>
+<p class="tabcap">表3-1 委託先との契約に盛り込む要求事項の例</p>
+<div class="tablewrap"><table>
+<thead><tr><th>項目</th><th>決めること</th><th>コールセンターの例（架空）</th></tr></thead>
+<tbody>
+<tr><td>責任の範囲</td><td><span data-src="meti-csm-guide-v3">セキュリティの役割と責任の範囲</span>。どの情報・どの機器を、どちらが守るか</td><td>CRMのサーバは委託元、オペレーター端末と通話録音は自社が守る</td></tr>
+<tr><td>安全管理の中身</td><td>アクセスできる人の範囲、持ち出しの禁止、作業の記録など、<span data-src="ppc-guideline-tsusoku">合意した安全管理措置</span></td><td>顧客情報を見られるのは担当チームだけ。USBメモリーは使わない</td></tr>
+<tr><td>確認の権利</td><td><span data-src="ppc-guideline-tsusoku">委託元が取扱状況を把握できるようにすること</span>。報告の頻度、<span data-src="ipa-10threats-2026-kaisetsu">定期的な確認・監査</span></td><td>四半期ごとにアクセス権の一覧を出す。年1回の点検を受け入れる</td></tr>
+<tr><td>再委託の条件</td><td><span data-src="ppc-guideline-tsusoku">再委託する前の報告・承認</span>。<span data-src="ipa-insider-guide">再委託先にも同じ取り決めを守らせる</span></td><td>CRM保守を外部に出すときは事前に委託元の承認を得る</td></tr>
+<tr><td>事故のときの連絡</td><td>いつ・誰に・何を知らせるか。<span data-src="ipa-10threats-2026-kaisetsu">取引先との連絡の手順を決めておく</span></td><td>漏えいの疑いが出たら、決めた窓口へすぐ連絡する</td></tr>
+<tr><td>損害と終了</td><td><span data-src="ipa-10threats-2026-kaisetsu">賠償の取り決め</span>。契約が終わるときのデータの返却・消去と、その証明</td><td>契約終了時に預かった顧客データを消し、消した記録を渡す</td></tr>
+</tbody></table></div>
+<p>要求事項は、多すぎても少なすぎてもいけません。小さな委託先に大企業と同じ対策を求めると、守れない約束になって形だけの契約になります。<span data-src="ppc-guideline-tsusoku">個人情報保護委員会のガイドラインも、委託先が法律の求める水準を満たせばよく、委託元より高い水準までは求めていません。</span>情報の重要度に合わせて、本当に必要なことを守れる形で書くのが設計の力です。</p>
+
+<h3>委託先の対応状況を評価する</h3>
+<p>契約を結んだら終わりではありません。チェックシートへの回答、証拠（アクセス権の一覧や教育の記録）の提出、実地の確認（監査）などで、約束が守られているかを確かめます。外から判断する手がかりには、次の公的な仕組みもあります。</p>
+<ul>
+<li><strong>SECURITY ACTION</strong>：<span data-src="ipa-security-action">中小企業が情報セキュリティ対策に取り組むことを自ら宣言するIPAの制度です。一つ星は「情報セキュリティ6か条」への取り組み、二つ星は自社診断と基本方針の策定・外部への公開を宣言します。IPAによる認定ではありません。</span><span data-src="meti-csm-guide-v3">サイバーセキュリティ経営ガイドラインは、指示9の対策例に、取引先のSECURITY ACTIONや認証の取得状況を確かめることを挙げています。</span></li>
+<li><strong>SCS評価制度</strong>：経済産業省の「サプライチェーン強化に向けたセキュリティ対策評価制度」です。<span data-src="meti-scs">取引先の対策の様子が外から判断しにくい、という課題に対して、共通の基準で対策の状況を評価し、見えるようにする制度です。★3と★4の区分があり、運営の中心はIPAです。申請の受付開始は令和8年度末ごろの予定で、日程は変わる可能性があると書かれています。任意の制度です。</span></li>
+</ul>
+<p>どちらも「これがあれば安全」という合格証ではありません。宣言や評価は入口の手がかりで、預ける情報の重要度に応じて、契約と確認を重ねます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 委託先の監督 supervision of contractors</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：仕事と情報を預けた相手が、自社と同じ水準で守っているように、選び・契約し・確かめ続けること</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：子どもを習いごとの教室に預ける親。教室を見学して選び、送り迎えの決まりを約束し、ときどき様子を聞く</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>委託（仕事をよそにたのむこと）＋監督（見張って正しく導くこと）。個人情報保護法の第25条の見出しにもなっている言葉</dd>
+<dt>② 仕組み</dt><dd>適切な委託先の選定、委託契約の締結、委託先での取扱状況の把握の3つ。再委託があれば、その先まで同じ考えで目を配る（3-1）</dd>
+<dt>③ なぜ生まれたか</dt><dd>仕事を外に出しても、預けた情報への責任は委託元に残る。委託先からの漏えいが続き、委託元にも監督の責任があることをはっきりさせる必要があった</dd>
+<dt>④ 世の中では</dt><dd>個人情報保護委員会のガイドライン（通則編）3-4-4で中身が説明されている</dd>
+<dt>⑤ 会社では</dt><dd>コールセンターは委託元から顧客情報を預かる側。自社が受ける監督（報告や点検）と、自社が外部に出す仕事への監督の両方がある。契約の中身は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>従業者の監督（法第24条）は自社の社員や派遣社員などへの監督。委託先の監督は、社外の会社への監督</dd>
+<dt>⑦ よくある誤解</dt><dd>「契約書に守秘義務を書けば終わり」は誤解。選ぶ前の確認と、契約の期間中の確認がなければ、監督したことにならない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 仕事をたのんだ相手が、ちゃんと守っているか見ること</li><li><strong>中学生</strong> 委託先を選び、約束を結び、守られているか確かめ続けること</li><li><strong>高校生</strong> 委託先が自社と同等の安全管理をするよう選定・契約・把握すること</li><li><strong>IT未経験の社会人</strong> 外注先に顧客情報を渡すなら、選ぶ・契約・確認の3つが要る</li><li><strong>専門家</strong> 委託元が負う、委託先・再委託先の安全管理措置の監督責任</li></ol></div>
+<p class="drift">たとえのずれ：親は教室を毎日見に行けないが、委託先とは契約で報告や監査の権利を決めておけるので、確かめる方法を前もって作れる</p>
+</div>
+</div>
+
+<h2 id="s3-2">3-2 人的管理と内部不正の防止</h2>
+<div class="memo"><p><strong>この節で求められる力（シラバス案の「目標とする技能の例」を言い直したもの）</strong></p>
+<ul>
+<li><span data-src="ipa-sc-syllabus-0.1">内部不正（組織の中の人による不正）を防ぐ仕組みを設計する力</span>。</li>
+<li><span data-src="ipa-sc-syllabus-0.1">人的管理（人に関するセキュリティの管理）の規程を、セキュリティの目でレビュー（見直し）する力</span>。</li>
+<li><span data-src="ipa-sc-syllabus-0.1">効果のあるセキュリティ教育・訓練を計画する力</span>。</li>
+</ul></div>
+
+<h3>雇用の3つの時期で考える</h3>
+<p>シラバス案の概要は、人的管理の対象を<span data-src="ipa-sc-syllabus-0.1">従業員の雇用前、雇用期間中、雇用の終了・変更の対応、セキュリティ教育・訓練の計画・実施、規程の順守状況に関する自己点検、情報セキュリティ違反に対する懲戒手続の策定・改定</span>としています。知識の側の用語例には、<span data-src="ipa-sc-syllabus-0.1">選考、雇用条件、意識向上・教育・訓練、懲戒手続、雇用の終了又は変更後の責任、秘密保持契約又は守秘義務契約、リモートワーク、情報セキュリティ事象の報告</span>が並んでいます。時期ごとに整理すると、図3-2のようになります。</p>
+<figure id="fig3-2"><svg viewBox="0 0 380 440" role="img" aria-label="雇用の3つの時期。雇用前は選考・雇用条件・秘密保持の誓約、雇用中は教育訓練・自己点検・異動時の権限見直し・懲戒手続の周知、雇用の終了や変更ではアカウント削除・返却と消去・秘密保持の誓約" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="360" height="112" rx="8" fill="#1f4e9c"/>
+<text x="24" y="38" font-size="17" fill="#fff" font-weight="bold">① 雇用前</text>
+<text x="24" y="64" font-size="15" fill="#fff">・役割に応じた選考と確認</text>
+<text x="24" y="86" font-size="15" fill="#fff">・雇用条件に、守る責任を書く</text>
+<text x="24" y="108" font-size="15" fill="#fff">・秘密保持の契約・誓約書</text>
+<line x1="190" y1="122" x2="190" y2="136" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,134 197,134 190,142" fill="#1a1a1a"/>
+<rect x="10" y="142" width="360" height="134" rx="8" fill="#3d6bb3"/>
+<text x="24" y="170" font-size="17" fill="#fff" font-weight="bold">② 雇用中</text>
+<text x="24" y="196" font-size="15" fill="#fff">・教育と訓練をくり返す</text>
+<text x="24" y="218" font-size="15" fill="#fff">・規程を守れているかの自己点検</text>
+<text x="24" y="240" font-size="15" fill="#fff">・異動のときに権限を見直す</text>
+<text x="24" y="262" font-size="15" fill="#fff">・違反したときの懲戒手続を知らせる</text>
+<line x1="190" y1="276" x2="190" y2="290" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,288 197,288 190,296" fill="#1a1a1a"/>
+<rect x="10" y="296" width="360" height="112" rx="8" fill="#6b8fc9"/>
+<text x="24" y="324" font-size="17" fill="#fff" font-weight="bold">③ 雇用の終了・変更</text>
+<text x="24" y="350" font-size="15" fill="#fff">・アカウントとアクセス権をすぐ消す</text>
+<text x="24" y="372" font-size="15" fill="#fff">・預けた情報や機器を返却・消去</text>
+<text x="24" y="394" font-size="15" fill="#fff">・必要に応じて秘密保持の誓約</text>
+<text x="10" y="432" font-size="14" fill="#555">派遣社員やアルバイトも同じ流れで考える</text>
+</svg><figcaption>図3-2 雇用の3つの時期と、それぞれで行うこと（シラバス案とIPAの内部不正防止ガイドラインをもとに整理）</figcaption></figure>
+<p>事故につながりやすいのは③です。<span data-src="ipa-insider-guide">IPAの「組織における内部不正防止ガイドライン」は、異動や退職で要らなくなった利用者IDとアクセス権はただちに削除しなければならない、としています。雇用の終了時には、預けていた情報資産を返却させるか完全に消去させ、利用者IDや権限も削除すること、必要に応じて秘密保持の誓約書の提出を求めることも書かれています。</span><span data-src="ipa-10threats-2026-kaisetsu">10大脅威 2026の解説書も、内部不正の手口の1つに、離職した人が削除されていないアカウントで外から社内システムに入る例を挙げています。</span></p>
+<p>範囲にも注意します。<span data-src="ppc-guideline-tsusoku">個人情報保護委員会のガイドライン（通則編）3-4-3「従業者の監督（法第24条関係）」では、従業者は事業者の指揮監督を受けて業務に従事している人で、正社員だけでなく、契約社員、嘱託、パート、アルバイト、派遣社員、取締役などもふくまれます。</span>オペレーターの入れ替わりが多いコールセンターでは、ここが大事な点になります。</p>
+
+<h3>不正のトライアングル ― なぜ人は不正をするのか</h3>
+<p>シラバス案は、知識の中分類23で<span data-src="ipa-sc-syllabus-0.1">不正のトライアングル</span>を用語例に挙げています。<span data-src="ipa-news-202312">IPAの広報誌（IPA NEWS 2023年12月号）は、「不正のトライアングル」理論では、人が不正を働くのは「動機・プレッシャー」「機会」「正当化」の3つの要素がそろったときだとされ、内部不正を防ぐにはこの3つを減らすことが大切だ、と説明しています。</span></p>
+<figure id="fig3-3"><svg viewBox="0 0 380 368" role="img" aria-label="不正のトライアングル。上の頂点が動機・プレッシャー、左下が機会、右下が正当化。3つがそろうと不正が起きやすい" style="max-width:100%;height:auto">
+<polygon points="190,58 336,262 44,262" fill="#a9c0e4" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="40" font-size="17" fill="#1f4e9c" font-weight="bold" text-anchor="middle">動機・プレッシャー</text>
+<text x="44" y="290" font-size="17" fill="#1f4e9c" font-weight="bold">機会</text>
+<text x="336" y="290" font-size="17" fill="#1f4e9c" font-weight="bold" text-anchor="end">正当化</text>
+<text x="190" y="190" font-size="15" fill="#1a1a1a" text-anchor="middle">3つがそろうと</text>
+<text x="190" y="214" font-size="15" fill="#1a1a1a" text-anchor="middle">不正が起きやすい</text>
+<text x="10" y="318" font-size="14" fill="#555">動機：お金や仕事の悩み、不満</text>
+<text x="10" y="338" font-size="14" fill="#555">機会：見られていない、権限が広い</text>
+<text x="10" y="358" font-size="14" fill="#555">正当化：「みんなやっている」「会社が悪い」</text>
+</svg><figcaption>図3-3 不正のトライアングル（3つの要素の名前はIPA NEWS 2023年12月号による。下の例はこの章のために作ったもの）</figcaption></figure>
+<p>この3つのうち、組織が一番手を入れやすいのは「機会」です。権限を必要な分だけにする、操作の記録を残す、一人で完結させない、などで機会を減らせます。一方、「動機」には相談しやすい職場や公平な評価、「正当化」にはルールとその理由をはっきり伝えることが効きます。技術だけでは3つすべては消せない、というのがこの考え方の大事な点です。</p>
+
+<h3>内部不正防止の5つの基本原則</h3>
+<p><span data-src="ipa-insider-page">IPAの「組織における内部不正防止ガイドライン」は2013年に作られ、現在は第5版（2022年4月公開）です。基本方針・資産管理・技術的管理・職場環境・事後対策などの10の観点から、33項目の対策をまとめ、付録にチェックシートなどを付けています。</span><span data-src="ipa-insider-guide">このガイドラインは、犯罪学の「状況的犯罪予防」（犯罪が起きにくい状況を作って防ぐ考え方）を内部不正に当てはめた、次の5つを基本原則にしています。</span></p>
+<p class="tabcap">表3-2 内部不正防止の5つの基本原則</p>
+<div class="tablewrap"><table>
+<thead><tr><th>基本原則</th><th>意味</th><th>コールセンターの対策の例（架空）</th></tr></thead>
+<tbody>
+<tr><td>犯行を難しくする（やりにくくする）</td><td><span data-src="ipa-insider-guide">対策を強くして、不正の行為をしにくくする</span></td><td>顧客情報を見られる人を担当チームに絞る。USBメモリーを使えなくする</td></tr>
+<tr><td>捕まるリスクを高める（やると見つかる）</td><td><span data-src="ipa-insider-guide">管理や監視を強くして、見つかる可能性を高める</span></td><td>CRMの閲覧と出力の記録を残し、記録を見ていることを全員に知らせる</td></tr>
+<tr><td>犯行の見返りを減らす（割に合わない）</td><td><span data-src="ipa-insider-guide">ねらわれるものを隠す・なくす、利益を得にくくする</span></td><td>画面では電話番号の一部を隠す。要らなくなった録音は期限で消す</td></tr>
+<tr><td>犯行の誘因を減らす（その気にさせない）</td><td><span data-src="ipa-insider-guide">不正を考えさせない環境を作る</span></td><td>不満や悩みを相談できる窓口。公平な評価</td></tr>
+<tr><td>犯罪の弁明をさせない（言い訳させない）</td><td><span data-src="ipa-insider-guide">不正をした人が自分の行為を正しいと言い張る理由を取り除く</span></td><td>入社時に「持ち出し禁止」の理由とルールを説明し、誓約書をもらう</td></tr>
+</tbody></table></div>
+<p>表3-2の右の列は、5つの原則を「1つの対策で1つ」にきっちり分けるものではありません。たとえば操作の記録は、見つかる確率を上げる（2つ目）と同時に、「見られている」と分かればその気になりにくい（4つ目）、という両方の効果があります。設計では、5つの原則のどれも空いていないかを見ます。<span data-src="ipa-10threats-2026-kaisetsu">10大脅威 2026の解説書も、ログを監視して早く見つけること、監視していると知らせて抑止につなげること、退職予定者の前後は監視を強めることを対策に挙げています。</span></p>
+<p class="memo"><strong>言葉メモ</strong> 営業秘密（法律で守られる会社の大切な情報）として守るには、<span data-src="ipa-10threats-2026-kaisetsu">「秘密管理性」「有用性」「非公知性」の3つの要件を満たす必要がある</span>と、10大脅威の解説書は説明しています。秘密として管理していない情報は守ってもらいにくい、ということです。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 不正のトライアングル fraud triangle</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：人が不正をするのは「動機・プレッシャー」「機会」「正当化」の3つがそろったとき、とする考え方</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：たき火。燃えるもの（動機）、火種（機会）、風（正当化）。どれか1つを取れば燃え広がりにくい</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>fraud（不正・詐欺）＋triangle（三角形）。3つの要素を三角形の頂点に置いて描く</dd>
+<dt>② 仕組み</dt><dd>動機（お金や不満などの理由）、機会（できてしまう状況）、正当化（自分は悪くないという言い訳）の3つがそろうと、不正が起きやすくなる</dd>
+<dt>③ なぜ生まれたか</dt><dd>不正を「悪い人がやること」で終わらせず、どんな条件で起きるかを分けて考え、条件を減らして防ぐため</dd>
+<dt>④ 世の中では</dt><dd>シラバス案の知識の中分類23に用語として挙がり、IPA NEWSでも内部不正を防ぐカギとして説明されている</dd>
+<dt>⑤ 会社では</dt><dd>CRMの権限が広すぎないか（機会）、相談できる場所があるか（動機）、持ち出し禁止の理由が伝わっているか（正当化）。今の状況は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>内部不正防止の5つの基本原則は「どう防ぐか」の整理。不正のトライアングルは「なぜ起きるか」の整理。両方を組み合わせて対策を考える</dd>
+<dt>⑦ よくある誤解</dt><dd>「技術で機会をなくせば十分」は誤解。正当化と動機が残っていると、ほかのすきを探される。職場の環境や教育も対策のうち</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 理由と、すきと、言いわけがそろうと悪いことが起きやすい</li><li><strong>中学生</strong> 動機・機会・正当化の3つがそろうと不正が起きるという考え</li><li><strong>高校生</strong> 不正は動機・機会・正当化の3要素がそろって起きるとする理論</li><li><strong>IT未経験の社会人</strong> 悩み・すき・言いわけの3つを減らすのが内部不正対策の基本</li><li><strong>専門家</strong> 不正の発生要因を動機・機会・正当化に分解して対策する枠組み</li></ol></div>
+<p class="drift">たとえのずれ：たき火は自然に燃えるが、不正は人が選んでする行為。条件を減らしても、最後は本人の判断が残る</p>
+</div>
+</div>
+
+<h3>教育・訓練、自己点検、懲戒手続</h3>
+<p>教育・訓練を計画するときは、誰に（役割と知識の量）、何を（その人が実際に出会う場面）、どうやって（座学・訓練・演習）、どう効果を測るか（理解度テスト、訓練の結果）を決めます。シラバス案の知識の用語例には、<span data-src="ipa-sc-syllabus-0.1">情報セキュリティ訓練（標的型メールに関する訓練、レッドチーム演習、机上演習など）</span>が挙がっています。</p>
+<ul>
+<li><strong>標的型メールに関する訓練</strong>：訓練用のメールを送り、開かずに報告できるかを確かめる。「開いた人を責める」より「すぐ報告できた人を増やす」を目標にする。</li>
+<li><strong>机上演習</strong>：「顧客情報が漏れたかもしれない」などの場面を紙の上で進め、誰が何をするかを確かめる。</li>
+<li><strong>レッドチーム演習</strong>：攻撃役のチームが実際に近い形で攻め、守る側の気づき方と動き方を確かめる。</li>
+</ul>
+<p>自己点検は、各部署が自分で「規程を守れているか」をチェックすることです。監査（第2章）ほど重くなく、頻繁に回せます。懲戒手続（ルール違反をしたときの処分の決まり）は、就業規則などに前もって書いておき、知らせておくことで、「知らなかった」という言い訳（正当化）を防ぎます。<span data-src="ipa-10threats-2026-kaisetsu">10大脅威 2026の解説書も、動機・機会・正当化をふまえた基本方針を作り、情報の取扱いのポリシーや懲戒の規定をふくむ就業規則を整えることを挙げています。</span></p>
+
+<h2 id="s3-3">3-3 情報セキュリティの動向・事例を集めて分析する</h2>
+<div class="memo"><p><strong>この節で求められる力（シラバス案の「目標とする技能の例」を言い直したもの）</strong></p>
+<ul>
+<li><span data-src="ipa-sc-syllabus-0.1">脅威インテリジェンスや脆弱性の情報を集めるツールを使い、必要な情報を素早く、続けて集める力</span>。</li>
+<li><span data-src="ipa-sc-syllabus-0.1">国内外のさまざまな情報源（公的機関、セキュリティ機関、ベンダからの発表、カンファレンス、論文など）から最新の情報を集める力</span>。</li>
+<li><span data-src="ipa-sc-syllabus-0.1">集めた情報が信頼できるか、正確かを確かめる力</span>。</li>
+<li><span data-src="ipa-sc-syllabus-0.1">集めた情報を整理して関係者に伝える力、組織への影響などを評価する力</span>。</li>
+</ul></div>
+<p>シラバス案の概要は、集める対象を<span data-src="ipa-sc-syllabus-0.1">事件・事故、傾向と背景、攻撃の手口、脅威、脆弱性と対策、セキュリティ技術</span>に加えて、<span data-src="ipa-sc-syllabus-0.1">法令・規制・規格の制定や改廃、社会の考え方の変化、コンプライアンス上の新しい課題</span>まで広げています。そして、<span data-src="ipa-sc-syllabus-0.1">集めた情報について、組織への影響、対応の緊急性、対応の費用・効果・必要性を評価し、報告する</span>ところまでを求めています。集めるだけでは仕事は半分です。</p>
+
+<h3>脅威インテリジェンスとIoC</h3>
+<p>脅威インテリジェンス（threat intelligence）の「インテリジェンス」は、ここでは「判断に使えるように分析した情報」という意味です。<span data-src="nist-ti">NIST（米国国立標準技術研究所）の用語集は、脅威インテリジェンスを、脅威情報を集約・変換・分析・解釈・拡充して、意思決定に必要な文脈を与えたもの、と定義しています（出典はNIST SP 800-150）。</span>「こんな攻撃があった」というニュースは脅威情報、「その攻撃は自社の○○に当たり、今週中に△△をすべき」まで分かるものが脅威インテリジェンスです。</p>
+<p>IoC（Indicator of Compromise＝侵害の指標）は、<span data-src="nist-ioc">攻撃が迫っている、進行中である、またはすでに侵害が起きたかもしれないことを示す、技術的な痕跡や観測できる事象</span>のことです（NISTの用語集）。たとえば、攻撃に使われた通信先の名前や、悪いファイルを見分ける値などです。IoCを受け取ったら、自社のログや機器に同じ痕跡がないかを探します。</p>
+<p>シラバス案の知識の用語例（中分類25「脅威インテリジェンス」）には、<span data-src="ipa-sc-syllabus-0.1">OSINT（公開情報）の利用、IoC、脅威情報構造化記述形式（STIX）、検知指標情報自動交換手順（TAXII）、TLP、脅威ハンティング、テイクダウン</span>が並んでいます。OSINT（Open Source Intelligence）は誰でも見られる公開の情報から作るインテリジェンス、STIXは脅威情報を決まった形で書く形式、TAXIIはそれを機械どうしで自動でやりとりする手順です。脅威ハンティングは、警報を待たずに自分から侵入の痕跡を探しに行く活動です。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 脅威インテリジェンス threat intelligence</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：集めた攻撃や脅威の情報を分析し、「自社にとって何を意味し、何をすべきか」を判断できる形にしたもの</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：天気予報。気温や雲の観測データ（脅威情報）を分析して、「明日の午後は雨、傘を持って」（判断に使える形）にする</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>threat（脅威）＋intelligence（分析された情報・情報活動）。軍や国の情報活動で使われてきた言葉を、セキュリティに当てはめた</dd>
+<dt>② 仕組み</dt><dd>公開情報（OSINT）、情報共有の仲間、ベンダの発表、自社のログなどから集め、確かめ、自社の資産と照らして意味づけし、対策や優先順位の判断に使う</dd>
+<dt>③ なぜ生まれたか</dt><dd>攻撃の情報が多すぎて、全部を読んで対応することはできない。自社に関係あるものを選び、先回りして守るため</dd>
+<dt>④ 世の中では</dt><dd>NISTの用語集が定義している（SP 800-150）。シラバス案では中分類25の項目名</dd>
+<dt>⑤ 会社では</dt><dd>使っているCTI（電話とコンピュータをつなぐシステム）やVPN機器の脆弱性情報を、自社の機器の一覧と照らして見る、が入口。誰が情報を見ているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>脅威情報は材料（生の情報）。脅威インテリジェンスは、それを分析して判断に使える形にしたもの。IoCはその中の「痕跡の目印」</dd>
+<dt>⑦ よくある誤解</dt><dd>「高い有料サービスを買えば脅威インテリジェンスが手に入る」は誤解。自社の資産と照らして意味づけしなければ、ただの情報の山になる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 悪い人たちの手口を集めて、守りに役立つ形にした情報</li><li><strong>中学生</strong> 攻撃の情報を集めて分析し、判断に使える形にしたもの</li><li><strong>高校生</strong> 脅威情報を集約・分析・解釈し、意思決定の文脈を与えたもの</li><li><strong>IT未経験の社会人</strong> 「自社に関係あるか、何をすべきか」まで分かる攻撃情報</li><li><strong>専門家</strong> 収集した脅威情報を分析・文脈化した、意思決定支援のための知見</li></ol></div>
+<p class="drift">たとえのずれ：天気は人の行動で変わらないが、攻撃者は守る側の対策を見て手口を変える。一度作ったら終わりではなく、更新し続ける</p>
+</div>
+</div>
+
+<h3>TLP ― 共有してよい範囲の印</h3>
+<p>情報を仲間と分け合うときは、「どこまで広めてよいか」を間違えると、提供してくれた人に迷惑がかかり、次から情報が来なくなります。そこで使われるのがTLP（Traffic Light Protocol＝信号の色の決まり）です。<span data-src="first-tlp">TLPはFIRST（Forum of Incident Response and Security Teams＝世界のインシデント対応チームの集まり）が標準を定めていて、現在の版は2.0（2022年8月から）です。目的は、機微な（扱いに気をつける）情報の共有を進め、より効果的な協力をできるようにすることです。</span></p>
+<p class="tabcap">表3-3 TLP 2.0 のラベルと共有してよい範囲</p>
+<div class="tablewrap"><table>
+<thead><tr><th>ラベル</th><th>共有してよい範囲</th></tr></thead>
+<tbody>
+<tr><td>TLP:RED</td><td><span data-src="first-tlp">受け取った本人だけ。会議で使われたときは、その会議の出席者だけ</span></td></tr>
+<tr><td>TLP:AMBER+STRICT</td><td><span data-src="first-tlp">受け取った人の組織の中だけ</span></td></tr>
+<tr><td>TLP:AMBER</td><td><span data-src="first-tlp">受け取った人の組織の中と、その組織のお客様（クライアント）のうち、知る必要がある相手まで</span></td></tr>
+<tr><td>TLP:GREEN</td><td><span data-src="first-tlp">受け取った人の属するコミュニティ（仲間の集まり）の中まで。公開の場には出せない</span></td></tr>
+<tr><td>TLP:CLEAR</td><td><span data-src="first-tlp">制限なし（ふつうの著作権のルールには従う）</span></td></tr>
+</tbody></table></div>
+<p><span data-src="first-tlp">ラベルより広く共有したいときは、情報の提供元からはっきり許可をもらう必要があります。</span>上から下へ行くほど、広げてよい範囲が大きくなる、と覚えます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> TLP（Traffic Light Protocol）</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：情報に色のラベルを付けて、受け取った人がどこまで共有してよいかを示す決まり</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：書類に押す「部外秘」「社外秘」「公開可」のはんこ。はんこを見れば、誰に見せてよいかが分かる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>traffic light（交通信号）＋protocol（決まり・手順）。赤・琥珀色（黄）・緑の信号の色になぞらえている</dd>
+<dt>② 仕組み</dt><dd>TLP 2.0では、RED（本人だけ）、AMBER+STRICT（組織の中だけ）、AMBER（組織とそのお客様の必要な相手まで）、GREEN（コミュニティの中まで）、CLEAR（制限なし）の印を付ける</dd>
+<dt>③ なぜ生まれたか</dt><dd>攻撃の情報には、出せば提供元が困るものがある。共有の範囲をはっきりさせ、安心して情報を出せるようにするため</dd>
+<dt>④ 世の中では</dt><dd>FIRSTが標準を定めている。シラバス案では中分類25「脅威インテリジェンス」の用語例に挙がっている</dd>
+<dt>⑤ 会社では</dt><dd>業界の情報共有の場から印付きの情報が届いたら、印の範囲を超えて転送しない。受け取る窓口と転送の判断を誰がするかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>社内の「機密」「社外秘」などの情報の格付けは、自社の情報の扱いの決まり。TLPは、組織の間で受け渡す情報の共有範囲の印</dd>
+<dt>⑦ よくある誤解</dt><dd>「GREENだから公開してよい」は誤解。GREENはコミュニティの中まで。Webやブログなど公開の場には出せない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 情報に信号の色を付けて、だれまで話していいかを決める約束</li><li><strong>中学生</strong> 情報をどこまで広めてよいかを色のラベルで示す決まり</li><li><strong>高校生</strong> RED・AMBER・GREEN・CLEARで共有範囲を示す表示規約</li><li><strong>IT未経験の社会人</strong> 「社内だけ」「業界の仲間まで」など、転送してよい範囲の印</li><li><strong>専門家</strong> FIRSTが定める、機微情報の共有範囲を示すラベル体系</li></ol></div>
+<p class="drift">たとえのずれ：交通信号は「進む・止まる」を示すが、TLPの色は「どこまで広めてよいか」を示す。REDは「使うな」ではなく「本人だけで使え」</p>
+</div>
+</div>
+
+<h3>情報源を知る</h3>
+<p>情報源は1つに頼らず、種類の違うものを組み合わせます。シラバス案は、カンファレンスや論文も情報源の例に挙げています。</p>
+<p class="tabcap">表3-4 主な情報源と、そこから分かること</p>
+<div class="tablewrap"><table>
+<thead><tr><th>情報源</th><th>例</th><th>分かること</th></tr></thead>
+<tbody>
+<tr><td>公的機関・セキュリティ機関</td><td>IPA、JPCERT/CC</td><td><span data-src="jpcert-about">JPCERT/CCは注意喚起、Weekly Report、JVN（脆弱性対策情報のポータル）などを公開している</span>。IPAは10大脅威や各種ガイドライン</td></tr>
+<tr><td>脆弱性のデータベース</td><td>JVN、JVN iPedia</td><td>製品ごとの脆弱性と対策。<span data-src="ipa-vuln-practice">JVN iPediaではCVSS（深刻度を共通の基準で数値にしたもの）の値も見られる</span></td></tr>
+<tr><td>製品の開発元（ベンダ）</td><td>使っているOS・CTI・VPN機器のメーカーのサイト</td><td>修正プログラムの公開、回避策。一番の一次情報</td></tr>
+<tr><td>攻撃の手口の知識ベース</td><td>MITRE ATT&amp;CK</td><td><span data-src="mitre-attack">実際に観測された攻撃者の戦術と技術をまとめた、誰でも無償で使える公開の知識ベース</span>。自社の守りの抜けを探すのに使う</td></tr>
+<tr><td>法令・ガイドライン</td><td>個人情報保護委員会、経済産業省</td><td>法令やガイドラインの改正。<span data-src="ppc-guideline-tsusoku">個人情報保護委員会のガイドライン（通則編）は令和8年6月にも一部改正されている</span></td></tr>
+<tr><td>仲間との共有</td><td>ISAC、他のCSIRT（3-4）</td><td>公開前の攻撃の情報やIoC。TLPの印に従って扱う</td></tr>
+</tbody></table></div>
+<p>シラバス案は<span data-src="ipa-sc-syllabus-0.1">脆弱性収集ツール</span>の活用も求めています。<span data-src="ipa-vuln-practice">IPAは「MyJVN」という、使っている製品などの条件を指定して脆弱性対策情報を集める仕組みを提供しています。</span>自社で使っている製品の一覧（資産の台帳）があって初めて、こうしたツールで「自社に関係ある情報」だけを拾えます。</p>
+
+<h3>確かめる・絞る・評価する・伝える</h3>
+<p>情報の扱いは、次の順番で考えると漏れが少なくなります。</p>
+<ol>
+<li><strong>集める</strong>：見る情報源と頻度を決め、担当が休んでも止まらないよう複数の人で見る。</li>
+<li><strong>確かめる（信頼性と正確さ）</strong>：SNSやまとめ記事で知った話は、発表した本人（開発元、IPA、JPCERT/CCなど）のページで確かめる。日付、対象の製品名と版、更新の有無を見る。</li>
+<li><strong>絞る</strong>：<span data-src="ipa-vuln-practice">IPAの「脆弱性対策の効果的な進め方（実践編）」（2015年）は、まず自組織で使うソフトウェアに関係する情報に絞り込み、次に深刻度（CVSSの値や攻撃が起きているか）を確かめ、最後に対象のシステムの重要度も加えて自組織への影響を分析する、という3つの手順を示しています。</span></li>
+<li><strong>評価する</strong>：シラバス案の言う<span data-src="ipa-sc-syllabus-0.1">組織への影響、対応の緊急性、対応の費用・効果・必要性</span>を見る。「深刻度は高いが自社では使っていない機能」なのか、「深刻度は中くらいだが外からつながる機器で、すでに悪用されている」のかで、急ぎ方が変わる。</li>
+<li><strong>伝える</strong>：相手に合わせて形を変え（3-4）、何をいつまでにしてほしいかを書き、結果を記録に残す。</li>
+</ol>
+<p>脆弱性への具体的な対応は第7章、インシデントのときの動き方は第8章で扱います。</p>
+
+<h2 id="s3-4">3-4 関係者とのコミュニケーション</h2>
+<div class="memo"><p><strong>この節で求められる力（シラバス案の「目標とする技能の例」を言い直したもの）</strong></p>
+<ul>
+<li><span data-src="ipa-sc-syllabus-0.1">セキュリティのコミュニティやイベントに参加し、情報を受け取り、提供する力</span>。</li>
+<li><span data-src="ipa-sc-syllabus-0.1">いろいろな立場の関係者とコミュニケーションする力</span>。</li>
+<li><span data-src="ipa-sc-syllabus-0.1">連絡窓口として、組織の内と外の情報のつなぎ役になる力</span>。</li>
+<li><span data-src="ipa-sc-syllabus-0.1">ISACや他のCSIRTなどと情報を共有し、共有した情報を生かす力</span>。</li>
+</ul></div>
+
+<h3>経営層と組織の各層に伝える</h3>
+<p>シラバス案の概要は、<span data-src="ipa-sc-syllabus-0.1">組織の中の課題や必要な対策を、経営層ほか組織の中の各層に伝え、必要な検討と調整が行われるようにする</span>ことを求めています。<span data-src="meti-csm-guide-v3">サイバーセキュリティ経営ガイドラインの3原則の3つ目も、平時も緊急時も、効果的な対策のためには関係者との積極的なコミュニケーションが必要だ</span>としています。</p>
+<p>同じ脆弱性の話でも、相手によって知りたいことが違います。</p>
+<ul>
+<li><strong>経営層</strong>：事業への影響（止まる業務、お客様への影響、信用、お金）、選べる対応とその費用、決めてほしいこと。技術の言葉は最小限にする。</li>
+<li><strong>現場の責任者（SVなど）</strong>：いつ・何分止まるか、オペレーターに何をしてもらうか、お客様から聞かれたらどう答えるか。</li>
+<li><strong>システムの担当者・委託先</strong>：対象の機器と版、手順、期限、確認の方法。</li>
+<li><strong>委託元（お客様の会社）</strong>：契約で決めた報告の内容と期限。預かった情報に影響があるかどうか。</li>
+</ul>
+<p>どの相手にも、「事実」「まだ分からないこと」「お願い（期限つき）」を分けて書くと、誤解が減ります。</p>
+
+<h3>連絡窓口（PoC）になる ― 組織内CSIRT</h3>
+<p>CSIRT（Computer Security Incident Response Team＝コンピュータセキュリティのインシデント（事故や攻撃）に対応するチーム、シーサート）は、窓口の役を担います。<span data-src="jpcert-csirt-concept">JPCERT/CCの資料「組織内CSIRTの理解」は、組織内CSIRTを、組織の中で起きたインシデントへの対応と関連の業務を専門に受け持つチームと説明し、分析と対応のほか、セキュリティの質を上げるための教育や監査なども担い、組織の内外と連携してインシデント対応の体制の中心になる、としています。</span></p>
+<p><span data-src="jpcert-csirt-concept">同じ資料は、組織の中に向けては、インシデントの報告を受ける一本化された窓口になり、組織をまたぐインシデントでは調整役になること、組織の外に向けては、PoC（Point of Contact＝連絡窓口）を設けて連絡先を知らせ、外部の対応組織との連絡調整を行い、外から来る情報を一元的に受け付けることを挙げています。</span><span data-src="jpcert-csirt-concept">外部の対応組織とは平時からコミュニケーションをとり、お互いの体制や連携の手順を理解しておくことが大事で、事前の信頼関係が重要だ</span>とも書いています。</p>
+<figure id="fig3-4"><svg viewBox="0 0 380 480" role="img" aria-label="連絡窓口を中心にした情報の流れ。上は組織の外（JPCERT/CC、IPA、ISACや他のCSIRT、委託元・取引先）、真ん中が連絡窓口（組織内CSIRTなど）、下は組織の中（経営層、現場、システム部門、法務・人事・広報）" style="max-width:100%;height:auto">
+<rect x="5" y="5" width="370" height="160" rx="10" fill="#f4f7fc" stroke="#6b8fc9" stroke-width="2"/>
+<text x="18" y="30" font-size="16" fill="#1f4e9c" font-weight="bold">組織の外</text>
+<rect x="18" y="44" width="165" height="46" rx="6" fill="#fff" stroke="#3d6bb3"/>
+<text x="100" y="73" font-size="15" fill="#1f4e9c" text-anchor="middle">JPCERT/CC</text>
+<rect x="197" y="44" width="165" height="46" rx="6" fill="#fff" stroke="#3d6bb3"/>
+<text x="279" y="73" font-size="15" fill="#1f4e9c" text-anchor="middle">IPA（届出・相談）</text>
+<rect x="18" y="104" width="165" height="46" rx="6" fill="#fff" stroke="#3d6bb3"/>
+<text x="100" y="133" font-size="15" fill="#1f4e9c" text-anchor="middle">ISAC・他のCSIRT</text>
+<rect x="197" y="104" width="165" height="46" rx="6" fill="#fff" stroke="#3d6bb3"/>
+<text x="279" y="133" font-size="15" fill="#1f4e9c" text-anchor="middle">委託元・取引先</text>
+<line x1="120" y1="173" x2="120" y2="199" stroke="#1a1a1a" stroke-width="2"/><polygon points="113,175 127,175 120,167" fill="#1a1a1a"/><polygon points="113,197 127,197 120,205" fill="#1a1a1a"/>
+<text x="136" y="192" font-size="14" fill="#1a1a1a">情報を受け取り、提供もする</text>
+<rect x="40" y="207" width="300" height="70" rx="8" fill="#1f4e9c"/>
+<text x="190" y="237" font-size="18" fill="#fff" text-anchor="middle">連絡窓口（PoC）</text>
+<text x="190" y="262" font-size="15" fill="#fff" text-anchor="middle">例：組織内CSIRT</text>
+<line x1="120" y1="285" x2="120" y2="311" stroke="#1a1a1a" stroke-width="2"/><polygon points="113,287 127,287 120,279" fill="#1a1a1a"/><polygon points="113,309 127,309 120,317" fill="#1a1a1a"/>
+<text x="136" y="304" font-size="14" fill="#1a1a1a">報告を一本化し、調整する</text>
+<rect x="5" y="317" width="370" height="158" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="18" y="342" font-size="16" fill="#1f4e9c" font-weight="bold">組織の中</text>
+<rect x="18" y="354" width="165" height="46" rx="6" fill="#fff" stroke="#1f4e9c"/>
+<text x="100" y="383" font-size="15" fill="#1a1a1a" text-anchor="middle">経営層</text>
+<rect x="197" y="354" width="165" height="46" rx="6" fill="#fff" stroke="#1f4e9c"/>
+<text x="279" y="383" font-size="15" fill="#1a1a1a" text-anchor="middle">現場（SV）</text>
+<rect x="18" y="414" width="165" height="46" rx="6" fill="#fff" stroke="#1f4e9c"/>
+<text x="100" y="443" font-size="15" fill="#1a1a1a" text-anchor="middle">システム部門</text>
+<rect x="197" y="414" width="165" height="46" rx="6" fill="#fff" stroke="#1f4e9c"/>
+<text x="279" y="443" font-size="15" fill="#1a1a1a" text-anchor="middle">法務・人事・広報</text>
+</svg><figcaption>図3-4 連絡窓口（PoC）を中心にした、組織の内と外のつながり（並べた相手は一例。実際の体制は職場で確認）</figcaption></figure>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> CSIRT（Computer Security Incident Response Team）</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：セキュリティのインシデントの報告を受け、対応し、組織の内と外をつなぐ窓口になるチーム</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：町の消防署。119番の受け付けを一本にし、火事が起きたら駆けつけ、ふだんは防火の指導をし、隣町の消防とも協力する</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Computer Security Incident Response Team の頭文字で「シーサート」と読む。インシデント（事故や攻撃）に応じる（response）チーム</dd>
+<dt>② 仕組み</dt><dd>組織の中に一本の報告窓口を作り、分析と対応をし、外にはPoC（連絡窓口）を示して外部の組織と連絡調整する。教育や監査を担うこともある</dd>
+<dt>③ なぜ生まれたか</dt><dd>JPCERT/CCの資料によると、1988年のMorris Wormの広がりをきっかけに、同年11月に米国でCERT/CCが発足したのが最初のCSIRTとされる</dd>
+<dt>④ 世の中では</dt><dd>JPCERT/CCが「CSIRTマテリアル」で作り方の資料を公開している。シラバス案では関連組織の用語例に、CSIRT・PSIRT（製品の脆弱性に対応するチーム）・SOC（監視の拠点）が並ぶ</dd>
+<dt>⑤ 会社では</dt><dd>「ウイルスかも」「顧客情報を誤送信した」の報告先が1つに決まっているか。専任のチームか、システム部の兼務かは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>SOCはログを見張って異常を見つけるのが中心。CSIRTは見つかった後の対応と、組織内外の調整が中心。ISACは業界の組織が集まる情報共有の場</dd>
+<dt>⑦ よくある誤解</dt><dd>「大企業だけが作るもの」は誤解。小さな組織でも、報告の窓口と担当を決めておくだけで、対応の速さが変わる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> コンピュータの事件が起きたとき、まとめて対応するチーム</li><li><strong>中学生</strong> セキュリティ事故の報告を受けて対応する組織の中の専門チーム</li><li><strong>高校生</strong> インシデントの受付・分析・対応と内外連携を担う専門組織</li><li><strong>IT未経験の社会人</strong> 「ウイルスかも」の連絡先を一本にし、社外ともつなぐ窓口役</li><li><strong>専門家</strong> インシデント対応の中核として内外のPoCと調整を担うチーム</li></ol></div>
+<p class="drift">たとえのずれ：消防署は火を消す道具を自分で持つが、CSIRTは機器の修理や契約の判断をほかの部署や委託先に頼むことが多い。つなぐ力が中心</p>
+</div>
+</div>
+
+<h3>外の仲間と情報を共有する</h3>
+<p><span data-src="meti-csm-guide-v3">サイバーセキュリティ経営ガイドラインの指示10は「サイバーセキュリティに関する情報の収集、共有及び開示の促進」です。攻撃や対策の情報を入手するだけでなく、提供もする双方向の共有の関係を作ること、被害の報告や公表に備えることを求めています。対策例には、IPAやJPCERT/CCへの届出・情報提供、業界のISACやCSIRTの間の情報共有への参加などが挙がっています。</span>シラバス案の知識の用語例（中分類24「関連組織・制度」）にも、<span data-src="ipa-sc-syllabus-0.1">CSIRT、PSIRT、SOC、JPCERTコーディネーションセンター、FIRST、ISAC、コンピュータ不正アクセス届出制度、コンピュータウイルス届出制度、情報セキュリティ早期警戒パートナーシップガイドライン、国家サイバー統括室（NCO）</span>が並んでいます。</p>
+<ul>
+<li><strong>JPCERT/CC</strong>：<span data-src="jpcert-about">一般社団法人JPCERTコーディネーションセンター。特定の政府機関や企業から独立した中立の組織として、国内に関係するインシデントの報告を受け付けて対応を支援し、発生状況の把握と手口の分析、再発防止の助言、注意喚起などを行っています。</span></li>
+<li><strong>ISAC</strong>：Information Sharing and Analysis Center の略です。<span data-src="soumu-isac">総務省の資料は、ISACを「民間における業界ごとのサイバーセキュリティに関する情報共有の仕組み」と説明しています。</span></li>
+<li><strong>J-CSIP（サイバー情報共有イニシアティブ）</strong>：<span data-src="ipa-jcsip">IPAが情報の集約点になり、参加組織の間で攻撃の情報を共有する取り組みです（2011年発足）。提供元や機微な情報を匿名にし、提供元の承認を得てから共有します。</span></li>
+<li><strong>コンピュータウイルス・不正アクセスの届出</strong>：<span data-src="ipa-todokede">経済産業省の告示「コンピュータウイルス対策基準」「コンピュータ不正アクセス対策基準」にもとづき、IPAが国内のウイルス感染被害と不正アクセス被害の届出を受け付けています。攻撃が未遂で実際の被害がなかった場合も、発生状況をつかむために届出が歓迎されています。</span></li>
+<li><strong>情報セキュリティ早期警戒パートナーシップ</strong>：<span data-src="ipa-partnership">ソフトウェア製品などの脆弱性関連情報を適切に扱うため、IPAとJPCERT/CCが共同でガイドラインを作って運用している仕組みです。経済産業省の告示「ソフトウエア製品等の脆弱性関連情報に関する取扱規程」が根拠で、関係者は発見者、IPAとJPCERT/CC、製品開発者、ウェブサイト運営者です。</span>脆弱性を見つけた人が、勝手に公開せずに届け出る道です。</li>
+</ul>
+<p>シラバス案の用語例にある国家サイバー統括室（NCO）は、国の組織です。国の組織の名前や役割は変わることがあるので、最新の名前と役目は公式の発表で確かめます。</p>
+<p>共有の場では「もらうだけ」にせず、自社で見た攻撃の痕跡などを、TLPの印や匿名化のルールに従って提供します。ただし、預かっている顧客の情報や、契約で外に出せない情報は出しません。何を出してよいか、出す前に誰が確認するかを前もって決めておくのも窓口の仕事です。</p>
+
+<div class="tip"><p><strong>今の会社では：人・委託・情報の「誰が」を確認すること</strong></p>
+<ul>
+<li>委託元（お客様の会社）との契約に、どんなセキュリティの約束（アクセスできる人、持ち出し禁止、報告・監査、再委託の条件、事故時の連絡）があるか。</li>
+<li>自社が外に出している仕事（CRMの保守、電話システムの保守、PCのリースなど）で、顧客情報や通話録音にふれる相手はどこか。契約と確認の方法。</li>
+<li>オペレーターの入社・異動・退職のとき、CRM・CTI・チャットツールのアカウントを誰が何日以内に作る／消すか。派遣社員やアルバイトも同じか。</li>
+<li>秘密保持の誓約書、教育と訓練の内容と頻度、懲戒の決まりがあるか。</li>
+<li>使っている機器やソフト（CTI、VPN、OS）の脆弱性情報を誰がどこで見ているか。機器の一覧（台帳）はあるか。</li>
+<li>「ウイルスかも」「誤送信した」の報告先が1つに決まっているか。社外への連絡は誰がするか。すべて職場で確認し、一人で決めずに上司や担当部署と相談します。</li>
+</ul>
+</div>
+
+<h2 id="s3-q">3-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。新制度の科目Bは、1つの場面に1問の問題と3問の問題が出る予定で、選択肢の数も問題によって違いますが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-sc.html">試験の地図：情報処理安全確保支援士試験</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　個人情報保護委員会のガイドライン（通則編）が説明する「委託先の監督」で、委託元がすべきこととして示されている3つの組合せはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 委託先の株主の確認、委託先の社員の採用面接、委託先の給与の決定</li><li data-k="イ">イ 委託先への出資、委託先の役員の派遣、委託先の決算書の公開</li><li data-k="ウ">ウ 適切な委託先の選定、委託契約の締結、委託先における個人データ取扱状況の把握</li><li data-k="エ">エ 委託先のSECURITY ACTIONの宣言、委託先の認証の取得、委託先の公表</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　「不正のトライアングル」で、人が不正を働くときにそろうとされる3つの要素の組合せはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 動機・プレッシャー、機会、正当化</li><li data-k="イ">イ 機密性、完全性、可用性</li><li data-k="ウ">ウ 脅威、脆弱性、資産</li><li data-k="エ">エ 評価、方針又は指示、監視の3つの活動</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　あるコールセンターでは、CRMで顧客情報を閲覧・出力した操作の記録を残し、「記録を定期的に確認している」ことを全従業員に知らせた。IPAの「組織における内部不正防止ガイドライン」の5つの基本原則のうち、この対策が主にねらうものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 犯行を難しくする（やりにくくする）</li><li data-k="イ">イ 犯行の見返りを減らす（割に合わない）</li><li data-k="ウ">ウ 犯罪の弁明をさせない（言い訳させない）</li><li data-k="エ">エ 捕まるリスクを高める（やると見つかる）</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　情報共有の仲間から「TLP:AMBER+STRICT」の印が付いた攻撃の情報を受け取った。TLP 2.0 の定めで、この情報を共有してよい範囲として正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 受け取った本人だけで、同じ組織の人にも共有できない</li><li data-k="イ">イ 受け取った人の組織の中だけ</li><li data-k="ウ">ウ 受け取った人の組織と、そのお客様のうち知る必要がある相手まで</li><li data-k="エ">エ 制限なく、自社のWebサイトで公開してもよい</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ウ">
+<p class="qz-stem"><strong>問5</strong>　IoC（Indicator of Compromise）の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 脆弱性の深刻度を、共通の基準で数値にした指標</li><li data-k="イ">イ 情報を共有してよい範囲を、色のラベルで示す決まり</li><li data-k="ウ">ウ 攻撃が迫っている、進行中である、またはすでに侵害が起きたかもしれないことを示す、通信先やファイルの値などの技術的な痕跡</li><li data-k="エ">エ 実際に観測された攻撃者の戦術と技術をまとめた、公開の知識ベース</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　SNSで「ある電話システムの製品に深刻な脆弱性が見つかった」という投稿が広がっている。自社でも同じメーカーの製品を使っている。集めた情報の信頼性と正確さを確かめる行動として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 投稿の「いいね」や転載の数が多いので、正しい情報と判断して全社に転送する</li><li data-k="イ">イ まとめサイトの記事を1つ読み、書かれている対策をそのまま実施する</li><li data-k="ウ">ウ 公式の発表が出るまでは、自社とは関係ない話として何もしない</li><li data-k="エ">エ メーカーの公式発表やJPCERT/CC・JVNなどの一次情報で、対象の製品名と版、日付、回避策を確かめ、自社で使っている機器の一覧と照らす</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ア">
+<p class="qz-stem"><strong>問7</strong>　ISAC（Information Sharing and Analysis Center）の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 業界ごとに、民間の組織がサイバーセキュリティに関する情報を共有し、分析する仕組み</li><li data-k="イ">イ ソフトウェアの脆弱性を見つけた人が届け出て、開発元との調整を経て公表する国の告示にもとづく仕組み</li><li data-k="ウ">ウ 1つの組織の中で、インシデントの報告を受けて対応する専門チーム</li><li data-k="エ">エ 中小企業がセキュリティ対策に取り組むことを自ら宣言する制度</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　自社のコールセンターは、通販会社（委託元）から顧客対応を受託し、顧客の個人データをCRMで扱っている。CRMの不具合が続くため、現場の責任者が「外部の開発会社に保守を任せたい。急ぐので、今の管理者アカウントのIDとパスワードを開発会社に伝えて、明日から作業してもらおう。契約は後で結べばよい」と言っている。支援士の立場からの助言として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 開発会社は名の知れた大きな会社なので信頼できる。管理者アカウントを共有して作業を始め、契約書は作業が終わってから結ぶ</li><li data-k="イ">イ 委託元との契約で再委託の条件を確かめ、必要なら事前に報告・承認を得る。開発会社との契約に、ふれてよいデータの範囲、作業の記録、事故のときの連絡、終了時の返却・消去などを入れたうえで、作業者ごとに必要な分だけの権限のアカウントを発行し、作業の状況を確かめる</li><li data-k="ウ">ウ 個人データを扱うシステムなので、外部に保守を任せることは一切できない。不具合は社内SEだけで直すと決める</li><li data-k="エ">エ 開発会社にSECURITY ACTIONの二つ星を宣言してもらえば、委託元への報告も、契約での取り決めも要らない</li></ol>
+</div>
+
+<h2 id="s3-c">3-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>サプライチェーンが攻撃の入口になる理由と、10大脅威 2026の組織向けで「サプライチェーンや委託先を狙った攻撃」が2位であること。</li>
+<li>委託先の監督の3つ（選定・契約・取扱状況の把握）と、再委託のときに委託元がすべきこと。</li>
+<li>委託先との契約に盛り込む要求事項（責任の範囲、安全管理の中身、確認の権利、再委託の条件、事故時の連絡、終了時の返却・消去）を、業務に合わせて設計する考え方。</li>
+<li>雇用前・雇用中・雇用の終了や変更のときの対応と、従業者に派遣社員やアルバイトもふくまれること。</li>
+<li>不正のトライアングル（動機・プレッシャー、機会、正当化）と、内部不正防止の5つの基本原則を、コールセンターの対策の例で説明できる。</li>
+<li>教育・訓練の計画（誰に・何を・どうやって・どう測るか）と、自己点検・懲戒手続の役目。</li>
+<li>脅威インテリジェンス、IoC、OSINT、TLPの意味。TLP 2.0の各ラベルの共有範囲。</li>
+<li>情報を「集める → 確かめる → 絞る → 評価する → 伝える」の順に扱い、一次情報で確かめる理由。</li>
+<li>組織内CSIRTの窓口（PoC）としての役目と、JPCERT/CC・IPAの届出制度・早期警戒パートナーシップ・ISAC・J-CSIPの違い。</li>
+</ul>
+
+<h2 id="s3-r">出典</h2>
+<ul>
+<li>独立行政法人情報処理推進機構「情報処理安全確保支援士試験 シラバス（案）Ver.0.1」（PDF）。https://www.ipa.go.jp/shiken/syllabus/minaoshi/rcu1hd000001g5rk-att/syllabus_sc_ver0_1.pdf（2026年12月12日確認）（目標とする技能 1-6、1-8、1-10、1-11、目標とする知識 中分類23〜25）。IPAは変更の可能性を明記。</li>
+<li>独立行政法人情報処理推進機構「新試験制度のシラバス案について」（ウェブページ）。https://www.ipa.go.jp/shiken/syllabus/henkou/2026/20260630.html（2026年12月12日確認）（支援士のシラバス案は2026年8月31日掲載）</li>
+<li>独立行政法人情報処理推進機構「情報セキュリティ10大脅威 2026」（ウェブページ）。https://www.ipa.go.jp/security/10threats/10threats2026.html（2026年12月12日確認）</li>
+<li>独立行政法人情報処理推進機構「情報セキュリティ10大脅威 2026」解説書［組織編］（PDF）。https://www.ipa.go.jp/security/10threats/omgdg50000008fi8-att/kaisetsu_2026_soshiki.pdf（2026年12月12日確認）</li>
+<li>独立行政法人情報処理推進機構「組織における内部不正防止ガイドライン」（ウェブページ）。https://www.ipa.go.jp/security/guide/insider.html（2026年12月12日確認）</li>
+<li>独立行政法人情報処理推進機構「組織における内部不正防止ガイドライン」第5版（PDF）。https://www.ipa.go.jp/security/guide/hjuojm00000055l0-att/ps6vr7000000jvcb.pdf（2026年12月12日確認）</li>
+<li>独立行政法人情報処理推進機構「IPA NEWS Vol.64（2023年12月号）」（ウェブページ）。https://www.ipa.go.jp/about/ipanews/ipanews202312.html（2026年12月12日確認）（不正のトライアングルの説明）</li>
+<li>経済産業省・独立行政法人情報処理推進機構「サイバーセキュリティ経営ガイドライン Ver 3.0」（PDF）。https://www.meti.go.jp/policy/netsecurity/downloadfiles/guide_v3.0.pdf（2026年12月12日確認）</li>
+<li>経済産業省「サイバーセキュリティ経営ガイドラインと支援ツール」（ウェブページ）。https://www.meti.go.jp/policy/netsecurity/mng_guide.html（2026年12月12日確認）（Ver3.0は2023年3月24日公開）</li>
+<li>経済産業省「サプライチェーン強化に向けたセキュリティ対策評価制度（SCS評価制度）」（ウェブページ）。https://www.meti.go.jp/policy/netsecurity/scs.html（2026年12月12日確認）</li>
+<li>個人情報保護委員会「個人情報の保護に関する法律についてのガイドライン（通則編）」平成28年11月（令和8年6月一部改正）、3-4-3 従業者の監督（法第24条関係）、3-4-4 委託先の監督（法第25条関係）（ウェブページ）。https://www.ppc.go.jp/personalinfo/legal/guidelines_tsusoku/（2026年12月12日確認）</li>
+<li>独立行政法人情報処理推進機構「SECURITY ACTIONとは？」（ウェブページ）。https://www.ipa.go.jp/security/security-action/sa/（2026年12月12日確認）</li>
+<li>FIRST「Traffic Light Protocol (TLP)」（ウェブページ）。https://www.first.org/tlp/（2026年12月12日確認）</li>
+<li>NIST Computer Security Resource Center「Glossary: threat intelligence」（ウェブページ）。https://csrc.nist.gov/glossary/term/threat_intelligence（2026年12月12日確認）</li>
+<li>NIST Computer Security Resource Center「Glossary: indicator of compromise」（ウェブページ）。https://csrc.nist.gov/glossary/term/indicator_of_compromise（2026年12月12日確認）</li>
+<li>The MITRE Corporation「MITRE ATT&amp;CK」（ウェブページ）。https://attack.mitre.org/（2026年12月12日確認）</li>
+<li>独立行政法人情報処理推進機構「脆弱性対策の効果的な進め方（実践編）～脆弱性情報の早期把握、収集、活用のスヽメ～」2015年3月（PDF）。https://www.ipa.go.jp/security/reports/technicalwatch/hjuojm0000006nd2-att/000044666.pdf（2026年12月12日確認）</li>
+<li>一般社団法人JPCERTコーディネーションセンター「JPCERT/CCについて」（ウェブページ）。https://www.jpcert.or.jp/about/（2026年12月12日確認）</li>
+<li>一般社団法人JPCERTコーディネーションセンター「CSIRTマテリアル 構築フェーズ『組織内CSIRTの理解』」（PDF）。https://www.jpcert.or.jp/csirt_material/files/01_conceptofcsirt_20211130.pdf（2026年12月12日確認）</li>
+<li>総務省「日米ISAC間の覚書について」（PDF）。https://www.soumu.go.jp/main_content/000661587.pdf（2026年12月12日確認）</li>
+<li>独立行政法人情報処理推進機構「サイバー情報共有イニシアティブ J-CSIP（ジェイシップ）について」（ウェブページ）。https://www.ipa.go.jp/security/j-csip/about.html（2026年12月12日確認）</li>
+<li>独立行政法人情報処理推進機構「コンピュータウイルス・不正アクセスに関する届出について」（ウェブページ）。https://www.ipa.go.jp/security/todokede/crack-virus/about.html（2026年12月12日確認）</li>
+<li>独立行政法人情報処理推進機構「情報セキュリティ早期警戒パートナーシップガイドライン」（ウェブページ）。https://www.ipa.go.jp/security/guide/vuln/partnership_guide.html（2026年12月12日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch03" data-qid="問1"><p>問1 正解 <strong>ウ</strong>　ガイドライン（通則編）3-4-4は、委託先の監督の中身を、適切な委託先の選定・委託契約の締結・委託先における個人データ取扱状況の把握の3つとしている（3-1）。アは委託先の会社の経営や人事への口出しで、監督の中身ではない。イは出資や役員の派遣で、委託先の監督として求められていることではない。エのSECURITY ACTIONや認証は、選ぶときの手がかりの1つにすぎず、IPAの認定でもない。宣言だけで契約と確認の代わりにはならない。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch03" data-qid="問2"><p>問2 正解 <strong>ア</strong>　IPA NEWS 2023年12月号の説明のとおり、「動機・プレッシャー」「機会」「正当化」の3つがそろうと不正が起きやすい（3-2、図3-3）。イは情報セキュリティの3要素（第3巻第1章）。ウはリスクを考えるときに使う言葉の組合せ（第1章）で、不正が起きる条件ではない。エはガバナンスの基本行動で、不正の要素ではない。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch03" data-qid="問3"><p>問3 正解 <strong>エ</strong>　記録を残し、確認していると知らせるのは、管理や監視で見つかる可能性を高める「捕まるリスクを高める」にあたる（3-2、表3-2）。アは権限を絞るなど行為そのものをしにくくする対策。イは画面で情報の一部を隠すなど、盗んでも得にならないようにする対策。ウはルールとその理由を知らせて、言い訳の理由を取り除く対策。なお、見られていると分かることで「その気にさせない」効果も出るが、主なねらいは見つかる確率を上げることである。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch03" data-qid="問4"><p>問4 正解 <strong>イ</strong>　TLP 2.0では、AMBER+STRICTは受け取った人の組織の中だけに共有を限る（3-3、表3-3）。アはTLP:RED。ウはTLP:AMBER（お客様のうち知る必要がある相手まで広げられる）。エはTLP:CLEAR。ラベルより広く共有したいときは、提供元のはっきりした許可が要る。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch03" data-qid="問5"><p>問5 正解 <strong>ウ</strong>　NISTの用語集の定義どおり、IoCは攻撃の切迫・進行・発生を示す技術的な痕跡や観測できる事象（3-3）。アはCVSS。イはTLP。エはMITRE ATT&amp;CK（表3-4）。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch03" data-qid="問6"><p>問6 正解 <strong>エ</strong>　発表元そのもの（一次情報）で、対象の製品と版、日付、回避策を確かめ、自社の機器の一覧と照らして関係あるかを絞り込むのが、信頼性・正確さの確認と影響評価の入口（3-3 確かめる・絞る・評価する・伝える）。アは広がり方と正しさは別で、確かめないまま転送すると混乱を広げる。イは1つの二次情報だけに頼っていて、別の製品や古い版の話が混ざっていても気づけない。ウは公式発表がすでに出ていないかを調べず、出るのを待つだけで、確かめる行動をとっていない。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch03" data-qid="問7"><p>問7 正解 <strong>ア</strong>　総務省の資料は、ISACを「民間における業界ごとのサイバーセキュリティに関する情報共有の仕組み」と説明している（3-4）。イは情報セキュリティ早期警戒パートナーシップ。ウは組織内CSIRT。エはIPAのSECURITY ACTION（3-1）。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch03" data-qid="ボス"><p>まとめ問題 正解 <strong>イ</strong>　自社は委託元から個人データを預かる委託先なので、保守を外に出すのは再委託にあたる。ガイドラインは、再委託の前に委託元が報告を受けるか承認することが望ましいとし、IPAの内部不正防止ガイドラインも再委託先に同じ取り決めを守らせる必要があるとしている。契約で要求事項を決め、個人ごとに必要最小限の権限を渡し、状況を確かめるのが委託先の監督の形（3-1 表3-1、3-2 アカウントの考え方）。アは会社の知名度で選定を済ませ、契約も確認もないまま、共用の管理者アカウントを渡している。誰が何をしたか追えず、作業後にパスワードを知る人も残る。ウは必要な保守まで止めてしまい、業務の不具合が続く。契約と確認で危なさを減らして任せる道を検討していない。エのSECURITY ACTIONは自己宣言で認定ではなく、委託元への報告や契約での取り決めの代わりにはならない。</p></div></template>
+
+<div class="pager"><span><a href="ch02.html">← 第2章 規程・点検・監査・コンプライアンス</a></span><span><a href="ch04.html">第4章 安全なシステムを企画・設計する →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

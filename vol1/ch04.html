@@ -1,0 +1,120 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第1巻 第4章 通信の「階層」 ― OSI参照モデルとTCP/IP | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第1巻 第4章 通信の「階層」 ― OSI参照モデルとTCP/IP。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol1/ch04.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第1巻 ネットワークの基礎</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 ネットワークとは何か ― 全体像</a><a class="" href="ch02.html">第2章 数の準備 ― ビット・2進数・通信速度</a><a class="" href="ch03.html">第3章 LANの中身 ― ケーブル・スイッチ・無線LAN</a><a class="cur" href="ch04.html">第4章 通信の「階層」 ― OSI参照モデルとTCP/IP</a><a class="" href="ch05.html">第5章 IPアドレス ― ネットワークの住所</a><a class="" href="ch06.html">第6章 ルーターと住所の変換 ― 外へ出る道</a><a class="" href="ch07.html">第7章 TCP・UDP・ポート番号 ― 届け方と部屋番号</a><a class="" href="ch08.html">第8章 DHCP ― 設定を自動で配る係</a><a class="" href="ch09.html">第9章 DNS ― 名前を住所に変える</a><a class="" href="ch10.html">第10章 Webの仕組み ― ブラウザで何が起きているか</a><a class="" href="ch11.html">第11章 メールの仕組み ― 先輩が聞かれた質問に答える</a><a class="" href="ch12.html">第12章 回線と拠点をつなぐ ― WAN・インターネット回線・VPN・モバイル</a><a class="" href="ch13.html">第13章 ネットワークの入口を守る ― セキュリティへの橋渡し</a><a class="" href="ch14.html">第14章 「ネットが見られない」を切り分ける ― 実践とネットワーク管理</a><a class="" href="ch15.html">第15章 職場で確認すること ― 自分の会社のネットワーク図を描く</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録（シラバス対応表・用語集・出典一覧）</a></nav><main><!-- title: 第4章 通信の「階層」 ― OSI参照モデルとTCP/IP -->
+<h1>第4章　通信の「階層」 ― OSI参照モデルとTCP/IP</h1>
+<p>大きな仕事は、役割ごとに段に分ける。体を「骨・筋・神経」で見るのと同じ。</p>
+<div class="point">
+<p><strong>この章のポイント</strong></p>
+<p>通信の仕事は役割ごとの段（層）に分けて考える。各層は「すぐ上と下の層」とだけやり取りする。</p>
+<p>説明用の地図がOSI参照モデル（7層）、実際のインターネットで使われているのがTCP/IP（4層）。</p>
+<p>送るときは上から下へ封筒に入れていき（カプセル化）、受け取ると下から上へ開けていく。トラブルは下の層から順に確かめる（第14章）。</p>
+</div>
+
+<h2>4-1 なぜ階層に分けるのか</h2>
+<p>「Webページを見る」という1つの動作の裏では、電気信号を流す、隣の機器に渡す、遠くまで道案内する、欠けずに届いたか確かめる、ページの中身をやり取りする…と、性質の違う仕事が同時に動いています。これを1つの巨大な決まりにすると、どこかを変えるたびに全部作り直しになります。</p>
+<p>そこで通信を役割ごとの段（層）に分け、各層は自分の仕事だけをし、すぐ上と下の層とだけ決まった形でやり取りするようにしています。こうすると、たとえば有線LANを無線LANに替えても（下の層を替えても）、Webの決まり（上の層）はそのまま使えます。</p>
+<div class="box">
+<h3>体の動きにたとえると</h3>
+<p>体の動きを「骨格（構造）→筋（動力）→神経（制御）→動作のパターン」と段に分けて評価するのと似ています。歩けない原因を探すとき、いきなり全体を見るのではなく、関節は動くか→筋力はあるか→…と土台から順に確かめる。ネットワークのトラブル対応も同じ考え方です（第14章）。</p>
+</div>
+
+<h2>4-2 OSIの7層</h2>
+<p>OSI参照モデルは、通信の機能を7つの層に分けた説明用の地図です。下の第1層が電気信号に近く、上の第7層が人の使うアプリに近くなります。</p>
+<table>
+<tr><th>層</th><th>名前</th><th>役割（一言で）</th><th>代表例</th></tr>
+<tr><td>7</td><td>アプリケーション層</td><td>アプリごとのやり取りの決まり（Web、メールなど）</td><td>HTTP、SMTP、DNS</td></tr>
+<tr><td>6</td><td>プレゼンテーション層</td><td>データの表し方（文字コード、圧縮、暗号化の形式）をそろえる</td><td>文字コード、画像形式</td></tr>
+<tr><td>5</td><td>セッション層</td><td>通信の始まりから終わりまでの「会話の区切り」を管理する</td><td>（TCP/IPでは上の層が兼ねる）</td></tr>
+<tr><td>4</td><td>トランスポート層</td><td>相手のどのアプリに届けるか、確実に届けるか（第7章）</td><td>TCP、UDP、ポート番号</td></tr>
+<tr><td>3</td><td>ネットワーク層</td><td>ネットワークをまたいで、最終的な宛先まで道案内する（第5・6章）</td><td>IP、ICMP、ルーター</td></tr>
+<tr><td>2</td><td>データリンク層</td><td>同じネットワークの中で、隣の機器に渡す（第3章）</td><td>イーサネット、MACアドレス、スイッチ</td></tr>
+<tr><td>1</td><td>物理層</td><td>0と1を電気・光・電波の信号にして流す</td><td>LANケーブル、コネクタ、電波</td></tr>
+</table>
+<div class="box">
+<h3>覚え方の例</h3>
+<p>上から「ア・プ・セ・ト・ネ・デ・ブ」（アプリケーション・プレゼンテーション・セッション・トランスポート・ネットワーク・データリンク・物理）。番号と名前をセットで言えるようにします。</p>
+</div>
+
+<h2>4-3 実際に使われるTCP/IPの4層</h2>
+<p>実際のインターネットは、TCP/IPと呼ばれるプロトコルの組み合わせで動いています。TCP/IPでは、層を4つにまとめて考えるのが一般的です。</p>
+<figure>
+<table>
+<tr><th>OSI参照モデル（7層）</th><th>プロトコル例</th><th>TCP/IP（4層）</th></tr>
+<tr><td>7 アプリケーション層<br>6 プレゼンテーション層<br>5 セッション層</td><td>HTTP・SMTP・DNS・DHCP</td><td>アプリケーション層（まとめて1層）</td></tr>
+<tr><td>4 トランスポート層</td><td>TCP・UDP</td><td>トランスポート層</td></tr>
+<tr><td>3 ネットワーク層</td><td>IP</td><td>インターネット層</td></tr>
+<tr><td>2 データリンク層<br>1 物理層</td><td>LAN・Wi-Fi</td><td>ネットワークインタフェース層</td></tr>
+</table>
+<figcaption>図4-1　OSI参照モデルの7層と、TCP/IPの4層の対応（背景の色が同じ段どうしが対応。モノクロでは点線の横線で対応を読む）</figcaption></figure>
+<p>TCP/IPの一番下の層は「リンク層」と呼ばれることもあります。呼び方は本によって少し違いますが、対応関係は同じです。</p>
+
+<h2>4-4 封筒に入れていく仕組み（カプセル化）と誤りの検出</h2>
+<p>送る側では、データが上の層から下の層へ渡されるたびに、その層の荷札（ヘッダ）が前につけられます。手紙を封筒に入れ、それをさらに大きな封筒に入れていくイメージです。これをカプセル化といいます。受け取る側は逆に、下の層から順に封筒を開けて、最後に中身（データ）を取り出します。</p>
+<div class="anim" data-anim="encap"></div>
+<details class="mo-alt"><summary>図4-2（同じ内容の、動かない図）を見る</summary><figure>
+<table>
+<tr><th>層</th><th>中身（外側の札が1枚ずつ増える）</th></tr>
+<tr><td>アプリケーション層</td><td>データ（例：Webページの要求）</td></tr>
+<tr><td>トランスポート層</td><td>［TCP札］データ</td></tr>
+<tr><td>インターネット層</td><td>［IP札］［TCP札］データ</td></tr>
+<tr><td>ネットワークインタフェース層</td><td>［MAC札］［IP札］［TCP札］データ［誤り検出］</td></tr>
+</table>
+<p>送るときは上から下へ。札（ヘッダ）が外側に1枚ずつ増える＝封筒に何重にも入れる。受け取る側は外側の札から順に外す。</p>
+<figcaption>図4-2　カプセル化。手紙（データ）を、層ごとの封筒に何重にも入れていく</figcaption></figure></details>
+
+<p>層ごとに、データのまとまりの呼び方が変わることがあります。データリンク層ではフレーム、ネットワーク層ではパケット、トランスポート層（TCP）ではセグメントと呼ぶのが一般的です。</p>
+<h3>誤りの検出（触れる程度）</h3>
+<p>電気や電波のノイズで、0と1が入れ替わることがあります（第2章のビット誤り）。それに気づくための仕組みが、データに確認用の情報を足しておく方法です。</p>
+<ul>
+<li>パリティチェック：1の個数が偶数（または奇数）になるように、確認用の1ビット（パリティビット）を足す。1ビットの誤りは見つけられるが、2ビット同時に誤ると気づけない。</li>
+<li>CRC（Cyclic Redundancy Check＝巡回冗長検査）：データ全体から計算した値を最後につけ、受け取った側で同じ計算をして一致するか比べる。まとまった誤り（連続した誤り）にも強く、イーサネットのフレームの最後にもつく（図4-2の「誤り検出」）。</li>
+<li>ハミング符号：確認用のビットを複数足すことで、1ビットの誤りなら、どこが誤ったかまで分かり、自動で直せる方式。</li>
+</ul>
+
+<div class="tc">
+<h3 class="tc-name">重要用語　OSI参照モデル　Open Systems Interconnection reference model（開かれたシステムどうしの相互接続のための参照モデル）</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>① 一言で</strong>通信の機能を7つの層に分けて整理した、説明用の地図</p>
+<p class="tc-ana"><strong>② たとえ</strong>郵便の流れを「書く→封筒に入れる→宛名を書く→郵便局が仕分ける→トラックで運ぶ」と段階に分けて整理したもの</p>
+<dl class="tc-seven"><dt>③ 仕組み</dt><dd>各層が自分の仕事だけを担当し、すぐ上下の層とだけやり取りする。送信時は上から下へヘッダをつけ（カプセル化）、受信時は下から上へ外す</dd><dt>④ なぜ必要か</dt><dd>複雑な通信を分けて考え、1つの層を替えても他に影響しないようにするため。人と話すときの「共通の地図」にもなる</dd><dt>⑤ 現場では</dt><dd>「L2の問題」「L3スイッチ」「レイヤー7の負荷分散」のように、層の番号で会話する</dd><dt>⑥ 関連用語</dt><dd>TCP/IP、カプセル化、物理層〜アプリケーション層、L2スイッチ・L3スイッチ</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong>手紙を送るときの「書く・封筒に入れる・運ぶ」みたいに、ネットの仕事を7つの係に分けたもの。</li><li><strong>中学生</strong>7段の棚。下の段ほど電線に近く、上の段ほどアプリに近い。それぞれの段が自分の仕事だけをする。</li><li><strong>高校生</strong>物理層からアプリケーション層までの7層構造。送信側は上から順にヘッダをつけ、受信側は下から外していく。</li><li><strong>IT未経験の社会人</strong>トラブル対応の地図。「ケーブルか（1層）、LANの中か（2層）、外への道か（3層）、アプリか（7層）」と順に確かめる。</li><li><strong>専門家</strong>ISOが定めた7層の参照モデル。実装としてはTCP/IPが主流で、OSIは主に機能の位置づけを議論する共通言語として使われる。</li></ol></div>
+<h4>たとえの「ずれ」</h4>
+<p>郵便の段階は人が順番に行いますが、通信の各層は1台の機器の中で一瞬のうちに処理されます。また、OSIの7層のとおりに作られたプロトコルは今はほとんど使われておらず、「設計図」というより「説明用の地図」です。</p>
+</div>
+</div>
+
+<h3>■ 今の会社ではどこで出てくるか</h3>
+<p>ヘルプデスクで「ネットが見られない」と言われたら、層の下から順に考えます（詳しくは第14章のフローチャート）。</p>
+<table>
+<tr><th>層</th><th>確かめること</th></tr>
+<tr><td>物理層</td><td>ケーブルは挿さっているか、ランプはついているか、Wi-Fiの電波は届いているか</td></tr>
+<tr><td>データリンク層</td><td>スイッチは動いているか、同じ島の他のPCはつながるか</td></tr>
+<tr><td>ネットワーク層</td><td>IPアドレスは取れているか、ルーターまで届くか（ping）</td></tr>
+<tr><td>アプリケーション層</td><td>名前が引けるか（DNS）、特定のサービスだけ見られないのか</td></tr>
+</table>
+
+<h2>確認問題　第4章</h2>
+<div class="qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong>　OSI参照モデルで、ネットワークをまたいで最終的な宛先までの経路を選ぶ役割を持つ層はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　ネットワーク層</li><li data-k="イ">イ　データリンク層</li><li data-k="ウ">ウ　トランスポート層</li><li data-k="エ">エ　セッション層</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　スイッチングハブが主に働く層はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　物理層</li><li data-k="イ">イ　アプリケーション層</li><li data-k="ウ">ウ　ネットワーク層</li><li data-k="エ">エ　データリンク層</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong>　送信側で、上位の層から受け取ったデータに各層のヘッダを付けていくことを何と呼ぶか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　カプセル化</li><li data-k="イ">イ　ルーティング</li><li data-k="ウ">ウ　フラッディング</li><li data-k="エ">エ　パリティチェック</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　誤りの検出だけでなく、1ビットの誤りであれば訂正もできる方式はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　パリティチェック</li><li data-k="イ">イ　ハミング符号</li><li data-k="ウ">ウ　CRC</li><li data-k="エ">エ　チェックリスト</li></ol>
+</div>
+<div class="box ans">
+<h3>答えと解説（第4章）</h3>
+<div class="ans-item" data-qid="問1"><p><strong>問1　ア</strong>　経路選択（ルーティング）はネットワーク層の役割。イは同じネットワーク内の隣の機器への受け渡し、ウはアプリへの届け分けと確実性、エは会話の区切りの管理です。</p></div>
+<div class="ans-item" data-qid="問2"><p><strong>問2　エ</strong>　スイッチはMACアドレス（データリンク層の番号）を見て転送します。アの物理層で働くのはケーブルやリピーターハブ、ウはルーターやL3スイッチ、イはプロキシサーバーなど。</p></div>
+<div class="ans-item" data-qid="問3"><p><strong>問3　ア</strong>　イは経路選択（第6章）、ウは宛先不明のデータを全ポートに流すこと（第3章）、エは誤り検出の方式です。</p></div>
+<div class="ans-item" data-qid="問4"><p><strong>問4　イ</strong>　パリティチェックとCRCは「誤りがあった」ことは分かっても、どのビットかまでは分からないため自動訂正はできません（受け取った側は再送を頼むなどで対応）。エはネットワークの用語ではありません。</p></div>
+</div>
+<div class="pager"><span><a href="ch03.html">← 第3章 LANの中身 ― ケーブル・スイッチ・無線LAN</a></span><span><a href="ch05.html">第5章 IPアドレス ― ネットワークの住所 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../motion.js"></script><script src="../app.js" defer></script></body></html>

@@ -1,0 +1,567 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第14巻 第8章 データの取り込みと変換 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第14巻 第8章 データの取り込みと変換。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol14/ch08.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第14巻 AWSで設計する（SAA-C03）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 安全なアクセスを設計する</a><a class="" href="ch02.html">第2章 安全なネットワークとアプリを設計する</a><a class="" href="ch03.html">第3章 データを守る設計</a><a class="" href="ch04.html">第4章 スケールする疎結合の設計</a><a class="" href="ch05.html">第5章 止まらない設計と災害対策</a><a class="" href="ch06.html">第6章 ストレージとコンピューティングの性能</a><a class="" href="ch07.html">第7章 データベースとネットワークの性能</a><a class="cur" href="ch08.html">第8章 データの取り込みと変換</a><a class="" href="ch09.html">第9章 コストを最適化する設計</a></nav><main>
+<h1>第8章 データの取り込みと変換</h1>
+<p class="subtitle">― ストリーミング・データレイク・見える化</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 8</p>
+<p>データを分析に使うには、まず集めて（取り込み）、使いやすい形に変え（変換）、ためて、調べて、見せる必要があります。この章では、データが「いつ・どれだけ・どれくらいの速さで」届くかという要件から、ストリーミング、ファイルの転送、データレイク、形式の変換、見える化のサービスをどう選び、どう組み合わせるかを、コールセンターの通話イベントとCRMのデータを例に学びます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>5日　1日目 8-1、2日目 8-2、3日目 8-3、4日目 8-4、5日目 8-5〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★（この本の目安） <span data-src="aws-saa-c03-guide">分野3「高パフォーマンスなアーキテクチャの設計」（採点される問題の24%）</span>のタスク3.5。タスクごとの割合は試験ガイドに書かれていない。届く頻度（流れ続ける・夜にまとめて・一度だけ）と取り込みのサービス、Kinesis Data Streams・Data Firehose・MSK の違い、DataSync・Storage Gateway・Transfer Family の違い、Parquet とパーティションで速く安く調べる理由、Lake Formation で列・行の権限をしぼる方法、Athena・Redshift・EMR・Quick Sight の使い分けを結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>取り込みは、まず頻度で分ける：流れ続けるデータ（ストリーミング）、決まった時刻にまとめて（バッチ）、一度だけの大きな移行。次に、1秒あたりの量と許される遅れを見積もる。</li>
+<li>ストリーミングの3つ：自作のアプリが同じデータを何度でも読むなら Kinesis Data Streams、読み手を書かずに S3 などへ届けるなら Data Firehose、すでに Kafka を使っているなら Amazon MSK。</li>
+<li>ファイルの転送：社内のストレージから大量に移すなら DataSync、移した後も社内のアプリからファイルとして使うなら Storage Gateway、取引先が SFTP で送るなら Transfer Family。</li>
+<li>データレイク：S3 にさまざまな形のデータを集め、Glue のクローラーとデータカタログで「何がどこにあるか」を記録し、Lake Formation で列・行の単位まで見せる範囲をしぼる。</li>
+<li>形式の変換：CSV を列指向の Parquet にし、日付などでパーティション（置き場所の分割）を切ると、Athena が読む量が減り、速く安くなる。</li>
+<li>処理と見える化：S3 にたまに SQL なら Athena、大勢が同時に使う倉庫なら Redshift、Spark などのプログラムを自分で動かすなら EMR、ダッシュボードは AWS Quick Sight。</li>
+</ul>
+</div>
+<p>範囲は、AWS『AWS Certified Solutions Architect - Associate (SAA-C03) 試験ガイド』版1.1（2026年10月29日）の、<span data-src="aws-saa-c03-d3">コンテンツ分野3「高パフォーマンスなアーキテクチャの設計」のタスク3.5「高パフォーマンスなデータ取り込みと変換のソリューションを選択する。」</span>です。<span data-src="aws-saa-c03-guide">試験ガイドは、試験に出る内容をすべて並べた一覧ではない、と書いています。</span>分析のサービスが何をするかは<a href="../vol12/ch06.html">第12巻第6章（AI・分析とその他のサービス）</a>の6-2で、データウェアハウス・データレイク・ETL の考え方は<a href="../vol5/ch19.html">第5巻第19章（データを活かす入口）</a>で、データを会社の資産として扱うルール（ガバナンス）は<a href="../vol9/ch01.html">第9巻第1章（データマネジメント）</a>で学びました。この章はその上に、「要件からどれを選び、どう組み合わせるか」を積みます。</p>
+
+<h2 id="s8-1">8-1 取り込みの形を決める ― 頻度・大きさ・速さ</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（3.5の対象スキルをやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d3">取り込みに適した設定を選択する。</span>データが「いつ（頻度）・どれだけ（大きさ）・どれくらいの遅れまで許されるか（速さ）」を要件から読み取り、取り込みのやり方と、そのサービスの設定を選べる力です。知識の項目には、<span data-src="aws-saa-c03-d3">データ取り込みパターン（頻度など）と、ビジネス要件に必要なサイズと速度</span>が挙がっています。</p></div>
+<h3>分析の流れに、設計の目を足す</h3>
+<p>第12巻では、分析のサービスを「集める・整える・ためる・調べる・見せる」の流れで並べました（<a href="../vol12/ch06.html">第12巻第6章 6-2</a>）。この章でも同じ流れを使います。違うのは、それぞれの段で「候補が複数あるとき、要件のどの言葉で決めるか」を考えることです。全体の形は図8-1のようになります。</p>
+<figure id="fig8-1"><svg viewBox="0 0 380 640" role="img" aria-label="データの取り込みから見える化までの流れ。出どころ、取り込む、ためる、整える、調べる、見せるの6段と、すべての段を守る仕組み" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="92" height="72" rx="8" fill="#1f4e9c"/>
+<text x="56" y="52" font-size="16" fill="#fff" text-anchor="middle">出どころ</text>
+<rect x="110" y="10" width="260" height="72" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="122" y="40" font-size="14" fill="#1a1a1a">CTIの着信イベント（流れ続ける）</text>
+<text x="122" y="64" font-size="14" fill="#1a1a1a">CRMのCSV・社内や委託先のファイル</text>
+<line x1="56" y1="82" x2="56" y2="94" stroke="#1a1a1a" stroke-width="2"/><polygon points="49,92 63,92 56,100" fill="#1a1a1a"/>
+<rect x="10" y="100" width="92" height="82" rx="8" fill="#2f5ea8"/>
+<text x="56" y="147" font-size="16" fill="#fff" text-anchor="middle">取り込む</text>
+<rect x="110" y="100" width="260" height="82" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="122" y="124" font-size="14" fill="#1a1a1a">流れ：Kinesis Data Streams、</text>
+<text x="122" y="146" font-size="14" fill="#1a1a1a">　　　Data Firehose、MSK</text>
+<text x="122" y="168" font-size="14" fill="#1a1a1a">ファイル：DataSync など（8-3）</text>
+<line x1="56" y1="182" x2="56" y2="194" stroke="#1a1a1a" stroke-width="2"/><polygon points="49,192 63,192 56,200" fill="#1a1a1a"/>
+<rect x="10" y="200" width="92" height="72" rx="8" fill="#3d6bb3"/>
+<text x="56" y="242" font-size="16" fill="#fff" text-anchor="middle">ためる</text>
+<rect x="110" y="200" width="260" height="72" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="122" y="230" font-size="14" fill="#1a1a1a">Amazon S3（データレイク）</text>
+<text x="122" y="254" font-size="14" fill="#1a1a1a">生のまま → 整えた形（Parquet）</text>
+<line x1="56" y1="272" x2="56" y2="284" stroke="#1a1a1a" stroke-width="2"/><polygon points="49,282 63,282 56,290" fill="#1a1a1a"/>
+<rect x="10" y="290" width="92" height="72" rx="8" fill="#577fc0"/>
+<text x="56" y="332" font-size="16" fill="#fff" text-anchor="middle">整える</text>
+<rect x="110" y="290" width="260" height="72" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="122" y="320" font-size="14" fill="#1a1a1a">AWS Glue</text>
+<text x="122" y="344" font-size="14" fill="#1a1a1a">ETLジョブ・データカタログ（8-4）</text>
+<line x1="56" y1="362" x2="56" y2="374" stroke="#1a1a1a" stroke-width="2"/><polygon points="49,372 63,372 56,380" fill="#1a1a1a"/>
+<rect x="10" y="380" width="92" height="72" rx="8" fill="#6b8fc9"/>
+<text x="56" y="422" font-size="16" fill="#fff" text-anchor="middle">調べる</text>
+<rect x="110" y="380" width="260" height="72" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="122" y="410" font-size="14" fill="#1a1a1a">Amazon Athena（SQL）</text>
+<text x="122" y="434" font-size="14" fill="#1a1a1a">Amazon EMR（大量の処理）（8-5）</text>
+<line x1="56" y1="452" x2="56" y2="464" stroke="#1a1a1a" stroke-width="2"/><polygon points="49,462 63,462 56,470" fill="#1a1a1a"/>
+<rect x="10" y="470" width="92" height="72" rx="8" fill="#a9c0e4"/>
+<text x="56" y="512" font-size="16" fill="#1a1a1a" text-anchor="middle">見せる</text>
+<rect x="110" y="470" width="260" height="72" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="122" y="500" font-size="14" fill="#1a1a1a">AWS Quick Sight</text>
+<text x="122" y="524" font-size="14" fill="#1a1a1a">ダッシュボード（8-5）</text>
+<rect x="10" y="558" width="360" height="72" rx="8" fill="#f4f7fc" stroke="#3d6bb3" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="24" y="588" font-size="15" fill="#1f4e9c">守る（全部の段）：Lake Formation・IAM・</text>
+<text x="24" y="612" font-size="15" fill="#1f4e9c">VPCエンドポイント・KMSの暗号化（8-4）</text>
+</svg><figcaption>図8-1 取り込みから見える化までの流れ（コールセンターの例は架空。どの段も、要件によって選ぶサービスが変わる）</figcaption></figure>
+
+<h3>まず頻度で分ける ― バッチ・ストリーミング・一度きり</h3>
+<p>取り込みを考えるとき、最初に聞くのは「データはどんな間隔で届くか」です。<span data-src="aws-analytics-guide">AWSの分析サービスの選び方ガイド（AWS Decision Guides）は、ワークロードごとに、バッチ・対話型・ストリーミングのどれかを決めるよう勧め、それぞれに合うサービスが違うとしています。</span></p>
+<ul>
+<li><strong>バッチ</strong>（batch：ためておいて、まとめて一度に処理すること）：<span data-src="aws-analytics-guide">夜間の ETL のように、決まった時刻に大量のデータを処理するジョブ。AWS Glue の ETL ジョブや Amazon EMR がよく使われる</span>。ETL（Extract・Transform・Load：取り出し、形を変え、書き込むこと）は第5巻第19章で学びました。</li>
+<li><strong>ストリーミング</strong>（streaming：小さなデータが川の流れのように途切れず届き、届いたそばから扱うこと）：<span data-src="aws-analytics-guide">届くそばから処理し続ける。処理の選択肢として Amazon Managed Service for Apache Flink、Amazon EMR 上の Apache Flink、AWS Glue のストリーミング ETL が挙がっている。取り込みのサービスとしては Amazon Kinesis Data Streams、Amazon MSK、Amazon Data Firehose、Amazon Redshift のストリーミング取り込みが挙がっている</span>。</li>
+<li><strong>業務データベースの新しい写し</strong>：<span data-src="aws-analytics-guide">流れを処理し続けるのではなく、業務のデータの新しいコピーがほしいだけなら、ゼロETL統合（最初に全部を読み込んだ後、変更分を写し続ける仕組み）も選択肢になる</span>。</li>
+<li><strong>一度きりの大きな移行</strong>：社内にたまった過去のファイルを、まとめて AWS に移す場合です。8-3 で扱います。</li>
+</ul>
+<p class="tabcap">表8-1 頻度で分けた取り込みのパターン（例は架空）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>頻度</th><th>コールセンターの例</th><th>主な候補</th></tr></thead>
+<tbody>
+<tr><td>流れ続ける（数秒〜数分で反映したい）</td><td>各拠点の電話システムから届く着信・終話のイベント</td><td>Kinesis Data Streams、Data Firehose、MSK（8-2）</td></tr>
+<tr><td>決まった時刻にまとめて</td><td>CRM が毎晩出す応対記録の CSV</td><td>Glue の ETL ジョブをスケジュールで動かす（8-4）、DataSync のタスク（8-3）</td></tr>
+<tr><td>取引先から届くたびに</td><td>委託先が SFTP で送る日報ファイル</td><td>Transfer Family（8-3）</td></tr>
+<tr><td>一度きり（大量）</td><td>社内の NAS にたまった過去の録音</td><td>DataSync、ネットワークで足りなければ物理の移送（8-3）</td></tr>
+</tbody></table></div>
+
+<h3>大きさと速さを数で見積もる</h3>
+<p>頻度が決まったら、次は「1秒あたり何件・何MB届くか」「1件の大きさ」「いちばん多い時間帯の量」「どれくらいの遅れまで許されるか（1秒以内か、数分か、翌朝か）」を見積もります。ここがあいまいだと、サービスの選び方も設定も決まりません。</p>
+<p>たとえば Kinesis Data Streams では、容量の単位をシャード（shard：ストリームを分けた1本の「車線」）と呼びます。<span data-src="kds-concepts">公式ドキュメントによると、1つのシャードは、書き込みで最大 1,000 レコード/秒・合計 1 MB/秒、読み取りで最大 5 トランザクション/秒・合計 2 MB/秒をサポートします。1件のレコードのデータ部分（データ BLOB）は最大 1 MB です。</span>（数値は2026年12月12日に「Amazon Kinesis Data Streams の用語と概念」で確認。上限は変わることがあります。）</p>
+<p>例（架空）：いちばん多い時間帯に、1件1KBのイベントが1秒に3,000件届くなら、件数でも量（約3MB/秒）でも、書き込みだけで少なくとも3シャード分の容量が要る、という見積もりになります。シャードの数を自分で管理したくなければ、8-2 のオンデマンドモードを選びます。</p>
+<p>遅れの許し方も選び方を左右します。<span data-src="firehose-what">Data Firehose は、届いたデータを一定の大きさ・一定の時間までためて（バッファリング）から配信先に届けます</span>。<span data-src="glue-streaming">Glue のストリーミング ETL は、既定では100秒ごとの区切りでデータを処理して書き出します。</span>つまり、どちらも「ほぼリアルタイム」で、1件ずつ即座に反応するしくみではありません。即座に反応したいアプリが読むなら、8-2 の Kinesis Data Streams を考えます。</p>
+
+<h2 id="s8-2">8-2 ストリーミングを設計する ― Kinesis Data Streams・Data Firehose・MSK</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（3.5の対象スキルをやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d3">データストリーミングアーキテクチャを設計する。取り込みに適した設定を選択する。</span>流れ続けるデータを、どのサービスで受け、誰が読み、どこへ届けるかを組み立て、シャードの数や容量モード、保持期間、配信前の変換などの設定を選べる力です。</p></div>
+<h3>Kinesis Data Streams ― 流れをためて、何度でも読ませる</h3>
+<p><span data-src="kds-intro">Amazon Kinesis Data Streams は、大量のデータレコードのストリームをリアルタイムで集め、処理するためのサービスです。読み手のプログラムを「Kinesis Data Streams アプリケーション」と呼び、自分で作ります。ログ、アプリケーションのログ、ウェブのクリックストリーム（画面の操作の記録）などを、速く、途切れなく取り込む用途が挙がっています。</span></p>
+<p>設計で大事な性質は3つです。</p>
+<ul>
+<li><strong>複数の読み手</strong>：<span data-src="kds-intro">複数のアプリケーションが同じストリームからデータを読み、アーカイブ（保管）と処理のような別々の仕事を、同時に独立して行えます。公式の例では、1つ目のアプリが集計して Amazon DynamoDB の表を更新し、2つ目のアプリがデータを圧縮して Amazon S3 に保管します。</span></li>
+<li><strong>保持期間</strong>：<span data-src="kds-concepts">ストリームに入ったレコードを読める期間で、既定は24時間。最大 8,760 時間（365日）まで延ばせます。</span>読み手が止まっても、保持期間のうちなら読み直せます。</li>
+<li><strong>パーティションキーとシャード</strong>：<span data-src="kds-concepts">データを書き込むときは、アプリがパーティションキーを指定します。パーティションキーは、ストリームの中のデータをシャードごとにまとめるために使われます。</span>同じキーのデータは同じシャードに入るので、キーの種類が少なすぎると、一部のシャードに書き込みが集中します。</li>
+</ul>
+<p>容量の決め方（容量モード）は2つです。<span data-src="kds-concepts">オンデマンドモードでは、必要なスループット（1秒あたりに流せる量）を出すために Kinesis Data Streams がシャードを自動で管理し、実際に使ったスループットに対して課金されます。プロビジョンドモードでは、シャードの数を自分で指定し、必要に応じて増減します。シャードの数に対して時間単位の料金がかかります。</span>量が読めない・変動が大きいならオンデマンド、量が安定していて見積もれるならプロビジョンド、が選び方の目安です。費用の比べ方は<a href="ch09.html">第9章</a>で扱います。</p>
+<figure id="fig8-2"><svg viewBox="0 0 380 500" role="img" aria-label="ストリーミングの構成。3つの拠点のCTIがKinesis Data Streamsに書き込み、シャードに分かれて入る。アプリ1とData Firehoseが同じデータを別々に読み、Firehoseは変換してS3に届ける" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="110" height="50" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="65" y="41" font-size="15" fill="#1a1a1a" text-anchor="middle">拠点AのCTI</text>
+<rect x="135" y="10" width="110" height="50" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="41" font-size="15" fill="#1a1a1a" text-anchor="middle">拠点BのCTI</text>
+<rect x="260" y="10" width="110" height="50" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="315" y="41" font-size="15" fill="#1a1a1a" text-anchor="middle">拠点CのCTI</text>
+<line x1="65" y1="60" x2="65" y2="84" stroke="#1a1a1a" stroke-width="2"/><polygon points="58,82 72,82 65,90" fill="#1a1a1a"/>
+<line x1="190" y1="60" x2="190" y2="84" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,82 197,82 190,90" fill="#1a1a1a"/>
+<line x1="315" y1="60" x2="315" y2="84" stroke="#1a1a1a" stroke-width="2"/><polygon points="308,82 322,82 315,90" fill="#1a1a1a"/>
+<rect x="10" y="90" width="360" height="124" rx="10" fill="#1f4e9c"/>
+<text x="190" y="116" font-size="17" fill="#fff" text-anchor="middle">Kinesis Data Streams</text>
+<rect x="30" y="128" width="320" height="20" rx="4" fill="#a9c0e4"/>
+<text x="40" y="143" font-size="14" fill="#1a1a1a">シャード1</text>
+<rect x="30" y="154" width="320" height="20" rx="4" fill="#a9c0e4"/>
+<text x="40" y="169" font-size="14" fill="#1a1a1a">シャード2</text>
+<rect x="30" y="180" width="320" height="20" rx="4" fill="#a9c0e4"/>
+<text x="40" y="195" font-size="14" fill="#1a1a1a">シャード3</text>
+<text x="190" y="236" font-size="14" fill="#1a1a1a" text-anchor="middle">保持期間のうちなら読み直せる（既定24時間）</text>
+<line x1="95" y1="244" x2="95" y2="262" stroke="#1a1a1a" stroke-width="2"/><polygon points="88,260 102,260 95,268" fill="#1a1a1a"/>
+<line x1="285" y1="244" x2="285" y2="262" stroke="#1a1a1a" stroke-width="2"/><polygon points="278,260 292,260 285,268" fill="#1a1a1a"/>
+<rect x="10" y="268" width="170" height="80" rx="8" fill="#3d6bb3"/>
+<text x="95" y="298" font-size="16" fill="#fff" text-anchor="middle">読み手①（自作）</text>
+<text x="95" y="324" font-size="14" fill="#fff" text-anchor="middle">待ち呼の数をすぐ表示</text>
+<rect x="200" y="268" width="170" height="80" rx="8" fill="#6b8fc9"/>
+<text x="285" y="298" font-size="16" fill="#fff" text-anchor="middle">読み手②</text>
+<text x="285" y="324" font-size="14" fill="#fff" text-anchor="middle">Data Firehose</text>
+<line x1="95" y1="348" x2="95" y2="366" stroke="#1a1a1a" stroke-width="2"/><polygon points="88,364 102,364 95,372" fill="#1a1a1a"/>
+<line x1="285" y1="348" x2="285" y2="366" stroke="#1a1a1a" stroke-width="2"/><polygon points="278,364 292,364 285,372" fill="#1a1a1a"/>
+<rect x="10" y="372" width="170" height="60" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="95" y="408" font-size="15" fill="#1a1a1a" text-anchor="middle">SVの画面</text>
+<rect x="200" y="372" width="170" height="60" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="285" y="396" font-size="15" fill="#1a1a1a" text-anchor="middle">Amazon S3</text>
+<text x="285" y="420" font-size="14" fill="#555" text-anchor="middle">Parquetにして保管</text>
+<text x="10" y="462" font-size="14" fill="#1a1a1a">①と②は、同じデータを別々に読む</text>
+<text x="10" y="486" font-size="14" fill="#555">どのシャードに入るかはパーティションキーで決まる</text>
+</svg><figcaption>図8-2 ストリーミングの構成の例（例は架空。読み手①はリアルタイムの表示、読み手②は保管のための配信）</figcaption></figure>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Amazon Kinesis Data Streams</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：流れ続けるデータを受け取って一定期間ため、自作の複数のアプリに、それぞれのペースで読ませるストリーミングのサービス</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：録画できる生放送。放送は流れ続けるが、録画が残っている間は、別々の人が好きなところから見返せる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>data streams は「データの流れ」。<span data-src="kds-intro">Kinesis は、Data Streams・Firehose・Video Streams・Managed Service for Apache Flink とともに「Kinesis ストリーミングデータプラットフォーム」と呼ばれる一群の名前</span></dd>
+<dt>② 仕組み</dt><dd>書き手がパーティションキーを付けて書き込むと、レコードはシャードに入る。読み手は保持期間（既定24時間、最大365日）のうちに読む。容量はオンデマンドかプロビジョンドで決める</dd>
+<dt>③ なぜ生まれたか</dt><dd>ログやクリックの記録のように、休みなく大量に届くデータを、届いたそばから集めて処理したいため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="kds-intro">公式ドキュメントは、ITインフラのログ、アプリのログ、ソーシャルメディア、市場データ、ウェブのクリックストリームの取り込みを例に挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>もしAWSで作るなら、各拠点の電話システムの着信イベントを受け、待ち呼の表示と保管に同時に使う形が考えられる。電話システムがイベントを外に出せるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Data Firehose は読み手を書かずに配信先へ届ける。Amazon MSK は既存の Apache Kafka のアプリをそのまま動かすためのもの（表8-2）</dd>
+<dt>⑦ よくある誤解</dt><dd>「入れておけばずっと残る」は誤解。保持期間を過ぎたレコードは読めない。長く残すなら S3 などへ保管する</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 流れてくるデータをしばらくためて、何人でも読めるようにする川</li><li><strong>中学生</strong> 次々届くデータを受け止め、いくつものアプリに順番に読ませる仕組み</li><li><strong>高校生</strong> 大量の連続データをシャードに分けて保持し、複数の処理に配るサービス</li><li><strong>IT未経験の社会人</strong> 電話のイベントを受けて、表示用と保管用のアプリに同時に配る入口</li><li><strong>専門家</strong> シャード単位で容量を持ち、保持期間内の再読込と複数コンシューマを許す</li></ol></div>
+<p class="drift">たとえのずれ：録画はいつまでも残せるが、Kinesis Data Streams のレコードは保持期間が過ぎると読めなくなる</p>
+</div>
+</div>
+
+<h3>Amazon Data Firehose ― 読み手を書かずに、届け先まで運ぶ</h3>
+<p><span data-src="firehose-rename">AWS は2024年2月9日、Amazon Kinesis Data Firehose の名前を Amazon Data Firehose に変えると発表しました。</span>古い資料では「Kinesis Data Firehose」と書かれていることがあります。</p>
+<p><span data-src="firehose-what">Amazon Data Firehose は、ストリーミングデータを、Amazon S3、Amazon Redshift、Amazon OpenSearch Service、Splunk、Apache Iceberg テーブル、HTTP エンドポイントなどの宛先（配信先）へリアルタイムで届けるフルマネージドサービスです。アプリを書いたり、リソースを管理したりする必要はありません。届いたデータは、決めた大きさ（MB 単位）か決めた時間（秒単位）までためてから宛先に届けます。</span>フルマネージド（サーバーの用意や更新などを、すべて AWS が受け持つこと）なので、運用の手間が少ないのが選ぶ理由になります。</p>
+<p>データの入口（ソース）は3通りから選びます。<span data-src="firehose-source">アプリが直接書き込む Direct PUT、すでにある Kinesis Data Streams のストリーム、すでにある Amazon MSK のクラスターです。</span>図8-2の読み手②のように、Kinesis Data Streams の後ろに Firehose をつなぐ形もあります。</p>
+<p>Firehose には、届ける前に形を変える機能が2つあります。</p>
+<ul>
+<li><strong>Lambda による変換</strong>：<span data-src="firehose-transform">変換を有効にすると、Firehose は届いたデータをためて、ためたかたまりごとに、指定した AWS Lambda 関数を同期で呼び出します。変換されたデータは宛先へ届きます。Lambda の呼び出しは最大5分までで、リクエストとレスポンスの大きさはそれぞれ 6 MB までという制限があります。</span>重い処理を長時間かけて行う場所ではありません。</li>
+<li><strong>レコード形式の変換</strong>：<span data-src="firehose-convert">S3 に保存する前に、入力の JSON を Apache Parquet または Apache ORC に変換できます。データの形（スキーマ）は AWS Glue データカタログで作ったものを参照します。CSV など JSON 以外の形は、まず Lambda で JSON に変換してから使えます。</span></li>
+</ul>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Amazon Data Firehose</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：流れてくるデータを受け取り、ためて、必要なら形を変えて、S3 などの届け先へ自動で運ぶフルマネージドの配送サービス</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：宅配便の集荷。荷物を出すだけで、まとめて仕分けして、届け先まで運んでくれる。自分でトラックを運転しなくてよい</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>firehose は「消防用の太いホース」。大量のデータを勢いよく流し込むイメージ。<span data-src="firehose-rename">2024年に Amazon Kinesis Data Firehose から改名</span></dd>
+<dt>② 仕組み</dt><dd>Direct PUT・Kinesis Data Streams・MSK から受け、決めた大きさか時間までためて宛先に届ける。Lambda で変換したり、JSON を Parquet に変えたりできる</dd>
+<dt>③ なぜ生まれたか</dt><dd>「流れてくるデータを S3 にためたいだけ」なのに、読み手のプログラムを書いて動かし続けるのは手間が大きいため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="firehose-source">CloudWatch Logs、AWS WAF のログ、API Gateway のアクセスログなど、多くのサービスが Direct PUT で Firehose に送れる</span></dd>
+<dt>⑤ 会社では</dt><dd>もしAWSで作るなら、電話システムのイベントを Parquet にして S3 にためる入口になる。どのデータを、何年残すかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Kinesis Data Streams は読み手を自分で作り、データをためて何度も読ませる。Firehose は読み手を書かずに、届け先まで運ぶことが仕事</dd>
+<dt>⑦ よくある誤解</dt><dd>「1件届いたら即座に届け先に書く」は誤解。一定の大きさか時間までためてから届けるので、少し遅れがある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 流れてくるデータを集めて、決まった置き場まで運んでくれる係</li><li><strong>中学生</strong> 届いたデータをまとめて形を整え、保存先へ自動で送るサービス</li><li><strong>高校生</strong> ストリームをバッファして変換し、S3等へ配信するマネージドサービス</li><li><strong>IT未経験の社会人</strong> ログを受け取り、まとめてS3に置いてくれる。運ぶプログラムは不要</li><li><strong>専門家</strong> バッファリングとLambda変換・列指向変換を備えた配信専用のサービス</li></ol></div>
+<p class="drift">たとえのずれ：宅配便は荷物の中身を変えないが、Firehose は届ける前に形式を変えることもできる</p>
+</div>
+</div>
+
+<h3>Amazon MSK と Managed Service for Apache Flink</h3>
+<p>Apache Kafka（アパッチ・カフカ：オープンソースのストリーミングの仕組み。オープンソースは、設計図にあたるソースコードが公開され、誰でも使えるソフトのこと）をすでに使っている会社もあります。<span data-src="msk-what">Amazon MSK（Managed Streaming for Apache Kafka）は、Apache Kafka を使ってストリーミングデータを処理するアプリを作り、動かすためのフルマネージドサービスです。オープンソース版の Apache Kafka を動かすので、すでにある Kafka のアプリやツールが、コードを変えずに動きます。サーバーの単位（ブローカー）の管理を MSK に任せる MSK Serverless もあります。</span>要件に「既存の Kafka のアプリを、変更せずに移したい」とあれば、MSK が第一候補です。</p>
+<p>届いたデータを、その場で集計したり、時間の区切りで分析したりしたいこともあります。<span data-src="flink-what">Amazon Managed Service for Apache Flink は、Java・Scala・Python・SQL で、ストリーミングデータを処理・分析するサービスです。時系列の分析、リアルタイムのダッシュボード、指標づくりに使えます。計算資源の用意、AZ の障害への備え、並列の計算、自動のスケーリング、途中経過の保存（チェックポイント）を受け持ちます。</span></p>
+<p class="tabcap">表8-2 ストリーミングの選び分け（要件の言葉 → 選ぶもの → 選ばない理由）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>ほかを選ばない理由</th></tr></thead>
+<tbody>
+<tr><td>自作の複数のアプリが、同じデータをリアルタイムに読む。しばらく前のデータも読み直したい</td><td>Kinesis Data Streams</td><td>Firehose は届け先へ運ぶ役で、自作の読み手に何度も読ませる作りではない</td></tr>
+<tr><td>読み手のプログラムは書かず、S3 や Redshift に届けたい。運用の手間を最小に</td><td>Data Firehose</td><td>Data Streams は読み手を自分で作って動かし続ける必要がある</td></tr>
+<tr><td>S3 に置く前に JSON を Parquet にしたい</td><td>Data Firehose のレコード形式の変換（スキーマは Glue データカタログ）</td><td>自作のプログラムで変換すると、作る・動かす・直す手間が増える</td></tr>
+<tr><td>すでに Apache Kafka のアプリがあり、コードを変えたくない</td><td>Amazon MSK</td><td>Kinesis に移すと、書き手・読み手のプログラムを作り直すことになる</td></tr>
+<tr><td>届いたデータをその場で時間の区切りで集計し、リアルタイムの指標にしたい</td><td>Managed Service for Apache Flink</td><td>Firehose の Lambda 変換は1回最大5分・6MB の制限があり、続けて集計する作りではない</td></tr>
+<tr><td>量が予測できず、シャードの数を管理したくない</td><td>Kinesis Data Streams のオンデマンドモード</td><td>プロビジョンドはシャードの数を自分で決めて増減する</td></tr>
+</tbody></table></div>
+
+<h2 id="s8-3">8-3 データを運び込む ― DataSync・Storage Gateway・Transfer Family</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（3.5の対象スキルをやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d3">データ転送ソリューションを設計する。</span>社内（オンプレミス：自社の建物の中に置いた機器のこと）や取引先にあるファイルを、どのサービスで、どの順番で AWS に運ぶかを決める力です。知識の項目の例として、<span data-src="aws-saa-c03-d3">AWS DataSync と AWS Storage Gateway</span>が挙がっています。</p></div>
+<h3>AWS DataSync ― 大量のファイルを移す・写す</h3>
+<p><span data-src="datasync-what">AWS DataSync は、ストレージサービスとの間で、ファイルやオブジェクトのデータを速く安全に転送するサービスです。社内の NFS・SMB（どちらもネットワークでファイルを共有する約束事）、HDFS（Hadoop の分散ファイルシステム）、オブジェクトストレージから、Amazon S3、Amazon EFS、Amazon FSx の各種へ転送できます。ほかのクラウドのストレージとも連携します。自動の暗号化と、届いたデータが壊れていないかの確かめ（整合性検証）を含みます。IAM ロールで AWS のストレージにアクセスし、VPC エンドポイントを使ってインターネットを通らずに転送することもできます。</span></p>
+<p><span data-src="datasync-how">DataSync の部品は、エージェント（転送のときにストレージを読み書きする仮想マシン）、ロケーション（コピー元・コピー先の場所）、タスク（コピー元とコピー先、コピーのしかたをまとめた1回の転送の定義）です。社内のストレージから写すときは、社内の仮想化の基盤にエージェントを置きます。AWS の中どうしの転送では、エージェントは要りません。</span><span data-src="datasync-faq">FAQ では、転送の帯域を絞る設定や、失敗したときの再試行も特長として挙がっています。</span>業務時間中は回線を圧迫しないよう帯域を絞る、という設計ができます。</p>
+<p><span data-src="datasync-what">用途としては、データの移行、使われなくなったデータ（コールドデータ）を S3 Glacier の長期保存向けのクラスへ直接移すアーカイブ、データの複製、クラウドで処理するための転送が挙がっています。</span></p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> AWS DataSync</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：社内やほかのクラウドのファイルを、暗号化と整合性の確かめをしながら、S3・EFS・FSx などへまとめて速く運ぶ転送サービス</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：引っ越し業者。荷物を梱包して運び、届いた先で数がそろっているか確かめてくれる。住み始めてからの毎日の出し入れは別の話</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>data（データ）＋sync（synchronize：同期する、そろえる）。コピー元とコピー先の中身をそろえる、という名前</dd>
+<dt>② 仕組み</dt><dd>社内に置いたエージェント（仮想マシン）がストレージを読み、タスクの定義に沿って AWS のロケーションへ書く。暗号化・整合性検証・帯域の制限ができる</dd>
+<dt>③ なぜ生まれたか</dt><dd>大量のファイルを手作業のコピーや自作のスクリプトで移すと、途中の失敗や欠け、遅さの管理が大変なため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="snow-change">AWS は、Snowball Edge を新しく使えない顧客に、オンラインの転送として DataSync を検討するよう案内している</span></dd>
+<dt>⑤ 会社では</dt><dd>もしAWSに移すなら、社内のファイルサーバーや NAS にある過去の録音などが対象になりうる。容量・回線の太さ・移してよいかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Storage Gateway は移した後も社内からファイルとして使い続けるための入口。Transfer Family は取引先と SFTP などでやりとりする入口</dd>
+<dt>⑦ よくある誤解</dt><dd>「DataSync を入れれば社内のアプリがそのままクラウドのファイルを使える」は誤解。それは S3 File Gateway の役目</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> たくさんのファイルを、こわさずにクラウドへ引っこしさせる係</li><li><strong>中学生</strong> 会社のファイルを、暗号にして確かめながらクラウドへ運ぶサービス</li><li><strong>高校生</strong> NFSやSMBのデータをS3等へ暗号化と検証つきで転送する仕組み</li><li><strong>IT未経験の社会人</strong> NASの大量の録音を、壊さず安全にS3へ移すための引っ越し道具</li><li><strong>専門家</strong> エージェントとタスクで、検証・帯域制御つきのオンライン転送を行う</li></ol></div>
+<p class="drift">たとえのずれ：引っ越しは一度で終わるが、DataSync はタスクをくり返し動かして、変わった分を写し続けることもできる</p>
+</div>
+</div>
+
+<h3>AWS Storage Gateway ― 社内から、クラウドのファイルを使い続ける</h3>
+<p><span data-src="sgw-what">AWS Storage Gateway は、社内に置くソフトウェアの機器（アプライアンス）をクラウドのストレージとつなぎ、社内の環境と AWS のストレージを結ぶサービスです。種類には Amazon S3 File Gateway、Amazon FSx File Gateway、テープゲートウェイ、ボリュームゲートウェイがあります。</span><span data-src="s3fgw-what">このうち S3 File Gateway は、NFS や SMB という普通のファイルの約束事で、S3 のオブジェクトをファイルとして出し入れできるようにします。社内に手元の一時置き場（キャッシュ）を持つので、よく使うデータに速くアクセスできます。</span>種類ごとの性能の考え方は<a href="ch06.html">第6章</a>で扱います。</p>
+<p>DataSync との分かれ目は「移して終わりか、移した後も社内から使い続けるか」です。<span data-src="datasync-faq">DataSync の FAQ は、既存のデータを DataSync で S3 に移し、その後は File Gateway で社内のアプリから使い続ける組み合わせを紹介しています。</span></p>
+<figure id="fig8-3"><svg viewBox="0 0 380 520" role="img" aria-label="ハイブリッドの転送の構成。社内のNASからDataSyncエージェントを通ってS3へまとめて移す。社内のアプリはS3 File Gatewayを通してS3をファイルとして使う。委託先はTransfer FamilyのSFTPでS3に送る" style="max-width:100%;height:auto">
+<rect x="5" y="5" width="175" height="420" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="16" y="30" font-size="15" fill="#1f4e9c" font-weight="bold">社内（オンプレミス）</text>
+<rect x="18" y="46" width="150" height="54" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="93" y="70" font-size="15" fill="#1a1a1a" text-anchor="middle">NAS</text>
+<text x="93" y="91" font-size="14" fill="#555" text-anchor="middle">（NFS・SMB）</text>
+<line x1="93" y1="100" x2="93" y2="128" stroke="#1a1a1a" stroke-width="2"/><polygon points="86,126 100,126 93,134" fill="#1a1a1a"/>
+<rect x="18" y="134" width="150" height="62" rx="8" fill="#1f4e9c"/>
+<text x="93" y="160" font-size="15" fill="#fff" text-anchor="middle">DataSync</text>
+<text x="93" y="182" font-size="14" fill="#fff" text-anchor="middle">エージェント</text>
+<rect x="18" y="262" width="150" height="62" rx="8" fill="#6b8fc9"/>
+<text x="93" y="288" font-size="15" fill="#fff" text-anchor="middle">S3 File</text>
+<text x="93" y="310" font-size="15" fill="#fff" text-anchor="middle">Gateway</text>
+<line x1="93" y1="362" x2="93" y2="332" stroke="#1a1a1a" stroke-width="2"/><polygon points="86,334 100,334 93,326" fill="#1a1a1a"/>
+<rect x="18" y="362" width="150" height="50" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="93" y="393" font-size="15" fill="#1a1a1a" text-anchor="middle">社内のアプリ</text>
+<rect x="200" y="5" width="175" height="420" rx="10" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="212" y="30" font-size="15" fill="#1f4e9c" font-weight="bold">AWS</text>
+<rect x="213" y="134" width="150" height="190" rx="8" fill="#a9c0e4"/>
+<text x="288" y="222" font-size="16" fill="#1a1a1a" text-anchor="middle">Amazon S3</text>
+<text x="288" y="246" font-size="14" fill="#1a1a1a" text-anchor="middle">（データレイク）</text>
+<line x1="168" y1="165" x2="205" y2="165" stroke="#1a1a1a" stroke-width="2"/><polygon points="203,158 203,172 211,165" fill="#1a1a1a"/>
+<text x="16" y="216" font-size="14" fill="#1a1a1a">→ 最初にまとめて移す</text>
+<text x="16" y="236" font-size="14" fill="#555">（暗号化・整合性検証）</text>
+<line x1="170" y1="293" x2="205" y2="293" stroke="#1a1a1a" stroke-width="2"/><polygon points="203,286 203,300 211,293" fill="#1a1a1a"/><polygon points="172,286 172,300 164,293" fill="#1a1a1a"/>
+<text x="16" y="350" font-size="14" fill="#555">移した後もファイルで使う</text>
+<rect x="213" y="352" width="150" height="58" rx="8" fill="#3d6bb3"/>
+<text x="288" y="376" font-size="15" fill="#fff" text-anchor="middle">Transfer Family</text>
+<text x="288" y="398" font-size="14" fill="#fff" text-anchor="middle">（SFTP）</text>
+<line x1="288" y1="352" x2="288" y2="332" stroke="#1a1a1a" stroke-width="2"/><polygon points="281,334 295,334 288,326" fill="#1a1a1a"/>
+<line x1="288" y1="460" x2="288" y2="418" stroke="#1a1a1a" stroke-width="2"/><polygon points="281,420 295,420 288,412" fill="#1a1a1a"/>
+<rect x="213" y="460" width="150" height="50" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="288" y="491" font-size="15" fill="#1a1a1a" text-anchor="middle">委託先</text>
+</svg><figcaption>図8-3 ファイルを運び込む3つの入口（例は架空。DataSync は「移す」、S3 File Gateway は「移した後も社内から使う」、Transfer Family は「取引先から受け取る」）</figcaption></figure>
+
+<h3>AWS Transfer Family ― 取引先との SFTP の入口</h3>
+<p><span data-src="transfer-what">AWS Transfer Family は、AWS のストレージサービスとの間でファイルを転送する安全な転送サービスです。SFTP（SSHで暗号化したファイル転送）、FTPS、FTP、AS2（企業間の取引データの約束事）、ブラウザからの転送に対応し、保存先は Amazon S3 と Amazon EFS です。S3 での用途の例として、ベンダーや取引先などの第三者から、データレイクへのアップロードが挙がっています。</span>「取引先はいまも SFTP で送ってくる。相手のやり方は変えられない」という要件なら、Transfer Family で受け口を作り、届いたファイルをそのままデータレイクに置けます。</p>
+
+<h3>ネットワークで足りないとき ― 物理の移送と、転送の高速化</h3>
+<p>以前は、大量のデータを機器に入れて配送で運ぶ方法として AWS Snowball Edge がよく紹介されていました。<span data-src="snow-change">公式ドキュメントには「AWS Snowball Edge は新しい顧客には提供されなくなった」と書かれ、AWS Snow ファミリーの機器を新しい顧客が注文できなくなったとしています。すでに使っている顧客には影響しません。新しい顧客には、オンラインの転送に DataSync、安全な物理の転送に AWS Data Transfer Terminal、または AWS のパートナーの方法を検討するよう案内しています。サービスを選ぶときは、移行の目的、回線の帯域と安定性、取り込むデータの大きさで判断する、としています。</span>古い教材で Snowball を見かけたら、この変更を思い出してください。</p>
+<p><span data-src="dtt-what">AWS Data Transfer Terminal は、自分のストレージ機器を持ち込んで AWS のクラウドへ速く転送するための、ネットワークにつながった物理的な場所です。マネジメントコンソールで予約し、予約した時間に行って、自分の機器からアップロードします。いまは AWS Enterprise Support の顧客に限られ、それ以外は AWS サポートに問い合わせる、と書かれています。</span></p>
+<p>遠い地域から S3 へのアップロードが遅い、という要件もあります。<span data-src="s3-ta">Amazon S3 Transfer Acceleration は、Amazon CloudFront の世界中のエッジロケーション（利用者の近くにある AWS の拠点）を使い、エッジに着いたデータを最適化された経路で S3 に送ります。世界中から1つのバケットにアップロードする場合や、大陸をまたいでギガバイト〜テラバイト単位のデータを定期的に送る場合が挙がっています。追加の転送料金がかかることがあります。</span><span data-src="datasync-faq">DataSync の FAQ は、アプリがすでに S3 の API を使っていて、もっと速くアップロードしたいときは Transfer Acceleration、既存のストレージのデータを移すときや、複数の宛先に送りたいときは DataSync、と分けています。</span></p>
+<p class="tabcap">表8-3 データ転送の選び分け（要件の言葉 → 選ぶもの → 選ばない理由）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>ほかを選ばない理由</th></tr></thead>
+<tbody>
+<tr><td>社内の NAS（NFS・SMB）から大量のファイルを移す。暗号化と整合性の確かめを自動で</td><td>AWS DataSync（社内にエージェント）</td><td>Transfer Family は取引先とのやりとりの入口で、社内ストレージをまとめて移す道具ではない</td></tr>
+<tr><td>移した後も、社内のアプリから NFS・SMB のファイルとして使い続けたい</td><td>S3 File Gateway（Storage Gateway）</td><td>DataSync は運ぶ道具で、社内からファイルとして見せ続ける役ではない</td></tr>
+<tr><td>取引先が SFTP で送ってくる。相手のやり方は変えられない</td><td>AWS Transfer Family</td><td>DataSync は、こちらがコピー元とコピー先を決めて運ぶ道具で、相手が SFTP で送ってくる受け口にはならない</td></tr>
+<tr><td>S3 の API を使うアプリから、遠い地域のバケットへのアップロードを速くしたい</td><td>S3 Transfer Acceleration</td><td>DataSync は既存のストレージから移すときに向く</td></tr>
+<tr><td>回線では時間がかかりすぎる大量のデータを、物理的に持ち込みたい（新しい顧客）</td><td>AWS Data Transfer Terminal、またはパートナーの方法</td><td>Snowball Edge は新しい顧客には提供されていない</td></tr>
+</tbody></table></div>
+
+<h2 id="s8-4">8-4 データレイクを作って守る ― S3・Glue・Lake Formation・形式の変換</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（3.5の対象スキルをやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d3">データレイクを構築および保護する。データの形式を変換する（.csv から .parquet など）。</span>S3 を中心にデータを集め、「何がどこにあるか」を記録し、使いやすい形に変え、見てよい人だけが見られるようにする力です。知識の項目の<span data-src="aws-saa-c03-d3">取り込みアクセスポイントへのセキュアなアクセス</span>（データの入口を安全にすること）もここで扱います。</p></div>
+<h3>データレイク ― 形を問わず、1か所に集める</h3>
+<p><span data-src="datalake-wp">AWS のホワイトペーパーは、データレイクを「すべてのデータを一元化された保管場所に置き、さまざまな利用者や道具が、分類・目録づくり・保護・分析をできるようにする設計の考え方」と説明しています。データレイクには、構造化（表の形）、半構造化（JSON など）、非構造化（音声や画像など）のデータを取り込んで保存し、必要に応じて変換できます。クラウドのデータレイクでは、計算（コンピューティング）と保存（ストレージ）を切り離し、それぞれを別々に伸ばせることが大きな利点だとしています。ETL の段階が進むごとに、データを別々のバケットに分けて置く方法も挙がっています。</span></p>
+<p>「計算と保存を切り離す」とは、データは S3 に置いたまま、調べるときだけ Athena や EMR を使う、ということです。データが増えても、調べる道具を大きくし続ける必要がありません。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> データレイク data lake</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：形を問わずすべてのデータを1か所（AWS では主に S3）に集め、目録を付け、守りながら、いろいろな道具で分析できるようにする考え方</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：大きな湖。いろいろな川（データの出どころ）の水がそのまま流れ込み、使う人は目的に合わせて汲み上げて使う</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>data（データ）＋lake（湖）。整理した倉庫（ウェアハウス）に対して、生のまま流れ込む湖、というたとえ</dd>
+<dt>② 仕組み</dt><dd>S3 に生データを置き、Glue のクローラーでデータカタログ（目録）を作り、Glue や Athena で形を変え、Lake Formation で権限を管理する</dd>
+<dt>③ なぜ生まれたか</dt><dd>システムごとにデータがばらばらに置かれ、形もそろっていないため、まとめて分析できなかったから</dd>
+<dt>④ 世の中では</dt><dd><span data-src="datalake-wp">AWS のホワイトペーパーは、S3 をデータレイクの保存先として紹介し、計算と保存を切り離して別々に伸ばせる点を利点に挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>もしAWSで作るなら、通話イベント・CRMの応対記録・委託先の日報を1か所に集める形が考えられる。個人情報を置いてよいかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>データウェアハウス（Redshift など）は、分析用に形を決めて整えたデータを入れる倉庫。データレイクは形を決める前の生データも置ける（第5巻第19章）</dd>
+<dt>⑦ よくある誤解</dt><dd>「何でも放り込めばよい」は誤解。目録と権限がないと、何がどこにあるか分からず、誰でも見られる「データの沼」になる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> いろいろなデータを、まとめて大きな湖にためておくこと</li><li><strong>中学生</strong> 形のちがうデータも1か所に集めて、あとで分析に使う置き場</li><li><strong>高校生</strong> 生データを形式を問わず集中保存し、目録と権限で管理する設計</li><li><strong>IT未経験の社会人</strong> 通話記録もCSVもS3に集め、目録を付けて調べられるようにする</li><li><strong>専門家</strong> 保存と計算を分離し、カタログときめ細かな権限で統治する集中保管</li></ol></div>
+<p class="drift">たとえのずれ：湖の水はまざり合うが、データレイクのデータは、目録で1つずつ区別して探せるようにしておく</p>
+</div>
+</div>
+
+<h3>Glue で目録を作り、形を変える</h3>
+<p><span data-src="glue-what">AWS Glue は、複数の出どころのデータを見つけ、準備し、動かし、まとめるためのサーバーレスのデータ統合サービスです。一元化したデータカタログでデータを管理し、ETL の流れを画面で作って、動かし、見張れます。ジョブは、スケジュール、その場の指示、イベントをきっかけに呼び出せます。サーバーレスなので管理するインフラがなく、負荷に合わせて資源が自動で増減します。</span>サーバーレス（サーバーの用意や管理を利用者がしなくてよい形）は、「運用の手間を減らす」という要件に合います。</p>
+<ul>
+<li><strong>クローラー</strong>：<span data-src="glue-crawler">データの置き場所を調べ、形式や形（スキーマ）を自動で読み取り、データを表やパーティションにまとめ、メタデータ（データについてのデータ）をデータカタログに書き込みます。くり返し動かすと、新しいファイルや変わったファイルを探します。</span></li>
+<li><strong>データカタログ</strong>：<span data-src="athena-tables">Athena は、表の定義（データが S3 のどこにあり、どんな列と型を持つか）を AWS Glue データカタログに保存し、問い合わせのときに使います。</span>表といっても、中身のデータは S3 にあり、カタログにあるのは「目録」だけです。</li>
+<li><strong>ストリーミング ETL</strong>：<span data-src="glue-streaming">Glue では、動き続けるストリーミングの ETL ジョブも作れます。Kinesis Data Streams、Apache Kafka、Amazon MSK から読み、きれいにして形を変え、S3 のデータレイクや JDBC のデータストアに書きます。動いている間は時間単位で課金され、止めて再開しても、途中から続けます。</span></li>
+</ul>
+
+<h3>CSV から Parquet へ ― 読む量を減らして、速く安く</h3>
+<p>CSV（Comma-Separated Values：値をカンマで区切って1行ずつ並べたテキスト）は、行ごとにデータを並べる形です。ある列だけがほしくても、行を全部読まないと取り出せません。</p>
+<p><span data-src="athena-optimize">Athena の公式ドキュメントによると、Parquet や ORC のような列指向のファイル形式は、データを行ではなく列ごとにまとめて持ちます。問い合わせに要る列だけを読み込み、読み込む量全体が減ります。ただし、ファイルが小さすぎると、列指向の形式の手間のほうが大きくなります。</span>あわせて、次の工夫も書かれています。</p>
+<ul>
+<li><strong>パーティション</strong>：<span data-src="athena-optimize">日付・国・地域などで表を分け、関係するデータをまとめて置く。パーティションの列で絞り込むと、合うパーティションのデータだけを読む。キーが多すぎると小さなファイルだらけになり、少なすぎると余計なデータを読む。よく使う問い合わせに合わせるのがよい。</span></li>
+<li><strong>圧縮</strong>：<span data-src="athena-optimize">圧縮したデータへの問い合わせは速く、安くもなる（解凍する前のバイト数で料金がかかるため）。ただし、CSV や JSON の圧縮ファイルは、多くの場合、頭から順に読む必要があり、並列に処理できない。</span></li>
+<li><strong>ファイルの大きさ</strong>：<span data-src="athena-optimize">小さなファイルがたくさんあると、全体の問い合わせの性能が悪くなる。同じレコードなら、たくさんの小さなファイルより、大きなファイル1つを読むほうが速い。</span></li>
+</ul>
+<p>お金の面でも効きます。<span data-src="athena-pricing">Athena の SQL の問い合わせは、1回ごとに読み取ったバイト数で課金されます。料金ページは、圧縮すると読む量が減ること、パーティションで必要なデータだけを読めること、列指向の形式にすると要る列だけを読めることを挙げています。</span></p>
+<p>変換の道具は複数あります。<span data-src="athena-optimize">ほかの形式を Parquet や ORC に変換するには、AWS Glue の ETL か Athena を使えます。</span><span data-src="athena-ctas">Athena の CTAS（CREATE TABLE AS SELECT：問い合わせの結果から新しい表を作る文）では、新しい表のファイル形式に Parquet や ORC を選べます。</span>流れてくる JSON なら、8-2 の Firehose のレコード形式の変換が使えます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Apache Parquet（列指向のファイル形式）</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データを行ではなく列ごとにまとめて保存するファイル形式。必要な列だけ読めるので、分析の問い合わせが速く安くなる</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：名簿を「1人1枚のカード」で持つのが CSV、「名前だけの一覧」「電話番号だけの一覧」と項目ごとの帳面で持つのが Parquet。拠点ごとの人数を数えるなら「拠点」の帳面だけ見ればよい</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Apache Parquet はファイル形式の名前。<span data-src="athena-optimize">データを列（column）ごとにまとめるので「列指向（columnar）のファイル形式」と呼ばれ、同じ仲間に ORC がある</span></dd>
+<dt>② 仕組み</dt><dd>列ごとにデータをまとめて書くので、問い合わせに要る列だけを読み込める。日付などのパーティションや圧縮と組み合わせて、読む量をさらに減らす</dd>
+<dt>③ なぜ生まれたか</dt><dd>分析では「全部の列の一部の行」より「一部の列の全部の行」を読むことが多く、行ごとの形では無駄な読み込みが多かったため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="athena-optimize">Athena の公式ドキュメントは、Parquet や ORC を分散処理の分析向けの形式として紹介し、Glue の ETL か Athena で変換できるとしている</span></dd>
+<dt>⑤ 会社では</dt><dd>もしAWSで作るなら、CRM の夜間の CSV を Parquet にしてから Athena で集計する、という形が考えられる。どの列をよく使うかは現場に確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>CSV と JSON は行ごとのテキストで、人が読める。Parquet は人が直接読む形ではないが、分析の道具が速く読める。ORC も同じ列指向の形式</dd>
+<dt>⑦ よくある誤解</dt><dd>「Parquet にすれば必ず速い」は誤解。ファイルが小さすぎると列指向の手間が勝つ。大きさをそろえることも大事</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データを、たて（列）ごとにまとめてしまっておくファイルの形</li><li><strong>中学生</strong> 列ごとに保存するので、必要な項目だけ速く読めるファイル形式</li><li><strong>高校生</strong> 列単位で格納し、必要な列のみ読み込んで集計を速くする形式</li><li><strong>IT未経験の社会人</strong> CSVを変換すると、Athenaの読む量が減り、速く安くなる形</li><li><strong>専門家</strong> 列指向の格納で射影と圧縮が効き、スキャン量を減らすファイル形式</li></ol></div>
+<p class="drift">たとえのずれ：項目ごとの帳面は1人分を書き足すのが面倒だが、Parquet も1行ずつ書き足す使い方には向かず、まとめて書く</p>
+</div>
+</div>
+
+<h3>守る ― Lake Formation と、取り込み口の安全</h3>
+<p>データレイクにはいろいろなデータが集まるので、「誰が、どの表の、どの列・どの行を見てよいか」を決める必要があります。<span data-src="lf-what">AWS Lake Formation は、分析と機械学習のためのデータを一元的に管理し、守り、共有できるようにするサービスです。S3 上のデータレイクのデータと、AWS Glue データカタログのメタデータへの、きめ細かなアクセス制御を1か所で管理できます。データベース・表・列・行・セルの単位でアクセスを制限でき、列と行を組み合わせて絞るデータフィルターで、個人を特定できる情報などの機密データを守れます。LF タグという独自のラベルで、たくさんの許可をまとめて管理することもできます。ほかの AWS アカウントや組織とのデータ共有もできます。</span><span data-src="aws-analytics-guide">AWS Glue、Amazon Athena、Amazon Redshift Spectrum、Amazon EMR は、Lake Formation の許可に従います。</span></p>
+<p>取り込み口（データの入口）も守ります。<span data-src="kds-vpc">Kinesis Data Streams には、インターフェイス VPC エンドポイント（自分の VPC の中に置く、AWS のサービスへの専用の入口）を使えます。VPC と Kinesis Data Streams の間の通信が Amazon のネットワークの外に出ないようにでき、インターネットゲートウェイ、NAT、VPN、Direct Connect が要りません。VPC エンドポイントのポリシーや、IAM のポリシーの条件を使って、「この VPC エンドポイントを通したときだけ、このストリームを使える」と制限することもできます。</span><span data-src="kds-sse">保存されたデータは、AWS KMS の鍵を使ったサーバー側の暗号化で守れます。</span>VPC エンドポイントの守りの考え方は<a href="ch02.html">第2章</a>で、KMS の鍵の管理は<a href="ch03.html">第3章</a>で扱います。</p>
+<figure id="fig8-4"><svg viewBox="0 0 380 590" role="img" aria-label="データレイクを守る構成。VPCの中の受付アプリが、インターフェイスVPCエンドポイントを通ってKinesis Data Streamsに書く。データはS3の生データ用と整えたデータ用のバケットに入り、Lake Formationが分析担当には電話番号の列を見せず、拠点のSVには自拠点の行だけを見せる" style="max-width:100%;height:auto">
+<rect x="5" y="5" width="370" height="150" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="16" y="28" font-size="15" fill="#1f4e9c" font-weight="bold">VPC（プライベートサブネット）</text>
+<rect x="18" y="42" width="150" height="62" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="93" y="68" font-size="15" fill="#1a1a1a" text-anchor="middle">受付アプリ</text>
+<text x="93" y="90" font-size="14" fill="#555" text-anchor="middle">（EC2）</text>
+<line x1="168" y1="73" x2="198" y2="73" stroke="#1a1a1a" stroke-width="2"/><polygon points="196,66 196,80 204,73" fill="#1a1a1a"/>
+<rect x="204" y="42" width="158" height="62" rx="8" fill="#3d6bb3"/>
+<text x="283" y="68" font-size="14" fill="#fff" text-anchor="middle">インターフェイス</text>
+<text x="283" y="90" font-size="14" fill="#fff" text-anchor="middle">VPCエンドポイント</text>
+<text x="16" y="138" font-size="14" fill="#1a1a1a">インターネットゲートウェイ・NATは不要</text>
+<line x1="283" y1="104" x2="283" y2="174" stroke="#1a1a1a" stroke-width="2"/><polygon points="276,172 290,172 283,180" fill="#1a1a1a"/>
+<rect x="60" y="180" width="310" height="58" rx="8" fill="#1f4e9c"/>
+<text x="215" y="205" font-size="15" fill="#fff" text-anchor="middle">Kinesis Data Streams</text>
+<text x="215" y="227" font-size="14" fill="#fff" text-anchor="middle">（KMSの鍵で保存時に暗号化）</text>
+<line x1="100" y1="238" x2="100" y2="292" stroke="#1a1a1a" stroke-width="2"/><polygon points="93,290 107,290 100,298" fill="#1a1a1a"/>
+<text x="110" y="262" font-size="14" fill="#555">Firehose など</text>
+<rect x="5" y="270" width="370" height="120" rx="10" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="200" y="292" font-size="15" fill="#1f4e9c" font-weight="bold">Amazon S3（データレイク）</text>
+<rect x="18" y="304" width="150" height="70" rx="8" fill="#a9c0e4"/>
+<text x="93" y="334" font-size="15" fill="#1a1a1a" text-anchor="middle">生データ用</text>
+<text x="93" y="356" font-size="14" fill="#1a1a1a" text-anchor="middle">バケット</text>
+<line x1="168" y1="339" x2="204" y2="339" stroke="#1a1a1a" stroke-width="2"/><polygon points="202,332 202,346 210,339" fill="#1a1a1a"/>
+<text x="168" y="328" font-size="14" fill="#555">Glue</text>
+<rect x="210" y="304" width="152" height="70" rx="8" fill="#6b8fc9"/>
+<text x="286" y="334" font-size="15" fill="#fff" text-anchor="middle">整えたデータ用</text>
+<text x="286" y="356" font-size="14" fill="#fff" text-anchor="middle">（Parquet）</text>
+<line x1="190" y1="390" x2="190" y2="404" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,402 197,402 190,410" fill="#1a1a1a"/>
+<rect x="5" y="410" width="370" height="64" rx="10" fill="#1f4e9c"/>
+<text x="190" y="436" font-size="16" fill="#fff" text-anchor="middle">AWS Lake Formation</text>
+<text x="190" y="460" font-size="14" fill="#fff" text-anchor="middle">表・列・行・セルの単位で許可する</text>
+<line x1="95" y1="474" x2="95" y2="492" stroke="#1a1a1a" stroke-width="2"/><polygon points="88,490 102,490 95,498" fill="#1a1a1a"/>
+<line x1="285" y1="474" x2="285" y2="492" stroke="#1a1a1a" stroke-width="2"/><polygon points="278,490 292,490 285,498" fill="#1a1a1a"/>
+<rect x="10" y="498" width="170" height="82" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="95" y="524" font-size="15" fill="#1a1a1a" text-anchor="middle">分析担当（Athena）</text>
+<text x="95" y="548" font-size="14" fill="#555" text-anchor="middle">電話番号の列は</text>
+<text x="95" y="568" font-size="14" fill="#555" text-anchor="middle">見せない</text>
+<rect x="200" y="498" width="170" height="82" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="285" y="524" font-size="15" fill="#1a1a1a" text-anchor="middle">拠点のSV（Athena）</text>
+<text x="285" y="548" font-size="14" fill="#555" text-anchor="middle">自分の拠点の行</text>
+<text x="285" y="568" font-size="14" fill="#555" text-anchor="middle">だけ見せる</text>
+</svg><figcaption>図8-4 データレイクを守る構成の例（例は架空。入口は VPC エンドポイントと暗号化、中身の見せ方は Lake Formation で決める）</figcaption></figure>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> AWS Lake Formation</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データレイクのデータと目録（Glue データカタログ）について、誰がどの表・列・行を見てよいかを1か所で決めて守るサービス</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：図書館の閲覧カウンター。本棚（S3）は1つでも、利用者ごとに「この棚のこのページまで」と見せる範囲を決めて貸し出す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>lake（データレイク）＋formation（形づくること）。データレイクを形づくり、整える、という名前</dd>
+<dt>② 仕組み</dt><dd>Glue データカタログの表に対して、データベース・表・列・行・セルの単位で許可を与える。データフィルターや LF タグで、たくさんの許可をまとめて管理する</dd>
+<dt>③ なぜ生まれたか</dt><dd>S3 のバケットやファイルごとの許可だけでは、「この列だけ隠す」「この行だけ見せる」といった細かい決まりを作りにくいため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-analytics-guide">AWS の選び方ガイドは、Glue・Athena・Redshift Spectrum・EMR が Lake Formation の許可に従うとしている</span></dd>
+<dt>⑤ 会社では</dt><dd>もしAWSで作るなら、顧客の電話番号の列を分析担当から隠し、拠点ごとに自拠点の行だけを見せる、といった決まりを置ける。誰に何を見せるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd><span data-src="lf-what">Lake Formation は、IAM の許可のしくみを補う独自の許可のしくみを持つ</span>。データの「どの部分を見てよいか」を決めるのが Lake Formation、目録を作るのが Glue</dd>
+<dt>⑦ よくある誤解</dt><dd>「部署ごとにデータをコピーして配れば安全」は誤解。コピーが増えるほど管理する場所が増える。1か所で許可を決めるほうが守りやすい</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> だれがどのデータを見ていいか、ひとつの場所で決める係</li><li><strong>中学生</strong> データの湖で、人ごとに見てよい列や行を決めて守るサービス</li><li><strong>高校生</strong> カタログの表に列・行・セル単位の権限を一元的に与える仕組み</li><li><strong>IT未経験の社会人</strong> 電話番号の列は分析担当に隠し、SVには自拠点の行だけ見せる道具</li><li><strong>専門家</strong> データレイクに細粒度のアクセス制御とタグ管理を与える統制の層</li></ol></div>
+<p class="drift">たとえのずれ：図書館のカウンターは人が判断するが、Lake Formation は前もって決めた許可どおりに、道具の側が自動で見せる範囲を絞る</p>
+</div>
+</div>
+
+<h2 id="s8-5">8-5 処理して見せる ― Athena・EMR・Quick Sight</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（3.5の対象スキルをやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d3">データ処理に適したコンピューティングオプション（Amazon EMR など）を選択する。可視化戦略を実装する。</span>データの量・処理の中身・使う人数から、調べる道具を選び、結果を誰に、どんな形で、どれくらいの新しさで見せるかを決める力です。</p></div>
+<h3>調べる道具を選ぶ ― Athena・Redshift・EMR・Glue</h3>
+<p>第12巻では「まぎらわしい3つ」として Athena・Redshift・EMR を並べました（<a href="../vol12/ch06.html">第12巻第6章</a>）。ここでは、公式ドキュメントが示す「どんなときに選ぶか」で分けます。</p>
+<ul>
+<li><span data-src="athena-when">Athena：インフラやクラスターを管理せずに、S3 のデータに対話的にその場で SQL を投げたいとき。</span><span data-src="aws-analytics-guide">選び方ガイドは、問い合わせがその場限りか回数が少なく、データがすでに S3 にあるとき、としています。</span></li>
+<li><span data-src="athena-when">Amazon Redshift：在庫・会計・販売など、たくさんの出どころのデータを共通の形にそろえて長く保存し、とても大きな表どうしをたくさん結合する問い合わせを行うとき。</span><span data-src="aws-analytics-guide">選び方ガイドは、大勢が同時に問い合わせるとき、としています。</span></li>
+<li><span data-src="athena-when">Amazon EMR：Spark や Hadoop などのビッグデータの仕組みで、自作のプログラムを使い、とても大きなデータを処理・分析するとき。</span><span data-src="emr-what">EMR は、Apache Hadoop や Apache Spark などを AWS で動かし、大量のデータを処理・分析するマネージドのクラスター（たくさんのコンピューターをまとめて1つのように使う仕組み）の基盤です。</span><span data-src="aws-analytics-guide">選び方ガイドは、インスタンスを自分で細かく決めたいとき、としています。</span></li>
+<li><span data-src="emr-serverless">EMR Serverless：EMR の動かし方の1つで、Apache Spark や Apache Hive のアプリを、クラスターの設定・調整・保護・運用なしに動かせます。</span></li>
+<li><span data-src="aws-analytics-guide">AWS Glue：分析の前にデータを変換する必要があるときの ETL。サーバーレスで、画面で ETL を作れる。</span></li>
+</ul>
+<p class="tabcap">表8-4 処理と見える化の選び分け（要件の言葉 → 選ぶもの → 選ばない理由）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>ほかを選ばない理由</th></tr></thead>
+<tbody>
+<tr><td>S3 のデータに、ときどき SQL。サーバーの管理はしたくない</td><td>Amazon Athena</td><td>Redshift は倉庫を用意してデータを入れる。EMR はクラスターの仕組みを使う</td></tr>
+<tr><td>大勢が同時に、大きな表をたくさん結合して問い合わせる</td><td>Amazon Redshift</td><td>Athena はその場限り・回数の少ない問い合わせに向くと案内されている</td></tr>
+<tr><td>既存の Spark のプログラムで、とても大きなデータを処理。インスタンスを自分で決めたい</td><td>Amazon EMR</td><td>Athena は SQL の問い合わせで、自作の Spark のプログラムを動かす場所ではない</td></tr>
+<tr><td>Spark のジョブを動かしたいが、クラスターの運用はしたくない</td><td>EMR Serverless（変換が中心なら Glue の ETL も候補）</td><td>EMR のクラスターは、台数や種類の管理が要る</td></tr>
+<tr><td>分析の前に、CSV を Parquet にするなどの変換を定期的に</td><td>AWS Glue の ETL ジョブ</td><td>Firehose は流れてくるデータの変換で、たまった CSV の定期変換は Glue が向く</td></tr>
+<tr><td>結果をダッシュボードで現場に見せたい</td><td>AWS Quick Sight</td><td>Athena や EMR は調べる道具で、見せる画面は持たない</td></tr>
+</tbody></table></div>
+
+<h3>見える化 ― AWS Quick Sight</h3>
+<p>名前に注意が要ります。<span data-src="quick-ja">日本語の公式ドキュメントには「Amazon Quick は Amazon QuickSight から進化しました。QuickSight は、Quick の機能である Amazon Quick Sight として継続されます」と書かれています。</span><span data-src="quick-rename">さらに AWS は2026年11月9日、Amazon Quick を AWS Quick に、Amazon Quick Sight を AWS Quick Sight に改名したと発表しました。データや設定、料金に変更はなく、既存の利用者がすることはありません。</span>試験ガイド版1.1（2026年10月29日）は改名の前に出たため、<span data-src="aws-saa-c03-d3">Amazon Quick</span>と書いています。第12巻第6章の「Amazon Quick Sight」も同じものです。</p>
+<p><span data-src="quick-what">AWS Quick Sight は、対話的なデータの可視化とビジネスインテリジェンス（BI：データを集計・図にして、経営や現場の判断に使うこと）の機能です。データソースにつなぎ、ダッシュボードを作り、分析をアプリに埋め込めます。</span><span data-src="quick-athena">Amazon Athena のデータにつなぐデータセット（見せるもとになるデータのまとまり）も作れます。</span></p>
+<p>見える化の戦略（どう見せるかの方針）で決めることは、主に「誰に」「どの範囲を」「どれくらいの新しさで」です。新しさと速さに関わるのが SPICE です。<span data-src="quick-spice">SPICE（Super-fast, Parallel, In-memory Calculation Engine）は、Quick Sight が使うメモリ上の計算の仕組みです。SPICE にデータを取り込むと、分析の問い合わせが速くなり、直接の問い合わせの処理を待たなくてよくなります。SPICE のデータは追加の費用なしにくり返し使えます。問い合わせごとに料金がかかるデータソースでは、データセットを作るときと更新するときに問い合わせの料金がかかります。</span>Athena は読んだ量で課金されるので、「大勢が何度も同じダッシュボードを開く」なら SPICE に取り込んで決まった間隔で更新する、という設計が考えられます。</p>
+
+<div class="tip"><p><strong>要件の言葉から答えを選ぶコツ</strong></p>
+<ul>
+<li>「リアルタイムに」「複数のアプリが同じデータを」「読み直したい」→ Kinesis Data Streams。<span data-src="kds-intro">複数のアプリが同じストリームを独立に読める</span>ため。</li>
+<li>「読み手を書かずに」「S3 に届けたい」「運用の手間を最小に」→ Data Firehose。<span data-src="aws-analytics-guide">自分で書く読み手なしに宛先へ届ける</span>ため。</li>
+<li>「既存の Kafka」「コードを変えずに」→ Amazon MSK。<span data-src="msk-what">オープンソース版の Kafka を動かす</span>ため。</li>
+<li>「社内の NAS から大量に移す」「整合性の確認」→ DataSync。「移した後も社内からファイルとして」→ S3 File Gateway。「取引先が SFTP」→ Transfer Family。</li>
+<li>「Athena を速く・安く」→ Parquet などの列指向・パーティション・圧縮・ファイルの大きさをそろえる。<span data-src="athena-pricing">読んだバイト数で課金される</span>ため。</li>
+<li>「列だけ隠す」「行だけ見せる」「一元的に権限を管理」→ Lake Formation。「コピーを部署ごとに作る」は管理する場所が増える。</li>
+<li>「既存の Spark」「インスタンスを自分で選ぶ」→ EMR。「サーバーの管理なしで SQL」→ Athena。</li>
+<li>「インターネットを通さずに取り込む」→ インターフェイス VPC エンドポイント（Kinesis Data Streams など）。</li>
+</ul>
+</div>
+
+<div class="tip"><p><strong>会社の場面：「電話の状況とCRMの記録を、まとめて見られるようにしたい」と相談されたら</strong></p>
+<ul>
+<li>もしAWSで作るなら、図8-1の流れで考えます。各拠点の電話システム（CTI）の着信・終話のイベントは Data Firehose（待ち呼をすぐ表示したいなら Kinesis Data Streams）、CRM の夜間の CSV は Glue の ETL で Parquet に、委託先の日報は Transfer Family で受け、すべて S3 に集めます。</li>
+<li>まず聞くこと：どの数字を、誰が、どれくらいの新しさで見たいか（数秒か、数分か、翌朝か）。いちばん忙しい時間帯に何件のイベントが出るか。</li>
+<li>電話システムや CRM が、イベントや CSV を外に出せるか、その形式は何か。ベンダーとの契約で外に出してよいか。すべて職場で確認します。</li>
+<li>顧客の電話番号や氏名など、個人情報を分析の場所に置いてよいか。置くなら、どの列を誰から隠すか（Lake Formation）、何年残すか（<a href="../vol9/ch01.html">第9巻第1章</a>のデータオーナーが決める）。</li>
+<li>拠点と AWS の間の通り道（インターネットか、VPN か、専用線か）と、取り込み口を VPC エンドポイントで閉じるか。社内のネットワークの決まりは職場で確認します。</li>
+<li>AWS を使っているか、使うならどのアカウントで誰が管理するかは、会社によって違います。</li>
+</ul>
+</div>
+
+<h2 id="s8-q">8-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。本試験は択一選択と複数選択（5つ以上から正解2つ以上）ですが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-saa.html">試験の地図：AWS SAA-C03</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　ある会社（架空）は、各拠点の電話システムから1秒に数千件の通話イベントを受け取る。自社で作る2つのアプリが、同じイベントをそれぞれ独立に、届いてすぐに読む必要がある。読み手のアプリが止まったときは、止まっていた間のイベントを後から読み直したい。最も適切な設計はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon Data Firehose でイベントを受け、Amazon S3 に配信する</li><li data-k="イ">イ 1日1回、イベントを CSV にまとめて Amazon S3 に置き、Amazon Athena で調べる</li><li data-k="ウ">ウ Amazon Kinesis Data Streams でイベントを受け、2つのアプリをそれぞれストリームの読み手にする</li><li data-k="エ">エ AWS DataSync のタスクを1時間ごとに動かし、イベントを書いたファイルを Amazon S3 にコピーするようにする</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　アプリのログ（JSON）を、ほぼリアルタイムに Amazon S3 へ集めたい。読み手のプログラムは書きたくない。Amazon Athena で速く安く調べるため、S3 に置く前に列指向の形式にしておきたい。最も運用の手間が少ない設計はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon Data Firehose で受け、AWS Glue データカタログのスキーマを使って Apache Parquet に変換し、S3 に配信する</li><li data-k="イ">イ Amazon Kinesis Data Streams で受け、Amazon EC2 で動かす自作のプログラムで Parquet に変換して S3 に書くようにする</li><li data-k="ウ">ウ Amazon MSK のクラスターを作り、Kafka の読み手を自作して S3 に書く</li><li data-k="エ">エ 常に動かしておく Amazon EMR のクラスターで、ログを毎分読み込んで変換する</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　Amazon Kinesis Data Streams でイベントを受けている。届く量は日によって大きく変わり、前もって見積もれない。シャードの数を見積もって増やしたり減らしたりする手間をなくしたい。最も適切な設定はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア プロビジョンドモードにし、1年でいちばん多かった日に合わせてシャードの数を固定する</li><li data-k="イ">イ 保持期間を最大まで延ばす</li><li data-k="ウ">ウ すべてのレコードに同じパーティションキーを付ける</li><li data-k="エ">エ オンデマンドモードにする</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　ある会社（架空）は、社内の NAS（NFS）にたまった大量の過去の録音ファイルを、ネットワーク経由で Amazon S3 に移したい。暗号化と、届いたデータが壊れていないかの確かめを自動で行い、業務時間中は回線を圧迫しないよう帯域を絞りたい。この会社は AWS Snow ファミリーの機器を使ったことがない。最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS Transfer Family の SFTP サーバーを作り、担当者がファイルを1つずつアップロードする</li><li data-k="イ">イ 社内に AWS DataSync のエージェントを置き、NAS から S3 へのタスクを作る</li><li data-k="ウ">ウ Amazon S3 File Gateway を置き、社内のアプリが新しいファイルを書き込むのを待つ</li><li data-k="エ">エ AWS Snowball Edge を新しく注文して、録音を入れて送り返す</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ア">
+<p class="qz-stem"><strong>問5</strong>　Amazon S3 に CSV でためた応対ログを Amazon Athena で調べている。ほとんどの問い合わせは日付で絞り込み、使う列は一部だけである。問い合わせを速くし、読み取る量を減らしたい。最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS Glue の ETL ジョブで Apache Parquet に変換し、日付で分けた場所（パーティション）に書く</li><li data-k="イ">イ すべての CSV を1つの大きなファイルにまとめ、gzip で圧縮する</li><li data-k="ウ">ウ CSV を1行ずつ別々の小さなファイルに分ける</li><li data-k="エ">エ AWS Quick Sight のダッシュボードを作り、開くたびに Athena に直接問い合わせるようにして、結果を見やすくする</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　データレイクの通話記録の表（AWS Glue データカタログに登録済み）を、Amazon Athena で、分析担当は電話番号の列を除いて、各拠点の SV は自分の拠点の行だけ見られるようにしたい。データのコピーは増やしたくない。最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 拠点ごと・用途ごとにデータをコピーした S3 バケットを作り、それぞれにバケットポリシーを付ける</li><li data-k="イ">イ 全員に同じ IAM ポリシーで表全体を読ませ、電話番号は見ないよう社内のルールで決める</li><li data-k="ウ">ウ AWS Quick Sight のダッシュボードだけを配り、Athena は使わせない</li><li data-k="エ">エ AWS Lake Formation で、電話番号の列を除くデータフィルターと、拠点の行だけに絞るデータフィルターを作り、それぞれに許可を与える</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ウ">
+<p class="qz-stem"><strong>問7</strong>　すでにある Apache Spark のプログラムで、数十TB（例は架空）のデータを毎週処理したい。インスタンスの種類や台数は、自分たちで細かく決めたい。最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon Athena の SQL に書き直して実行する</li><li data-k="イ">イ Amazon Data Firehose の Lambda による変換で処理する</li><li data-k="ウ">ウ Amazon EMR のクラスターで Spark のプログラムを動かす</li><li data-k="エ">エ AWS Quick Sight の SPICE に取り込んで計算する</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　あるコールセンター（架空）では、各拠点の電話システムが通話イベントを JSON で送れる。CRM は毎晩、応対記録を CSV で Amazon S3 に出す。要件は、通話イベントを数分以内に分析に反映すること、データを S3 に集めて Apache Parquet で持つこと、SQL で調べられること、センター長がダッシュボードで見られること。社内SEは少なく、サーバーの管理はしたくない。最も運用の手間が少ない設計はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon EC2 に Apache Kafka を自分で立てて受け、EC2 の定時の処理で CSV を変換し、EC2 上のデータベースに入れて、自作の Web 画面で見せる</li><li data-k="イ">イ 通話イベントは Amazon Data Firehose で受けて Parquet に変換して S3 へ。CSV はスケジュールした AWS Glue の ETL ジョブで Parquet に。Glue データカタログに登録して Amazon Athena で調べ、AWS Quick Sight でダッシュボードにする</li><li data-k="ウ">ウ 通話イベントは Amazon Kinesis Data Streams で受け、EC2 で動かす自作の読み手で S3 に書く。CSV は常に動かす Amazon EMR のクラスターで変換し、AWS Quick Sight で見せる</li><li data-k="エ">エ 通話イベントも CSV もいったん社内のファイルサーバーにため、毎晩 AWS DataSync で S3 にコピーし、CSV のまま Amazon Athena で調べる</li></ol>
+</div>
+
+<h2 id="s8-c">8-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>取り込みのパターン（ストリーミング・バッチ・一度きりの移行）と、それぞれの候補のサービス。</li>
+<li>1秒あたりの件数と量、許される遅れから、取り込みの設定（シャードの数、容量モード）を見積もる考え方。</li>
+<li>Kinesis Data Streams・Data Firehose・Amazon MSK・Managed Service for Apache Flink の違いと選び分け。</li>
+<li>Firehose の Lambda による変換と、JSON から Parquet へのレコード形式の変換。</li>
+<li>DataSync・S3 File Gateway・Transfer Family・S3 Transfer Acceleration・Data Transfer Terminal の違い。Snowball Edge が新しい顧客に提供されていないこと。</li>
+<li>データレイクの意味と、Glue のクローラー・データカタログ・ETL ジョブの役目。</li>
+<li>CSV を Parquet にし、パーティション・圧縮・ファイルの大きさをそろえると、Athena が速く安くなる理由。</li>
+<li>Lake Formation で列・行の単位で見せる範囲を絞る方法と、VPC エンドポイント・KMS の暗号化で取り込み口を守る方法。</li>
+<li>Athena・Redshift・EMR・EMR Serverless・Glue の選び分けと、AWS Quick Sight の SPICE の使いどころ（名前の変わり方も含めて）。</li>
+<li>今の会社で、電話とCRMのデータを分析に使うなら、誰に何を確認すればよいか。</li>
+</ul>
+
+<h2 id="s8-r">出典</h2>
+<ul>
+<li>Amazon Web Services「AWS Certified Solutions Architect - Associate (SAA-C03)」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「コンテンツ分野 3: 高パフォーマンスなアーキテクチャの設計」（ウェブページ、タスク3.5）。https://docs.aws.amazon.com/ja_jp/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain3.html 、英語版 https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain3.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Choosing an AWS analytics service」（ウェブページ、AWS Decision Guides）。https://docs.aws.amazon.com/decision-guides/latest/decision-guides/analytics-on-aws-how-to-choose.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon Kinesis Data Streams とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/streams/latest/dev/introduction.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon Kinesis Data Streams の用語と概念」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/streams/latest/dev/key-concepts.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Use Amazon Kinesis Data Streams with interface VPC endpoints」（ウェブページ）。https://docs.aws.amazon.com/streams/latest/dev/vpc.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Data protection in Amazon Kinesis Data Streams」（ウェブページ）。https://docs.aws.amazon.com/streams/latest/dev/server-side-encryption.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon Data Firehose とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/firehose/latest/dev/what-is-this-service.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Introducing Amazon Data Firehose, formerly known as Amazon Kinesis Data Firehose」（ウェブページ、2024年2月9日）。https://aws.amazon.com/about-aws/whats-new/2024/02/amazon-data-firehose-formerly-kinesis-data-firehose/（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon Data Firehose デベロッパーガイド：レコード形式の変換」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/firehose/latest/dev/record-format-conversion.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon Data Firehose でソースデータを変換する」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/firehose/latest/dev/data-transformation.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Choose source and destination for your Firehose stream」（ウェブページ）。https://docs.aws.amazon.com/firehose/latest/dev/create-name.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon MSK とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/msk/latest/developerguide/what-is-msk.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「What is Amazon Managed Service for Apache Flink?」（ウェブページ）。https://docs.aws.amazon.com/managed-flink/latest/java/what-is.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Glue とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/glue/latest/dg/what-is-glue.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Glue デベロッパーガイド：クローラー」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/glue/latest/dg/add-crawler.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Streaming ETL jobs in AWS Glue」（ウェブページ）。https://docs.aws.amazon.com/glue/latest/dg/add-job-streaming.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon Athena とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/athena/latest/ug/what-is.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Understanding tables, databases, and data catalogs in Athena」（ウェブページ）。https://docs.aws.amazon.com/athena/latest/ug/understanding-tables-databases-and-the-data-catalog.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「When should I use Athena?」（ウェブページ）。https://docs.aws.amazon.com/athena/latest/ug/when-should-i-use-ate.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Optimize data - Amazon Athena」（ウェブページ）。https://docs.aws.amazon.com/athena/latest/ug/performance-tuning-data-optimization-techniques.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Create CTAS queries in the Athena console」（ウェブページ）。https://docs.aws.amazon.com/athena/latest/ug/ctas-console.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon Athena の料金」（ウェブページ）。https://aws.amazon.com/athena/pricing/（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Lake Formation とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/lake-formation/latest/dg/what-is-lake-formation.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Storage Best Practices for Data and Analytics Applications」（ホワイトペーパー、ウェブページ）。https://docs.aws.amazon.com/whitepapers/latest/building-data-lakes/building-data-lake-aws.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EMR とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/emr/latest/ManagementGuide/emr-what-is-emr.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「What is Amazon EMR Serverless?」（ウェブページ）。https://docs.aws.amazon.com/emr/latest/EMR-Serverless-UserGuide/emr-serverless.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon Quick とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/quicksight/latest/user/welcome.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「What is AWS Quick?」（ウェブページ）。https://docs.aws.amazon.com/quick/latest/userguide/what-is.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon Quick is now AWS Quick」（ウェブページ、2026年11月9日）。https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-quick-aws-quick/（2026年12月12日確認）</li>
+<li>Amazon Web Services「Importing data into SPICE」（ウェブページ）。https://docs.aws.amazon.com/quick/latest/userguide/spice.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Creating a dataset using Amazon Athena data」（ウェブページ）。https://docs.aws.amazon.com/quick/latest/userguide/create-a-data-set-athena.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS DataSync とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/datasync/latest/userguide/what-is-datasync.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「How AWS DataSync transfers work」（ウェブページ）。https://docs.aws.amazon.com/datasync/latest/userguide/how-datasync-transfer-works.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS DataSync FAQs」（ウェブページ）。https://aws.amazon.com/datasync/faqs/（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Storage Gateway とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/storagegateway/latest/userguide/WhatIsStorageGateway.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「What is Amazon S3 File Gateway」（ウェブページ）。https://docs.aws.amazon.com/filegateway/latest/files3/what-is-file-s3.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Transfer Family とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/transfer/latest/userguide/what-is-aws-transfer-family.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Snowball Edge availability change」「What is Snowball Edge?」（ウェブページ）。https://docs.aws.amazon.com/snowball/latest/developer-guide/snowball-edge-availability-change.html 、https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「What is Data Transfer Terminal?」（ウェブページ）。https://docs.aws.amazon.com/datatransferterminal/latest/userguide/what-is-dtt.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 ユーザーガイド：Transfer Acceleration」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AmazonS3/latest/userguide/transfer-acceleration.html（2026年12月12日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch08" data-qid="問1"><p>問1 正解 <strong>ウ</strong>　Kinesis Data Streams は、複数のアプリが同じストリームを同時に独立して読め、保持期間（既定24時間）のうちなら読み直せる（8-2、図8-2）。アの Firehose は、自分で書く読み手なしに宛先へ届けるサービスで、自作の2つのアプリにそれぞれ読ませる作りではない。イは1日1回なので「届いてすぐ」に合わない。エの DataSync はファイルの転送サービスで、1時間ごとでは「すぐ」に合わない。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch08" data-qid="問2"><p>問2 正解 <strong>ア</strong>　Firehose はフルマネージドで、S3 に保存する前に JSON を Parquet か ORC に変換でき、スキーマは Glue データカタログのものを使う（8-2）。イは読み手のプログラムと EC2 を自分で作って動かし続ける必要があり、「書きたくない」「手間が少ない」に反する。ウは Kafka を使う理由がなく、読み手も自作になる。エは EMR のクラスターを常に動かして管理する手間がかかる。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch08" data-qid="問3"><p>問3 正解 <strong>エ</strong>　オンデマンドモードでは、必要なスループットに合わせて Kinesis Data Streams がシャードを自動で管理し、使った分に課金される（8-2）。アのプロビジョンドモードはシャードの数を自分で決めて増減する方式で、いちばん多い日に合わせて固定すると、ふだんは使わないシャードにも時間単位の料金がかかり、見積もりを超えれば増やす手間も残る。イの保持期間は読める期間を決めるもので、流せる量は変わらない。ウは同じキーのデータが1つのシャードにまとまるため、書き込みが1本のシャードに集中する。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch08" data-qid="問4"><p>問4 正解 <strong>イ</strong>　DataSync は社内のエージェント（仮想マシン）が NFS などのストレージを読み、暗号化と整合性検証つきで S3 へ転送する。FAQ には帯域を絞る設定も挙がっている（8-3、表8-3）。アは取引先と SFTP でやりとりする入口で、大量のファイルを手作業で1つずつ送るのは時間もかかり、整合性の確かめも自動ではない。ウの S3 File Gateway は、移した後も社内からファイルとして使うための入口で、既にある大量のファイルをまとめて移す道具ではない。エは、Snowball Edge が新しい顧客には提供されていないため、Snow ファミリーを使ったことがないこの会社は注文できない。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch08" data-qid="問5"><p>問5 正解 <strong>ア</strong>　列指向の Parquet は要る列だけを読み、日付のパーティションで絞ると合う部分だけを読むので、速く、読み取り量（料金のもと）も減る。Glue の ETL で変換できる（8-4）。イは圧縮で量は減るが、CSV のままでは全部の列を読み、圧縮したテキストは多くの場合並列に処理できず、1つにまとめると並列の数も減る。ウは小さなファイルだらけになり、性能が悪くなる。エは見せ方を変えるだけで、Athena が読む量は減らない。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch08" data-qid="問6"><p>問6 正解 <strong>エ</strong>　Lake Formation は Glue データカタログの表に列・行・セルの単位で許可を与えられ、列と行を組み合わせたデータフィルターで個人を特定できる情報を守れる。Athena は Lake Formation の許可に従う（8-4、図8-4）。アはコピーが増えて管理する場所が増え、「コピーを増やしたくない」に反する。イは社内ルールだけで、技術的には電話番号が見えてしまう。ウは要件の「Athena で見られるように」に合わない。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch08" data-qid="問7"><p>問7 正解 <strong>ウ</strong>　EMR は Spark や Hadoop などを動かすマネージドのクラスターの基盤で、Athena の公式ドキュメントは「自作のプログラムでとても大きなデータを処理するなら EMR」、選び方ガイドは「インスタンスを自分で決めたいなら EMR」としている（8-5、表8-4）。アは既存の Spark のプログラムを SQL に書き直す手間がかかり、インスタンスも選べない。イの Lambda による変換は1回最大5分・6MB の制限があり、数十TBの処理には向かない。エの SPICE は Quick Sight で見せるためのメモリ上の計算の仕組みで、Spark の処理をする場所ではない。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch08" data-qid="ボス"><p>まとめ問題 正解 <strong>イ</strong>　Firehose はフルマネージドで、ためてから数分以内に届け、JSON を Parquet に変換して S3 に置ける（8-2）。Glue はサーバーレスの ETL で、スケジュールで CSV を Parquet にできる（8-4）。Athena はサーバーレスの SQL、Quick Sight はダッシュボード（8-5）。すべてサーバーの管理が要らない。アは Kafka・定時処理・データベース・Web 画面をすべて EC2 で自分で動かすので、運用の手間がいちばん大きい。ウは要件を満たせるが、自作の読み手を EC2 で動かし、EMR のクラスターを常に管理する手間がかかる。エは毎晩のコピーなので「数分以内」に合わず、CSV のままでは「Parquet で持つ」にも合わない。</p></div></template>
+
+<div class="pager"><span><a href="ch07.html">← 第7章 データベースとネットワークの性能</a></span><span><a href="ch09.html">第9章 コストを最適化する設計 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

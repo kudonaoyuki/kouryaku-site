@@ -1,0 +1,562 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第9巻 第4章 見せる・予測する・計画する ― 可視化と業務分析 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第9巻 第4章 見せる・予測する・計画する ― 可視化と業務分析。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol9/ch04.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第9巻 データ分析とデータ活用</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データマネジメント ― データを会社の資産として扱う</a><a class="" href="ch02.html">第2章 データ基盤とデータの下ごしらえ ― ためる・集める・整える</a><a class="" href="ch03.html">第3章 分析の手法と統計 ― 確率・分布・回帰・検定</a><a class="cur" href="ch04.html">第4章 見せる・予測する・計画する ― 可視化と業務分析</a></nav><main>
+<h1>第4章 見せる・予測する・計画する</h1>
+<p class="subtitle">― 可視化と業務分析</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 4</p>
+<p>分析した結果を「見せる」図（箱ひげ図・クロス集計表・ヒートマップ・デンドログラム）、過去の数字から先を「予測する」方法（移動平均法・指数平滑法・最小二乗法）、限られた人と時間で最良の手を「計画する」方法（線形計画法・ゲーム理論・アローダイアグラム）を学びます。最後に、品質を見える化するQC七つ道具と新QC七つ道具をまとめます。例はすべて、コールセンターの架空の数字です。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>4日　1日目 4-1〜4-2、2日目 4-3、3日目 4-4〜4-5、4日目 4-6〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆（この本の目安） 出題数・配点は公式資料に記載なし。図の名前と「何を見る図か」、需要予測の3つの方法の計算（移動平均・指数平滑・最小二乗）、線形計画法の「目的関数と制約条件」、クリティカルパスの求め方、マクシミンとマクシマックスの違い、QC七つ道具（数値データ）と新QC七つ道具（言語データ）の区別を、名前と手順を結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>グラフは目的で選ぶ。大小の比較は棒、変化は折れ線、構成比は円・帯、散らばりはヒストグラム・箱ひげ図、2つの関係は散布図。</li>
+<li>箱ひげ図は、四分位数で「真ん中の50%」を箱にし、外れ値も見せる。クロス集計表（分割表）は2つの分類で件数を数えた表で、色で濃淡をつけるとヒートマップになる。デンドログラムは階層クラスタリングの結果の木。</li>
+<li>需要予測：移動平均法は直近N期の平均、指数平滑法は「前回の予測＋α×（実績−前回の予測）」、最小二乗法は誤差の2乗の合計が最小になる直線を引く。月ごとのデータは季節の波（周期12）を季節調整で取り除いてから傾向を読む。</li>
+<li>線形計画法は、制約条件（1次式の不等式）を守りながら、目的関数（1次式）を最大・最小にする組合せを求める。</li>
+<li>ゲーム理論：最悪の場合がいちばんましな手を選ぶのがマクシミン、最善の場合がいちばん良い手を選ぶのがマクシマックス。だれも自分だけ手を変えても得をしない組合せがナッシュ均衡。</li>
+<li>日程計画：アローダイアグラムで作業の順番を描き、余裕が0の作業をつないだ経路がクリティカルパス。ここが遅れると全体が遅れる。</li>
+<li>QC七つ道具は主に数値データ（管理図・パレート図など）、新QC七つ道具は主に言語データ（親和図法・連関図法など）を整理する。</li>
+</ul>
+</div>
+<p>範囲は、IPA「基本情報技術者試験 シラバス（案）Ver.0.1」（2026年9月30日掲載）の、大分類2「データ・AIの利活用」中分類9「データ分析・データ利活用」です。そのうち、小分類2「データ分析・データ利活用」の項目「図表やグラフによるデータの可視化」（<span data-src="ipa-fe-syllabus-0.1">用語例：箱ひげ図、ヒートマップ、クロス集計表、分割表、デンドログラム</span>）と項目「データの加工・分析」のうち季節調整・移動平均、そして小分類3「業務分析」（<span data-src="ipa-fe-syllabus-0.1">用語例：線形計画法、日程計画、ゲーム理論、QC七つ道具（管理図）、新QC七つ道具、需要予測（最小二乗法、移動平均法、指数平滑法）</span>）を扱います。IPAは内容を変更する可能性があると明記しています。業務分析の道具は<a href="../vol8/ch06.html">第8巻第6章（業務分析の道具）</a>、日程と見積りは<a href="../vol7/ch19.html">第7巻第19章（計画と見積り）</a>、データ分析の入口は<a href="../vol5/ch19.html">第5巻第19章（データを活かす入口）</a>でも扱っています。この章は、それを試験の言葉で整理し直し、計算できるところまで進めます。平均・分散・回帰などの統計の基本は<a href="ch03.html">第3章</a>で学びました。</p>
+
+<h2 id="s4-1">4-1 目的に合う図を選ぶ ― グラフの選び方と箱ひげ図</h2>
+<h3>まず「何を見せたいか」を決める</h3>
+<p>同じ数字でも、図の選び方で伝わることが変わります。図を選ぶ前に、「大小を比べたいのか」「変化を見たいのか」「全体の中の割合を見たいのか」「ばらつきを見たいのか」「2つの関係を見たいのか」を決めます。総務省統計局の学習サイトは、グラフの種類ごとに何を見るのに向いているかを次のように整理しています。</p>
+<p class="tabcap">表4-1 見せたいことと、向いているグラフ</p>
+<div class="tablewrap"><table>
+<thead><tr><th>見せたいこと</th><th>向いているグラフ</th><th>コールセンターの例（架空）</th></tr></thead>
+<tbody>
+<tr><td>量の大小を比べる</td><td><span data-src="stat-graph4">棒グラフ（棒の高さで量の大小を比較）</span></td><td>問い合わせ種別ごとの件数</td></tr>
+<tr><td>増えているか減っているか（変化の方向）</td><td><span data-src="stat-graph4">折れ線グラフ</span>。<span data-src="looker-viz">Google Cloud の Looker のドキュメントも、時間にそった連続したデータには折れ線を勧めている</span></td><td>月ごとの着信数の推移</td></tr>
+<tr><td>全体の中の割合（構成比）</td><td><span data-src="stat-graph4">円グラフ（構成比をみる）、帯グラフ（構成比を比較する）</span></td><td>着信の理由の内訳。今月と先月の内訳の比較は帯グラフ</td></tr>
+<tr><td>散らばり具合</td><td><span data-src="stat-graph4">ヒストグラム、箱ひげ図</span></td><td>1件ごとの応対時間のばらつき</td></tr>
+<tr><td>2つのデータの関係</td><td><span data-src="stat-graph9">散布図（2種類のデータの相関をみる）</span></td><td>待ち時間と放棄呼（つながる前に切られた電話）の関係</td></tr>
+<tr><td>いくつもの指標をまとめて見る</td><td><span data-src="stat-graph9">レーダーチャート</span></td><td>オペレーターの応対品質の評価項目</td></tr>
+<tr><td>どの項目に集中しているか</td><td><span data-src="stat-graph9">パレート図</span>（4-6）</td><td>苦情の原因のうち、上位いくつで大半を占めるか</td></tr>
+</tbody></table></div>
+<p>よくある失敗は、項目が多すぎる円グラフです。<span data-src="looker-viz">Looker のドキュメントは、円グラフ・ドーナツグラフでは項目を5つ以下にすると伝わりやすいとしています</span>。項目が多いときは、大きい順に並べた棒グラフのほうが読みやすくなります。</p>
+
+<h3>箱ひげ図 ― 散らばりを5つの数で描く</h3>
+<p>箱ひげ図（box plot）は、データの散らばりを、箱と、そこから伸びる線（ひげ）で表す図です。<span data-src="nist-boxplot">NIST（米国国立標準技術研究所）の統計ハンドブックによると、下側の四分位数から上側の四分位数までに箱を描き（この箱はデータの真ん中の50%を表す）、中央値に線か印を付け、四分位数から最小値・最大値まで線を引きます</span>。</p>
+<p>四分位数（しぶんいすう）は、データを小さい順に並べて4等分する区切りの値です。小さいほうから4分の1の所が第1四分位数、真ん中が中央値（第2四分位数）、4分の3の所が第3四分位数です。第3四分位数−第1四分位数を四分位範囲（IQR：Interquartile Range）といいます。</p>
+<p>ある日の12件の応対時間（分、架空）で描いてみます。小さい順に、2、3、4、4、5、5、6、6、7、8、9、18 です。</p>
+<ul>
+<li>中央値：6番目と7番目の平均。(5＋6)÷2＝5.5分</li>
+<li>第1四分位数：前半6件（2、3、4、4、5、5）の中央値。(4＋4)÷2＝4分</li>
+<li>第3四分位数：後半6件（6、6、7、8、9、18）の中央値。(7＋8)÷2＝7.5分</li>
+<li>四分位範囲：7.5−4＝3.5分</li>
+</ul>
+<p>外れ値の見分け方として、<span data-src="nist-boxplot">NISTのハンドブックは、四分位数から四分位範囲の1.5倍と3倍だけ離れた所に「柵（fence）」を置き、柵の外の点を丸で描く形も紹介しています</span>。この例では上の柵が 7.5＋1.5×3.5＝12.75分 なので、18分は外れ値として丸で描き、ひげは柵の内側でいちばん大きい9分まで伸ばします。平均は約6.4分で、18分の1件に引っ張られて中央値より大きくなっています。</p>
+<figure id="fig4-1"><svg viewBox="0 0 380 300" role="img" aria-label="応対時間12件の箱ひげ図。上に12件の点、その下に、4分から7.5分の箱、5.5分の中央値の線、2分と9分までのひげ、18分の外れ値の丸、12.75分の柵の点線" style="max-width:100%;height:auto">
+<text x="10" y="24" font-size="16" fill="#1a1a1a">応対時間（分）12件（例は架空）</text>
+<circle cx="62" cy="58" r="5" fill="#3d6bb3"/><circle cx="78" cy="58" r="5" fill="#3d6bb3"/><circle cx="94" cy="58" r="5" fill="#3d6bb3"/><circle cx="94" cy="46" r="5" fill="#3d6bb3"/><circle cx="110" cy="58" r="5" fill="#3d6bb3"/><circle cx="110" cy="46" r="5" fill="#3d6bb3"/><circle cx="126" cy="58" r="5" fill="#3d6bb3"/><circle cx="126" cy="46" r="5" fill="#3d6bb3"/><circle cx="142" cy="58" r="5" fill="#3d6bb3"/><circle cx="158" cy="58" r="5" fill="#3d6bb3"/><circle cx="174" cy="58" r="5" fill="#3d6bb3"/><circle cx="318" cy="58" r="5" fill="#3d6bb3"/>
+<text x="94" y="100" font-size="14" fill="#1f4e9c">箱＝真ん中の50%</text>
+<line x1="62" y1="135" x2="94" y2="135" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="62" y1="122" x2="62" y2="148" stroke="#1a1a1a" stroke-width="2"/>
+<rect x="94" y="110" width="56" height="50" fill="#a9c0e4" stroke="#1f4e9c" stroke-width="2"/>
+<line x1="118" y1="110" x2="118" y2="160" stroke="#1f4e9c" stroke-width="4"/>
+<line x1="150" y1="135" x2="174" y2="135" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="174" y1="122" x2="174" y2="148" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="234" y1="104" x2="234" y2="168" stroke="#6b8fc9" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="240" y="118" font-size="14" fill="#555">上の柵</text>
+<text x="240" y="136" font-size="14" fill="#555">12.75</text>
+<circle cx="318" cy="135" r="7" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="296" y="164" font-size="14" fill="#1f4e9c">外れ値</text>
+<line x1="30" y1="190" x2="350" y2="190" stroke="#555" stroke-width="1.5"/>
+<line x1="30" y1="190" x2="30" y2="196" stroke="#555"/><line x1="110" y1="190" x2="110" y2="196" stroke="#555"/><line x1="190" y1="190" x2="190" y2="196" stroke="#555"/><line x1="270" y1="190" x2="270" y2="196" stroke="#555"/><line x1="350" y1="190" x2="350" y2="196" stroke="#555"/>
+<text x="30" y="212" font-size="14" fill="#555" text-anchor="middle">0</text><text x="110" y="212" font-size="14" fill="#555" text-anchor="middle">5</text><text x="190" y="212" font-size="14" fill="#555" text-anchor="middle">10</text><text x="270" y="212" font-size="14" fill="#555" text-anchor="middle">15</text><text x="350" y="212" font-size="14" fill="#555" text-anchor="middle">20</text>
+<text x="10" y="242" font-size="15" fill="#1a1a1a">ひげの端 2 ／ 第1四分位 4 ／ 中央値 5.5</text>
+<text x="10" y="264" font-size="15" fill="#1a1a1a">第3四分位 7.5 ／ ひげの端 9 ／ 外れ値 18</text>
+<text x="10" y="288" font-size="14" fill="#555">箱の長さ（四分位範囲）＝7.5−4＝3.5</text>
+</svg><figcaption>図4-1 箱ひげ図の読み方（例は架空。外れ値を丸で描く形。柵の考え方はNISTのハンドブックによる）</figcaption></figure>
+<p class="memo"><strong>言葉メモ</strong> 四分位数の求め方には流儀がいくつかあり、道具によって値が少し変わります。たとえば <span data-src="python-statistics">Python の statistics.quantiles は、標準の方法（exclusive）と、最小値を0%・最大値を100%として扱う方法（inclusive）を選べます</span>。上の12件で試すと、第3四分位数は exclusive で7.75、inclusive で7.25になり、この本の「後半の中央値」の7.5とは少しずれます。比べるときは、同じ方法で求めた値どうしで比べます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 箱ひげ図 box plot</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：四分位数で真ん中の50%を箱にし、ひげと丸で全体の広がりと外れ値を見せる図</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：クラスの背の順。真ん中の半分の人がいる範囲を箱で囲み、いちばん低い人・高い人までを線でつなぐ</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>箱（box）とひげ（whisker）でできているから。<span data-src="nist-boxplot">NISTのハンドブックも、四分位数の間に箱を描くことが名前の由来だと書いている</span></dd>
+<dt>② 仕組み</dt><dd>小さい順に並べ、第1四分位数・中央値・第3四分位数を求める。箱の外は、最小値・最大値まで、または柵の内側の端までひげを伸ばし、柵の外の点を丸で描く</dd>
+<dt>③ なぜ生まれたか</dt><dd>平均1つでは、ばらつきも外れ値も見えない。いくつものグループの散らばりを、狭い場所で並べて比べるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="stat-graph4">総務省統計局の学習サイトでは、ヒストグラムと並んで「データの散らばり具合をみる」グラフ</span>として紹介されている</dd>
+<dt>⑤ 会社では</dt><dd>チームごと・曜日ごとの応対時間を並べて、ばらつきの大きいチームや長すぎる通話を見つける。今どの道具で見ているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ヒストグラムは区間ごとの件数を柱で見せ、山の形が分かる。箱ひげ図は5つほどの数に縮めるので形は粗いが、何グループも並べやすい</dd>
+<dt>⑦ よくある誤解</dt><dd>「箱の真ん中の線は平均」は誤解。中央値である。外れ値に引っ張られにくい</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> まん中の半分を箱でかこみ、はしまで線をのばした図だよ</li><li><strong>中学生</strong> 四分位数で箱を作り、データの広がりと飛び出た値を見る図</li><li><strong>高校生</strong> 中央値と四分位範囲で分布の位置と散らばりを要約する図</li><li><strong>IT未経験の社会人</strong> 応対時間のばらつきと、極端に長い通話を一目で見つける図</li><li><strong>専門家</strong> 五数要約と柵による外れ値表示で、群間の分布を比較する図</li></ol></div>
+<p class="drift">たとえのずれ：背の順は全員の顔が見えるが、箱ひげ図は数個の数に縮めるので、箱の中にどう並んでいるか（山が2つあるか）は見えない</p>
+</div>
+</div>
+
+<h2 id="s4-2">4-2 2つの分類で数え、似たものをまとめる ― クロス集計表・ヒートマップ・デンドログラム</h2>
+<h3>クロス集計表（分割表）</h3>
+<p><span data-src="stat-crosstab">総務省統計局のデータサイエンス学習サイトによると、2つのカテゴリ変数（種類や区分を表す変数）を組み合わせて同時に集計することをクロス集計といい、できあがる表をクロス集計表、あるいは分割表と呼びます</span>。<span data-src="nist-contingency">NISTのハンドブックでも、r行c列に並べた分類の表を contingency table（分割表）と呼び、r×c 個のマス（セル）にそれぞれの組合せの観測度数（数えた件数）を入れる</span>と説明しています。</p>
+<p>問い合わせの「種別」と「時間帯」でクロス集計すると、次のようになります。</p>
+<p class="tabcap">表4-2 問い合わせ種別×時間帯のクロス集計表（1週間、件数。例は架空）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>種別＼時間帯</th><th>午前</th><th>午後</th><th>夜間</th><th>合計</th></tr></thead>
+<tbody>
+<tr><td>料金</td><td>120（50%）</td><td>80（33%）</td><td>40（17%）</td><td>240</td></tr>
+<tr><td>解約</td><td>30（17%）</td><td>60（33%）</td><td>90（50%）</td><td>180</td></tr>
+<tr><td>故障</td><td>50（36%）</td><td>70（50%）</td><td>20（14%）</td><td>140</td></tr>
+<tr><td>合計</td><td>200</td><td>210</td><td>150</td><td>560</td></tr>
+</tbody></table></div>
+<p>かっこの中は、行ごとの割合（その種別の合計を100%とした割合、四捨五入）です。件数だけ見ると「午前の料金」が目立ちますが、割合で見ると「解約は半分が夜間」という特徴が見えます。種別ごとに合計が違うので、比べるときは割合も出すのが基本です。</p>
+
+<h3>ヒートマップ ― 数の大きさを色の濃さで</h3>
+<p>ヒートマップは、表のマスを数の大きさに応じた色で塗り分けた図です。<span data-src="looker-viz">Google Cloud の Looker のドキュメントは、ヒートマップを、色分けでデータの頻度（多さ）を示すものと説明しています</span>（そこでは地図の上に色を付ける例です）。表を塗る形は、BIツールの条件付き書式でも作れます。<span data-src="pbi-cf">Microsoft Learn の Power BI の説明では、テーブルやマトリックス（クロス集計の形の表）に背景色の条件付き書式を付けられること、また、グラデーションの書式が色の段階で値の範囲と大きさを表すこと</span>が説明されています。</p>
+<figure id="fig4-2"><svg viewBox="0 0 380 320" role="img" aria-label="表4-2のクロス集計をヒートマップにした図。行が料金・解約・故障、列が午前・午後・夜間。料金の午前が最も濃く、解約の夜間が次に濃い" style="max-width:100%;height:auto">
+<text x="140" y="30" font-size="15" fill="#1a1a1a" text-anchor="middle">午前</text><text x="235" y="30" font-size="15" fill="#1a1a1a" text-anchor="middle">午後</text><text x="330" y="30" font-size="15" fill="#1a1a1a" text-anchor="middle">夜間</text>
+<text x="10" y="80" font-size="15" fill="#1a1a1a">料金</text><text x="10" y="145" font-size="15" fill="#1a1a1a">解約</text><text x="10" y="210" font-size="15" fill="#1a1a1a">故障</text>
+<rect x="95" y="45" width="90" height="60" fill="#1f4e9c"/><text x="140" y="81" font-size="17" fill="#fff" text-anchor="middle">120</text>
+<rect x="190" y="45" width="90" height="60" fill="#3d6bb3"/><text x="235" y="81" font-size="17" fill="#fff" text-anchor="middle">80</text>
+<rect x="285" y="45" width="90" height="60" fill="#a9c0e4"/><text x="330" y="81" font-size="17" fill="#1a1a1a" text-anchor="middle">40</text>
+<rect x="95" y="110" width="90" height="60" fill="#fff" stroke="#a9c0e4" stroke-width="2"/><text x="140" y="146" font-size="17" fill="#1a1a1a" text-anchor="middle">30</text>
+<rect x="190" y="110" width="90" height="60" fill="#6b8fc9"/><text x="235" y="146" font-size="17" fill="#fff" text-anchor="middle">60</text>
+<rect x="285" y="110" width="90" height="60" fill="#3d6bb3"/><text x="330" y="146" font-size="17" fill="#fff" text-anchor="middle">90</text>
+<rect x="95" y="175" width="90" height="60" fill="#a9c0e4"/><text x="140" y="211" font-size="17" fill="#1a1a1a" text-anchor="middle">50</text>
+<rect x="190" y="175" width="90" height="60" fill="#6b8fc9"/><text x="235" y="211" font-size="17" fill="#fff" text-anchor="middle">70</text>
+<rect x="285" y="175" width="90" height="60" fill="#fff" stroke="#a9c0e4" stroke-width="2"/><text x="330" y="211" font-size="17" fill="#1a1a1a" text-anchor="middle">20</text>
+<text x="10" y="262" font-size="14" fill="#555">色の目安（件数）</text>
+<rect x="20" y="272" width="60" height="20" fill="#fff" stroke="#a9c0e4" stroke-width="2"/><rect x="90" y="272" width="60" height="20" fill="#a9c0e4"/><rect x="160" y="272" width="60" height="20" fill="#6b8fc9"/><rect x="230" y="272" width="60" height="20" fill="#3d6bb3"/><rect x="300" y="272" width="60" height="20" fill="#1f4e9c"/>
+<text x="50" y="312" font-size="14" fill="#555" text-anchor="middle">〜39</text><text x="120" y="312" font-size="14" fill="#555" text-anchor="middle">40〜</text><text x="190" y="312" font-size="14" fill="#555" text-anchor="middle">60〜</text><text x="260" y="312" font-size="14" fill="#555" text-anchor="middle">80〜</text><text x="330" y="312" font-size="14" fill="#555" text-anchor="middle">100〜</text>
+</svg><figcaption>図4-2 表4-2をヒートマップにしたもの（例は架空。濃いほど件数が多い）</figcaption></figure>
+<p>ヒートマップは「どこが多いか」を一目で見つけるのに向きますが、色の段階の区切り方で印象が変わります。区切りの値（凡例）を必ず添えます。</p>
+
+<h3>デンドログラム ― 似たものから順にまとめた「木」</h3>
+<p>クラスタリングは、正解のラベルなしで、似たデータどうしをグループ（クラスタ）に分ける方法です（機械学習の中では教師なし学習にあたり、詳しくは<a href="../vol10/ch01.html">第10巻第1章</a>）。そのうち、いちばん似ている2つをまとめ、次に似ている2つをまとめ……と積み上げていく方法を階層クラスタリング（凝集型）といいます。<span data-src="scipy-hierarchy">Python の科学計算ライブラリ SciPy のドキュメントでは、凝集型クラスタリングの関数と、グループ間の距離の測り方（最も近い点どうしの距離を使う single、最も遠い点どうしの complete、平均の average、ward など）が用意されています</span>。</p>
+<p>その結果を木の形で描いたものがデンドログラム（樹形図）です。<span data-src="scipy-dendrogram">SciPy のドキュメントは、デンドログラムが、U字型の線で各クラスタがどう組み立てられたかを示し、Uの上の横線が「まとめた」ことを、Uの2本の脚の長さが子のクラスタの間の距離を表す</span>と説明しています。下から上へ読むと、まとまった順番と、そのときの距離（どれくらい違っていたか）が分かります。</p>
+<p>5人のオペレーター（A〜E）を、平均応対時間（分、架空）だけで分けてみます。A 4.0、B 4.4、C 6.0、D 9.0、E 9.8。最も近い点どうしの距離（single）で、近い順にまとめると：</p>
+<ol>
+<li>AとB（差0.4）をまとめる</li>
+<li>DとE（差0.8）をまとめる</li>
+<li>{A,B} と C（BとCの差1.6）をまとめる</li>
+<li>{A,B,C} と {D,E}（CとDの差3.0）をまとめる</li>
+</ol>
+<figure id="fig4-3"><svg viewBox="0 0 380 330" role="img" aria-label="5人のオペレーターのデンドログラム。AとBが距離0.4で、DとEが0.8で、ABとCが1.6で、最後に全体が3.0でまとまる。距離2.0の点線で切ると、ABCとDEの2グループ" style="max-width:100%;height:auto">
+<line x1="30" y1="40" x2="30" y2="260" stroke="#555" stroke-width="1.5"/>
+<text x="24" y="265" font-size="14" fill="#555" text-anchor="end">0</text><text x="24" y="195" font-size="14" fill="#555" text-anchor="end">1</text><text x="24" y="125" font-size="14" fill="#555" text-anchor="end">2</text><text x="24" y="55" font-size="14" fill="#555" text-anchor="end">3</text>
+<line x1="26" y1="260" x2="30" y2="260" stroke="#555"/><line x1="26" y1="190" x2="30" y2="190" stroke="#555"/><line x1="26" y1="120" x2="30" y2="120" stroke="#555"/><line x1="26" y1="50" x2="30" y2="50" stroke="#555"/>
+<text x="38" y="24" font-size="14" fill="#555">高さ＝まとめたときの距離（分）</text>
+<polyline points="70,260 70,232 120,232 120,260" fill="none" stroke="#1f4e9c" stroke-width="3"/>
+<polyline points="260,260 260,204 320,204 320,260" fill="none" stroke="#3d6bb3" stroke-width="3"/>
+<polyline points="95,232 95,148 180,148 180,260" fill="none" stroke="#1f4e9c" stroke-width="3"/>
+<polyline points="137,148 137,50 290,50 290,204" fill="none" stroke="#6b8fc9" stroke-width="3"/>
+<line x1="34" y1="120" x2="370" y2="120" stroke="#555" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="196" y="112" font-size="14" fill="#555">ここで切ると2グループ</text>
+<text x="70" y="284" font-size="17" fill="#1a1a1a" text-anchor="middle">A</text><text x="120" y="284" font-size="17" fill="#1a1a1a" text-anchor="middle">B</text><text x="180" y="284" font-size="17" fill="#1a1a1a" text-anchor="middle">C</text><text x="260" y="284" font-size="17" fill="#1a1a1a" text-anchor="middle">D</text><text x="320" y="284" font-size="17" fill="#1a1a1a" text-anchor="middle">E</text>
+<text x="70" y="304" font-size="14" fill="#555" text-anchor="middle">4.0</text><text x="120" y="304" font-size="14" fill="#555" text-anchor="middle">4.4</text><text x="180" y="304" font-size="14" fill="#555" text-anchor="middle">6.0</text><text x="260" y="304" font-size="14" fill="#555" text-anchor="middle">9.0</text><text x="320" y="304" font-size="14" fill="#555" text-anchor="middle">9.8</text>
+<text x="10" y="326" font-size="14" fill="#555">文字の下の数：平均応対時間（分）</text>
+</svg><figcaption>図4-3 デンドログラム（例は架空。最も近い点どうしの距離でまとめた場合。横の点線の高さで切ると、その数のグループに分かれる）</figcaption></figure>
+<p>デンドログラムの便利な点は、グループの数を後から決められることです。図の点線（距離2.0）で切ると {A,B,C} と {D,E} の2グループ、距離1.0で切ると {A,B}、{C}、{D,E} の3グループになります。現場では、5人よりずっと多い人数や、応対時間・件数・満足度など複数の値を組み合わせて使います。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> デンドログラム dendrogram</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：階層クラスタリングで、似たものからまとめていった順番と距離を、木の形で描いた図</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：トーナメント表を逆さにしたもの。ただし勝ち負けではなく、似ている者どうしが先に組になる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>ギリシャ語の dendron（木）＋ gram（描いたもの）。日本語では樹形図</dd>
+<dt>② 仕組み</dt><dd>葉（いちばん下）が1つ1つのデータ。いちばん近い2つをU字の線でつなぎ、その高さをまとめたときの距離にする。最後に全体が1本にまとまる</dd>
+<dt>③ なぜ生まれたか</dt><dd>グループの数を先に決めずに分けたいとき、まとまる順番を全部見せておけば、あとで好きな高さで切れるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="scipy-dendrogram">SciPy などの分析ライブラリに、階層クラスタリングの結果をデンドログラムとして描く機能がある</span></dd>
+<dt>⑤ 会社では</dt><dd>問い合わせの傾向が似ている時間帯や、応対の特徴が似ているオペレーターをグループにし、研修やシフトの組み方を考える材料にする。実際に使うかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>クロス集計表やヒートマップは、先に決めた分類で数えた結果を見せる。デンドログラムは、分類を決めずにデータの近さからグループを作った結果を見せる</dd>
+<dt>⑦ よくある誤解</dt><dd>「横に隣り合う葉ほど似ている」とは限らない。似ている度合いは、つながる所の高さ（距離）で読む</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> にているもの同士を、下から順番につないでいった木の図</li><li><strong>中学生</strong> 似たデータからまとめていき、まとめた順と近さを木で表す図</li><li><strong>高校生</strong> 階層的にクラスタを併合する過程を、距離の高さで示す樹形図</li><li><strong>IT未経験の社会人</strong> 似た傾向の時間帯や人を、どの順でまとまるか木で見せる図</li><li><strong>専門家</strong> 凝集型階層クラスタリングの併合順序と併合距離を表す樹状図</li></ol></div>
+<p class="drift">たとえのずれ：トーナメントは同じ数ずつ組むが、デンドログラムは1つのデータがずっと最後までまとまらないこともある</p>
+</div>
+</div>
+
+<h2 id="s4-3">4-3 過去から先を読む ― 時系列・季節調整・需要予測</h2>
+<h3>時系列データと季節の波</h3>
+<p>時系列データは、月ごとの着信数のように、時間の順に並んだデータです。時系列には、長い目で見た増え方・減り方（トレンド、傾向）、毎年くり返す波（季節変動）、それ以外の不規則な動きが重なっています。<span data-src="nist-seasonality">NISTのハンドブックは、季節性（seasonality）を周期的な変動のことだとし、月ごとのデータなら1年が12か月なので周期は12だとしています</span>。</p>
+<h3>季節調整</h3>
+<p>コールセンターでは、年度末や請求書が届く月など、毎年同じころに電話が増えることがあります。このままだと「先月より増えた」のが季節のせいか、本当に増える流れになったのかが分かりません。そこで使うのが季節調整です。<span data-src="stat-kisetsu">総務省統計局の学習サイトによると、何も手を加えない元のデータを原数値といい、原数値から季節変動を取り除く統計的な手法を季節調整、季節変動を除いた値を季節調整値といいます</span>。<span data-src="stat-kakei-point12">統計局の家計調査の資料では、季節調整法を、短期間の動きをより的確にとらえるため、1年を周期とする自然的要因や社会的慣習・制度などの影響を除くものと説明し、手法としてセンサス局法 X-12-ARIMA を使っているとしています</span>。</p>
+<p>考え方だけを簡単な数で見てみます（実際の統計では、上のような専用の手法で計算します）。ある月が、ふだんの月の1.2倍になりやすい月だと分かっているとします。その月の着信が7,200件なら、7,200÷1.2＝6,000件が「季節の波を除くとどれくらいか」の目安です。季節調整を使わない簡単な比べ方としては、前年の同じ月と比べる方法もあります。<span data-src="stat-kisetsu">統計局の学習サイトは、当月と前年同月を比較する方法にもふれています</span>。</p>
+
+<h3>移動平均と移動平均法</h3>
+<p>移動平均は、決まった数の期間の平均を、1期ずつずらしながら計算し続ける方法です。<span data-src="stat-kisetsu">統計局の学習サイトは、移動平均を、一定期間の間隔を定めて、その間隔内の平均値を連続して計算することでデータのトレンド（傾向）をつかむ統計的な手法と説明しています</span>。<span data-src="nist-sma">NISTのハンドブックでは、過去のデータを小さな組に分けて次々に平均をとり、1期進むごとに一番古い値を外して新しい値を入れる方法として、3つずつの平均の例を示しています</span>。平均をとると、でこぼこがならされて傾向が見えやすくなります（平滑化）。12か月の移動平均をとれば、周期12の季節の波もならされます。</p>
+<p>移動平均法は、これを予測に使う方法で、「次の月の予測＝直近N か月の平均」とします。8か月分の着信数（百件、架空）で、3か月移動平均を計算します。</p>
+<ul>
+<li>着信数：1月 60、2月 54、3月 66、4月 60、5月 57、6月 63、7月 69、8月 72</li>
+<li>3月の3か月移動平均＝(60＋54＋66)÷3＝60、4月＝(54＋66＋60)÷3＝60、5月＝(66＋60＋57)÷3＝61、6月＝(60＋57＋63)÷3＝60、7月＝(57＋63＋69)÷3＝63、8月＝(63＋69＋72)÷3＝68</li>
+<li>移動平均法による9月の予測＝直近3か月（6〜8月）の平均＝68（百件）</li>
+</ul>
+<figure id="fig4-4"><svg viewBox="0 0 390 340" role="img" aria-label="月ごとの着信数の折れ線と3か月移動平均の折れ線。着信数は上下に大きく動くが、移動平均はなめらかで、7月から上向き。9月の予測は68" style="max-width:100%;height:auto">
+<text x="10" y="22" font-size="15" fill="#1a1a1a">着信数（百件、例は架空）</text>
+<line x1="35" y1="280" x2="380" y2="280" stroke="#555" stroke-width="1.5"/>
+<line x1="35" y1="180" x2="380" y2="180" stroke="#a9c0e4" stroke-width="1"/>
+<line x1="35" y1="80" x2="380" y2="80" stroke="#a9c0e4" stroke-width="1"/>
+<text x="30" y="285" font-size="14" fill="#555" text-anchor="end">50</text><text x="30" y="185" font-size="14" fill="#555" text-anchor="end">60</text><text x="30" y="85" font-size="14" fill="#555" text-anchor="end">70</text>
+<polyline points="45,180 85,240 125,120 165,180 205,210 245,150 285,90 325,60" fill="none" stroke="#6b8fc9" stroke-width="2.5"/>
+<circle cx="45" cy="180" r="4" fill="#6b8fc9"/><circle cx="85" cy="240" r="4" fill="#6b8fc9"/><circle cx="125" cy="120" r="4" fill="#6b8fc9"/><circle cx="165" cy="180" r="4" fill="#6b8fc9"/><circle cx="205" cy="210" r="4" fill="#6b8fc9"/><circle cx="245" cy="150" r="4" fill="#6b8fc9"/><circle cx="285" cy="90" r="4" fill="#6b8fc9"/><circle cx="325" cy="60" r="4" fill="#6b8fc9"/>
+<polyline points="125,180 165,180 205,170 245,180 285,150 325,100" fill="none" stroke="#1f4e9c" stroke-width="4"/>
+<line x1="325" y1="100" x2="365" y2="100" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="5 4"/>
+<circle cx="365" cy="100" r="7" fill="#fff" stroke="#1f4e9c" stroke-width="2.5"/>
+<text x="350" y="128" font-size="14" fill="#1f4e9c">予測68</text>
+<text x="45" y="300" font-size="14" fill="#555" text-anchor="middle">1</text><text x="85" y="300" font-size="14" fill="#555" text-anchor="middle">2</text><text x="125" y="300" font-size="14" fill="#555" text-anchor="middle">3</text><text x="165" y="300" font-size="14" fill="#555" text-anchor="middle">4</text><text x="205" y="300" font-size="14" fill="#555" text-anchor="middle">5</text><text x="245" y="300" font-size="14" fill="#555" text-anchor="middle">6</text><text x="285" y="300" font-size="14" fill="#555" text-anchor="middle">7</text><text x="325" y="300" font-size="14" fill="#555" text-anchor="middle">8</text><text x="365" y="300" font-size="14" fill="#555" text-anchor="middle">9月</text>
+<line x1="20" y1="322" x2="48" y2="322" stroke="#6b8fc9" stroke-width="2.5"/><text x="54" y="327" font-size="14" fill="#1a1a1a">着信数</text>
+<line x1="130" y1="322" x2="158" y2="322" stroke="#1f4e9c" stroke-width="4"/><text x="164" y="327" font-size="14" fill="#1a1a1a">3か月移動平均</text>
+</svg><figcaption>図4-4 着信数と3か月移動平均（例は架空。移動平均はでこぼこがならされ、7〜8月の上向きが見えやすい。白丸は移動平均法による9月の予測）</figcaption></figure>
+<p>移動平均法の弱点は、傾向があると予測が遅れることです。この例でも、8月の実績72に対し、予測は68と低めに出ます。平均は過去の値をすべて同じ重さで扱うので、新しい変化を受け止めるのが遅れるからです。<span data-src="nist-sma">（NISTの例の式でも、各値はN分の1の同じ重さで平均されます。）</span></p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 移動平均（移動平均法） moving average</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：決まった数の期間の平均を1期ずつずらして計算し、でこぼこをならして傾向を見る方法。予測に使うと移動平均法</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：テストの「最近3回の平均点」。1回ごとの上下に振り回されず、調子が上向きか下向きかが分かる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>平均をとる窓（期間）が、時間とともに動いて（moving）いくから</dd>
+<dt>② 仕組み</dt><dd>N期の移動平均＝直近N期の合計÷N。次の期には一番古い値を外し、新しい値を入れて計算し直す。移動平均法では、これを次の期の予測にする</dd>
+<dt>③ なぜ生まれたか</dt><dd>日々・月々の数字は偶然の上下が大きく、そのままでは傾向が読めないため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="stat-kisetsu">総務省統計局の学習サイトは、移動平均をデータのトレンドを把握するための統計的な手法として紹介している</span></dd>
+<dt>⑤ 会社では</dt><dd>着信数・放棄呼・応対時間の推移を、7日や3か月の移動平均でならして見る。どの指標をどの期間で見ているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>指数平滑法は、新しい実績ほど重く、古い実績ほど軽く扱う。移動平均は窓の中の値をすべて同じ重さで扱い、窓の外は0</dd>
+<dt>⑦ よくある誤解</dt><dd>「Nを大きくすれば必ず良い予測になる」は誤解。なめらかになるほど、変化への反応は遅れる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> さいきんの何回かの平均をずらして出し、上がり下がりを見る</li><li><strong>中学生</strong> 直近N回の平均を1回ずつずらして計算し、流れをつかむ方法</li><li><strong>高校生</strong> 一定区間の算術平均を逐次計算して時系列を平滑化する手法</li><li><strong>IT未経験の社会人</strong> 直近3か月の着信の平均で、来月の着信をざっくり見込む方法</li><li><strong>専門家</strong> 窓幅Nの単純移動平均。等重みのため、トレンドに対し遅れが出る</li></ol></div>
+<p class="drift">たとえのずれ：テストは回ごとに範囲が違うが、着信数は同じものを数え続けている。季節の波があると、窓の長さで結果が大きく変わる</p>
+</div>
+</div>
+
+<h3>指数平滑法</h3>
+<p>指数平滑法（exponential smoothing）は、前回の予測を、前回の実績とのずれの分だけ直して、次の予測にする方法です。<span data-src="nist-ses-forecast">NISTのハンドブックは、予測の式を「次の予測＝α×今回の実績＋(1−α)×今回の予測」とし、これは「新しい予測＝前の予測＋前の予測の誤差（実績−予測）に応じた調整」と書きかえられると説明しています</span>。</p>
+<p>式にすると、<strong>次の予測＝前回の予測＋α×（実績−前回の予測）</strong>。α（アルファ）は平滑化係数（へいかつかけいすう）といい、<span data-src="nist-ses">NISTの式では0より大きく1以下</span>の値です。αが大きいほど最新の実績に素早く合わせ、小さいほどゆっくり動きます。</p>
+<p>α＝0.2 で計算してみます（百件、架空）。</p>
+<ul>
+<li>1月の予測60、1月の実績70 → 2月の予測＝60＋0.2×(70−60)＝62</li>
+<li>2月の実績57 → 3月の予測＝62＋0.2×(57−62)＝61</li>
+<li>3月の実績66 → 4月の予測＝61＋0.2×(66−61)＝62</li>
+</ul>
+<p>名前に「指数」が付くのは、過去の実績にかかる重さが、新しいほうから α、α(1−α)、α(1−α)<sup>2</sup>……と一定の割合で小さくなるからです。<span data-src="nist-ses">NISTのハンドブックは、重さが等比数列のように減り、その合計が1になることを示して、指数的な振る舞いと説明しています</span>。α＝0.2なら、重さは 0.2、0.16、0.128、0.1024……です。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 指数平滑法 exponential smoothing</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：次の予測＝前回の予測＋α×（実績−前回の予測）。予測のはずれの一部だけ直していく予測法</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：通勤時間の見込み。昨日「20分」と見込んで25分かかったら、全部ではなく少しだけ見込みを長くする</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>exponential（指数的な）＋smoothing（平らにならすこと）。過去の重さが指数的に小さくなることから</dd>
+<dt>② 仕組み</dt><dd>はずれ（実績−予測）にα（0より大きく1以下）を掛けて前回の予測に足す。前回の予測と最新の実績だけあれば計算できる</dd>
+<dt>③ なぜ生まれたか</dt><dd>新しい実績ほど大事にしたいが、全部のデータを持ち続けて平均するのは手間がかかるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="nist-ses-forecast">NISTの統計ハンドブックに、単純指数平滑法による予測の式と、その誤差による書きかえが示されている</span></dd>
+<dt>⑤ 会社では</dt><dd>翌月や翌週の着信数を見込み、シフトの人数を考える材料にする。実際にどの方法で予測しているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>移動平均法は直近N期を同じ重さで平均する。指数平滑法は全部の過去を使うが、古いほど軽い</dd>
+<dt>⑦ よくある誤解</dt><dd>「αは大きいほど正確」は誤解。偶然の上下まで追いかけて予測がふらつく。過去のデータで当てはまりを比べて決める</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> よそうが外れたら、外れた分のちょっとだけ次のよそうを直す</li><li><strong>中学生</strong> 前の予測に「外れた量×α」を足して次の予測にする方法</li><li><strong>高校生</strong> 過去の実績に指数的に減る重みを付けて平均する予測法</li><li><strong>IT未経験の社会人</strong> 先月の見込みと実績の差の一部を足して、来月の着信を見込む</li><li><strong>専門家</strong> 平滑化係数αによる指数加重平均。誤差修正型の逐次予測</li></ol></div>
+<p class="drift">たとえのずれ：通勤時間は自分の感覚で直すが、指数平滑法はαを決めたら毎回同じ割合で機械的に直す</p>
+</div>
+</div>
+
+<h3>最小二乗法 ― 傾向の直線を引く</h3>
+<p>着信数が月ごとに増えていく流れがあるなら、データに直線を当てはめて、その先を延ばす方法があります。直線の引き方として基本になるのが最小二乗法です。<span data-src="nist-ls">NISTのハンドブックは、最小二乗法による回帰では、データとモデル（当てはめる式）の差の2乗の合計が最小になるように、未知の値（係数）を求めると説明しています</span>。差をそのまま足すと、プラスとマイナスが打ち消し合うので、2乗してから足します。</p>
+<p>直線を「予測＝a＋b×月」とすると、最小二乗法での傾き b と切片 a は次の式で求まります（回帰の考え方は<a href="ch03.html">第3章</a>）。</p>
+<ul>
+<li>b＝（月の偏差×着信数の偏差 の合計）÷（月の偏差の2乗 の合計）　※偏差＝値−平均</li>
+<li>a＝着信数の平均−b×月の平均</li>
+</ul>
+<p>6か月分の着信数（百件、架空）：1月 50、2月 53、3月 55、4月 59、5月 61、6月 64 で計算します。</p>
+<ul>
+<li>月の平均＝3.5、着信数の平均＝342÷6＝57</li>
+<li>月の偏差：−2.5、−1.5、−0.5、0.5、1.5、2.5／着信数の偏差：−7、−4、−2、2、4、7</li>
+<li>偏差の積の合計＝17.5＋6＋1＋1＋6＋17.5＝49、月の偏差の2乗の合計＝6.25＋2.25＋0.25＋0.25＋2.25＋6.25＝17.5</li>
+<li>b＝49÷17.5＝2.8、a＝57−2.8×3.5＝47.2</li>
+<li>7月の予測＝47.2＋2.8×7＝66.8（百件）＝6,680件</li>
+</ul>
+<p>直線は「これまでと同じ増え方が続く」という前提の予測です。季節の波があるデータでは、季節調整してから直線を引くか、季節の分を別に考えます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 最小二乗法 least squares method</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データと直線（式）の差を2乗して足した合計が、いちばん小さくなるように直線を決める方法</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：散らばった釘の間に、どの釘からもなるべく離れないように1本の棒を置く。遠い釘ほど強く棒を引っ張る</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>least（最も小さい）＋squares（2乗したもの）。2乗の合計を最小にすることから</dd>
+<dt>② 仕組み</dt><dd>各点の「実際の値−直線の値」（残差）を2乗して合計し、それが最小になる傾きと切片を、偏差を使った式で求める</dd>
+<dt>③ なぜ生まれたか</dt><dd>点が一直線に並ぶことはまずない。どの直線が「いちばん当てはまる」かを、だれが計算しても同じになる決め方が必要だったため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="nist-ls">NISTの統計ハンドブックで、線形回帰の係数を、データとモデルの差の2乗の合計を最小にして求める方法として説明されている</span></dd>
+<dt>⑤ 会社では</dt><dd>月ごとの着信の増え方から来月を見込む、表計算ソフトのグラフに近似直線を引く、など。予測に使ってよいかは前提とあわせて職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>回帰分析は「ある値を別の値で説明する」分析の全体。最小二乗法は、その式の係数を決める計算の方法</dd>
+<dt>⑦ よくある誤解</dt><dd>「直線を延ばせば遠い先まで当たる」は誤解。データのある範囲の外は、前提が崩れると大きく外れる。外れ値にも引っ張られやすい</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> ちらばった点に、いちばん近くを通る線を1本ひく方法</li><li><strong>中学生</strong> 点と線のずれを2乗して足し、それが一番小さい直線を選ぶ</li><li><strong>高校生</strong> 残差平方和を最小化して回帰直線の傾きと切片を求める方法</li><li><strong>IT未経験の社会人</strong> 毎月の着信の増え方に合う直線を、計算で1本に決める方法</li><li><strong>専門家</strong> 残差平方和最小化による係数推定。線形回帰の基本的な推定法</li></ol></div>
+<p class="drift">たとえのずれ：棒は手で置くと人によって違うが、最小二乗法は式で決まるので、同じデータならだれが計算しても同じ直線になる</p>
+</div>
+</div>
+<p class="tabcap">表4-3 需要予測の3つの方法</p>
+<div class="tablewrap"><table>
+<thead><tr><th>方法</th><th>次の期の予測の出し方</th><th>向いている場面</th><th>気をつけること</th></tr></thead>
+<tbody>
+<tr><td>移動平均法</td><td>直近N期の平均</td><td>大きな傾向がなく、上下するデータ</td><td>傾向があると遅れる。Nの決め方で変わる</td></tr>
+<tr><td>指数平滑法</td><td>前回の予測＋α×（実績−前回の予測）</td><td>新しい実績を重く見たいとき。計算が軽い</td><td>αの決め方で変わる。傾向があると遅れる</td></tr>
+<tr><td>最小二乗法</td><td>当てはめた直線を先へ延ばす</td><td>一定の割合で増える（減る）傾向があるデータ</td><td>同じ傾向が続く前提。季節の波は別に扱う</td></tr>
+</tbody></table></div>
+
+<h2 id="s4-4">4-4 限られた資源で最良を選ぶ ― 線形計画法とゲーム理論</h2>
+<h3>線形計画法</h3>
+<p>線形計画法（LP：Linear Programming）は、いくつかの条件を守りながら、ある量をいちばん大きく（または小さく）する組合せを求める方法です。「線形」は、式が「数×変数」の足し算（1次式）だけでできていることを表します。言葉は3つ覚えます。</p>
+<ul>
+<li><strong>決定変数</strong>：決めたいもの（例：x と y の件数）</li>
+<li><strong>目的関数</strong>：大きく（小さく）したいもの（例：成果の合計）</li>
+<li><strong>制約条件</strong>：守らなければならない条件（例：使える時間）。不等式で書く</li>
+</ul>
+<p>例（架空）：発信（アウトバウンド）業務で、案内コールを x 件、提案コールを y 件かけます。1件あたり、案内は通話5分・後処理4分、提案は通話10分・後処理2分かかります。1日に使える通話時間は400分、後処理時間は200分です。成果の点数は案内1件5点、提案1件6点とします。</p>
+<ul>
+<li>目的関数：5x＋6y を最大にする</li>
+<li>制約条件：5x＋10y≦400（通話時間）、4x＋2y≦200（後処理時間）、x≧0、y≧0</li>
+</ul>
+<p>この条件を全部満たす点の集まり（実行可能領域）は、グラフに描くと多角形になります。目的関数が1次式なので、最大になるのはこの多角形の角（頂点）のどれかです。角を全部調べます。</p>
+<ul>
+<li>(x, y)＝(0, 0)：0点</li>
+<li>(50, 0)：後処理だけで200分を使い切る。250点</li>
+<li>(0, 40)：通話だけで400分を使い切る。240点</li>
+<li>(40, 20)：2つの時間を両方ちょうど使い切る点（5x＋10y＝400 と 4x＋2y＝200 を連立して解く）。5×40＋6×20＝320点</li>
+</ul>
+<p>答えは「案内40件・提案20件で320点」です。変数が2つの問題なら、このように頂点の候補を並べ、目的関数の値を比べれば解けます。</p>
+
+<h3>ゲーム理論 ― 相手や状況が分からないときの選び方</h3>
+<p>ゲーム理論は、結果が自分の選択だけでなく、相手の選択や、先の状況（需要が多いか少ないか）でも変わるときの、選び方を考える学問です。選択肢ごと・状況ごとの結果をまとめた表を利得表（ペイオフ表）といいます。</p>
+<p>来月の人員の決め方を、利得表で考えます（利益、万円。数字は架空）。</p>
+<p class="tabcap">表4-4 来月の人員計画の利得表（例は架空）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>戦略＼需要</th><th>多い</th><th>普通</th><th>少ない</th><th>最悪（最小）</th><th>最善（最大）</th><th>期待値</th></tr></thead>
+<tbody>
+<tr><td>増員</td><td>80</td><td>40</td><td>−20</td><td>−20</td><td><strong>80</strong></td><td>40</td></tr>
+<tr><td>現状</td><td>50</td><td>50</td><td>10</td><td>10</td><td>50</td><td><strong>42</strong></td></tr>
+<tr><td>減員</td><td>20</td><td>30</td><td>30</td><td><strong>20</strong></td><td>30</td><td>27</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>マクシミン原理</strong>（maximin：最小の中の最大）：各戦略の最悪の結果を比べ、それがいちばんましな戦略を選ぶ。慎重な考え方。→ 減員（最悪でも20）</li>
+<li><strong>マクシマックス原理</strong>（maximax：最大の中の最大）：各戦略の最善の結果を比べ、いちばん良い戦略を選ぶ。楽観的な考え方。→ 増員（最善で80）</li>
+<li><strong>期待値原理</strong>：需要の起こりやすさ（確率）が分かるときは、確率で重みを付けた平均（期待値）で比べる。多い0.3・普通0.5・少ない0.2とすると、増員＝80×0.3＋40×0.5＋(−20)×0.2＝40、現状＝42、減員＝27 → 現状</li>
+</ul>
+<p>同じ表でも、考え方（原理）によって選ぶ戦略が変わります。どの原理なら、どれを選ぶかを、表から読み取れるようにしておきます。</p>
+<p>相手がいる場合の考え方が、ナッシュ均衡です。2社が値段を「据え置く」か「下げる」かを同時に決めるとします（利得は（A社、B社）の順、架空）：両方据え置き（5, 5）、Aだけ値下げ（7, 1）、Bだけ値下げ（1, 7）、両方値下げ（2, 2）。B社が何を選んでも、A社は値下げのほうが得（5より7、1より2）で、B社も同じです。だから両社とも値下げ（2, 2）に落ち着きます。このように、<strong>どのプレイヤーも、自分だけ戦略を変えても得をしない組合せ</strong>をナッシュ均衡といいます。両方据え置き（5, 5）のほうが両社にとって良いのに、そこに落ち着かない、という点がこの例の大事なところです。</p>
+
+<h2 id="s4-5">4-5 日程を計画する ― アローダイアグラムとクリティカルパス</h2>
+<h3>アローダイアグラムの描き方</h3>
+<p>日程計画は、いくつもの作業の順番と日数から、全体が何日で終わるか、どこが遅れると全体が遅れるかを見る方法です。そのための図がアローダイアグラム（arrow diagram：矢線図）です。<span data-src="juse-n7-07">日本科学技術連盟の資料は、アローダイアグラム法を、最適な計画を作り、進み具合の管理で重点を明らかにして、計画の進度を効率よく管理する手法とし、米海軍の OR（オペレーションズ・リサーチ）チームで開発された PERT 図（Program Evaluation and Review Technique）と同様の手法</span>と説明しています。</p>
+<ul>
+<li><strong>作業</strong>：矢線（→）で表す。矢線の上に作業名と日数を書く</li>
+<li><strong>結合点</strong>：丸（○）で表す。作業の始まりと終わりの区切り</li>
+<li><strong>ダミー</strong>：点線の矢線。日数0の「順番の関係だけ」を表す</li>
+</ul>
+<p>例：新しい問い合わせ窓口を立ち上げる作業（日数は架空）。</p>
+<p class="tabcap">表4-5 窓口立ち上げの作業と日程（日数は架空）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>作業</th><th>日数</th><th>前の作業</th><th>最早開始〜最早終了</th><th>最遅開始〜最遅終了</th><th>余裕</th></tr></thead>
+<tbody>
+<tr><td>A 要件を決める</td><td>3</td><td>なし</td><td>0〜3</td><td>0〜3</td><td><strong>0</strong></td></tr>
+<tr><td>B 回線・電話設備の手配</td><td>5</td><td>A</td><td>3〜8</td><td>5〜10</td><td>2</td></tr>
+<tr><td>C 席とPCのキッティング</td><td>4</td><td>A</td><td>3〜7</td><td>3〜7</td><td><strong>0</strong></td></tr>
+<tr><td>D トークスクリプト作成</td><td>2</td><td>A</td><td>3〜5</td><td>5〜7</td><td>2</td></tr>
+<tr><td>E 研修</td><td>3</td><td>C、D</td><td>7〜10</td><td>7〜10</td><td><strong>0</strong></td></tr>
+<tr><td>F 試験運用</td><td>2</td><td>B、E</td><td>10〜12</td><td>10〜12</td><td><strong>0</strong></td></tr>
+</tbody></table></div>
+<h3>最早・最遅とクリティカルパスの求め方</h3>
+<ol>
+<li><strong>前から計算（最早）</strong>：各作業の最早開始＝前の作業の最早終了のうち最も遅いもの。Eは、Cの7日とDの5日のうち遅いほうの7日から。Fは、Bの8日とEの10日のうち遅いほうの10日から。全体は12日。</li>
+<li><strong>後ろから計算（最遅）</strong>：全体12日を守るために、各作業がいつまでに終わればよいか。最遅終了＝後ろの作業の最遅開始のうち最も早いもの。Bは、Fが10日目に始まればよいので10日目までに終わればよく、最遅開始は5日目。</li>
+<li><strong>余裕</strong>＝最遅開始−最早開始。BとDは2日の余裕がある。</li>
+<li><strong>クリティカルパス</strong>：余裕が0の作業をつないだ経路。A→C→E→F（3＋4＋3＋2＝12日）。</li>
+</ol>
+<p><span data-src="juse-n7-07">同じ資料は、最早結合点日程を「その結合点から続けて始める作業が最も早く始められる日程」、最遅結合点日程を「その結合点の前の作業が、どんなに遅くとも終わっていなければならない日程」とし、クリティカル作業だけでできる経路をクリティカルパスと呼んでいます</span>。</p>
+<figure id="fig4-5"><svg viewBox="0 0 390 360" role="img" aria-label="窓口立ち上げのアローダイアグラム。結合点1から6。A、C、E、Fが太い線のクリティカルパスで12日。Bは結合点2から5へ、Dは2から4へ進み、4から3へ点線のダミー" style="max-width:100%;height:auto">
+<defs><marker id="ah4" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker><marker id="ah4c" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f4e9c"/></marker></defs>
+<line x1="41" y1="160" x2="82" y2="160" stroke="#1f4e9c" stroke-width="5" marker-end="url(#ah4c)"/>
+<line x1="116" y1="160" x2="212" y2="160" stroke="#1f4e9c" stroke-width="5" marker-end="url(#ah4c)"/>
+<line x1="246" y1="160" x2="282" y2="160" stroke="#1f4e9c" stroke-width="5" marker-end="url(#ah4c)"/>
+<line x1="316" y1="160" x2="347" y2="160" stroke="#1f4e9c" stroke-width="5" marker-end="url(#ah4c)"/>
+<line x1="111" y1="147" x2="158" y2="85" stroke="#1a1a1a" stroke-width="2" marker-end="url(#ah4)"/>
+<line x1="181" y1="84" x2="219" y2="146" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah4)"/>
+<path d="M108,174 Q200,280 290,175" fill="none" stroke="#1a1a1a" stroke-width="2" marker-end="url(#ah4)"/>
+<circle cx="25" cy="160" r="16" fill="#1f4e9c"/><text x="25" y="166" font-size="16" fill="#fff" text-anchor="middle">1</text>
+<circle cx="100" cy="160" r="16" fill="#1f4e9c"/><text x="100" y="166" font-size="16" fill="#fff" text-anchor="middle">2</text>
+<circle cx="170" cy="70" r="16" fill="#fff" stroke="#3d6bb3" stroke-width="2"/><text x="170" y="76" font-size="16" fill="#1a1a1a" text-anchor="middle">4</text>
+<circle cx="230" cy="160" r="16" fill="#1f4e9c"/><text x="230" y="166" font-size="16" fill="#fff" text-anchor="middle">3</text>
+<circle cx="300" cy="160" r="16" fill="#1f4e9c"/><text x="300" y="166" font-size="16" fill="#fff" text-anchor="middle">5</text>
+<circle cx="365" cy="160" r="16" fill="#1f4e9c"/><text x="365" y="166" font-size="16" fill="#fff" text-anchor="middle">6</text>
+<text x="62" y="146" font-size="15" fill="#1f4e9c" text-anchor="middle">A3</text>
+<text x="165" y="150" font-size="15" fill="#1f4e9c" text-anchor="middle">C4</text>
+<text x="265" y="146" font-size="15" fill="#1f4e9c" text-anchor="middle">E3</text>
+<text x="332" y="146" font-size="15" fill="#1f4e9c" text-anchor="middle">F2</text>
+<text x="118" y="104" font-size="15" fill="#1a1a1a" text-anchor="middle">D2</text>
+<text x="214" y="102" font-size="14" fill="#555">ダミー</text>
+<text x="200" y="244" font-size="15" fill="#1a1a1a" text-anchor="middle">B5</text>
+<text x="25" y="200" font-size="14" fill="#555" text-anchor="middle">0/0</text>
+<text x="100" y="200" font-size="14" fill="#555" text-anchor="middle">3/3</text>
+<text x="170" y="40" font-size="14" fill="#555" text-anchor="middle">5/7</text>
+<text x="230" y="200" font-size="14" fill="#555" text-anchor="middle">7/7</text>
+<text x="300" y="200" font-size="14" fill="#555" text-anchor="middle">10/10</text>
+<text x="365" y="200" font-size="14" fill="#555" text-anchor="middle">12/12</text>
+<text x="10" y="294" font-size="14" fill="#1f4e9c">太い線：クリティカルパス A→C→E→F（12日）</text>
+<text x="10" y="316" font-size="14" fill="#555">丸の近くの数：最早結合点日程／最遅結合点日程</text>
+<text x="10" y="338" font-size="14" fill="#555">点線：ダミー（日数0。DがEより前、を表す）</text>
+</svg><figcaption>図4-5 表4-5のアローダイアグラム（日数は架空。CとDはどちらも2から始まりEの前で終わるので、同じ2つの結合点を結ぶ矢線が2本にならないよう、ダミーで分けている）</figcaption></figure>
+<p>クリティカルパスの作業が1日遅れると、全体も1日遅れます。逆に、全体を早めたいときは、クリティカルパスの上の作業を短くします。たとえばCを1日短くすると、A→C→E→Fは11日になり、ほかの経路（A→B→F は10日、A→D→ダミー→E→F は10日）より長いので、全体は11日になります。余裕のあるBを1日短くしても、全体は12日のままです。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> クリティカルパス critical path</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：余裕が0の作業をつないだ、始めから終わりまでで最も長い経路。ここが遅れると全体が遅れる</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：家族で出かける支度。いちばん時間のかかる人の支度の流れが、出発の時刻を決める</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>critical（重大な、決定的な）＋path（経路）。全体の日数を決める決定的な経路</dd>
+<dt>② 仕組み</dt><dd>前から最早の日程、後ろから最遅の日程を計算し、その差（余裕）が0の作業をつなぐ。全体の日数＝クリティカルパスの日数の合計</dd>
+<dt>③ なぜ生まれたか</dt><dd>作業が多いと、どれを急げば全体が早まり、どれは少し遅れても平気かが分からなくなるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="juse-n7-07">日本科学技術連盟の資料では、新QC七つ道具のアローダイアグラム法の中で、クリティカル作業だけでできる経路として説明されている</span></dd>
+<dt>⑤ 会社では</dt><dd>回線切り替え・席の増設・内製CRMの機能追加などで、どの作業の遅れが本番日に響くかを見る。実際の計画の立て方は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ガントチャートは、作業を横棒で日付の上に並べる図で、進み具合が見やすい。アローダイアグラムは、作業の前後関係と経路が見やすい</dd>
+<dt>⑦ よくある誤解</dt><dd>「クリティカルパスは1本で変わらない」は誤解。作業を短くしたり遅れたりすると、別の経路がいちばん長くなり、入れ替わることがある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> いちばん時間がかかる作業のつながり。ここがおくれると全部おくれる</li><li><strong>中学生</strong> 余裕のない作業をつないだ道。全体の日数はこの道で決まる</li><li><strong>高校生</strong> 最早と最遅の日程が一致する作業を結んだ、最長の経路</li><li><strong>IT未経験の社会人</strong> 本番日を守るために、1日も遅らせられない作業の流れ</li><li><strong>専門家</strong> 総余裕0の作業列で、プロジェクトの最短完了期間を決める経路</li></ol></div>
+<p class="drift">たとえのずれ：家族の支度は待っている人が手伝えるが、作業は人を足しても短くならないものもある（研修の日数など）</p>
+</div>
+</div>
+
+<h2 id="s4-6">4-6 品質を見える化する ― QC七つ道具と新QC七つ道具</h2>
+<h3>2つの道具箱の違い</h3>
+<p>QC（Quality Control：品質管理）の現場で使われてきた図の道具が、2つの「七つ道具」です。<span data-src="juse-q7-01">日本科学技術連盟の資料は、QC七つ道具を、工程から得られる特性のデータや不適合など、主として数値データを解析するときに使う手法</span>とし、<span data-src="juse-n7-01">新QC七つ道具（N7）を、言語データ（言葉で表すデータ）を整理して、混とんとした問題や漠然とした問題を解決する手法</span>と説明しています。</p>
+<p class="tabcap">表4-6 QC七つ道具と新QC七つ道具（説明は日本科学技術連盟の資料による）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>道具箱</th><th>手法</th><th>何をするか</th></tr></thead>
+<tbody>
+<tr><td rowspan="7">QC七つ道具<br>（主に数値データ）</td><td>パレート図</td><td><span data-src="juse-glossary">層別した数値を多い順に並べた棒グラフと、その累積の折れ線を組み合わせた図</span>。上位いくつで大半を占めるかを見る</td></tr>
+<tr><td>特性要因図</td><td><span data-src="juse-glossary">特性（結果）と要因の関係を系統的に表す図</span></td></tr>
+<tr><td>ヒストグラム</td><td><span data-src="juse-glossary">数値の集まりを区間に分けてグラフにし、どんな分布かを表す</span></td></tr>
+<tr><td>グラフ・管理図</td><td><span data-src="juse-glossary">管理図は、連続した数値を打点した折れ線グラフで、中心線と上下の限界線を持つ</span>。<span data-src="juse-q7-01">グラフと管理図を1つの手法として数える</span></td></tr>
+<tr><td>チェックシート</td><td><span data-src="juse-glossary">必要な項目や図が書かれた用紙</span>。記録や点検の漏れを防ぐ</td></tr>
+<tr><td>散布図</td><td><span data-src="juse-glossary">2つの特性を縦軸と横軸にとって打点したグラフ</span></td></tr>
+<tr><td>層別</td><td><span data-src="juse-glossary">データを、その特徴や共通点でグループに分けること</span></td></tr>
+<tr><td rowspan="7">新QC七つ道具<br>（主に言語データ）</td><td>親和図法</td><td><span data-src="juse-n7-02">はっきりしない問題について、言語データを似ているもの（親和性）どうしでまとめた図を作り、解決すべき問題のありかと形を明らかにする</span></td></tr>
+<tr><td>連関図法</td><td><span data-src="juse-n7-03">原因と結果、目的と手段が複雑にからみ合う事柄で、因果関係のある要因を矢線で結び、関係を分かりやすくする</span></td></tr>
+<tr><td>系統図法</td><td><span data-src="juse-n7-04">目的を果たすための手段を系統的に（枝分かれさせて）追い、対策を見つける</span></td></tr>
+<tr><td>マトリックス図法</td><td><span data-src="juse-n7-05">問題に関わる要素どうしを組み合わせて（行と列の表にして）考え、解決の方向を見つける</span></td></tr>
+<tr><td>アローダイアグラム法</td><td><span data-src="juse-n7-07">最適な日程計画を作り、進度管理の重点を明らかにする（4-5）</span></td></tr>
+<tr><td>PDPC法</td><td><span data-src="juse-n7-08">事態の進展とともにいろいろな結果が考えられる問題で、望ましい結果に至る過程を定める。PDPCは Process Decision Program Chart（過程決定計画図）</span></td></tr>
+<tr><td>マトリックス・データ解析法</td><td><span data-src="juse-n7-06">多くの要因の相関を手がかりに、少数の総合的な特性値にまとめて特徴をとらえる。新QC七つ道具の中で唯一、数値をもとに複雑な計算をする手法</span></td></tr>
+</tbody></table></div>
+<p>見分けのコツ：数を数える・測る図ならQC七つ道具、言葉（意見・原因・対策）を並べる図なら新QC七つ道具。ただし、マトリックス・データ解析法は新QC七つ道具なのに数値を計算する、アローダイアグラム法は日程（数）を扱う、という例外があります。</p>
+
+<h3>管理図 ― いつもと違うを見つける</h3>
+<p>管理図は、毎日の値を時間の順に折れ線で描き、真ん中の線（中心線）と上下の限界線を引いた図です。<span data-src="nist-shewhart">NISTのハンドブックによると、中心線は工程の平均（実際には目標値や全データの平均）で、上方管理限界（UCL）と下方管理限界（LCL）は中心線から標準偏差のk倍だけ離れた所に引き、kを3にしたものを3シグマ管理図と呼びます。限界の外に点が出たら、工程が変化して不安定になったと判断します</span>。</p>
+<p>例（架空）：1日の平均応対時間の中心線が6.0分、ばらつき（標準偏差）が0.5分なら、UCL＝6.0＋3×0.5＝7.5分、LCL＝6.0−3×0.5＝4.5分。ある日に7.8分になったら、「いつもの偶然のばらつきではなく、何か原因がある」と考えて調べます（システムの遅延、新しい問い合わせの急増など）。限界線は「目標」や「規格」ではなく、ふだんのばらつきから計算した線である点に注意します。実際の管理図は、データの種類によって限界の計算の仕方が変わります。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 管理図 control chart</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：時間の順に打点した折れ線に、中心線と上下の管理限界線を引き、「いつもと違う」変化を見つける図</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：毎朝の体温の記録。ふだんの範囲を線で引いておき、それを超えた日は「何かある」と気づく</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>control（管理・統制）＋chart（図）。工程が安定して管理された状態かを見る図</dd>
+<dt>② 仕組み</dt><dd>中心線＝平均や目標。上方管理限界＝中心線＋3×標準偏差、下方管理限界＝中心線−3×標準偏差（3シグマの場合）。外に出た点や、片側に偏った並びを調べる</dd>
+<dt>③ なぜ生まれたか</dt><dd>値は毎日少しずつ上下する。偶然のばらつきと、原因のある異常を区別して、本当に手を打つべき日だけ動くため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="juse-glossary">日本科学技術連盟の用語集では、QC七つ道具の「管理図・グラフ」の1つで、中心線と上下の限界線を持つ折れ線グラフ</span>。シラバス案でもQC七つ道具の例として名前が挙がっている</dd>
+<dt>⑤ 会社では</dt><dd>応対時間・放棄率・サーバの応答時間などを毎日打点し、限界の外に出た日に原因を調べる。今どの指標をどう見ているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ふつうの折れ線グラフは変化を見るだけ。管理図は限界線で「異常かどうか」の判定の基準を持つ。規格（お客様との約束の値）とは別の線</dd>
+<dt>⑦ よくある誤解</dt><dd>「限界線の内側なら何も問題ない」は誤解。内側でも、点が続けて片側に並ぶなど、くせのある並び方は変化のサイン</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> いつものはんいに線を引いて、はみ出た日を見つけるグラフ</li><li><strong>中学生</strong> 平均の線と上下の限界の線で、いつもと違う日を見つける</li><li><strong>高校生</strong> 中心線と3σの管理限界で、偶然と異常のばらつきを区別する図</li><li><strong>IT未経験の社会人</strong> 毎日の応対時間を打点し、限界を超えた日の原因を調べる図</li><li><strong>専門家</strong> 管理限界に基づき工程の安定性と異常原因を判定する統計的手法</li></ol></div>
+<p class="drift">たとえのずれ：体温の「ふだん」は人の体で決まっているが、管理図の限界線は、集めたデータから計算し、工程が変われば引き直す</p>
+</div>
+</div>
+<div class="tip"><p><strong>今の会社では：見せる・予測する・計画するの場面で確認すること</strong></p>
+<ul>
+<li>シフトの人数を決めるとき、着信数の予測をどのデータで、どの方法（前年同月、移動平均、表計算ソフトの近似直線など）で出しているか。季節の波（年度末・請求月など）をどう考えているか。</li>
+<li>通話記録やCRMの応対履歴を、種別×時間帯・種別×チャネルなどでクロス集計した表やヒートマップがあるか。だれが、どのツール（BIツール・表計算ソフト・CRMの集計画面）で作っているか。</li>
+<li>応対時間・放棄率などに管理図のような「ふだんの範囲」の線を引いているか。外れた日にだれが原因を調べるか。</li>
+<li>苦情や改善の意見（アンケートの自由記述など）を、親和図法や特性要因図のように整理する場があるか。</li>
+<li>回線工事・席の増設・内製CRMの機能追加の日程表に、作業の前後関係と、遅れると本番日に響く作業が分かる形で書かれているか。</li>
+<li>すべて職場で確認します。数字を使った資料を作るときは、元データの期間と集計の定義（何を1件と数えたか）を一緒に書いておきます。</li>
+</ul>
+</div>
+
+<h2 id="s4-q">4-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。新制度の出題形式は公式資料に記載がないため、形式は本試験と同じとは限りません。範囲は<a href="../shikaku/map-fe.html">試験の地図：基本情報</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　階層クラスタリングで、似ているデータから順にまとめていった順番と、まとめたときの距離を、木の形で表した図はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア ヒートマップ（色の濃淡図）</li><li data-k="イ">イ 箱ひげ図</li><li data-k="ウ">ウ デンドログラム</li><li data-k="エ">エ パレート図</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　箱ひげ図の「箱」が表すものとして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 第1四分位数から第3四分位数までの範囲で、データの真ん中の50%</li><li data-k="イ">イ 平均値から標準偏差の3倍だけ離れた範囲</li><li data-k="ウ">ウ 最小値から最大値までの、すべてのデータの範囲</li><li data-k="エ">エ 度数がいちばん多い区間（最頻値のある区間）</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　ある窓口の直近3か月の着信数（百件）は、古い順に58、64、61だった。3か月移動平均法で次の月の着信数を予測すると、何百件か。</p>
+<ol class="qz-ch"><li data-k="ア">ア 58</li><li data-k="イ">イ 62.5</li><li data-k="ウ">ウ 64</li><li data-k="エ">エ 61</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　指数平滑法で、平滑化係数α＝0.3とする。前回の予測が50、前回の実績が60だったとき、次の予測はいくらか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 50</li><li data-k="イ">イ 53</li><li data-k="ウ">ウ 57</li><li data-k="エ">エ 60</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ウ">
+<p class="qz-stem"><strong>問5</strong>　作業Aは2日、作業Bは4日、作業Cは3日、作業Dは2日かかる。BとCはAが終わってから始められ、DはBとCの両方が終わってから始められる。全体を終えるのに必要な最短の日数はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 6日</li><li data-k="イ">イ 7日</li><li data-k="ウ">ウ 8日</li><li data-k="エ">エ 11日</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　はっきりしない問題について、集めた意見などの言語データを、似ているものどうしでまとめた図を作り、解決すべき問題のありかを明らかにする手法はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア パレート図</li><li data-k="イ">イ 管理図</li><li data-k="ウ">ウ 散布図</li><li data-k="エ">エ 親和図法</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ア">
+<p class="qz-stem"><strong>問7</strong>　3つの戦略P、Q、Rについて、状況1〜3のときの利益が次のとおりである。戦略P：6、2、−1／戦略Q：4、3、1／戦略R：8、0、−3。マクシミン原理で選ぶ戦略はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 戦略Q</li><li data-k="イ">イ 戦略P</li><li data-k="ウ">ウ 戦略R</li><li data-k="エ">エ どの戦略を選んでも同じ</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　コールセンターで、12月のシフトを組むため、12月の着信数の予測を頼まれた。手元には過去3年分の月ごとの着信数がある。毎年12月は請求に関する問い合わせで着信が増えていた。社内SEとして、最も適切な進め方はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 9〜11月の3か月移動平均だけを12月の予測として出す</li><li data-k="イ">イ 季節の波（毎年12月に増えること）を、前年同月との比較や季節調整で考えに入れたうえで、傾向も見て予測し、使ったデータの期間と方法を添えて出す</li><li data-k="ウ">ウ 過去3年分すべての月の平均を、12月の予測として出す</li><li data-k="エ">エ 11月の実績が最新で最も確かなので、11月の着信数をそのまま12月の予測として出す</li></ol>
+</div>
+
+<h2 id="s4-c">4-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>見せたいこと（大小・変化・構成比・散らばり・関係）に合わせて、グラフを選べる。</li>
+<li>箱ひげ図の箱・中央値・ひげ・外れ値を、四分位数を計算して描ける。</li>
+<li>クロス集計表（分割表）を作り、割合で偏りを読み、ヒートマップで色を付ける意味を説明できる。</li>
+<li>デンドログラムを下から読み、ある高さで切ったときのグループを答えられる。</li>
+<li>季節調整の目的（季節の波を除いて傾向を読む）と、原数値・季節調整値の違い。</li>
+<li>移動平均法・指数平滑法・最小二乗法で、次の期の予測を計算できる。</li>
+<li>線形計画法を、決定変数・目的関数・制約条件で書き、頂点を比べて答えを出せる。</li>
+<li>利得表から、マクシミン・マクシマックス・期待値でそれぞれ選ぶ戦略と、ナッシュ均衡の意味。</li>
+<li>アローダイアグラムから、最早・最遅の日程、余裕、クリティカルパスを求められる。ダミーの役割。</li>
+<li>QC七つ道具（主に数値データ）と新QC七つ道具（主に言語データ）の手法の名前と使い道。管理図の中心線と管理限界。</li>
+</ul>
+
+<h2 id="s4-r">出典</h2>
+<ul>
+<li>IPA（独立行政法人情報処理推進機構）「基本情報技術者試験 シラバス（案）」Ver.0.1、2026年9月30日掲載（PDF）。https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi00000068ss-att/syllabus_fe_ver0_1.pdf（中分類9 データ分析・データ利活用。2026年12月16日確認）。IPAは変更の可能性を明記。</li>
+<li>総務省統計局 なるほど統計学園「グラフの種類」（ウェブページ）。https://www.stat.go.jp/naruhodo/4_graph/graph.html（2026年12月16日確認）</li>
+<li>総務省統計局 なるほど統計学園「グラフの種類」（ウェブページ）。https://www.stat.go.jp/naruhodo/9_graph/graph.html（2026年12月16日確認）</li>
+<li>総務省統計局 なるほど統計学園「季節的な動きを除去」（ウェブページ）。https://www.stat.go.jp/naruhodo/15_episode/toukeigaku/kisetu.html（2026年12月16日確認）</li>
+<li>総務省統計局「家計調査の結果を見る際のポイント No.12」（PDF）。https://www.stat.go.jp/data/kakei/point/pdf/point12.pdf（2026年12月16日確認）</li>
+<li>総務省統計局 Data StaRt（データ・スタート）「クロス集計」（ウェブページ）。https://www.stat.go.jp/dstart/point/seminar/02/3-2-2.html（2026年12月16日確認）</li>
+<li>NIST/SEMATECH e-Handbook of Statistical Methods「1.3.3.7. Box Plot」（ウェブページ）。https://www.itl.nist.gov/div898/handbook/eda/section3/boxplot.htm（2026年12月16日確認）</li>
+<li>NIST/SEMATECH e-Handbook of Statistical Methods「7.4.5. How can we compare the results of classifying according to several categories?」（ウェブページ）。https://www.itl.nist.gov/div898/handbook/prc/section4/prc45.htm（2026年12月16日確認）</li>
+<li>NIST/SEMATECH e-Handbook of Statistical Methods「6.4.2.1. Single Moving Average」（ウェブページ）。https://www.itl.nist.gov/div898/handbook/pmc/section4/pmc421.htm（2026年12月16日確認）</li>
+<li>NIST/SEMATECH e-Handbook of Statistical Methods「6.4.3.1. Single Exponential Smoothing」（ウェブページ）。https://www.itl.nist.gov/div898/handbook/pmc/section4/pmc431.htm（2026年12月16日確認）</li>
+<li>NIST/SEMATECH e-Handbook of Statistical Methods「6.4.3.2. Forecasting with Single Exponential Smoothing」（ウェブページ）。https://www.itl.nist.gov/div898/handbook/pmc/section4/pmc432.htm（2026年12月16日確認）</li>
+<li>NIST/SEMATECH e-Handbook of Statistical Methods「6.4.4.3. Seasonality」（ウェブページ）。https://www.itl.nist.gov/div898/handbook/pmc/section4/pmc443.htm（2026年12月16日確認）</li>
+<li>NIST/SEMATECH e-Handbook of Statistical Methods「4.1.4.1. Linear Least Squares Regression」（ウェブページ）。https://www.itl.nist.gov/div898/handbook/pmd/section1/pmd141.htm（2026年12月16日確認）</li>
+<li>NIST/SEMATECH e-Handbook of Statistical Methods「6.3.2. What are Variables Control Charts?」（ウェブページ）。https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc32.htm（2026年12月16日確認）</li>
+<li>日本科学技術連盟「TQM基礎用語」（ウェブページ）。https://www.juse.or.jp/faq_knowledge/glossary.html（2026年12月16日確認）</li>
+<li>日本科学技術連盟 恵畑聡「QC七つ道具の活用ポイント」連載 第1回「QC七つ道具とは，データの層別」（PDF）。https://www.juse.or.jp/upload/files/shanai_rensai_Q7_01.pdf（2026年12月16日確認）</li>
+<li>日本科学技術連盟 恵畑聡「新QC七つ道具の活用ポイント」連載 第1回「新QC七つ道具とは，概要と言語データ」（PDF）。https://www.juse.or.jp/upload/files/shanai_rensai_N7_01.pdf（2026年12月16日確認）</li>
+<li>同 第2回「親和図法とは、作り方と活用ポイント」（PDF）。https://www.juse.or.jp/upload/files/shanai_rensai_N7_02.pdf（2026年12月16日確認）</li>
+<li>同 第3回「連関図法とは、作り方と活用ポイント」（PDF）。https://www.juse.or.jp/upload/files/shanai_rensai_N7_03.pdf（2026年12月16日確認）</li>
+<li>同 第4回「系統図法とは，作り方と活用ポイント」（PDF）。https://www.juse.or.jp/upload/files/shanai_rensai_N7_04.pdf（2026年12月16日確認）</li>
+<li>同 第5回「マトリックス図法とは、作り方と活用ポイント」（PDF）。https://www.juse.or.jp/upload/files/shanai_rensai_N7_05.pdf（2026年12月16日確認）</li>
+<li>同 第6回「マトリックス・データ解析法とは、作り方と活用ポイント」（PDF）。https://www.juse.or.jp/upload/files/shanai_rensai_N7_06.pdf（2026年12月16日確認）</li>
+<li>同 第7回「アローダイアグラム法とは、作り方と活用ポイント」（PDF）。https://www.juse.or.jp/upload/files/shanai_rensai_N7_07.pdf（2026年12月16日確認）</li>
+<li>同 第8回（最終回）「PDPC法とは、作り方と活用ポイント」（PDF）。https://www.juse.or.jp/upload/files/shanai_rensai_N7_08.pdf（2026年12月16日確認）</li>
+<li>Python Software Foundation「statistics — Mathematical statistics functions」（Python 3 ドキュメント、ウェブページ）。https://docs.python.org/3/library/statistics.html（statistics.quantiles。2026年12月16日確認）</li>
+<li>SciPy「Hierarchical clustering (scipy.cluster.hierarchy)」（SciPy v1.18.0 マニュアル、ウェブページ）。https://docs.scipy.org/doc/scipy/reference/cluster.hierarchy.html（2026年12月16日確認）</li>
+<li>SciPy「dendrogram」（SciPy v1.18.0 マニュアル、ウェブページ）。https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.dendrogram.html（2026年12月16日確認）</li>
+<li>Google Cloud「Selecting an effective data visualization」（Looker ドキュメント、ウェブページ）。https://docs.cloud.google.com/looker/docs/visualization-guide（2026年12月16日確認）</li>
+<li>Microsoft Learn「Conditional formatting in Power BI visuals」（ウェブページ）。https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-conditional-formatting（2026年12月16日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch04" data-qid="問1"><p>問1 正解 <strong>ウ</strong>　階層クラスタリングでまとめた順番と距離を木の形で描くのがデンドログラム（4-2、図4-3）。アのヒートマップは表のマスを数の大きさで色分けした図。イの箱ひげ図は四分位数で散らばりを表す図（4-1）。エのパレート図は多い順の棒グラフと累積の折れ線を組み合わせたQC七つ道具（4-6）。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch04" data-qid="問2"><p>問2 正解 <strong>ア</strong>　箱は第1四分位数から第3四分位数まで、つまりデータの真ん中の50%（4-1、図4-1）。イは3シグマ管理図の管理限界の考え方（4-6）。ウは、ひげまで含めた全体の範囲（外れ値を丸で描かない形の場合）で、箱ではない。エはヒストグラムで見る山の位置で、箱ひげ図の箱とは関係ない。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch04" data-qid="問3"><p>問3 正解 <strong>エ</strong>　移動平均法の予測は直近3か月の平均。(58＋64＋61)÷3＝183÷3＝61（4-3）。アは最も古い月の値、ウは真ん中の月の値をそのまま使っている。イは直近2か月だけの平均（(64＋61)÷2）で、3か月の平均になっていない。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch04" data-qid="問4"><p>問4 正解 <strong>イ</strong>　次の予測＝前回の予測＋α×（実績−前回の予測）＝50＋0.3×(60−50)＝53（4-3）。アは直しを入れておらず、前回の予測のまま。ウは 50＋0.7×10 で、αではなく1−αを掛けている。エは実績をそのまま使っていて、α＝1の場合にあたる。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch04" data-qid="問5"><p>問5 正解 <strong>ウ</strong>　Dは、BとCのうち遅く終わるほうを待つ。A→B→D＝2＋4＋2＝8日、A→C→D＝2＋3＋2＝7日なので、長いほうの8日が全体の日数で、A→B→Dがクリティカルパス（4-5）。アはDを数えていない（2＋4）。イは短いほうの経路を選んでいる。エは並行してできるBとCまで全部足している。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch04" data-qid="問6"><p>問6 正解 <strong>エ</strong>　言語データを親和性（似ている感じ）でまとめ、問題のありかを明らかにするのは、新QC七つ道具の親和図法（4-6、表4-6）。ア・イ・ウはどれもQC七つ道具で、主に数値データを扱う。アのパレート図は多い順の棒と累積の折れ線、イの管理図は中心線と限界線で異常を見つける図、ウの散布図は2つの特性の関係を見る図。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch04" data-qid="問7"><p>問7 正解 <strong>ア</strong>　マクシミンは、各戦略の最悪の結果のうち最もましなものを選ぶ（4-4）。最悪の結果は P＝−1、Q＝1、R＝−3 なので Q。イのPは最悪の結果がQより悪い。ウのRは最善の結果（8）が最大なので、マクシマックス原理で選ぶ戦略。エは、最悪の結果がそれぞれ違うので誤り。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch04" data-qid="ボス"><p>まとめ問題 正解 <strong>イ</strong>　毎年12月に増えるという季節の波があるので、前年同月との比較や季節調整で季節の分を考えに入れ、そのうえで傾向も見て予測する。シフトという判断に使うので、どのデータを、どの方法で使ったかを添えて、あとで確かめられるようにする（4-3、表4-3）。アは12月に増える季節の波を入れていないので、少なく見込むおそれがある。ウは季節の波も、増えている（減っている）傾向も消してしまう。エは11月と12月で季節の事情が違うことを無視している。</p></div></template>
+
+<div class="pager"><span><a href="ch03.html">← 第3章 分析の手法と統計 ― 確率・分布・回帰・検定</a></span><span><a href="../index.html">トップ →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

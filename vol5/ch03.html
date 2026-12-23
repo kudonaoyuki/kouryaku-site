@@ -1,0 +1,380 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5巻 第3章 表の基本 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第5巻 第3章 表の基本。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol5/ch03.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第5巻 データベースとCRM</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データベースとは何か</a><a class="" href="ch02.html">第2章 データモデル</a><a class="cur" href="ch03.html">第3章 表の基本</a><a class="" href="ch04.html">第4章 データベース設計</a><a class="" href="ch05.html">第5章 正規化</a><a class="" href="ch06.html">第6章 表を計算する</a><a class="" href="ch07.html">第7章 SQL（1）取り出す</a><a class="" href="ch08.html">第8章 SQL（2）まとめる</a><a class="" href="ch09.html">第9章 SQL（3）つなぐ</a><a class="" href="ch10.html">第10章 SQL（4）変える</a><a class="" href="ch11.html">第11章 表を作る・守る</a><a class="" href="ch12.html">第12章 誰が何をできるか</a><a class="" href="ch13.html">第13章 プログラムからSQLを使う</a><a class="" href="ch14.html">第14章 トランザクション</a><a class="" href="ch15.html">第15章 同時実行制御</a><a class="" href="ch16.html">第16章 速く探す</a><a class="" href="ch17.html">第17章 壊れても戻す</a><a class="" href="ch18.html">第18章 大きなデータを扱う</a><a class="" href="ch19.html">第19章 データを活かす入口</a><a class="" href="ch20.html">第20章 社内CRMのデータを読む入口</a><a class="" href="ch21.html">第21章 職場で確認すること</a><a class="" href="ch22.html">巻末 解答・解説編</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第3章 表の基本 -->
+<h1>第3章 表の基本</h1>
+<p class="subtitle">― 行・列・キー</p>
+<div class="stagehead">
+<p>表の1列1列に「型」があり、1行1行を見分ける「キー」がある。値がない「NULL」は0でも空でもない。表を読むための最低限の約束をそろえる。</p>
+</div>
+<div class="box skills"><h3>この章でできるようになること</h3>
+<ol><li>文字型・数値型・日付型を、例の表の列に当てはめて選べる</li><li>NULLが「0」「空の文字」と違うことと、= NULL では探せない理由を説明できる</li><li>主キーと外部キーを、例の表で指さして説明できる</li></ol></div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>3日 1日目 3-1〜3-2、2日目 3-3、3日目 3-4〜確認問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★ 出題数・配点は公式資料に記載なし。主キー・外部キー・NULLは、 SQL・設計・正規化のどの問題にも前提として出てくる</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul><li>ファイル管理の言葉では、1つの項目をフィールド、1件分をレコード、レコードの集まりをファイルと呼ぶ。表では列・行・表にあたる。</li><li>列にはデータ型を決める。主に文字型・数値型・日付型。型を決めると、間違った値を断れ、並べ替えや計算が正しくできる。</li><li>NULLは「値がない・分からない」の印。0や空の文字とは違う。NULLとの比較は「真」にも「偽」にもならないので、 = NULL では探せず IS NULL を使う。</li><li>主キーは、行を1つに決める列（の組）。値は重複せず、NULLにもならない。</li><li>外部キーは、ほかの表の主キーを指す列。指した先に必ず行がある（参照整合性）ことをDBMSが守る。</li></ul>
+</div>
+<h2 id="s3-1">3-1 フィールド・レコード・ファイル</h2>
+<p>第2章の表2-1で、表・行・列には「ファイル管理の言葉」もあると学びました。シラバスにも出てくるので、ここで形をはっきりさせます。</p>
+<figure id="fig3-1"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 878 272" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図3-1" style="--mw:720px"><text x="13" y="22" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">1件のレコード（固定長の例：47バイト）</text><rect x="13" y="36" width="710" height="50" rx="0" fill="#e9eef7" stroke="#1c2f5e" stroke-width="2"/><line x1="143" y1="36" x2="143" y2="86" stroke="#1c2f5e" stroke-width="2"/><line x1="413" y1="36" x2="413" y2="86" stroke="#1c2f5e" stroke-width="2"/><line x1="588" y1="36" x2="588" y2="86" stroke="#1c2f5e" stroke-width="2"/><text x="78" y="67" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">顧客番号</text><text x="278" y="67" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">氏名</text><text x="500" y="67" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">電話番号</text><text x="655" y="67" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">登録日</text><text x="16" y="113" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="start">4バイト・整数</text><text x="210" y="113" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="start">20バイト・文字</text><text x="433" y="113" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="start">13バイト・文字</text><text x="588" y="113" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="start">10バイト・日付</text><text x="735" y="68" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="start">← フィールド</text><text x="743" y="94" font-size="18.7" fill="#c0651a" font-weight="400" text-anchor="start">（項目）が並ぶ</text><rect x="13" y="147" width="710" height="32" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="30" y="169" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">レコード1</text><rect x="13" y="186" width="710" height="32" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="30" y="208" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">レコード2</text><rect x="13" y="225" width="710" height="32" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="30" y="247" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">レコード3</text><path d="M732,147 H743 V257 H732" fill="none" stroke="#c0651a" stroke-width="2"/><text x="757" y="183" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="start">レコードの</text><text x="757" y="210" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="start">集まり</text><text x="757" y="237" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="start">＝ファイル</text></svg></div><figcaption>図3-1　フィールド・レコード・ファイル。固定長レコードでは、各フィールドの長さ（バイト数）が決まっているフィールド（field＝欄・項目）：1つ1つの項目。「氏名」「電話番号」など。表の列にあたります。</figcaption></figure>
+<ul><li>レコード（record＝記録）：1件分のフィールドの並び。顧客1人分。表の行にあたります。</li><li>ファイル：レコードの集まり。表にあたります。</li></ul>
+<p>レコードには、全部のレコードの長さがそろう固定長と、中身によって長さが変わる可変長があります。図3-1の固定長なら、1件47バイトなので、3件目は「47×2＝94バイト目から」とすぐ計算でき、読み出しが速い代わりに、短い名前でも20バイト分を使い、空きが無駄になります。この考え方は、第4章のディスク容量見積りで使います。</p>
+<p class="memo"><strong>言葉メモ</strong> バイト（byte）：データの量の単位。8ビット（第1巻（ネットワーク））。半角の英数字1文字が1バイト、UTF-8の日本語1文字はふつう3バイト（第2巻（コンピューターとOS））</p>
+<h2 id="s3-2">3-2 データ型 ― 列に入る値の種類を決める</h2>
+<p>データ型（data type）は、列に入れてよい値の種類です。第4巻（プログラミング）第2章で、Pythonの変数に整数型や文字列型があると学びました。データベースでは、列ごとに型を決めます。</p>
+<p class="tabcap">表3-1　主なデータ型（標準SQLの名前）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>種類</th><th>型の例</th><th>中身</th><th>例の表の列</th></tr></thead>
+<tbody>
+<tr><td>文字型</td><td>CHAR(n)／VARCHAR(n)</td><td>文字の並び。CHARは長さnに固定（足りない分は空白で埋める）、VARCHARはn文字までの可変長</td><td>name、phone、site</td></tr>
+<tr><td>数値型（整数）</td><td>INTEGER／SMALLINT</td><td>小数点のない数</td><td>customer_id、duration_sec</td></tr>
+<tr><td>数値型（小数）</td><td>DECIMAL(p,s)／NUMERIC(p,s)</td><td>全体p桁・小数点以下s桁の、誤差のない小数。お金に使う</td><td>（例の表にはない。料金など）</td></tr>
+<tr><td>数値型（近似）</td><td>REAL／FLOAT</td><td>浮動小数点数。速いが誤差が出る（第2巻 2-4）</td><td>（平均の計算結果など）</td></tr>
+<tr><td>日付型</td><td>DATE／TIME／TIMESTAMP</td><td>日付、時刻、日付と時刻</td><td>created_at、called_at</td></tr>
+</tbody></table>
+</div>
+<h3>型を決める理由</h3>
+<ul><li>間違った値を断れる：通話秒数の列に「三分」と入れようとしたら断る。</li><li>正しく並べ替え・比べられる：文字の '9' と '10' を比べると、1文字目の '9' と '1' で比べるので '9' のほうが大きいと判断されます。数値なら 9 ＜ 10 です。</li><li>計算ができる：秒数の合計・平均（第8章）、日付の差（何日前か）。</li><li>保存の大きさが決まる：第4章の容量見積りの土台になります。</li></ul>
+<p>電話番号は数字だけでできていても文字型にします。計算しないし、先頭の0（090の0）が数値では消えてしまうからです（第4巻 第2章と同じ理由）。</p>
+<h3>SQLiteの型は「ゆるい」</h3>
+<p>この巻の動作確認に使うSQLiteは、型の扱いがほかの製品と大きく違います。</p>
+<ul><li>値の保存の種類（記憶クラス）は NULL・INTEGER・REAL・TEXT・BLOB の5つだけ。</li><li>列の型は「おすすめ」（型アフィニティ）で、強制ではない。INTEGERの列に文字を入れても、ふつうはエラーにならない。</li><li>日付・時刻の専用の型がない。この巻の例の表のように、'2026-10-05 09:12' という形の文字（TEXT）などで保存する。</li><li>真偽（はい・いいえ）の型もなく、整数の0と1で表す。</li><li>型を厳しく守らせたいときは、表を STRICT（厳格）で作る（SQLite 3.37.0以降）。</li></ul>
+<p>typeof() は、SQLiteで値の記憶クラスを調べる関数です（ほかの製品にはないSQLite独自の関数）。</p>
+<div class="codeblock"><div class="codecap">SQL 3-1　SQLiteで、値の種類を調べる</div><pre><code>SELECT name,
+typeof(customer_id) AS id_type,
+typeof(phone) AS phone_type,
+typeof(created_at) AS date_type
+FROM customers
+WHERE customer_id IN (101, 104);</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>name</th><th>id_type</th><th>phone_type</th><th>date_type</th></tr></thead>
+<tbody>
+<tr><td>佐藤 一郎</td><td>integer</td><td>text</td><td>text</td></tr>
+<tr><td>田中 美穂</td><td>integer</td><td>null</td><td>text</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（2行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>name を取り出す</td><td>どの顧客の行かを見分けるため</td></tr>
+<tr><td>2</td><td>customer_id の値の種類を調べ、列の名前を id_typeにする</td><td>AS は結果の列に別名をつける（第7章）。関数の式のままだと列名が長くて読みにくい</td></tr>
+<tr><td>3</td><td>phone の値の種類を調べる</td><td>104番は電話番号が未登録（NULL）なので違いが出るはず</td></tr>
+<tr><td>4</td><td>created_at の値の種類を調べる</td><td>日付が何として保存されているかを確かめる</td></tr>
+<tr><td>5</td><td>customers の表から</td><td class="blank"></td></tr>
+<tr><td>6</td><td>customer_id が 101 か 104 の行だけ</td><td>IN (…) は「この中のどれか」（第7章）</td></tr>
+</tbody></table>
+</div>
+<p>日付の列が text（文字）になっているのが分かります。'年-月-日' の形（ISO 8601という国際規格の形）でそろえておけば、文字として比べても日付の順番と同じになるので、 created_at &gt;= '2025-06-01' のような比較が正しく働きます。'2025/6/1' のように桁がそろわない形で入れると、この比較は狂います。</p>
+<div class="codeblock"><div class="codecap">SQL 3-2　SQLiteでは、INTEGERの列に文字が入ってしまう</div><pre><code>CREATE TABLE memo_loose (n INTEGER);
+INSERT INTO memo_loose VALUES (180), ('三分');
+SELECT n, typeof(n) AS t
+FROM memo_loose;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>n</th><th>t</th></tr></thead>
+<tbody>
+<tr><td>180</td><td>integer</td></tr>
+<tr><td>三分</td><td>text</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（2行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>n という整数の列を1つ持つ表を作る</td><td>CREATE TABLE（表を作る）は第11章。ここでは型の違いを見るためだけに作る</td></tr>
+<tr><td>2</td><td>180 と '三分' の2行を入れる</td><td>INSERT（行を入れる）は第10章。'三分' は数値にできない文字</td></tr>
+<tr><td>3</td><td>n と、その値の種類を取り出す</td><td>入ったかどうか、何として入ったかを確かめる</td></tr>
+<tr><td>4</td><td>memo_loose の表から</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>'三分' がエラーにならず、文字（text）として入ってしまいました。多くの製品ではエラーになるはずの操作です。STRICTで作ると、SQLiteでも断ります。</p>
+<div class="codeblock"><div class="codecap">SQL 3-3　STRICTの表なら、型の違う値を断る</div><pre><code>CREATE TABLE memo_strict (n INTEGER) STRICT;
+INSERT INTO memo_strict VALUES ('三分');</code></pre></div>
+<p class="runnote">▶ 実行結果（わざとエラーを出す例）（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<pre class="out"><code>sqlite3.IntegrityError: cannot store TEXT value in INTEGER column memo_strict.n</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>n という整数の列を持つ表を、STRICT（厳格）で作る</td><td>型を強制させるSQLite独自の書き方</td></tr>
+<tr><td>2</td><td>整数の列に '三分' を入れようとする</td><td>型が合わないのでエラーになるはず</td></tr>
+</tbody></table>
+</div>
+<p class="tabcap">表3-2　製品による型の違い（会社で使う製品は職場で確認）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>種類</th><th>標準SQL</th><th>SQLite</th><th>PostgreSQL</th><th>MySQL</th><th>SQL Server</th></tr></thead>
+<tbody>
+<tr><td>可変長の文字</td><td>VARCHAR(n)</td><td>TEXT（VARCHARと書いてもTEXT扱い）</td><td>VARCHAR(n)、TEXT</td><td>VARCHAR(n)</td><td>VARCHAR(n)、NVARCHAR(n)</td></tr>
+<tr><td>整数</td><td>INTEGER</td><td>INTEGER</td><td>INTEGER</td><td>INT</td><td>INT</td></tr>
+<tr><td>誤差のない小数</td><td>DECIMAL(p,s)</td><td>専用の型なし（NUMERIC扱いで、整数か浮動小数点数で保存）</td><td>NUMERIC(p,s)</td><td>DECIMAL(p,s)</td><td>DECIMAL(p,s)</td></tr>
+<tr><td>日付</td><td>DATE</td><td>専用の型なし（文字などで保存）</td><td>DATE</td><td>DATE</td><td>DATE</td></tr>
+<tr><td>日付と時刻</td><td>TIMESTAMP</td><td>専用の型なし</td><td>TIMESTAMP</td><td>DATETIME、TIMESTAMP</td><td>DATETIME2</td></tr>
+<tr><td>真偽</td><td>BOOLEAN</td><td>専用の型なし（0と1）</td><td>BOOLEAN</td><td>BOOLEAN（小さい整数の別名）</td><td>BIT</td></tr>
+</tbody></table>
+</div>
+<div class="warn"><p><strong>注意：SQLiteで動いても、会社の製品で動くとは限らない</strong></p>
+<p>この巻のSQLはSQLiteで確かめていますが、型の扱いは製品で違います。特に「SQLiteなら入るのに、会社の製品では型エラーになる」「日付の計算の関数の名前が違う」ことがあります。AIが書いたSQLを読むときは、どの製品向けのSQLかを最初に確かめます（第20章）。</p>
+</div>
+<p class="memo"><strong>言葉メモ</strong> アフィニティ（affinity）：相性・好み。「この列はこの種類の値が好み」という意味 ／ BLOB：Binary Large OBject＝画像などのバイナリデータを、そのまま入れる種類 ／ ISO 8601：日付と時刻の書き方の国際規格。年-月-日の順に書く</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> データ型 data type</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：列に入れてよい値の種類（文字・整数・小数・日付など）を決めたもの</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：書類の記入欄の注意書き。「数字で記入」「西暦で年月日を」と決めておくと、書き間違いを受付で断れる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>data（データ）＋type（型・種類）。第4巻（プログラミング）第2章の変数の型と同じ言葉</dd>
+<dt>② 仕組み</dt><dd>列ごとに型を決め、DBMSは型に合わない値を断ったり、型に合わせて保存の大きさや比べ方を決めたりする</dd>
+<dt>③ なぜ生まれたか</dt><dd>何でも文字で入れると、並べ替え・計算・比較が狂い、間違った値も入ってしまう。値の正しさを入口で守るため</dd>
+<dt>④ 世の中では</dt><dd>ネット通販の金額は誤差のない小数型、予約サイトの日付は日付型、会員番号は整数型、など</dd>
+<dt>⑤ 会社では</dt><dd>CRMの電話番号は文字型、通話秒数は整数型、応対日時は日付型（または製品によっては文字）。実際の型は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>データ型は値の種類のきまり。制約（第11章）はそれに加えて「空はだめ」「重複はだめ」などのきまり</dd>
+<dt>⑦ よくある誤解</dt><dd>「数字だけなら数値型」は誤り。電話番号や郵便番号は計算しないし、先頭の0が消えるので文字型にする</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> その欄に、文字・数・日付のどれを書くかの決まり</li><li><strong>中学生</strong> 列に入れる値の種類（文字・整数・日付など）の決まり</li><li><strong>高校生</strong> 列が取りうる値の種類と表現形式を定める宣言</li><li><strong>IT未経験の社会人</strong> 項目ごとに「文字」「数字」「日付」を決め、間違いを防ぐもの</li><li><strong>専門家</strong> 属性の定義域と内部表現・演算・比較規則を定める型宣言</li></ol></div>
+<p class="drift">たとえのずれ：書類の注意書きは無視して書けるが、多くのDBMSは型に合わない値を受け付けない（SQLiteは例外的にゆるい）</p>
+</div>
+</div>
+<h2 id="s3-3">3-3 NULL ― 値がない</h2>
+<p>NULL（ヌル、ナル）は「値がない」ことを示す特別な印です。英語の null は「何もない・無効な」という意味です。例の表では、田中 美穂さん（104）の phone（電話番号）が NULL です。</p>
+<p>NULLは、次の3つのどれとも違います。</p>
+<ul><li>0（ゼロ）：「0秒だった」という値がある。</li><li>''（空の文字）：「電話番号は空欄と分かっている」という値がある。</li><li>'NULL'（NULLという4文字）：ただの文字。</li></ul>
+<p>NULLは「まだ分からない」「当てはまらない」を表します。「電話番号を聞いていない」と「電話を持っていない」は、どちらもNULLで表されることが多く、区別できないのが弱点です。</p>
+<h3>NULLとの比較は「分からない」</h3>
+<p>NULLと何かを比べると、結果は「真（TRUE）」でも「偽（FALSE）」でもなく、不明（UNKNOWN）になります。電話番号が分からない人について「電話番号は 090-0000-0001 か？」と聞かれても、「はい」とも「いいえ」とも言えないからです。このように、真・偽・不明の3つの値で考える論理を3値論理といいます。</p>
+<p>WHERE は、条件が真の行だけを残します。不明の行は残りません。だから次のSQLは、NULLの行を探せません。</p>
+<div class="codeblock"><div class="codecap">SQL 3-4　= NULL では、NULLの行を探せない</div><pre><code>SELECT customer_id, name
+FROM customers
+WHERE phone = NULL;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>customer_id</th><th>name</th></tr></thead>
+<tbody>
+<tr><td>（行なし）</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（0行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>顧客番号と名前を取り出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>customers の表から</td><td class="blank"></td></tr>
+<tr><td>3</td><td>phone が NULL と「等しい」行に絞る（つもり）</td><td>NULLとの = は、相手が何であっても「不明」になる。真にならないので、1行も残らない</td></tr>
+</tbody></table>
+</div>
+<div class="codeblock"><div class="codecap">SQL 3-5　IS NULL で探す</div><pre><code>SELECT customer_id, name
+FROM customers
+WHERE phone IS NULL;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>customer_id</th><th>name</th></tr></thead>
+<tbody>
+<tr><td>104</td><td>田中 美穂</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>顧客番号と名前を取り出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>customers の表から</td><td class="blank"></td></tr>
+<tr><td>3</td><td>phone が NULL である行に絞る</td><td>IS NULL は「値がない」ことを調べる専用の書き方で、結果は真か偽になる。NULLでない行は IS NOT NULL（第7章）</td></tr>
+</tbody></table>
+</div>
+<p class="tabcap">表3-3　3値論理の AND と OR（真＝T、偽＝F、不明＝U）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>A</th><th>B</th><th>A AND B（両方が真なら真）</th><th>A OR B（どちらかが真なら真）</th></tr></thead>
+<tbody>
+<tr><td>T</td><td>U</td><td>U</td><td>T</td></tr>
+<tr><td>F</td><td>U</td><td>F</td><td>U</td></tr>
+<tr><td>U</td><td>U</td><td>U</td><td>U</td></tr>
+</tbody></table>
+</div>
+<p>「偽 AND 不明」は、片方が偽なら全体は必ず偽なので F。「真 OR 不明」は、片方が真なら全体は必ず真なので T。残りは決まらないので U、と考えると覚えなくても導けます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> NULL null</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：値がない（分からない・当てはまらない）ことを示す特別な印。0や空の文字とは違う</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：アンケートの「無回答」。「0点」とも「空欄で出した」とも違い、答えそのものがない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>英語の null（何もない・無効な）。ラテン語の nullus（ひとつもない）から。読みはヌル・ナル</dd>
+<dt>② 仕組み</dt><dd>どの型の列にも入れられる印。NULLとの比較は不明（UNKNOWN）になり、WHEREでは残らない。集計関数（第8章）では多くの場合無視される</dd>
+<dt>③ なぜ生まれたか</dt><dd>現実のデータには「まだ分からない」値がある。0や空の文字で代用すると「0秒だった」と区別できないため</dd>
+<dt>④ 世の中では</dt><dd>会員登録の任意項目（未入力の生年月日など）、まだ終わっていない処理の終了日時など</dd>
+<dt>⑤ 会社では</dt><dd>CRMの電話番号が未登録の顧客、まだ応対していない予定の通話時間など。NULLを許す列かどうかは表の定義で職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>NULLは値がない。0・空の文字''は値がある。Pythonの None（第4巻）は同じ考え方だが、比較のルールは違う</dd>
+<dt>⑦ よくある誤解</dt><dd>「= NULL で探せる」は誤り。必ず IS NULL を使う。また「NULLは0として足し算される」も誤りで、NULL＋1はNULL</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> まだ書いていない・分からない、という印。0とは違う</li><li><strong>中学生</strong> 値が入っていないことを示す印。0や空白の文字とは別物</li><li><strong>高校生</strong> 値の欠如を示す特殊な印。比較結果は真でも偽でもなく不明</li><li><strong>IT未経験の社会人</strong> 「未入力」の印。0や空欄と違い、比べても一致しない</li><li><strong>専門家</strong> 欠損値を表すマーカー。3値論理で評価され、等値比較は不明</li></ol></div>
+<p class="drift">たとえのずれ：アンケートの無回答は数えれば「無回答1件」と集計できるが、NULLはCOUNT(列)では数えられない（第8章）</p>
+</div>
+</div>
+<h2 id="s3-4">3-4 主キー ― 行を1つに決める</h2>
+<p>キー（key＝鍵）は、行を探したり見分けたりするための列（の組）です。中でも主キー（primary key）は、表の中の行を1つに決めるための列で、次の2つを必ず守ります。</p>
+<ul><li>一意（ユニーク）：同じ値の行が2つない。</li><li>NULLにならない：値がない行は見分けられないから。</li></ul>
+<p>例の表では、customers の customer_id、operators の operator_id、calls の call_id が主キーです。関係スキーマでは主キーに下線を引きます（customers(customer_id, name, phone, …) の customer_id に下線）。図2-2・図3-2のように、この巻の図では主キーを実線の下線で示します。</p>
+<h3>候補キーと、主キーの選び方</h3>
+<p>行を1つに決められる列（の組）を候補キーといいます。候補キーが複数あるとき、その中から1つを選んだものが主キーです。たとえば、もし電話番号が全員ちがって必ずあるなら、phone も候補キーになりえます。</p>
+<p>しかし実際には、電話番号を主キーにするのはよくありません。</p>
+<ul><li>電話番号は変わる（主キーが変わると、それを指しているすべての行を直すことになる）。</li><li>持っていない人・未登録の人がいる（NULLになれない）。</li><li>家族で同じ番号を使うことがある（一意でない）。</li></ul>
+<p>そのため、意味を持たない連番（customer_id のような番号）を主キーにすることがよくあります。このような、業務の意味を持たないキーを代理キー（サロゲートキー）、電話番号やメールアドレスのような業務の意味を持つキーを自然キーと呼びます。</p>
+<p>2つ以上の列を組み合わせて主キーにしたものを複合キー（複合主キー）といいます。たとえば「オペレーターのスキル」の表なら、(operator_id, skill) の組で1行が決まります（第6章で使います）。</p>
+<p>主キーと同じ値の行を入れようとすると、DBMSが断ります。</p>
+<div class="codeblock"><div class="codecap">SQL 3-6　主キーの重複は断られる</div><pre><code>INSERT INTO customers
+(customer_id, name, phone, prefecture, rank, created_at)
+VALUES
+(101, '木村 次郎', NULL, '石川県', 'C', '2026-11-04');</code></pre></div>
+<p class="runnote">▶ 実行結果（わざとエラーを出す例）（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<pre class="out"><code>sqlite3.IntegrityError: UNIQUE constraint failed: customers.customer_id</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>customers の表に行を入れる</td><td>INSERT INTO（〜の中へ入れる）。第10章でくわしく学ぶ</td></tr>
+<tr><td>2</td><td>入れる列の名前を並べる</td><td>どの値がどの列に入るかを、はっきりさせるため</td></tr>
+<tr><td>3</td><td>ここから入れる値</td><td>VALUES（値）</td></tr>
+<tr><td>4</td><td>customer_id に 101 を入れようとする</td><td>101 はすでに佐藤 一郎さんが使っている。主キーは一意なので断られるはず</td></tr>
+</tbody></table>
+</div>
+<p class="memo"><strong>言葉メモ</strong> 一意（いちい）：1つに決まること。ユニーク（unique）とも言う ／ 代理キー（surrogate key）：surrogate は「代理」。業務の意味の代わりに置いた番号 ／ 複合キー：複数の列を組み合わせたキー</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 主キー primary key</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：表の中で行を1つに決めるために選んだ列（の組）。値は重複せず、NULLにもならない</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：マイナンバーのような「1人に1つの番号」。名前が同じ人がいても、番号で1人に決まる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>primary（第一の・主な）＋key（鍵）。候補キーの中から「主に使う」と決めた鍵。PKと略す</dd>
+<dt>② 仕組み</dt><dd>DBMSは、主キーに同じ値やNULLが入ろうとすると断る。多くの製品は主キーに自動でインデックス（第16章）を作る</dd>
+<dt>③ なぜ生まれたか</dt><dd>行を確実に見分けられないと、更新や削除で別の人の行まで変えてしまう。外部キーで指す相手としても必要</dd>
+<dt>④ 世の中では</dt><dd>会員番号、注文番号、社員番号、商品コード。どれも「その1件」を指すための主キーとして使われる</dd>
+<dt>⑤ 会社では</dt><dd>CRMの顧客番号や応対番号。問い合わせ対応で「顧客番号でお調べします」と言えるのは主キーがあるから</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>主キーは表に1つ。候補キーは行を決められる列（の組）全部。外部キーは別の表の主キーを指す列</dd>
+<dt>⑦ よくある誤解</dt><dd>「主キーは必ず1列」は誤り。複数の列の組（複合キー）でもよい。また「主キー＝連番」とも限らない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 1人に1つだけの番号。同じ番号の人はいない</li><li><strong>中学生</strong> 表の行を1つに決める列。重複も空っぽも許されない</li><li><strong>高校生</strong> 候補キーから選んだ、一意かつ非NULLの行識別子</li><li><strong>IT未経験の社会人</strong> 顧客番号のように、その1件を必ず1つに決める番号</li><li><strong>専門家</strong> 関係の候補キーから選ばれた、一意性と非NULLを持つ識別子</li></ol></div>
+<p class="drift">たとえのずれ：マイナンバーは国が一生変えないが、主キーは設計次第で、業務の都合に合わせて決め直されることがある</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 候補キー candidate key</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：行を1つに決められる列（の組）で、余計な列を含まないもの。主キーの候補</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：本人確認の書類。運転免許証でもパスポートでも本人と分かる。そのうち窓口で主に使う1つが主キー</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>candidate（候補者）＋key（鍵）。「主キーに選ばれる候補の鍵」</dd>
+<dt>② 仕組み</dt><dd>一意に行を決められ、どの列を1つ取り除いても決められなくなる（最小である）列の組。複数ありうる</dd>
+<dt>③ なぜ生まれたか</dt><dd>主キーをどれにするか、正規化（第5章）で何が何を決めるかを考えるときに、候補を全部知っておく必要がある</dd>
+<dt>④ 世の中では</dt><dd>会員の表なら、会員番号とメールアドレスの両方が候補キーになりうる</dd>
+<dt>⑤ 会社では</dt><dd>CRMで顧客番号のほかに「重複してはいけない列」（ログインIDなど）があるかは職場で確認。あれば一意性制約（第11章）で守る</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>候補キーは行を決められる最小の列の組。スーパーキーは余計な列を含んでもよい組。主キーは候補キーから1つ選んだもの</dd>
+<dt>⑦ よくある誤解</dt><dd>「候補キーで選ばれなかった列は、重複してもよい」は誤り。主キーでなくても、候補キーなら一意であるべき</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 1人を決められる番号や名前のこと。何種類かある</li><li><strong>中学生</strong> 行を1つに決められる列の組で、主キーの候補になるもの</li><li><strong>高校生</strong> 一意性と極小性を満たす属性集合。複数あれば1つを主キーに</li><li><strong>IT未経験の社会人</strong> 「これがあれば1件に決まる」項目。主キーの候補</li><li><strong>専門家</strong> 一意性と極小性を満たす属性集合。関数従属の分析の基礎</li></ol></div>
+<p class="drift">たとえのずれ：本人確認書類は人が目で見るが、候補キーは表のすべての行で一意かどうかを、データ全体で考える</p>
+</div>
+</div>
+<h2 id="s3-5">3-5 外部キー ― ほかの表を指す</h2>
+<p>外部キー（foreign key）は、ほかの表の主キーを指す列です。calls の customer_id は customers の customer_idを、calls の operator_id は operators の operator_id を指しています。foreign は「外の・よその」。自分の表の外にある表のキーだから外部キーです。</p>
+<figure id="fig3-2"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 934 251" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図3-2" style="--mw:766px"><defs><marker id="v5f3_2a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><rect x="13" y="6" width="285" height="197" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="13" y="6" width="285" height="36" rx="0" fill="#1c2f5e"/><text x="25" y="31" font-size="19.2" fill="#fff" font-weight="700" text-anchor="start">calls（応対記録）</text><rect x="13" y="42" width="285" height="30" rx="0" fill="#e9eef7"/><rect x="13" y="138" width="285" height="33" rx="0" fill="#fdf6e0"/><line x1="13" y1="72" x2="298" y2="72" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="105" x2="298" y2="105" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="138" x2="298" y2="138" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="171" x2="298" y2="171" stroke="#c9d0dc" stroke-width="1.2"/><line x1="133" y1="42" x2="133" y2="203" stroke="#c9d0dc" stroke-width="1.2"/><text x="23" y="65" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">call_id</text><line x1="23" y1="71" x2="94.40117600000002" y2="71" stroke="#1c2f5e" stroke-width="1.8"/><text x="143" y="65" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">customer_id</text><line x1="143" y1="71" x2="255.201848" y2="71" stroke="#c0651a" stroke-width="1.8" stroke-dasharray="6 4"/><text x="23" y="94" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">1</text><text x="143" y="94" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">101</text><text x="23" y="127" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2</text><text x="143" y="127" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">102</text><text x="23" y="160" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">新</text><text x="143" y="160" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">999</text><text x="23" y="193" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">5</text><text x="143" y="193" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">104</text><rect x="13" y="6" width="285" height="197" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><rect x="583" y="6" width="330" height="197" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="583" y="6" width="330" height="36" rx="0" fill="#1c2f5e"/><text x="595" y="31" font-size="19.2" fill="#fff" font-weight="700" text-anchor="start">customers（顧客）</text><rect x="583" y="42" width="330" height="30" rx="0" fill="#e9eef7"/><line x1="583" y1="72" x2="913" y2="72" stroke="#c9d0dc" stroke-width="1.2"/><line x1="583" y1="105" x2="913" y2="105" stroke="#c9d0dc" stroke-width="1.2"/><line x1="583" y1="138" x2="913" y2="138" stroke="#c9d0dc" stroke-width="1.2"/><line x1="583" y1="171" x2="913" y2="171" stroke="#c9d0dc" stroke-width="1.2"/><line x1="747" y1="42" x2="747" y2="203" stroke="#c9d0dc" stroke-width="1.2"/><text x="593" y="65" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">customer_id</text><line x1="593" y1="71" x2="705.201848" y2="71" stroke="#1c2f5e" stroke-width="1.8"/><text x="757" y="65" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">name</text><text x="593" y="94" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">101</text><text x="757" y="94" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">佐藤 一郎</text><text x="593" y="127" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">102</text><text x="757" y="127" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">鈴木 花子</text><text x="593" y="160" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">103</text><text x="757" y="160" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">高橋 健太</text><text x="593" y="193" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">104</text><text x="757" y="193" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">田中 美穂</text><rect x="583" y="6" width="330" height="197" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><path d="M300,88 L578,88" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f3_2a1c2f5e)"/><path d="M300,121 L578,121" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f3_2a1c2f5e)"/><path d="M300,187 L578,187" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f3_2a1c2f5e)"/><line x1="300" y1="154" x2="352" y2="154" stroke="#c0651a" stroke-width="2" stroke-dasharray="6 5"/><text x="370" y="160" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="start">× 999番はいない</text><text x="13" y="237" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="start">外部キー（破線の下線）の値は、参照先の主キー（実線の下線）に必ずある値か、NULLでなければならない</text></svg></div><figcaption>図3-2　外部キーと参照整合性。応対記録の customer_id は、顧客の表に実在する番号を指す。999番のように存在しない番号は入れられない</figcaption></figure>
+<p>外部キーがあると、DBMSは「指した先に必ず行がある」ことを守ります。これを参照整合性といいます。存在しない顧客の応対記録（どこにも行き先がない記録）を、孤児レコード（親のいないレコード）と呼ぶことがあります。</p>
+<div class="codeblock"><div class="codecap">SQL 3-7　存在しない顧客を指す応対記録は断られる</div><pre><code>INSERT INTO calls
+(call_id, customer_id, operator_id, called_at,
+direction, duration_sec, result)
+VALUES
+(13, 999, 1, '2026-10-07 15:00', '着信', 60, '解決');</code></pre></div>
+<p class="runnote">▶ 実行結果（わざとエラーを出す例）（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<pre class="out"><code>sqlite3.IntegrityError: FOREIGN KEY constraint failed</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>calls（応対記録）に行を入れる</td><td class="blank"></td></tr>
+<tr><td>2〜3</td><td>入れる列の名前を並べる</td><td>1行が長くなるので2行に分けた。SQLは改行の位置を自由に決めてよい</td></tr>
+<tr><td>4</td><td>ここから値</td><td class="blank"></td></tr>
+<tr><td>5</td><td>customer_id に 999 を入れようとする</td><td>customers に 999番の顧客はいない。外部キーの決まりに反するので断られるはず</td></tr>
+</tbody></table>
+</div>
+<div class="warn"><p><strong>注意：SQLiteでは、外部キーの検査は最初「切れている」</strong></p>
+<p>SQLiteは、古い版との互換性のため、外部キーの検査が既定で無効です。接続するたびに PRAGMA foreign_keys= ON; を実行して有効にする必要があります。この巻の動作確認では、毎回有効にしてから実行しています。会社の製品で外部キーがどう設定されているか（そもそも外部キーを定義しているか）は職場で確認します。外部キーを定義せず、プログラムの側だけで守っているシステムもあります。</p>
+</div>
+<p class="memo"><strong>言葉メモ</strong> 参照（さんしょう）：ほかのものを指し示すこと／PRAGMA（プラグマ）：SQLite独自の、設定を変える命令／互換性：古いものと同じように動くこと</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 外部キー foreign key</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：ほかの表の主キー（または一意な列）を指す列。指した先に必ず行があることをDBMSが守る</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：カルテの「担当医番号」。病院の医師名簿にない番号は書けない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>foreign（外の・よその）＋key（鍵）。自分の外にある表の鍵を持つ列。FKと略す</dd>
+<dt>② 仕組み</dt><dd>外部キーの値は、参照先の主キーの値のどれかか、NULLでなければならない。違反する追加・変更・削除をDBMSが断る（第11章）</dd>
+<dt>③ なぜ生まれたか</dt><dd>番号で表をつなぐ関係モデルでは、番号の打ち間違いで行き先のない行ができる。それを入口で防ぐため</dd>
+<dt>④ 世の中では</dt><dd>注文の表の「会員番号」、明細の表の「商品コード」。存在しない会員の注文ができないようにしている</dd>
+<dt>⑤ 会社では</dt><dd>CRMの応対記録の顧客番号・担当者番号。外部キーが定義されているか、プログラムで守っているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>外部キーは指す側の列。主キーは指される側の列。参照制約（第11章）は外部キーで守るきまりの名前</dd>
+<dt>⑦ よくある誤解</dt><dd>「外部キー＝ほかのシステムのキー」は誤解。同じデータベースの別の表を指す。また、自分の表を指すこともある（上司の社員番号など）</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> ほかの表にある番号を書いておく欄。ない番号は書けない</li><li><strong>中学生</strong> ほかの表の主キーを指す列。実在する値しか入れられない</li><li><strong>高校生</strong> 他の関係の主キーを参照する属性。参照整合性を保証する</li><li><strong>IT未経験の社会人</strong> 応対記録の顧客番号のように、別の表の1件を指す番号</li><li><strong>専門家</strong> 被参照関係の候補キーを参照し、参照整合性制約を課す属性</li></ol></div>
+<p class="drift">たとえのずれ：カルテは医師が辞めても番号が残るが、外部キーがあると、参照されている医師（行）は勝手に消せない（第11章）</p>
+</div>
+</div>
+<p>★ 試験ではこう出る</p>
+<ul><li>「主キーの性質（一意・非NULL）」「外部キーの値として許されるもの（参照先にある値かNULL）」がよく出ます。また、SQLの問題で「WHERE 列 = NULL」の誤りに気づけるかが問われます。</li></ul>
+<h2 id="s3-6">3-6 会社では ― CRMの「顧客」の表を項目と型で考える</h2>
+<p>第4巻（プログラミング）第2章では、顧客のデータを変数と型で考えました。データベースでは、それを表の列と型で考えます。</p>
+<div class="tip"><p><strong>今の会社では：顧客の表の項目を書き出す</strong></p>
+<ul><li>内製CRMの「顧客」の表に、どんな列（項目）があり、どんな型か、NULLを許すか、キーはどれかを、先輩に聞くか表の定義を見て書き出します。分からない欄は空けておき、質問ノート（共通C）へ。</li><li>書くのは列の名前と型だけ。中身（顧客の氏名・電話番号）は書きません。</li></ul>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>列の名前</th><th>型</th><th>NULL可？</th><th>キー</th><th>メモ（意味・気づき）</th></tr></thead>
+<tbody>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<h2 id="s3-7">3-7 SQLを読む練習</h2>
+<div class="codeblock"><div class="codecap">SQL 3-8　<ins class="fix" title="修正 5-004: SQLは数えず一覧するだけなので、題を実際の動作に合わせた">NULLでない電話番号をもつ石川県の顧客を一覧する</ins>のを読む</div><pre><code>SELECT name, phone
+FROM customers
+WHERE phone IS NOT NULL
+AND prefecture = '石川県';</code></pre></div>
+<p class="runnote">▶ 結果の表：自分で予想して書き込む（答えは巻末の解答・解説編。制作時にSQLiteで実行して確かめた結果を載せています）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>名前と電話番号を取り出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>customers の表から</td><td class="blank"></td></tr>
+<tr><td>3</td><td>電話番号が NULL でない行に絞る</td><td>IS NOT NULL は IS NULL の反対</td></tr>
+<tr><td>4</td><td>さらに、石川県の行に絞る</td><td>AND で条件を足す</td></tr>
+</tbody></table>
+</div>
+<p>0-4の customers の表で、条件に合う行に印をつけ、結果の表を書いてみてください。</p>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="エ">
+<p class="qz-stem"><strong>問1</strong>　NULLの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 数値の列では0、文字の列では空の文字として扱われるので、計算にもそのまま使える</li><li data-k="イ">イ 主キーの列には、NULLを1つだけ入れてよい</li><li data-k="ウ">ウ NULLどうしを = で比べると、必ず真になる</li><li data-k="エ">エ 値がないことを表し、NULLとの = による比較は真にも偽にもならない</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　主キーの性質として、適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 表の中で値が重複してもよいが、NULLは入れられない</li><li data-k="イ">イ 必ず1つの列でなければならない</li><li data-k="ウ">ウ 値は重複せず、NULLは何個でも入れられる</li><li data-k="エ">エ 値は重複せず、NULLも入れられない</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="イ">
+<p class="qz-stem"><strong>問3</strong>　表「応対記録」の列「顧客番号」が、表「顧客」の主キー「顧客番号」を参照する外部キーであるとき、応対記録の顧客番号に入れられる値として適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 表「顧客」の顧客番号に存在しない値だけを入れられる</li><li data-k="イ">イ 表「顧客」の顧客番号に存在する値か、NULL</li><li data-k="ウ">ウ 表「応対記録」の中で重複しない値だけ</li><li data-k="エ">エ どんな値でもよい</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ア">
+<p class="qz-stem"><strong>問4</strong>　電話番号を格納する列のデータ型として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 文字型。計算に使わず、先頭の0を失わないため</li><li data-k="イ">イ 浮動小数点数型。桁数が多くても入るから</li><li data-k="ウ">ウ 整数型。数字だけでできているので計算に使える</li><li data-k="エ">エ 日付型。電話をかけた日時と一緒に保存できるから</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong>　AIが書いた次のSQLを見た先輩から「電話番号が未登録の顧客を一覧にしたいのに、1件も出てこないんだよね」と相談された。原因と直し方として、最も適切なものはどれか。</p>
+<div class="codeblock"><pre><code>SELECT customer_id, name
+FROM customers
+WHERE phone = NULL;</code></pre></div>
+<ol class="qz-ch"><li data-k="ア">ア 表に電話番号が未登録の顧客がいないので、SQLは正しい</li><li data-k="イ">イ NULLは0として保存されているので、WHERE phone = 0 に直す</li><li data-k="ウ">ウ NULLとの = による比較は不明になり、WHEREで行が残らない。WHERE phone IS NULL に直す</li><li data-k="エ">エ NULLは空の文字として保存されているので、WHERE phone = '' に直すか、WHERE句を書かずに全件を取り出す</li></ol>
+</div>
+<div class="pager"><span><a href="ch02.html">← 第2章 データモデル</a></span><span><a href="ch04.html">第4章 データベース設計 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch03" data-qid="問1">
+<p>問1 答え エ　NULLは値がないことを表し、= で比べると不明（UNKNOWN）になる（3-3）。アは誤りで、NULLは0とも空の文字とも違う。ウも誤りで、NULL = NULL も不明になる。イは誤りで、主キーにはNULLを入れられない（3-4）。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch03" data-qid="問2">
+<p>問2 答え エ　主キーは一意で、NULLを許さない（3-4）。アは「重複してもよい」が誤り。ウは「NULLは何個でも」が誤り。イは誤りで、複数の列の組（複合キー）でもよい。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch03" data-qid="問3">
+<p>問3 答え イ　外部キーの値は、参照先の主キーに存在する値か、NULL（3-5、図3-2）。アは逆。ウは主キー・一意性の話で、外部キーは同じ値が何度出てもよい（1人の顧客に何件も応対がある）。エは参照整合性に反する。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch03" data-qid="問4">
+<p>問4 答え ア　電話番号は計算に使わず、整数にすると先頭の0が消えるので文字型（3-2）。イ・ウは先頭の0が消え、ハイフンも入れられない。エは日付型の誤用。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch03" data-qid="ボス">
+<p>まとめ問題 答え ウ　NULLとの = は不明になり、WHEREは真の行だけを残すので、1行も出ない（3-3、SQL 3-4）。正しくは IS NULL（SQL 3-5）。アは、0-4の表で田中 美穂さん（104）の電話番号がNULLなので誤り。イ・エは、NULLを0や空の文字と混同している。会社の表で、未登録をNULLで表しているか空の文字で表しているかは職場で確認する（両方が混ざっていることもある）。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol5.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

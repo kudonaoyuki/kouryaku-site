@@ -1,0 +1,540 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第14巻 第1章 安全なアクセスを設計する | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第14巻 第1章 安全なアクセスを設計する。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol14/ch01.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第14巻 AWSで設計する（SAA-C03）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="cur" href="ch01.html">第1章 安全なアクセスを設計する</a><a class="" href="ch02.html">第2章 安全なネットワークとアプリを設計する</a><a class="" href="ch03.html">第3章 データを守る設計</a><a class="" href="ch04.html">第4章 スケールする疎結合の設計</a><a class="" href="ch05.html">第5章 止まらない設計と災害対策</a><a class="" href="ch06.html">第6章 ストレージとコンピューティングの性能</a><a class="" href="ch07.html">第7章 データベースとネットワークの性能</a><a class="" href="ch08.html">第8章 データの取り込みと変換</a><a class="" href="ch09.html">第9章 コストを最適化する設計</a></nav><main>
+<h1>第1章 安全なアクセスを設計する</h1>
+<p class="subtitle">― IAM・ロール・複数アカウント</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 1</p>
+<p>第12巻では、IAM（AWSの「誰が・何をしてよいか」を決めるサービス）の部品の名前と役目を学びました。この章では一歩進んで、「その部品をどう組み合わせれば、安全で、人が増えても崩れない設計になるか」を考えます。ポリシーが重なったときにどれが勝つか、ロールで権限を一時的に渡す方法、アカウントを分けて組織全体に柵をかける方法、社内のIDでAWSに入る方法を、要件の言葉から選べるようにします。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>5日　1日目 1-1、2日目 1-2〜1-3、3日目 1-4、4日目 1-5、5日目 1-6〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★（この本の目安） 分野1（採点される問題の30%）のタスク1.1。タスクごとの割合は試験ガイドに書かれていない。「明示的な拒否がいちばん強い」という評価の決まり、上限を決めるだけで権限を与えないもの（アクセス許可の境界・SCP・RCP・セッションポリシー）、ロールを引き受けると元の権限を手放すこととリソースベースのポリシーなら手放さないことの違い、SCPが効かない相手（管理アカウント・サービスにリンクされたロール）、IAM Identity Center と IAM のフェデレーションと Amazon Cognito の使い分けを結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>AWSへの操作は、許可が書かれていなければ拒否（暗黙の拒否）。どこか1つでも明示的な拒否（Deny）があれば、ほかに許可があっても拒否になる。</li>
+<li>ポリシーには「権限を与えるもの」（アイデンティティベース・リソースベース）と「上限を決めるだけで与えないもの」（アクセス許可の境界・SCP・RCP・セッションポリシー）がある。</li>
+<li>人もプログラムも、長く使える鍵（アクセスキー）より、期限つきの一時的な認証情報を使う。人はフェデレーション、EC2やLambdaはIAMロール。</li>
+<li>別のアカウントへのアクセスは、ロールを引き受ける方法（元の権限を手放す）と、リソースベースのポリシーで直接許す方法（元の権限のまま）の2つ。どちらも両方のアカウントの許可が要る。外部の業者には外部IDを使う。</li>
+<li>複数アカウントは AWS Organizations でまとめ、SCP（組織の中の利用者の上限）と RCP（組織のリソースの上限）で柵をかける。ベストプラクティスの形を手早く作るのが AWS Control Tower。</li>
+<li>社員が複数アカウントに入るなら IAM Identity Center、1つのアカウントで小規模なら IAM のフェデレーション、アプリの利用者なら Amazon Cognito。社内の Active Directory は Identity Center の ID ソースや AWS Directory Service でつなぐ。</li>
+</ul>
+</div>
+<p>範囲は、AWS『AWS Certified Solutions Architect - Associate (SAA-C03) 試験ガイド』版1.1（2026年10月29日）の、<span data-src="aws-saa-c03-guide">コンテンツ分野1「セキュアなアーキテクチャの設計」のタスク1.1「AWS リソースへのセキュアなアクセスを設計する。」</span>です。試験ガイドは、試験に出る内容をすべて並べた一覧ではない、と書いています。IAM のユーザー・グループ・ロール・ポリシー、ルートユーザー、責任共有モデルの基本は<a href="../vol12/ch03.html">第12巻第3章（AWSのセキュリティとアクセス管理）</a>で、認証と認可の違いは<a href="../vol3/ch10.html">第3巻第10章（認証の仕組み）</a>で、アカウントと権限の管理の考え方は<a href="../vol3/ch17.html">第3巻第17章（アカウントと権限の管理）</a>で学びました。この章はその上に、「なぜその設計にするのか」を積みます。VPC（AWSの中の自分専用ネットワーク）の守りは第2章、暗号鍵（AWS KMS のキーポリシー）は第3章で扱います。</p>
+
+<h2 id="s1-1">1-1 柔軟な認可モデル ― ポリシーが重なったら、どれが勝つか</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（タスク1.1の技能をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-guide">IAM ユーザー・グループ・ロール・ポリシーを組み合わせて、柔軟な認可のモデルを設計する</span>。人や仕事が増えても、ポリシーを書き直し続けなくてすむ形を選び、いくつものポリシーが重なったときの結果を正しく読める力です。</p></div>
+<h3>グループで配り、ロールで渡す</h3>
+<p>IAM（AWSで「誰が・何をしてよいか」を決めるサービス）のユーザー・グループ・ロール・ポリシーの意味は<a href="../vol12/ch03.html#s3-3">第12巻第3章（3-3）</a>で学びました。人に権限を配るときは、1人ずつではなく、同じ仕事の人をグループにまとめてポリシーを付けるのが基本です。ただし、<span data-src="iam-groups">グループは入れ子にできず（中に入れられるのはユーザーだけ）、全員が自動で入る既定のグループもありません。また、グループはリソースベースのポリシーなどの Principal（プリンシパル：許可を受け取る相手として書く、認証された主体）に指定できません。</span>「別のアカウントのチームに使わせたい」ときは、グループではなくロールを使います（1-3）。</p>
+<h3>RBAC と ABAC ― 仕事で分けるか、タグで分けるか</h3>
+<p><span data-src="iam-abac">RBAC（Role-Based Access Control）は、人の仕事（職務）ごとに権限を決める昔からのやり方です（この「役割」は IAM ロールとは別の意味）。弱点は、新しいリソースを足すたびにポリシーを書き直す必要があることです。ABAC（Attribute-Based Access Control）は属性で許可を決めるやり方で、AWSでは属性をタグ（「キー＝値」の名札）と呼びます。「利用者のタグとリソースのタグが一致したら許す」と書けば、新しいリソースのためにポリシーを書き直さずにすみ、ポリシーの数も減ります。</span>要件に「プロジェクトが増え続ける」「ポリシーを増やさずに」とあれば ABAC が候補です。そのぶん、タグの付け方のルールを先に決めておくことが前提になります。</p>
+<h3>ポリシーは「与える」ものと「上限を決める」もの</h3>
+<p>ポリシーには、権限を与えるものと、上限だけを決めるものがあります。ここを混ぜると判断を誤ります。</p>
+<p class="tabcap">表1-1 主なポリシーの種類（IAMユーザーガイドの説明をもとに整理。2026年12月12日確認）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>種類</th><th>どこに付けるか</th><th>権限を与えるか</th><th>設計での使いどころ</th></tr></thead>
+<tbody>
+<tr><td>アイデンティティベースのポリシー</td><td>IAMユーザー・グループ・ロール</td><td>与える</td><td>「この人（この役割）は何をしてよいか」を書く基本</td></tr>
+<tr><td>リソースベースのポリシー</td><td>S3バケット、SQSキュー、ロールの信頼ポリシーなど、リソースそのもの</td><td>与える（ポリシーに書いた Principal に）</td><td>「このリソースを誰に使わせるか」を書く。別アカウントにも許せる（1-4）</td></tr>
+<tr><td>アクセス許可の境界</td><td>IAMユーザー・ロール</td><td>与えない（上限だけ）</td><td>権限づくりを人に任せるとき、作れる権限の上限を決める</td></tr>
+<tr><td>SCP（サービスコントロールポリシー）</td><td>組織・組織単位（OU）・アカウント</td><td>与えない（上限だけ）</td><td>組織の中のユーザーとロールの上限を、まとめて決める（1-5）</td></tr>
+<tr><td>RCP（リソースコントロールポリシー）</td><td>組織・組織単位（OU）・アカウント</td><td>与えない（上限だけ）</td><td>組織の中のリソースの上限を決める。組織の外からのアクセスを絞る（1-5）</td></tr>
+<tr><td>セッションポリシー</td><td>ロールを引き受けるときなどに、その場で渡す</td><td>与えない（上限だけ）</td><td>そのセッション（1回の利用）だけ、権限をさらに狭める（1-3）</td></tr>
+</tbody></table></div>
+<p><span data-src="iam-policies-ja">リソースベースのポリシーはインライン（1つの相手に埋め込む形）だけで、Principal を必ず書きます。ユーザーやロールに付けるポリシーには Principal を書けません。</span>ほかに ACL や VPCエンドポイントポリシー（第2章）などの種類もあります。</p>
+<h3>評価の順番 ― 明示的な拒否がいちばん強い</h3>
+<p>1つの操作に、いくつものポリシーが関わるときの結果は、決まった順番で決まります。要点は次のとおりです。</p>
+<ul>
+<li><span data-src="iam-eval-order">すべてのリクエストは、既定で暗黙に拒否される（何も許可していなければできない）。例外はAWSアカウントのルートユーザーで、既定で全部にアクセスできる。</span></li>
+<li><span data-src="iam-eval-order">関係するどれかのポリシーに明示的な拒否（Deny）が1つでも当てはまれば、最終の結果は拒否。明示的な拒否は、明示的な許可（Allow）より強い。</span></li>
+<li><span data-src="iam-eval">同じアカウントの中では、アイデンティティベースのポリシーとリソースベースのポリシーの許可は「足し算（和）」になる。どちらか一方が許していれば許可。ただし、どちらかに明示的な拒否があれば拒否。</span></li>
+<li><span data-src="iam-eval">アクセス許可の境界があるときは、アイデンティティベースのポリシーと境界の「重なり（共通部分）」だけが使える。</span></li>
+<li><span data-src="iam-eval">組織のメンバーアカウントで、リソースベースのポリシーがないリソースを使うときは、本人のポリシー・SCP・RCP の3つすべてが許していなければならない。</span></li>
+</ul>
+<figure id="fig1-1"><svg viewBox="0 0 380 560" role="img" aria-label="ポリシーの評価の流れ。明示的な拒否、RCP、SCP、リソースベースのポリシー、アイデンティティベースのポリシー、アクセス許可の境界、セッションポリシーの順に確かめ、すべて通ると許可" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="262" height="50" rx="8" fill="#1f4e9c"/>
+<text x="22" y="41" font-size="15" fill="#fff">① どこかに明示的な Deny？</text>
+<rect x="10" y="80" width="262" height="50" rx="8" fill="#2f5ea8"/>
+<text x="22" y="111" font-size="15" fill="#fff">② RCP に Allow がない？</text>
+<rect x="10" y="150" width="262" height="50" rx="8" fill="#2f5ea8"/>
+<text x="22" y="181" font-size="15" fill="#fff">③ SCP に Allow がない？</text>
+<rect x="10" y="220" width="262" height="50" rx="8" fill="#3d6bb3"/>
+<text x="22" y="251" font-size="15" fill="#fff">④ リソースベースで Allow？</text>
+<rect x="10" y="290" width="262" height="50" rx="8" fill="#577fc0"/>
+<text x="22" y="321" font-size="15" fill="#fff">⑤ ID ベースに Allow がない？</text>
+<rect x="10" y="360" width="262" height="50" rx="8" fill="#6b8fc9"/>
+<text x="22" y="391" font-size="15" fill="#fff">⑥ 境界に Allow がない？</text>
+<rect x="10" y="430" width="262" height="50" rx="8" fill="#6b8fc9"/>
+<text x="22" y="461" font-size="15" fill="#fff">⑦ セッションに Allow がない？</text>
+<rect x="60" y="500" width="160" height="44" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="3"/>
+<text x="140" y="528" font-size="17" fill="#1f4e9c" text-anchor="middle">許可</text>
+<g fill="#1a1a1a">
+<line x1="140" y1="60" x2="140" y2="74" stroke="#1a1a1a" stroke-width="2"/><polygon points="134,72 146,72 140,80"/>
+<line x1="140" y1="130" x2="140" y2="144" stroke="#1a1a1a" stroke-width="2"/><polygon points="134,142 146,142 140,150"/>
+<line x1="140" y1="200" x2="140" y2="214" stroke="#1a1a1a" stroke-width="2"/><polygon points="134,212 146,212 140,220"/>
+<line x1="140" y1="270" x2="140" y2="284" stroke="#1a1a1a" stroke-width="2"/><polygon points="134,282 146,282 140,290"/>
+<line x1="140" y1="340" x2="140" y2="354" stroke="#1a1a1a" stroke-width="2"/><polygon points="134,352 146,352 140,360"/>
+<line x1="140" y1="410" x2="140" y2="424" stroke="#1a1a1a" stroke-width="2"/><polygon points="134,422 146,422 140,430"/>
+<line x1="140" y1="480" x2="140" y2="494" stroke="#1a1a1a" stroke-width="2"/><polygon points="134,492 146,492 140,500"/>
+</g>
+<text x="150" y="75" font-size="14" fill="#555">いいえ</text>
+<g>
+<line x1="272" y1="35" x2="300" y2="35" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="272" y1="105" x2="300" y2="105" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="272" y1="175" x2="300" y2="175" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="272" y1="315" x2="300" y2="315" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="272" y1="385" x2="300" y2="385" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="272" y1="455" x2="300" y2="455" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="272" y1="245" x2="300" y2="245" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="5 4"/>
+</g>
+<g fill="#fff" stroke="#1a1a1a" stroke-width="2">
+<rect x="300" y="18" width="72" height="34" rx="6"/><rect x="300" y="88" width="72" height="34" rx="6"/><rect x="300" y="158" width="72" height="34" rx="6"/><rect x="300" y="298" width="72" height="34" rx="6"/><rect x="300" y="368" width="72" height="34" rx="6"/><rect x="300" y="438" width="72" height="34" rx="6"/>
+</g>
+<g font-size="15" fill="#1a1a1a" text-anchor="middle">
+<text x="336" y="40">拒否</text><text x="336" y="110">拒否</text><text x="336" y="180">拒否</text><text x="336" y="320">拒否</text><text x="336" y="390">拒否</text><text x="336" y="460">拒否</text>
+</g>
+<text x="304" y="232" font-size="14" fill="#555">相手により</text>
+<text x="304" y="252" font-size="14" fill="#555">ここで許可</text>
+<text x="280" y="30" font-size="14" fill="#555">はい</text>
+</svg><figcaption>図1-1 ポリシーの評価の順番（IAMユーザーガイドの説明を、この本で簡単にしたもの。右へ進むのは「はい」のとき。②③は組織のメンバーアカウントで、そのポリシーが関係するとき。⑥⑦は境界やセッションポリシーがあるときだけ。ルートユーザーは既定で全部できるという例外がある）</figcaption></figure>
+<p>図1-1 の④は少し特別です。<span data-src="iam-eval-order">IAMユーザーガイドは、主体（リクエストをした人やロール）の種類によっては、リソースベースのポリシーの Allow だけで、アイデンティティベースのポリシー・境界・セッションポリシーに許可がなくても、最終の結果が許可になることがあると説明しています。</span>同じアカウントの中で「和」になるのはこのためです。ただし、アカウントをまたぐときは話が変わります（1-3）。</p>
+<p>試験で「拒否される理由を探す」問題が出たら、まず①の明示的な Deny がどこかにないか、次に組織の SCP・RCP が止めていないか、最後に本人のポリシーに許可があるか、の順で見ると迷いません。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 明示的な拒否 explicit deny</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：ポリシーに "Effect": "Deny" とはっきり書いた拒否。1つでも当てはまれば、ほかにどれだけ許可があっても拒否になる</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：入館の「出入り禁止リスト」。社員証を持っていても、許可証を何枚持っていても、リストに名前があれば入れない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>explicit は「はっきり書いた」。何も書いていないので結果として拒否になる「暗黙の拒否（implicit deny）」と対になる言葉</dd>
+<dt>② 仕組み</dt><dd>評価の最初に、関係するすべてのポリシー（SCP・RCP・リソースベース・アイデンティティベース・境界・セッション）から Deny を探し、見つかればそこで拒否に決まる（図1-1）</dd>
+<dt>③ なぜ生まれたか</dt><dd>許可は多くのポリシーから足されていくので、「これだけは誰にもさせない」という操作を確実に止める方法が要るため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="iam-eval-order">IAMユーザーガイドは「明示的な拒否は明示的な許可より優先される」と説明している</span></dd>
+<dt>⑤ 会社では</dt><dd>もしAWSで通話録音を置くなら「録音の削除は誰にも許さない」をDenyで書く、という考え方になる。実際の設定は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>暗黙の拒否は「許可がないから、できない」。別のポリシーで許可すればできるようになる。明示的な拒否は、許可を足しても覆らない</dd>
+<dt>⑦ よくある誤解</dt><dd>「あとから付けたポリシーや、より具体的に書いたポリシーが勝つ」は誤解。順番や細かさではなく、Deny があるかどうかで決まる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 「これはだめ」とはっきり書いたら、ほかで良いと言われてもだめ</li><li><strong>中学生</strong> 禁止と書いたルールが1つでもあれば、許可よりも禁止が勝つ決まり</li><li><strong>高校生</strong> Denyを明記した文は、どの許可よりも優先して適用される</li><li><strong>IT未経験の社会人</strong> 「誰も削除できない」を確実にしたいとき使う、最強の禁止の書き方</li><li><strong>専門家</strong> 全ポリシー種別で最初に評価され、該当すれば最終判定を拒否とする</li></ol></div>
+<p class="drift">たとえのずれ：出入り禁止リストは人の名前で書くが、Denyは操作・リソース・条件（時間帯や接続元など）の組み合わせで書ける</p>
+</div>
+</div>
+<h3>アクセス許可の境界 ― 任せるけれど、上限は決める</h3>
+<p>開発チームにロールづくりを任せると、自分より強い権限のロールを作られるおそれがあります。そこで使うのがアクセス許可の境界（permissions boundary）です。</p>
+<p><span data-src="iam-boundary">アクセス許可の境界は、管理ポリシーを使って、アイデンティティベースのポリシーが IAM のユーザーやロールに与えられる権限の上限を決める仕組みです。</span><span data-src="iam-boundary">境界は権限を制限するだけで、それ自体は権限を与えません。境界の付いたユーザーやロールができるのは、本人のポリシーと境界の両方が許している操作だけです。</span><span data-src="iam-boundary">IAMユーザーガイドは、権限管理の仕事を境界の範囲内で人に任せる使い方と、「新しく作るユーザーには必ずこの境界を付けること」を条件にした例を示しています。</span><span data-src="iam-bp">IAMのベストプラクティスにも「アカウントの中での権限管理を任せるときは、アクセス許可の境界を使う」があります。</span></p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> アクセス許可の境界 permissions boundary</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：IAMユーザーやロールに付けられる権限の「天井」を決める管理ポリシー。それだけでは何も許さない</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：店長に任せた発注の「上限額」。上限の中なら店長が自由に決めるが、上限があるだけでは何も買えない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>permissions（許可）＋boundary（境界・枠）。「許可が出られる枠」という意味</dd>
+<dt>② 仕組み</dt><dd>ユーザーやロールに境界のポリシーを設定すると、実際に使えるのは本人のアイデンティティベースのポリシーと境界の重なりだけになる</dd>
+<dt>③ なぜ生まれたか</dt><dd>権限づくりを管理者1人に集めると仕事が詰まる。人に任せつつ、任せた人が強すぎる権限を作れないようにするため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="iam-bp">IAMのベストプラクティスに「アカウント内の権限管理の委任にはアクセス許可の境界を使う」がある</span></dd>
+<dt>⑤ 会社では</dt><dd>もしAWSでCRMを作るなら、開発担当がロールを作れても、本番の顧客データを消せる権限は作れない、という形にできる。運用は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>SCPも上限を決めるが、組織・OU・アカウント単位でまとめてかける。境界は1つのユーザーやロールごとにかける</dd>
+<dt>⑦ よくある誤解</dt><dd>「境界に S3 を許可と書けば S3 が使える」は誤解。本人のポリシーでも許可しないと使えない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> ここまでならやっていいよ、という線。線だけでは何もできない</li><li><strong>中学生</strong> 持てる権限の最大を決める枠。中身の権限は別に与える必要がある</li><li><strong>高校生</strong> 本人のポリシーと境界の共通部分だけが有効になる上限の設定</li><li><strong>IT未経験の社会人</strong> 権限づくりを任せた相手が、強すぎる権限を作れないようにする柵</li><li><strong>専門家</strong> ID ベースポリシーの最大値を規定し、委任時の権限昇格を防ぐ機構</li></ol></div>
+<p class="drift">たとえのずれ：発注の上限は金額1つで決まるが、境界は操作・リソース・条件ごとに細かく決められる。リソースベースのポリシーが与える権限の上限は決めない</p>
+</div>
+</div>
+
+<h2 id="s1-2">1-2 人とプログラムの入口を守る ― ルートユーザー・MFA・一時的な認証情報</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（タスク1.1の技能をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-guide">IAMユーザーとルートユーザーに、多要素認証（MFA）などのセキュリティのベストプラクティスを当てはめる</span>。あわせて、<span data-src="aws-saa-c03-guide">最小権限の原則などのベストプラクティスと、責任共有モデル</span>の知識を、設計の判断に使う力です。</p></div>
+<p>ルートユーザーを日常で使わない、MFA（多要素認証）を付ける、アクセスキーを作らない、最小権限の原則、は<a href="../vol12/ch03.html#s3-4">第12巻第3章（3-3、3-4）</a>で学びました。ここでは、それを設計の軸として使います。</p>
+<h3>設計の軸：長く使える鍵を、できるだけ持たない</h3>
+<p>パスワードやアクセスキーは消すまで使える長期の認証情報で、もれたら気づくまで悪用され続けます。一時的な認証情報は期限が来ると使えなくなります。だから設計の軸は「長期の鍵を持つ人とプログラムを減らす」です。IAMのベストプラクティスの最初の2つがこれです。</p>
+<ul>
+<li><span data-src="iam-bp">人（ヒューマンユーザー）には、ID プロバイダー（社員のIDを管理する仕組み）とのフェデレーションを使わせ、一時的な認証情報で AWS にアクセスさせる。</span>フェデレーションは 1-6 で扱います。</li>
+<li><span data-src="iam-bp">ワークロード（動いているプログラム）には IAM ロールの一時的な認証情報を使わせる。EC2 や Lambda の上で作るときは、AWS がその計算資源に IAM ロールの一時的な認証情報を届ける。</span></li>
+<li><span data-src="iam-bp">MFAを必須にする。できるだけパスキーやセキュリティキーのようなフィッシング（偽サイトでだまし取ること）に強いMFAを使う。</span></li>
+<li><span data-src="iam-bp">長期の認証情報が本当に必要な使い方では、アクセスキーを必要に応じて新しくする。</span></li>
+</ul>
+<p>試験の問題文に「EC2 上のアプリが S3 を読む」「アクセスキーをコードや設定ファイルに書きたくない」とあれば、答えは「EC2 に IAM ロールを付ける」です。「アクセスキーを暗号化して保存する」「定期的に作り直す」は、長期の鍵を持つこと自体は変わらないので、ロールが使える場面では選びません。</p>
+<h3>権限を「育てる」道具 ― IAM Access Analyzer</h3>
+<p>最小権限は最初から完璧には書けません。<span data-src="iam-bp">IAMのベストプラクティスは、AWS管理ポリシーから始めて最小権限へ近づけること、IAM Access Analyzer で CloudTrail（操作の記録）にもとづいて必要な権限だけのポリシーを作ること、ポリシーを検証すること、公開やアカウントをまたぐアクセスを確かめること、「最後にアクセスした時期」の情報で要らない権限や認証情報を取り除くことを挙げています。</span></p>
+<h3>複数アカウントのルートユーザー</h3>
+<p>アカウントが増えると、ルートユーザーも増え、管理の甘いアカウントが出やすくなります。<span data-src="iam-root-bp">IAMユーザーガイドは、AWS Organizations でまとめた複数アカウントでは、メンバーアカウントからルートユーザーの認証情報（パスワード、アクセスキー、署名証明書、MFA）を取り除くことを勧めています。取り除くと、メンバーアカウントではルートユーザーでサインインもパスワードの回復もできなくなります。1つのアカウントでは、パスワードを持つ担当とMFAを持つ担当を分ける「複数人の承認」や、MFAの機器を複数登録することも挙げています。</span></p>
+<h3>責任共有モデルの中での位置</h3>
+<p>責任共有モデルは<a href="../vol12/ch03.html#s3-1">第12巻第3章（3-1）</a>で学びました。<span data-src="srm">AWSはサービスを動かす基盤を守り、お客様は選んだサービスに応じた責任を持ちます。IAM の道具で適切な権限を設定するのはお客様の仕事です。</span>サービスがどれだけマネージドになっても、この章の設計は利用者が決め続けます。</p>
+
+<h2 id="s1-3">1-3 ロールで渡す ― STS・ロールの切り替え・クロスアカウント</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（タスク1.1の技能をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-guide">AWS STS、ロールの切り替え、クロスアカウントアクセス（別のアカウントへのアクセス）などを使って、ロールにもとづくアクセス制御の戦略を設計する</span>。権限を人に直接付けるのではなく「役割」に付けて、必要なときだけ引き受けさせる力です。</p></div>
+<h3>ロールに付く2つのポリシー</h3>
+<p>ロールには、性格の違う2つのポリシーが付きます。<span data-src="iam-roles-ja">信頼ポリシーは、どの相手がロールを引き受けられるかを決める、ロールに必ず付くリソースベースのポリシーです。アクセス許可ポリシーは、ロールが使えるアクションとリソースを決めるアイデンティティベースのポリシーです。</span>問題文で「ロールを引き受けられない」なら信頼ポリシー、「引き受けたが操作できない」ならアクセス許可ポリシー、と切り分けます。</p>
+<h3>AWS STS ― 一時的な認証情報を発行する</h3>
+<p>AWS STS（Security Token Service）は、一時的な認証情報（期限つきの鍵の組）を発行するサービスで、プログラムからロールを引き受けるときは AssumeRole を呼びます。主な決まりは次のとおりです（2026年12月12日に API リファレンスで確認）。</p>
+<ul>
+<li><span data-src="sts-assumerole">返ってくるのは、アクセスキーID・シークレットアクセスキー・セキュリティトークンの組と、有効期限。</span></li>
+<li><span data-src="sts-assumerole">有効な時間（DurationSeconds）は、指定しなければ3,600秒（1時間）。900秒（15分）から、ロールに設定した最大セッション時間まで指定できる。最大セッション時間は1時間から12時間の間で設定する。</span></li>
+<li><span data-src="sts-assumerole">ロールで得た認証情報で、さらに別のロールを引き受けること（ロールの連鎖）では、セッションは最大1時間に限られる。</span></li>
+<li><span data-src="sts-assumerole">引き受けるときにセッションポリシーを渡すと、そのセッションの権限は、ロールのアイデンティティベースのポリシーとセッションポリシーの重なりになる。</span></li>
+</ul>
+<h3>ロールの切り替え ― コンソールで役割を持ちかえる</h3>
+<p>マネジメントコンソール（ブラウザの操作画面）では、IAMユーザーが「ロールの切り替え」で別の役割になれます。<span data-src="iam-switch">切り替えると元の権限は横に置かれ、同時に有効なのはロールの権限1組だけ。セッションは既定で1時間で、ロールを引き受けても延ばせない。ルートユーザーは切り替えられず、外部IDが必要なロールにもコンソールでは切り替えられない。</span></p>
+<p>設計としては、ふだんは「見るだけ」の権限で入り、作業のときだけ「変更できる」ロールに切り替える形にすると、うっかり本番を壊す危険を小さくできます。</p>
+<h3>クロスアカウント ― 両方のアカウントが許して、はじめて通る</h3>
+<p>アカウントをまたぐアクセスでは、リソースを持つ側を「信頼する側（trusting）」、使いに来る側を「信頼される側（trusted）」と呼びます。</p>
+<p><span data-src="iam-eval-cross">IAMユーザーガイドによると、アカウントをまたぐリクエストでは、信頼される側のアカウントの利用者に、相手のリソースへのリクエストを許すアイデンティティベースのポリシーが必要です。さらに、信頼する側のアカウントのリソースベースのポリシーが、その利用者を許している必要があります。AWS は両方のアカウントで評価を行い、両方が許可のときだけリクエストを通します。</span></p>
+<figure id="fig1-2"><svg viewBox="0 0 380 520" role="img" aria-label="クロスアカウントのロール。アカウントAの運用担当がAWS STSでアカウントBのロールを引き受け、一時的な認証情報を受け取り、アカウントBのS3を読む" style="max-width:100%;height:auto">
+<rect x="5" y="5" width="370" height="128" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="18" y="30" font-size="16" fill="#1f4e9c" font-weight="bold">アカウントA（信頼される側）</text>
+<rect x="18" y="42" width="344" height="78" rx="8" fill="#1f4e9c"/>
+<text x="30" y="68" font-size="15" fill="#fff">運用担当（ユーザーやロール）</text>
+<text x="30" y="92" font-size="14" fill="#fff">本人のポリシー：Bのロールを</text>
+<text x="30" y="111" font-size="14" fill="#fff">引き受けること（AssumeRole）を許可</text>
+<line x1="90" y1="133" x2="90" y2="168" stroke="#1a1a1a" stroke-width="2"/><polygon points="83,166 97,166 90,174" fill="#1a1a1a"/>
+<text x="100" y="158" font-size="14" fill="#1a1a1a">① 引き受けたいと頼む</text>
+<rect x="40" y="174" width="300" height="44" rx="8" fill="#6b8fc9"/>
+<text x="190" y="202" font-size="16" fill="#fff" text-anchor="middle">AWS STS</text>
+<line x1="290" y1="174" x2="290" y2="139" stroke="#1a1a1a" stroke-width="2"/><polygon points="283,141 297,141 290,133" fill="#1a1a1a"/>
+<text x="196" y="236" font-size="14" fill="#1a1a1a">② 一時的な認証情報</text>
+<text x="196" y="254" font-size="14" fill="#555">（期限つき）をAへ返す</text>
+<line x1="90" y1="218" x2="90" y2="282" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="5 4"/><polygon points="83,280 97,280 90,288" fill="#1a1a1a"/>
+<text x="20" y="252" font-size="14" fill="#555">信頼を確認</text>
+<rect x="5" y="288" width="370" height="226" rx="10" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="18" y="312" font-size="16" fill="#3d6bb3" font-weight="bold">アカウントB（信頼する側）</text>
+<rect x="18" y="324" width="344" height="88" rx="8" fill="#3d6bb3"/>
+<text x="30" y="348" font-size="15" fill="#fff">IAMロール「記録の読み取り」</text>
+<text x="30" y="372" font-size="14" fill="#fff">信頼ポリシー：アカウントAを信頼</text>
+<text x="30" y="396" font-size="14" fill="#fff">許可ポリシー：S3の読み取りだけ</text>
+<line x1="190" y1="412" x2="190" y2="440" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,438 197,438 190,446" fill="#1a1a1a"/>
+<text x="200" y="433" font-size="14" fill="#1a1a1a">③ ロールの権限で読む</text>
+<rect x="60" y="446" width="260" height="54" rx="8" fill="#a9c0e4"/>
+<text x="190" y="471" font-size="15" fill="#1a1a1a" text-anchor="middle">Amazon S3 のバケット</text>
+<text x="190" y="492" font-size="14" fill="#1a1a1a" text-anchor="middle">（集計済みの記録の例）</text>
+</svg><figcaption>図1-2 ロールを使ったクロスアカウントアクセス（IAMユーザーガイドの説明をもとにこの本で図にしたもの。アカウント名と記録の例は架空。引き受けている間は、アカウントAでの元の権限は使えない）</figcaption></figure>
+<h3>外部の業者に入ってもらうとき ― 外部ID</h3>
+<p>監視などのサービスを提供する外部の会社は、多くの顧客のアカウントにアクセスしています。<span data-src="iam-extid">IAMユーザーガイドは、そうした第三者のためのロールでは、相手に外部ID（External ID）を発行してもらい、ロールの信頼ポリシーでその外部IDを条件として確かめるよう勧めています。そうすれば相手は「自社のために動いているとき」だけロールを引き受けられます。主な目的は「混乱した代理（confused deputy）」と呼ばれる問題を防ぐことです。AWS は外部IDを秘密として扱わず、ロールを見られる人なら誰でも見られます。外部IDは顧客ではなく第三者の側が、顧客ごとに重ならないように作ります。</span></p>
+<p>つまり外部IDは、パスワードのような「秘密」ではなく、「どの顧客のための仕事か」を取り違えないための目印です。外部の業者のために IAM ユーザーを作ってアクセスキーを渡す方法は、長期の鍵を社外に出すことになるので、ロールと外部IDが使える場面では選びません。</p>
+
+<h2 id="s1-4">1-4 リソースポリシーを使う場面</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（タスク1.1の技能をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-guide">AWS のサービスに対して、リソースポリシーをどう使うのが適切かを判断する</span>。「人に許可を付ける」のか「リソースに、使ってよい相手を書く」のかを、要件から選ぶ力です。</p></div>
+<h3>リソースに「使ってよい相手」を書く</h3>
+<p>リソースベースのポリシーは、リソースそのものに付けて「誰が、このリソースに、何をしてよいか」を書くポリシーです。<span data-src="iam-xacct">対応するサービスの例は、S3バケット（バケットと中のオブジェクトへのアクセスを決める）、Amazon SNS のトピック、Amazon SQS のキューです。</span><span data-src="lambda-rbp">AWS Lambda の関数にも付けられ、ほかの AWS アカウント、組織、AWS のサービスに関数を使う許可を与えられます。</span></p>
+<p>「S3 にファイルが置かれたら Lambda を動かす」とき、S3 が関数を呼べるように許すのは Lambda 側のリソースベースのポリシーです。サービスどうしをつなぐときは「呼ばれる側のリソースに、呼ぶ側を書く」と覚えます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> リソースベースのポリシー resource-based policy</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：S3バケットやSQSキューなどのリソースに付けて、「このリソースを使ってよい相手（Principal）」と操作を書くポリシー</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：会議室のドアに貼った「この部屋を使えるのは〇〇課と△△社の担当者」という貼り紙</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>resource（リソース：AWSの中の資源）＋based（～を基準にした）。人ではなく「資源の側」に付けることから</dd>
+<dt>② 仕組み</dt><dd><span data-src="iam-policies-ja">リソースにインラインで付け、Principal に許可する相手を書く。相手は同じアカウントでも別のアカウントでもよい</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>別のアカウントやAWSのサービスに、相手の権限を持ち替えさせずに、自分のリソースだけを使わせたい場面があるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="iam-policies-ja">IAMユーザーガイドは、最も一般的な例としてS3バケットポリシーとロールの信頼ポリシーを挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>もしAWSで集計結果を別部門のアカウントに渡すなら、バケットポリシーで相手を書く形がありうる。実際の運用は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>アイデンティティベースのポリシーは人やロールに付けて「この人が何をできるか」を書く。Principal は書けない</dd>
+<dt>⑦ よくある誤解</dt><dd>「バケットポリシーで別アカウントを許せば、それだけで相手は使える」は誤解。相手のアカウントの側のポリシーでも許可が要る</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 部屋のドアに、この部屋を使っていい人を書いた貼り紙</li><li><strong>中学生</strong> データの置き場所の側に、使ってよい相手と操作を書くルール</li><li><strong>高校生</strong> リソースに付与し、許可する主体と操作を記述するポリシー</li><li><strong>IT未経験の社会人</strong> 「このバケットは隣の部署のこのロールも読んでよい」と書く方法</li><li><strong>専門家</strong> Principalを必須とし、アカウント外主体にも許可できるインライン方針</li></ol></div>
+<p class="drift">たとえのずれ：貼り紙は誰でも読めるが、リソースベースのポリシーを読めるのは権限のある人だけ。また、すべてのリソースに貼れるわけではない</p>
+</div>
+</div>
+<h3>ロールか、リソースポリシーか ― 元の権限を手放すかどうか</h3>
+<p>別のアカウントのリソースを使わせる方法は2つあり、違いは「元の権限を手放すかどうか」です。</p>
+<ul>
+<li><span data-src="iam-rolevsrbp">ロールを引き受けると、使う側は元の権限を一時的に手放し、引き受けたロールの権限だけで作業する。</span></li>
+<li><span data-src="iam-rolevsrbp">リソースベースのポリシーで許されたときは、使う側は信頼される側のアカウントで作業したまま、元の権限も手放さない。自分のアカウントのリソースと、相手のアカウントのリソースを同時に使えるので、共有したリソースへの情報のコピーなどに向く。</span></li>
+<li><span data-src="iam-xacct">すべての AWS のサービスがリソースベースのポリシーに対応しているわけではない。対応していないサービスでは、クロスアカウントの IAM ロールを使う。</span></li>
+</ul>
+<p class="tabcap">表1-2 別アカウントにアクセスさせる方法の選び分け（IAMユーザーガイドの説明をもとにこの本で整理）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>選ばない理由（ほかの方法）</th></tr></thead>
+<tbody>
+<tr><td>自分のバケットから相手のバケットへ、両方を同時に使ってコピーしたい</td><td>相手のバケットのリソースベースのポリシーで自分のロールを許し、自分のロールのポリシーでも許す</td><td>相手のロールを引き受けると、自分のバケットへの元の権限を手放してしまう</td></tr>
+<tr><td>相手のアカウントの、リソースベースのポリシーに対応していないサービスを操作したい</td><td>クロスアカウントの IAM ロール</td><td>リソースベースのポリシーは、対応しているサービスでしか書けない</td></tr>
+<tr><td>多くのサービスへのアクセスを、相手のアカウントの側でまとめて管理したい</td><td>クロスアカウントの IAM ロール（<span data-src="iam-rolevsrbp">ロールは複数のサービスへの許可をまとめて管理できる</span>）</td><td>リソースごとにポリシーを書くと、リソースが増えるたびに書き足す必要がある</td></tr>
+<tr><td>多くの顧客を持つ外部の業者に、自社のアカウントを見せたい</td><td>クロスアカウントの IAM ロール＋外部IDの条件（1-3）</td><td>業者用の IAM ユーザーとアクセスキーは、長期の鍵を社外に出すことになる</td></tr>
+<tr><td>S3 のイベントで Lambda 関数を動かしたい</td><td>Lambda 関数のリソースベースのポリシーで、S3 からの呼び出しを許す</td><td>S3 のサービスに IAM ユーザーやアクセスキーを持たせることはできない</td></tr>
+</tbody></table></div>
+<p>どちらの方法でも、<span data-src="iam-rolevsrbp">アカウントをまたぐときはアイデンティティのポリシーとリソースベースのポリシーの両方に許可が要ります。</span></p>
+<h3>外に開きすぎていないかを見張る</h3>
+<p>リソースベースのポリシーは、書き方によっては誰にでも許可を与えられます。<span data-src="iam-aa">IAM Access Analyzer の外部アクセスの分析は、信頼ゾーン（たとえば自分のアカウント）の外の相手にアクセスを許すポリシーがリソースに付いていると、検出結果を出します（ポリシーの変更から反映まで最大30分。2026年12月12日確認）。</span>暗号鍵のキーポリシーもリソースベースのポリシーの仲間ですが、第3章で扱います。</p>
+
+<h2 id="s1-5">1-5 複数アカウントの守り ― Organizations・SCP・RCP・Control Tower</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（タスク1.1の技能をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-guide">AWS Control Tower やサービスコントロールポリシー（SCP）などを使って、複数の AWS アカウントのセキュリティ戦略を設計する</span>。あわせて、<span data-src="aws-saa-c03-guide">複数のアカウントにまたがるアクセス制御と管理</span>の知識を使う力です。</p></div>
+<h3>なぜアカウントを分けるのか</h3>
+<p>AWS Organizations（複数のアカウントをまとめて管理するサービス）の基本は<a href="../vol12/ch03.html#s3-4">第12巻第3章（3-4）</a>で学びました。AWSのホワイトペーパー「Organizing Your AWS Environment Using Multiple Accounts」は、<span data-src="wp-multi-benefits">複数アカウントの利点として、目的や持ち主ごとにまとめられる、本番と本番以外で別のセキュリティの管理をかけられる、機密データへのアクセスを絞れる、問題が起きたときの影響の範囲を限れる、費用を分けやすい、サービスクォータやAPIの呼び出し回数の上限をアカウントごとに分けられる、など8つ</span>を挙げています。アカウントは AWS の中でいちばん強い「仕切り」で、ポリシーだけで分けるより、設定の間違いや乗っ取りの被害が隣に広がりにくくなります。</p>
+<p>同じホワイトペーパーは、<span data-src="wp-ous">アカウントをまとめる組織単位（OU：アカウントのフォルダのようなもの）の例として、組織全体のセキュリティやコンプライアンスの管理をかけるアカウントの Security OU、共有の基盤の Infrastructure OU、本番と本番以外の業務の Workloads OU、実験用の Sandbox OU、新しいポリシーを試す Policy Staging OU、止めたアカウントを置く Suspended OU</span>を挙げています。</p>
+<h3>SCP ― 組織の中の「利用者」に上限をかける</h3>
+<p>SCP（サービスコントロールポリシー）は、組織のアカウントに柵をかける仕組みです。設計で間違えやすい決まりを並べます。</p>
+<ul>
+<li><span data-src="org-scp">組織の中の IAM ユーザーとロールが使える権限の上限を決める。SCP は権限を与えない。</span></li>
+<li><span data-src="org-scp">付けたアカウントのすべてのユーザーとロールに効き、メンバーアカウントのルートユーザーにも効く。</span></li>
+<li><span data-src="org-scp">管理アカウント（組織を管理するアカウント）のユーザーやロール、サービスにリンクされたロール（AWSのサービスが使うロール）、組織の外のユーザーやロールには効かない。リソースベースのポリシーにも直接は効かない。</span></li>
+<li><span data-src="org-scp">「すべての機能」を有効にした組織でだけ使える。AWS は、組織のルートに付ける前に影響を十分に試すよう強く勧めている。</span></li>
+</ul>
+<p>「管理アカウントには効かない」という決まりから、管理アカウントでは業務のシステムを動かさない、という設計が導かれます。<span data-src="ct-shared">AWS Control Tower のユーザーガイドも、管理アカウントで本番のワークロードを動かすことは勧めないとしています。</span></p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> サービスコントロールポリシー（SCP） service control policy</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：AWS Organizations で、組織・OU・アカウントに付けて、メンバーアカウントのユーザーとロールが使える権限の上限を決めるポリシー</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：本社が各支店に出す「この取引はしてはいけない」という社内規程。支店長の決裁権（IAMポリシー）があっても、規程の外はできない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>service（サービス）＋control（制御）＋policy（方針）。どのサービスや操作を使えるかを組織から制御する方針</dd>
+<dt>② 仕組み</dt><dd><span data-src="org-scp">実際に使える権限は、SCP・RCP が許す範囲と、アイデンティティベース・リソースベースのポリシーが許す範囲の重なりになる</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>アカウントが増えると、各アカウントの管理者の設定だけに頼れない。組織として「ここから先は誰にもさせない」柵をまとめてかけるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="iam-bp">IAMのベストプラクティスに「複数アカウントにまたがる権限のガードレールを作る」があり、SCPとRCPだけでは権限は与えられないと書かれている</span></dd>
+<dt>⑤ 会社では</dt><dd>もしAWSで拠点ごとにアカウントを分けるなら、「決めたリージョン以外は使わない」をSCPでかける形がありうる。方針は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>アクセス許可の境界は1人・1ロールごと。SCPは組織・OU・アカウント単位で、メンバーアカウントのルートユーザーにも効く</dd>
+<dt>⑦ よくある誤解</dt><dd>「SCPで許可すれば使える」は誤解。SCPは何も与えないので、IAMのポリシーでも許可が要る。管理アカウントには効かない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 本部が決めた「ここから先はだめ」の線。全部の支店が守る</li><li><strong>中学生</strong> 組織の各アカウントで、使ってよい範囲の最大を決めるルール</li><li><strong>高校生</strong> OU等に付与し、メンバーアカウントの権限上限を定める方針</li><li><strong>IT未経験の社会人</strong> 管理者でも、決めた地域やサービス以外は使えなくする組織の柵</li><li><strong>専門家</strong> 管理アカウント以外の主体の最大権限を定めるガードレール型ポリシー</li></ol></div>
+<p class="drift">たとえのずれ：社内規程は本社にもかかるのがふつうだが、SCPは管理アカウント（本社にあたる）には効かない</p>
+</div>
+</div>
+<h3>RCP ― 組織の「リソース」に上限をかける</h3>
+<p>SCP は組織の外の相手には効きません。組織の外からのアクセスを組織全体で絞りたいときに使うのが RCP（リソースコントロールポリシー）です。<span data-src="org-rcp">RCP は組織のリソースが使われるときの権限の上限を決め、権限は与えません。メンバーアカウントの中の主体を絞るなら SCP、組織の外の主体がメンバーアカウントのリソースを使うのを絞るなら RCP、という使い分けが示されています。対象のサービスには Amazon S3、Amazon DynamoDB、Amazon SQS、AWS KMS などがあり、管理アカウントのリソースには効きません。</span></p>
+<h3>例：使ってよいリージョンを組織で決める</h3>
+<p>グローバルインフラストラクチャ（世界中のリージョンとアベイラビリティーゾーン）は使う場所を選べる一方、「誰も見ていないリージョンにリソースが作られる」心配も生みます。<span data-src="iam-region-deny">IAMユーザーガイドの例は、条件キー aws:RequestedRegion（リクエストが向かうリージョン）で、決めたリージョン以外への操作を Deny します。CloudFront・IAM・Route 53・Support などは除外します。これらは窓口（エンドポイント）が us-east-1 に1つだけあるグローバルなサービスで、除外しないと拒否されてしまうからです。この例は拒否だけなので、許可するポリシーと組み合わせます。</span>同じ考え方を SCP に書けば、メンバーアカウント全体（ルートユーザーを含む）にまとめてかけられます。</p>
+<h3>AWS Control Tower ― ベストプラクティスの形を手早く作る</h3>
+<p>Organizations・SCP・ログの集め方・アカウントの作り方を一から組むのは手間がかかります。<span data-src="ct-what">AWS Control Tower は、ベストプラクティスに沿った複数アカウントの環境を作って統制するサービスで、AWS Organizations、AWS Service Catalog、AWS IAM Identity Center などを組み合わせてランディングゾーンを作ります。</span></p>
+<ul>
+<li><strong>ランディングゾーン</strong>：<span data-src="ct-what">セキュリティとコンプライアンスのベストプラクティスにもとづく、よく設計された複数アカウントの環境。OU・アカウント・ユーザーなどをまとめて入れる、会社全体の入れ物。</span></li>
+<li><strong>共有アカウント</strong>：<span data-src="ct-shared">管理アカウント、ログアーカイブアカウント（全アカウントの API の操作とリソースの設定の記録の置き場所）、監査アカウント（セキュリティとコンプライアンスのチームに全アカウントへの読み書きのアクセスを与える、制限されたアカウント）の3つ。管理アカウントで本番のワークロードを動かすことは勧められていない。</span></li>
+<li><strong>Account Factory</strong>：<span data-src="ct-what">承認済みの設定で新しいアカウントを作るひな形。作成・登録と、コントロールやポリシーの適用を自動にする。</span></li>
+<li><strong>コントロール</strong>（ガードレールとも呼ぶ）：<span data-src="ct-what">環境全体を統制し続けるためのルール。予防・検出・プロアクティブの3種類と、必須・強く推奨・選択の3つの区分がある。</span><span data-src="ct-controls-ref">OU 全体にかかり、その OU のすべてのアカウントに効く。</span></li>
+</ul>
+<p>3種類のコントロールの違いは「いつ止めるか・いつ気づくか」です。<span data-src="ct-how-controls">予防コントロールは操作が起きるのを防ぎ、SCP と RCP で実装されます。検出コントロールは特定のことが起きたときに検出し、AWS Config ルールで実装されます。プロアクティブコントロールは、CloudFormation（テンプレートからリソースを作るサービス）でリソースを作る前に方針に合うかを確かめて、合わなければ作らせません。CloudFormation フックで実装されます。</span></p>
+<figure id="fig1-3"><svg viewBox="0 0 380 540" role="img" aria-label="組織の構成の例。いちばん上に管理アカウント、その下に組織のルート、その下にSecurity OU、Workloads OU、Sandbox OU。各OUの下にアカウント。SCPはOUに付け、その下の全アカウントに効く" style="max-width:100%;height:auto">
+<rect x="40" y="8" width="300" height="70" rx="8" fill="#1f4e9c"/>
+<text x="190" y="36" font-size="16" fill="#fff" text-anchor="middle">管理アカウント</text>
+<text x="190" y="60" font-size="14" fill="#fff" text-anchor="middle">組織の管理・請求のまとめ（業務は置かない）</text>
+<line x1="190" y1="78" x2="190" y2="100" stroke="#1a1a1a" stroke-width="2"/>
+<rect x="110" y="100" width="160" height="38" rx="8" fill="#3d6bb3"/>
+<text x="190" y="125" font-size="15" fill="#fff" text-anchor="middle">組織のルート</text>
+<polyline points="190,138 190,152 64,152 64,170" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+<polyline points="190,152 316,152 316,170" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="190" y1="152" x2="190" y2="170" stroke="#1a1a1a" stroke-width="2"/>
+<rect x="5" y="170" width="118" height="44" rx="8" fill="#6b8fc9"/>
+<text x="64" y="197" font-size="15" fill="#fff" text-anchor="middle">Security OU</text>
+<rect x="131" y="170" width="118" height="44" rx="8" fill="#6b8fc9"/>
+<text x="190" y="197" font-size="15" fill="#fff" text-anchor="middle">Workloads OU</text>
+<rect x="257" y="170" width="118" height="44" rx="8" fill="#6b8fc9"/>
+<text x="316" y="197" font-size="15" fill="#fff" text-anchor="middle">Sandbox OU</text>
+<g fill="#fff" stroke="#3d6bb3" stroke-width="2">
+<rect x="5" y="234" width="118" height="44" rx="6"/><rect x="5" y="288" width="118" height="44" rx="6"/>
+<rect x="131" y="234" width="118" height="44" rx="6"/><rect x="131" y="288" width="118" height="44" rx="6"/>
+<rect x="257" y="234" width="118" height="44" rx="6"/>
+</g>
+<g font-size="14" fill="#1a1a1a" text-anchor="middle">
+<text x="64" y="261">ログアーカイブ</text><text x="64" y="315">監査</text>
+<text x="190" y="261">CRM 本番</text><text x="190" y="315">CRM 検証</text>
+<text x="316" y="261">試し用</text>
+</g>
+<rect x="5" y="352" width="370" height="50" rx="8" fill="#a9c0e4"/>
+<text x="190" y="374" font-size="15" fill="#1a1a1a" text-anchor="middle">SCP・RCP（予防）を OU に付ける</text>
+<text x="190" y="394" font-size="14" fill="#1a1a1a" text-anchor="middle">例：決めたリージョン以外は Deny</text>
+<rect x="5" y="412" width="370" height="50" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="434" font-size="15" fill="#1f4e9c" text-anchor="middle">Config ルール（検出）で違反に気づく</text>
+<text x="190" y="454" font-size="14" fill="#1a1a1a" text-anchor="middle">例：公開されたバケットがないか</text>
+<text x="10" y="490" font-size="14" fill="#555">OU に付けた SCP は、その下の全アカウント</text>
+<text x="10" y="510" font-size="14" fill="#555">（メンバーのルートユーザーを含む）に効く。</text>
+<text x="10" y="530" font-size="14" fill="#555">管理アカウントには効かない。</text>
+</svg><figcaption>図1-3 複数アカウントの組織の例（OU の名前はホワイトペーパーの例、ログアーカイブと監査は Control Tower の共有アカウント。どのアカウントをどの OU に置くかと、CRM などのアカウント名は、この本で作った架空の例）</figcaption></figure>
+<p class="tabcap">表1-3 「上限」や「見張り」の選び分け（公式ドキュメントの説明をもとにこの本で整理）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>選ばない理由（ほかの方法）</th></tr></thead>
+<tbody>
+<tr><td>組織の全メンバーアカウントで、管理者やルートユーザーでもできない操作を作りたい</td><td>SCP（OU やルートに付ける）</td><td>IAM のポリシーは、各アカウントの管理者が外せる。メンバーアカウントのルートユーザーにも効かない</td></tr>
+<tr><td>組織の外のアカウントから、組織の S3 や SQS へのアクセスをまとめて絞りたい</td><td>RCP</td><td>SCP は組織の外のユーザーやロールには効かない</td></tr>
+<tr><td>1つのアカウントの中で、開発者にロールづくりを任せつつ、上限を決めたい</td><td>アクセス許可の境界</td><td>SCP はアカウント全体にかかり、人ごとの任せ方は決められない</td></tr>
+<tr><td>ルールに合わないリソースが作られていないか、継続して見つけたい</td><td>検出コントロール（AWS Config ルール）</td><td>予防のポリシーだけでは、すでにあるリソースの状態の確認や記録にならない</td></tr>
+<tr><td>ベストプラクティスの複数アカウント環境と、決まった設定の新規アカウントを、少ない手間で用意したい</td><td>AWS Control Tower（ランディングゾーン・Account Factory）</td><td>Organizations で一から組むと、ログの集約やコントロールの設定を自分で作る必要がある</td></tr>
+</tbody></table></div>
+
+<h2 id="s1-6">1-6 社内のIDでAWSに入る ― フェデレーション・IAM Identity Center・Directory Service</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（タスク1.1の技能をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-guide">どんなときに、ディレクトリサービス（社員のIDを管理する仕組み）を IAM ロールでフェデレーションするかを判断する</span>。あわせて、<span data-src="aws-saa-c03-guide">AWS のフェデレーションアクセスと、IAM・IAM アイデンティティセンターなどの ID のサービス</span>の知識を使う力です。</p></div>
+<h3>フェデレーション ― AWS用のユーザーを作らずに入る</h3>
+<p>社員が100人いるから IAM ユーザーを100人分作る、という設計は勧められません。社員の ID はすでに社内のディレクトリ（Active Directory など）にあり、AWS用に別の ID を作ると、入社・異動・退職のたびに二重に直す必要が出て、消し忘れも起きます。そこで、社内の ID でそのまま AWS に入れるようにするのがフェデレーションです。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> フェデレーション federation（ID連携）</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：AWSの外のIDプロバイダー（社内のディレクトリなど）で確かめた人に、IAMロールの一時的な認証情報でAWSを使わせる仕組み</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：取引先のビルに入るとき、自社の社員証を見せれば、受付がその日だけの入館証を出してくれる協定</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>federation は「連合・連邦」。別々の組織が信頼し合い、お互いの身元確認を認め合うことから</dd>
+<dt>② 仕組み</dt><dd><span data-src="iam-saml">SAML 2.0 の場合、IAM ロールの信頼ポリシーに SAML プロバイダーを書き、ID プロバイダー側で利用者やグループをロールに対応づける。アプリは AssumeRoleWithSAML で一時的な認証情報を受け取る</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>会社ごとにすでにIDの台帳がある。AWS用に二重の台帳を作ると、管理の手間と消し忘れが増えるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="iam-idp">IAMユーザーガイドは、人には個別の IAM ユーザーを作るのではなく、ID プロバイダーとのフェデレーションを使うことを勧めている</span></dd>
+<dt>⑤ 会社では</dt><dd>もしAWSを使うなら、社員のIDを今のディレクトリのままで入れるかが論点になる。今のIDの管理のしかたは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>シングルサインオンは「1回のサインインで複数に入れる」という使い心地の言葉。フェデレーションは、それを実現する組織どうしの信頼の仕組み</dd>
+<dt>⑦ よくある誤解</dt><dd>「フェデレーションで入った人には IAM ユーザーが作られる」は誤解。IAM ユーザーは作られず、ロールの一時的な認証情報で使う</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 自分の学校の名札を見せると、となりの学校にも入れるしくみ</li><li><strong>中学生</strong> 会社のIDでサインインすると、AWSも使えるようにする約束</li><li><strong>高校生</strong> 外部IdPの認証結果を信頼し、ロールの一時権限を渡す方式</li><li><strong>IT未経験の社会人</strong> 社内のIDのままAWSに入れて、AWS用のIDを別に作らない方法</li><li><strong>専門家</strong> SAML/OIDCで外部IdPと信頼を結び、ロール経由で一時資格を発行</li></ol></div>
+<p class="drift">たとえのずれ：入館の協定は人が受付で確かめるが、フェデレーションでは、署名つきの電子的な証明（アサーションやトークン）を機械が確かめる</p>
+</div>
+</div>
+<h3>3つの入り方を選び分ける</h3>
+<p><span data-src="iam-idp">IAMユーザーガイドは、フェデレーションの種類を3つに分けて比べています。IAM Identity Center とのフェデレーションは、AWS Organizations で管理する複数アカウントの、社員（ワークフォース）の人のアクセス管理向けで、ID ソースには SAML 2.0、マネージドの Active Directory、Identity Center ディレクトリを使えます。IAM とのフェデレーションは、1つの独立したアカウントで、短期間・小規模の人のアクセスや、機械（プログラム）の利用向けで、SAML 2.0 と OIDC（OpenID Connect）に対応します。Amazon Cognito の ID プールとのフェデレーションは、IAM の認可が要るアプリの利用者向けです。</span><span data-src="iam-idp">同じページは、人のアクセスをまとめて管理するには IAM Identity Center を勧め、IAM でのフェデレーションは短期間・小規模の展開向けとしています。</span></p>
+<p class="tabcap">表1-4 「誰が、どこから入るか」の選び分け（IAMユーザーガイド、IAM Identity Center ユーザーガイド、Directory Service 管理ガイドの説明をもとにこの本で整理）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>選ばない理由（ほかの方法）</th></tr></thead>
+<tbody>
+<tr><td>社員が、組織の複数のアカウントに、既存の社内IDで1回のサインインで入りたい</td><td>IAM Identity Center（ID ソースに Active Directory や外部の ID プロバイダー）と許可セット</td><td>アカウントごとに IAM ユーザーや IAM のフェデレーションを作ると、アカウントの数だけ設定が増える</td></tr>
+<tr><td>1つの独立したアカウントに、短期間・小規模で、既存の SAML の ID プロバイダーからつなぎたい</td><td>IAM のフェデレーション（SAML 2.0 の ID プロバイダーと IAM ロール）</td><td>人のアクセスを長くまとめて管理するなら Identity Center が勧められている</td></tr>
+<tr><td>Webやスマホのアプリの利用者（お客様）にサインインさせ、AWS のリソースを使わせたい</td><td>Amazon Cognito（ユーザープールと ID プール）</td><td>Identity Center は社員などのワークフォース向け</td></tr>
+<tr><td>AWS Managed Microsoft AD のユーザーに、AD の認証情報でマネジメントコンソールを使わせたい</td><td>AWS Directory Service のディレクトリのユーザーやグループに IAM ロールを割り当てる</td><td>AD のユーザーのために IAM ユーザーを作ると、ID の台帳が二重になる</td></tr>
+<tr><td>EC2 や Lambda のプログラムが AWS のサービスを使う</td><td>IAM ロール（1-2）</td><td>フェデレーションは人や外部の ID のための仕組み。プログラムにアクセスキーを持たせることにもならない</td></tr>
+</tbody></table></div>
+<h3>IAM Identity Center の設計の決まり</h3>
+<p>IAM Identity Center（日本語の試験ガイドでは「AWS IAM アイデンティティセンター」）の基本は<a href="../vol12/ch03.html#s3-4">第12巻第3章（3-4）</a>で学びました。設計で効いてくる決まりは次のとおりです（2026年12月12日に公式ドキュメントで確認）。</p>
+<ul>
+<li><span data-src="sso-permsets">許可セットは、IAM ポリシーをまとめたひな形。許可セットをアカウントに割り当てると、Identity Center がそのアカウントに対応する IAM ロールを作り、許可セットのポリシーを付ける。許可セットを変えると、ロールとポリシーも合わせて更新される。</span>つまり、裏ではやはり「ロールを引き受けている」のです。</li>
+<li><span data-src="sso-permsets">許可セットには、AWS 管理ポリシー・カスタマー管理ポリシー・インラインポリシーを入れられ、アクセス許可の境界も設定できる。</span></li>
+<li><span data-src="sso-idsource">ID ソースは、Identity Center ディレクトリ（最初に有効にしたときの既定）、自社やAWSのマネージドの Active Directory、外部の ID プロバイダー（Okta や Microsoft Entra ID など）から選ぶ。ID ソースは AWS Organizations の組織ごとに1つだけ。</span></li>
+<li><span data-src="sso-region">Identity Center は、自分で選んだ1つのリージョンで有効にし、利用者は世界中から使える。ID ソースに AWS Managed Microsoft AD や自社の Active Directory を使うときは、そのディレクトリのホームリージョンを、Identity Center を有効にしたリージョンと同じにする必要がある。</span></li>
+</ul>
+<figure id="fig1-4"><svg viewBox="0 0 380 500" role="img" aria-label="IAM Identity Centerの構成。上に社内のActive DirectoryなどのIDソース、その下にIAM Identity Centerと許可セット、その下に本番・検証・ログ用の各アカウントとIdentity Centerが作るIAMロール" style="max-width:100%;height:auto">
+<rect x="20" y="8" width="340" height="66" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="34" font-size="16" fill="#1f4e9c" text-anchor="middle">ID ソース（組織に1つ）</text>
+<text x="190" y="58" font-size="14" fill="#1a1a1a" text-anchor="middle">社内の Active Directory・外部 IdP など</text>
+<line x1="190" y1="74" x2="190" y2="96" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,94 197,94 190,102" fill="#1a1a1a"/>
+<text x="200" y="92" font-size="14" fill="#555">社員と所属グループ</text>
+<rect x="20" y="102" width="340" height="96" rx="8" fill="#1f4e9c"/>
+<text x="190" y="130" font-size="16" fill="#fff" text-anchor="middle">IAM Identity Center</text>
+<text x="190" y="154" font-size="14" fill="#fff" text-anchor="middle">1つのリージョンで有効にする</text>
+<text x="190" y="180" font-size="14" fill="#fff" text-anchor="middle">許可セット：「閲覧用」「運用用」</text>
+<polyline points="190,198 190,214 64,214 64,236" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+<polyline points="190,214 316,214 316,236" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="190" y1="214" x2="190" y2="236" stroke="#1a1a1a" stroke-width="2"/>
+<text x="200" y="230" font-size="14" fill="#555">割り当て</text>
+<g fill="#6b8fc9"><rect x="5" y="236" width="118" height="118" rx="8"/><rect x="131" y="236" width="118" height="118" rx="8"/><rect x="257" y="236" width="118" height="118" rx="8"/></g>
+<g font-size="15" fill="#fff" text-anchor="middle"><text x="64" y="262">本番</text><text x="190" y="262">検証</text><text x="316" y="262">ログ用</text></g>
+<g fill="#fff"><rect x="15" y="276" width="98" height="64" rx="6"/><rect x="141" y="276" width="98" height="64" rx="6"/><rect x="267" y="276" width="98" height="64" rx="6"/></g>
+<g font-size="14" fill="#1a1a1a" text-anchor="middle"><text x="64" y="302">自動で</text><text x="64" y="324">作るロール</text><text x="190" y="302">自動で</text><text x="190" y="324">作るロール</text><text x="316" y="302">自動で</text><text x="316" y="324">作るロール</text></g>
+<rect x="20" y="380" width="340" height="104" rx="8" fill="#a9c0e4"/>
+<text x="190" y="406" font-size="15" fill="#1a1a1a" text-anchor="middle">社員のすること</text>
+<text x="190" y="430" font-size="14" fill="#1a1a1a" text-anchor="middle">① 社内の ID で1回サインイン</text>
+<text x="190" y="452" font-size="14" fill="#1a1a1a" text-anchor="middle">② 割り当てられたアカウントと権限を選ぶ</text>
+<text x="190" y="474" font-size="14" fill="#1a1a1a" text-anchor="middle">③ 一時的な認証情報で作業する</text>
+</svg><figcaption>図1-4 IAM Identity Center で社員を複数アカウントにつなぐ形（IAM Identity Center ユーザーガイドの説明をもとにこの本で図にしたもの。アカウントと許可セットの名前は架空）</figcaption></figure>
+<h3>AWS Directory Service ― Active Directory をAWSで使う</h3>
+<p><span data-src="ds-what">AWS Directory Service は、Microsoft Active Directory（AD：Windowsの世界で使われる、社員やパソコンのIDの台帳）を、ほかの AWS のサービスと使うためのいくつかの方法を用意しています。</span></p>
+<ul>
+<li><span data-src="ds-what">AWS Managed Microsoft AD：AWS が管理する本物の Windows Server の Active Directory。AWS のアプリや Windows のワークロードで、AD の機能そのものが必要なときに選ぶ。</span></li>
+<li><span data-src="ds-what">AD Connector：今ある社内（オンプレミス）の Active Directory に、対応する AWS のアプリをつなぐ代理（プロキシ）のサービス。利用者がサインインすると、その要求を社内のドメインコントローラー（ADの認証の窓口のサーバー）に転送して確かめる。今の社内のディレクトリを、対応する AWS のサービスでそのまま使いたいときに選ぶ。</span></li>
+<li><span data-src="ds-what">Simple AD：Samba 4 で動く、Active Directory と互換性のあるディレクトリ。基本的な AD の機能だけが要るときに、クラウドの中の独立したディレクトリとして使う。</span></li>
+</ul>
+<p>試験ガイドの「ディレクトリサービスを IAM ロールでフェデレーションする場面」に当たるのが、次の形です。<span data-src="ds-console">AWS Managed Microsoft AD の場合、ディレクトリの利用者は、既定では AWS のリソースに何もアクセスできません。ディレクトリの利用者やグループに IAM ロールを割り当てると、ディレクトリのアクセス URL から AD の認証情報でマネジメントコンソールに入れます。何がどこまでできるかは、その IAM ロールが決めます。コンソールのセッションは、既定でサインインから1時間で、1回あたり最大12時間まで延ばせます（2026年12月12日確認）。</span><span data-src="ds-what">AD Connector でも、利用者は今の AD の認証情報でマネジメントコンソールに入り、AWS のリソースを管理できます。</span></p>
+<p>社内で AD FS（Active Directory フェデレーションサービス：Windows Server の、SAML で ID を連携する機能）を使っているなら、IAM の SAML 2.0 フェデレーションでもつなげます。<span data-src="iam-saml">IAM ロールの信頼ポリシーに SAML プロバイダーを書き、ID プロバイダー側で、社内の利用者やグループを IAM ロールに対応づけます。グループごとに別のロールに対応づけることもできます。</span><span data-src="iam-idp">IAM のフェデレーションでは、部署（コストセンター）や役職などの利用者の属性を ID プロバイダーから AWS に渡し、それを使って細かな権限（1-1 の ABAC）にすることもできます。</span></p>
+<p>ただし、複数アカウントの社員のアクセスをまとめて管理するなら、1-6の初めに見たとおり IAM Identity Center が勧められています。「いくつのアカウントに、誰が、どのくらいの期間入るのか」で選び分けます。</p>
+<p class="memo"><strong>言葉メモ</strong> アプリの利用者（お客様）のサインインに使う Amazon Cognito は、<a href="../vol12/ch03.html#s3-4">第12巻第3章（3-4）</a>の言葉メモで、社員がAWSに入る Identity Center と分けて覚えました。<span data-src="iam-idp">Cognito のユーザープールはアプリにサインインとサインアップの機能を足し、ID プールは AWS のリソースを使うための IAM の認証情報を渡します。</span>アプリそのものを守る設計は第2章で扱います。</p>
+
+<div class="tip"><p><strong>要件の言葉から答えを選ぶコツ（タスク1.1）</strong></p>
+<ul>
+<li>「アクセスキーをコードに書かずに」「EC2（Lambda）から S3 を使う」→ IAM ロールを付ける。<span data-src="iam-bp">AWS がその計算資源にロールの一時的な認証情報を届けるため</span>、鍵を持たせずにすむ。</li>
+<li>「社員が既存の社内 ID で」「複数のアカウントに1回のサインインで」→ IAM Identity Center（ID ソースに AD や外部 IdP）。<span data-src="iam-idp">人のアクセスのまとめての管理には Identity Center が勧められている。</span></li>
+<li>「元の権限を持ったまま」「両方のアカウントのデータを同時に使う」→ リソースベースのポリシー。ロールを引き受けると元の権限を手放す。</li>
+<li>「外部の業者が自社アカウントにアクセス」→ クロスアカウントロール＋外部ID。業者用の IAM ユーザーとアクセスキーは選ばない。</li>
+<li>「組織全体で、管理者（メンバーのルートユーザー）でもできないように」→ SCP。管理アカウントには効かないことに注意。</li>
+<li>「組織の外の相手から、組織のリソースを守る」→ RCP。SCP は組織の外の主体には効かない。</li>
+<li>「開発者に権限づくりを任せるが、上限は超えさせない」→ アクセス許可の境界。</li>
+<li>「ベストプラクティスの複数アカウント環境を、最小の手間で」「新しいアカウントを決まった設定で」→ AWS Control Tower（ランディングゾーン・Account Factory）。</li>
+</ul>
+</div>
+
+<div class="tip"><p><strong>会社の場面：もしAWSでコールセンターの仕組みを作るなら（例は架空）</strong></p>
+<p>架空の場面です。CRM（顧客管理システム）の本番・検証と、通話録音の保管、集計の環境をAWSに置く案が出たとします。この章の考え方で、確認する点を並べます。</p>
+<ul>
+<li>本番・検証・ログの保管でアカウントを分けるか。分けるなら、どの OU に置き、どんな SCP（使うリージョン、消してはいけないログなど）をかけるか。</li>
+<li>社員（社内SE・スーパーバイザー・委託先の保守担当）は、どの ID で入るか。今の社内のディレクトリを Identity Center の ID ソースにつなげるか。</li>
+<li>委託先の会社が自社のAWSアカウントから入る場合、クロスアカウントロールと外部IDにするか、Identity Center のユーザーにするか。契約上、どこまで見せてよいか。</li>
+<li>通話録音のバケットを、集計用の別アカウントから読ませるとき、リソースベースのポリシーにするかロールにするか。顧客の個人情報を含むので、読ませる範囲を最小にできるか。</li>
+<li>ルートユーザーのメールアドレス・パスワード・MFA を誰が持つか。メンバーアカウントのルートの認証情報を取り除くか。</li>
+<li>AWS を使っているか、使うならこれらが決まっているかは、すべて職場で確認します。社内SEが一人で決めず、担当者や責任者と相談して進めます。</li>
+</ul>
+</div>
+
+<h2 id="s1-q">1-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。本試験は択一選択と複数選択（5つ以上から正解2つ以上）ですが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-saa.html">試験の地図：AWS SAA-C03</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong>　同じAWSアカウントの中で、IAMユーザーに付けたアイデンティティベースのポリシーは、あるS3バケットの読み取りを許可している。一方、そのバケットのバケットポリシーには、このユーザーの読み取りを明示的に拒否（Deny）する文がある。このユーザーがバケットを読もうとしたときの結果として、正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 許可される。ユーザー本人に付けたポリシーは、リソースに付けたポリシーより優先されるから</li><li data-k="イ">イ 拒否される。どこか1つでも明示的な拒否が当てはまれば、ほかの許可より優先されるから</li><li data-k="ウ">ウ 許可される。同じアカウントの中では、2種類のポリシーの許可が足し算になるから</li><li data-k="エ">エ 先に作成されたほうのポリシーで決まる</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　開発チームに、自分たちのアプリ用の IAM ロールを自分たちで作らせたい。ただし、開発チームが作るロールが、顧客データの削除などの決められた範囲を超える権限を持てないようにしたい。最も適切な設計はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 開発用アカウントに付けたSCPで、IAM のすべての操作を拒否する</li><li data-k="イ">イ 開発チームに管理者の権限を与え、作られたロールを月に1回見直して、広すぎるものを直す</li><li data-k="ウ">ウ 「管理者グループ」の中に「開発者グループ」を入れ子にして、開発者が管理者の権限の一部だけを引き継ぐようにする設計にする</li><li data-k="エ">エ ロールを作る権限は与えるが、決めたアクセス許可の境界を付けたロールしか作れないよう条件を付け、境界で上限を決める</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong>　EC2 インスタンスで動くアプリが、S3 バケットにファイルを書き込む。セキュリティのチームは、長期の認証情報をサーバーに置かないことを求めている。最も適切な方法はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 書き込みに必要な権限だけを持つ IAM ロールを EC2 インスタンスに付け、アプリにはロールの一時的な認証情報を使わせる</li><li data-k="イ">イ アプリ専用の IAM ユーザーを作り、そのアクセスキーを暗号化して設定ファイルに保存する</li><li data-k="ウ">ウ ルートユーザーのアクセスキーを作り、アプリだけが読めるフォルダに置く</li><li data-k="エ">エ アプリ専用の IAM ユーザーのアクセスキーをサーバーのイメージに組み込み、90日ごとに作り直す</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ウ">
+<p class="qz-stem"><strong>問4</strong>　多くの会社を顧客に持つ外部の監視サービスに、自社の AWS アカウントの設定を読み取らせたい。監視サービスは自社の AWS アカウントから操作する。最も適切な設計はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 監視サービス用の IAM ユーザーを作り、読み取りだけのポリシーを付けて、そのアクセスキーを渡す</li><li data-k="イ">イ 自社でロールを作り、自社で考えた長い文字列を外部IDとして監視サービスに伝え、パスワードと同じように秘密にしてもらうことで、他人に使われるのを防ぐ</li><li data-k="ウ">ウ 自社に読み取りだけのロールを作り、信頼ポリシーで監視サービスのアカウントを指定し、監視サービスが自社のために発行した外部IDを条件にする</li><li data-k="エ">エ 監視サービスの担当者に、自社のルートユーザーのパスワードと MFA を共有する</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="イ">
+<p class="qz-stem"><strong>問5</strong>　アカウントAで動く集計処理（IAM ロールで動く）が、アカウントAの S3 バケットのファイルを読み、アカウントBの S3 バケットへ毎晩コピーする。処理は両方のバケットを同時に使う必要がある。最も適切な設計はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 集計処理に、アカウントBのロールを引き受けさせ、そのロールの権限で両方のバケットを使わせる</li><li data-k="イ">イ アカウントBのバケットのバケットポリシーで集計処理のロールに書き込みを許し、集計処理のロールのアイデンティティベースのポリシーでもBのバケットへの書き込みを許す</li><li data-k="ウ">ウ アカウントBのバケットポリシーで集計処理のロールに書き込みを許せば十分なので、ロールの側には何も追加しない</li><li data-k="エ">エ アカウントBのバケットを誰でも書き込める設定にする</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　AWS Organizations の組織にある、すべてのメンバーアカウントで、決めた2つのリージョン以外にリソースを作れないようにしたい。各アカウントの管理者やルートユーザーでも外せないこと、運用の手間が少ないことが求められている。最も適切な設計はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 各メンバーアカウントのすべての IAM ユーザーとロールに、決めたリージョン以外を拒否するポリシーを付けて回る</li><li data-k="イ">イ 決めた2つのリージョンだけを Allow する SCP を作り、それで権限が与えられるので、各アカウントの IAM のポリシーは外す</li><li data-k="ウ">ウ 各メンバーアカウントのユーザーとロールに、決めたリージョンだけを許すアクセス許可の境界を設定する</li><li data-k="エ">エ aws:RequestedRegion を使って決めたリージョン以外の操作を拒否し、グローバルなサービスは除外する SCP を、メンバーアカウントの入った OU に付ける</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ア">
+<p class="qz-stem"><strong>問7</strong>　社員の ID を社内の Active Directory で管理している会社が、AWS Organizations で15のアカウントを使っている（数は架空）。社員が今の ID で、担当するアカウントに1回のサインインで入れるようにしたい。運用の手間が最も少ない方法はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア IAM Identity Center の ID ソースに Active Directory をつなぎ、仕事ごとの許可セットを、社員のグループと担当するアカウントに割り当てる</li><li data-k="イ">イ 15のアカウントそれぞれに、社員全員の IAM ユーザーを作り、パスワードを同じにそろえる</li><li data-k="ウ">ウ Amazon Cognito のユーザープールに社員を登録し、そこから各アカウントに入らせる</li><li data-k="エ">エ 15のアカウントそれぞれで、IAM の SAML 2.0 フェデレーションとロールを個別に設定する</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong>　コールセンターを運営する会社（架空）が、CRM を AWS に移す。要件は次のとおり。本番と検証の環境を分け、事故が起きても影響が広がらないようにする。すべてのアカウントの操作の記録を、業務のアカウントとは別の場所に集める。今後増えるアカウントも、同じルールですぐ作れるようにする。保守の委託先の担当者は、検証環境だけを読み取れるようにする。運用の手間が最も少ない設計はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 1つのアカウントに本番と検証を置き、タグと IAM ポリシーで分ける。操作の記録は同じアカウントのバケットに保存し、委託先には読み取りだけの IAM ユーザーを作る</li><li data-k="イ">イ AWS Organizations で手作業でアカウントを作り、本番も管理アカウントに置く。委託先の担当者には管理アカウントの IAM ユーザーを作り、SCP で検証以外を拒否する</li><li data-k="ウ">ウ AWS Control Tower でランディングゾーンを作り、ログアーカイブアカウントに記録を集める。本番と検証は別のアカウントにして OU にコントロールをかけ、新しいアカウントは Account Factory で作る。委託先の担当者は IAM Identity Center で検証アカウントだけに読み取りの許可セットを割り当てる</li><li data-k="エ">エ 本番と検証を別々の独立したアカウントにして、それぞれのルートユーザーのパスワードを担当部署で共有して管理する。記録は各アカウントに残し、委託先にはルートユーザーのパスワードを期間を決めて教える</li></ol>
+</div>
+
+<h2 id="s1-c">1-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>暗黙の拒否と明示的な拒否の違い。いくつものポリシーが重なったとき、どの順番で結果が決まるか（図1-1）。</li>
+<li>権限を与えるポリシー（アイデンティティベース・リソースベース）と、上限を決めるだけのもの（境界・SCP・RCP・セッションポリシー）の違い。</li>
+<li>グループの決まり（入れ子にできない、Principal に書けない）と、RBAC と ABAC の使いどころ。</li>
+<li>人にはフェデレーション、プログラムには IAM ロール、という「長期の鍵を減らす」設計と、ルートユーザーを複数アカウントでどう守るか。</li>
+<li>信頼ポリシーとアクセス許可ポリシーの役目、AssumeRole とロールの切り替えの決まり、アカウントをまたぐときに両方の許可が要ること。</li>
+<li>外部の業者に外部IDを使う理由と、外部IDが秘密ではないこと。</li>
+<li>ロールを引き受ける方法と、リソースベースのポリシーで許す方法の選び分け（表1-2）。</li>
+<li>SCP が効く相手・効かない相手、RCP との使い分け、AWS Control Tower のランディングゾーン・共有アカウント・3種類のコントロール（表1-3）。</li>
+<li>IAM Identity Center・IAM のフェデレーション・Amazon Cognito・AWS Directory Service の選び分け（表1-4）。</li>
+<li>もし会社でAWSを使うなら、アカウントの分け方・ID の入口・委託先のアクセス・ルートユーザーの管理を、誰に何を確認すればよいか。</li>
+</ul>
+
+<h2 id="s1-r">出典</h2>
+<ul>
+<li>Amazon Web Services「AWS Certified Solutions Architect - Associate (SAA-C03)」（ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Certified Solutions Architect - Associate (SAA-C03) 試験ガイド」改訂履歴（ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/saa-03-revisions.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Content Domain 1: Design Secure Architectures」（ウェブページ、英語版と日本語版「コンテンツ分野 1: セキュアなアーキテクチャの設計」）。https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain1.html 、https://docs.aws.amazon.com/ja_jp/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain1.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Identity and Access Management ユーザーガイド」Policy evaluation logic／Explicit and implicit denies（評価の順番）／Cross-account policy evaluation logic（ウェブページ）。https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html 、https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-denyallow.html 、https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「IAM のポリシーとアクセス許可」「IAM ロール」（ウェブページ、日本語版）。https://docs.aws.amazon.com/ja_jp/IAM/latest/UserGuide/access_policies.html 、https://docs.aws.amazon.com/ja_jp/IAM/latest/UserGuide/id_roles.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「IAM user groups」（ウェブページ）。https://docs.aws.amazon.com/IAM/latest/UserGuide/id_groups.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Define permissions based on attributes with ABAC authorization」（ウェブページ）。https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction_attribute-based-access-control.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Permissions boundaries for IAM entities」（ウェブページ）。https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Security best practices in IAM」（ウェブページ）。https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Root user best practices for your AWS account」（ウェブページ）。https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「IAM Access Analyzer の使い始め（Getting started with IAM Access Analyzer）」（ウェブページ）。https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-getting-started.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS STS API Reference: AssumeRole」（ウェブページ）。https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Switch from a user to an IAM role (console)」（ウェブページ）。https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-console.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Access to AWS accounts owned by third parties」（外部IDの説明、ウェブページ）。https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-user_externalid.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Cross account resource access in IAM」「IAM roles and resource-based policies の違い」（ウェブページ）。https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies-cross-account-resource-access.html 、https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_compare-resource-policies.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Viewing resource-based IAM policies in Lambda」（ウェブページ）。https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS: Denies access to AWS based on the requested Region」（ウェブページ）。https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_examples_aws_deny-requested-region.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「責任共有モデル（Shared Responsibility Model）」（ウェブページ）。https://aws.amazon.com/compliance/shared-responsibility-model/（2026年12月12日確認）</li>
+<li>Amazon Web Services「Service control policies (SCPs)」「Resource control policies (RCPs)」（AWS Organizations ユーザーガイド、ウェブページ）。https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html 、https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_rcps.html（2026年12月12日確認）</li>
+<li>Amazon Web Services ホワイトペーパー「Organizing Your AWS Environment Using Multiple Accounts」Benefits of using multiple AWS accounts／Recommended OUs and accounts（ウェブページ）。https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/benefits-of-using-multiple-aws-accounts.html 、https://docs.aws.amazon.com/whitepapers/latest/organizing-your-aws-environment/recommended-ous-and-accounts.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「What is AWS Control Tower?」「What are the shared accounts?」「コントロールの仕組み」（AWS Control Tower ユーザーガイド、ウェブページ。「コントロールの仕組み」は日本語版）。https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html 、https://docs.aws.amazon.com/controltower/latest/userguide/what-shared.html 、https://docs.aws.amazon.com/ja_jp/controltower/latest/userguide/how-controls-work.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「About controls in AWS Control Tower」（AWS Control Tower Controls Reference Guide、ウェブページ）。https://docs.aws.amazon.com/controltower/latest/controlreference/controls.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Identity providers and federation into AWS」「SAML 2.0 federation」（ウェブページ）。https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers.html 、https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_saml.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Permission sets」「Manage your identity source」「Considerations for choosing an AWS Region」（IAM Identity Center ユーザーガイド、ウェブページ）。https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html 、https://docs.aws.amazon.com/singlesignon/latest/userguide/manage-your-identity-source.html 、https://docs.aws.amazon.com/singlesignon/latest/userguide/identity-center-region-considerations.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「What is AWS Directory Service?」「Granting AWS Managed Microsoft AD users and groups access to AWS resources with IAM roles」「Enabling AWS Management Console access with AWS Managed Microsoft AD credentials」（AWS Directory Service 管理ガイド、ウェブページ）。https://docs.aws.amazon.com/directoryservice/latest/admin-guide/what_is.html 、https://docs.aws.amazon.com/directoryservice/latest/admin-guide/ms_ad_manage_roles.html 、https://docs.aws.amazon.com/directoryservice/latest/admin-guide/ms_ad_management_console_access.html（2026年12月12日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch01" data-qid="問1"><p>問1 正解 <strong>イ</strong>　関係するどれかのポリシーに明示的な拒否が当てはまれば、最終の結果は拒否（1-1、図1-1）。アは誤りで、ユーザーに付けたポリシーとリソースに付けたポリシーに「どちらが優先」という上下はなく、Deny があるかどうかで決まる。ウの「同じアカウントでは足し算」は許可どうしの話で、どちらかに明示的な拒否があれば拒否になる。エは誤りで、作成の順番は結果に関係しない。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch01" data-qid="問2"><p>問2 正解 <strong>エ</strong>　アクセス許可の境界は、権限づくりを人に任せるとき、作られる権限の上限を決める仕組みで、IAMユーザーガイドも「新しく作るものに必ず境界を付ける」条件の例を示している（1-1）。アは IAM の操作をすべて止めるので、ロールを作らせるという要件を満たさない。イは最初に強い権限を配って後から直す形で、見直すまでの間は顧客データを消せるロールが作れてしまう。ウは、IAM のグループは入れ子にできないので成り立たない。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch01" data-qid="問3"><p>問3 正解 <strong>ア</strong>　EC2 や Lambda では、AWS がその計算資源に IAM ロールの一時的な認証情報を届けるので、サーバーに長期の鍵を置かずにすむ（1-2）。イとエは、暗号化や作り直しをしても、長期の認証情報（アクセスキー）をサーバーに置くことに変わりがなく、要件に合わない。ウのルートユーザーのアクセスキーは、作らないことがベストプラクティスで、もれたときにアカウントのすべてが危険になる。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch01" data-qid="問4"><p>問4 正解 <strong>ウ</strong>　多くの顧客を持つ第三者には、ロールの信頼ポリシーで相手のアカウントを指定し、第三者が発行した外部IDを条件にする。こうすると、その第三者が自社のために動いているときだけロールを引き受けられる（1-3）。アは長期のアクセスキーを社外に渡すことになる。イは、外部IDは顧客ではなく第三者が顧客ごとに一意に作るもので、AWS も秘密の情報としては扱わないので、考え方が逆。エはルートユーザーを日常の作業に使わせ、認証情報を共有するので、ベストプラクティスに反する。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch01" data-qid="問5"><p>問5 正解 <strong>イ</strong>　リソースベースのポリシーで許された主体は、元の権限を手放さずに相手のリソースを使えるので、両方のバケットを同時に使うコピーに向く。アカウントをまたぐときは、相手のリソースベースのポリシーと、自分のアイデンティティベースのポリシーの両方の許可が要る（1-3、1-4、表1-2）。アは、ロールを引き受けると元の権限を手放すので、アカウントAのバケットを読む権限がなくなる（Aのバケット側でBのロールを許すなど、追加の設定が要る）。ウは、自分の側のアイデンティティベースのポリシーの許可がないので、アカウントをまたぐ評価で拒否される。エは誰でも書き込めるので、要件を超えて危険。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch01" data-qid="問6"><p>問6 正解 <strong>エ</strong>　SCP は OU に付けると、その下のメンバーアカウントのすべてのユーザーとロール（ルートユーザーを含む）に効き、各アカウントの管理者は外せない。IAM などのグローバルなサービスは us-east-1 に窓口があるので除外する（1-5）。アは各アカウントの管理者が外せるうえ、メンバーアカウントのルートユーザーには付けられず、アカウントが増えるたびに手間も増える。イは、SCP は権限を与えないので、IAM のポリシーを外すと何もできなくなる。ウの境界は1人・1ロールごとの設定で、ルートユーザーには効かず、運用の手間も大きい。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch01" data-qid="問7"><p>問7 正解 <strong>ア</strong>　IAMユーザーガイドは、Organizations で管理する複数アカウントの社員のアクセス管理には IAM Identity Center を勧めている。ID ソースに Active Directory をつなぎ、許可セットを割り当てると、各アカウントにロールが自動で作られる（1-6、表1-4）。イは ID の台帳がアカウントの数だけ増え、退職者の消し忘れも起きやすい。ウの Amazon Cognito はアプリの利用者向けで、社員が AWS アカウントに入るためのものではない。エの IAM のフェデレーションは、1つの独立したアカウントで短期間・小規模に使う形とされ、15のアカウントで個別に設定すると運用の手間が大きい。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch01" data-qid="ボス"><p>まとめ問題 正解 <strong>ウ</strong>　AWS Control Tower は、ベストプラクティスに沿った複数アカウントの環境（ランディングゾーン）を作り、ログアーカイブアカウントにすべてのアカウントの操作の記録を集め、OU にコントロールをかけ、Account Factory で決まった設定の新しいアカウントを作れる。アカウントを分けると、事故の影響の範囲を限れる。委託先の担当者には、IAM Identity Center で検証アカウントだけに読み取りの許可セットを割り当てられる（1-5、1-6）。アは1つのアカウントなので環境の仕切りが弱く、記録も同じアカウントにあって業務のアカウントと分かれていない。イは管理アカウントで本番を動かしていて、SCP は管理アカウントには効かないので、委託先の制限にもならない。エはルートユーザーのパスワードを共有し、社外にまで教えていて、ルートユーザーのベストプラクティスに反する。記録も集められていない。</p></div></template>
+
+<div class="pager"><span><a href="ch00.html">← はじめに この巻の使い方</a></span><span><a href="ch02.html">第2章 安全なネットワークとアプリを設計する →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

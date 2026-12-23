@@ -1,0 +1,449 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第9巻 第1章 データマネジメント ― データを会社の資産として扱う | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第9巻 第1章 データマネジメント ― データを会社の資産として扱う。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol9/ch01.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第9巻 データ分析とデータ活用</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="cur" href="ch01.html">第1章 データマネジメント ― データを会社の資産として扱う</a><a class="" href="ch02.html">第2章 データ基盤とデータの下ごしらえ ― ためる・集める・整える</a><a class="" href="ch03.html">第3章 分析の手法と統計 ― 確率・分布・回帰・検定</a><a class="" href="ch04.html">第4章 見せる・予測する・計画する ― 可視化と業務分析</a></nav><main>
+<h1>第1章 データマネジメント</h1>
+<p class="subtitle">― データを会社の資産として扱う</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 1</p>
+<p>会社のデータを、お金や設備と同じ「資産」として扱う考え方を学びます。データが生まれてから消えるまでの流れ（ライフサイクル）と、ルールを決めて守らせる仕組み（ガバナンス）、それを担う役割（CDO・データオーナー・データスチュワードなど）を、コールセンターの通話記録とCRMのデータで確かめます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>3日　1日目 1-1〜1-2、2日目 1-3〜1-4、3日目 1-5〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆（この本の目安） 出題数・配点は公式資料に記載なし。役割の名前（CDO・DMO・データガバナンス委員会・データオーナー・データスチュワード・データエンジニア・データアーキテクト）と仕事、ライフサイクルの5段階の順番、ガバナンスの基本行動3つ（評価・方針又は指示・監視）を結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>データドリブン経営：勘や経験だけでなく、データにもとづいて判断する経営。そのために、データを資産として管理する活動がデータマネジメント。</li>
+<li>DIKWモデル：データ → 情報 → 知識 → 知恵 と、意味と価値が積み上がる段階を表す。</li>
+<li>データマネジメントの機能は、ルールを決めて裁くガバナンス（立法・司法）、日々の管理を実行するマネジメント（行政）、全体の設計図を描くアーキテクチャなどに分かれる。品質管理・メタデータ管理もその一部。</li>
+<li>データライフサイクル：生成 → 保管 → 処理 → 活用 → 廃棄。消すところまでが管理。</li>
+<li>データガバナンスの基本行動は、評価・方針又は指示・監視の3つ。</li>
+<li>体制：経営の責任者CDO、推進役のDMO、決める場のデータガバナンス委員会、データごとの責任者データオーナー、日々の世話役データスチュワード、作る側のデータエンジニアとデータアーキテクト。</li>
+</ul>
+</div>
+<p>範囲は、IPA「基本情報技術者試験 シラバス（案）Ver.0.1」（2026年9月30日掲載）の、大分類2「データ・AIの利活用」中分類8「データマネジメント」です（<span data-src="ipa-fe-syllabus-0.1">小分類は「データマネジメント」「データライフサイクル」「データガバナンス」の3つ</span>）。IPAは内容を変更する可能性があると明記しています。データベースの仕組みそのもの（表・SQL・正規化）は、第5巻（データベースとCRM）で学びました。この章はその上に積みます。</p>
+
+<h2 id="s1-1">1-1 データを資産として扱う ― 目的と考え方</h2>
+<h3>データドリブン経営</h3>
+<p>データドリブン経営（data-driven management）は、「データに動かされる（driven）経営」という意味です。勘や経験だけで決めるのではなく、集めたデータを見て判断し、行動し、その結果をまたデータで確かめます。経験を捨てるのではなく、経験をデータで確かめ、足りないところを補う考え方です。</p>
+<p>コールセンターなら、「月曜の朝は電話が多い気がする」という感覚を、通話記録の件数で確かめてから、オペレーターの人数（シフト）を決める、という形です。</p>
+<p>ただし、判断のもとになるデータが間違っていたり、どこにあるか分からなかったり、勝手に持ち出されたりしては、データドリブン経営は成り立ちません。そこで、データをお金や設備と同じように「会社の資産」として、計画的に管理する必要が出てきます。これがデータマネジメントです。</p>
+
+<h3>DIKWモデル ― データは積み上げて価値になる</h3>
+<p>DIKWモデルは、Data（データ）・Information（情報）・Knowledge（知識）・Wisdom（知恵）の頭文字です。ばらばらの記録（データ）に意味を付けて整理すると情報になり、情報からくり返し成り立つ決まりを見つけると知識になり、知識を使って「どうするか」を判断できるのが知恵、という4段の積み上げで表します。</p>
+<figure id="fig1-1"><svg viewBox="0 0 380 330" role="img" aria-label="DIKWモデルのピラミッド。下からデータ、情報、知識、知恵。右に通話記録の例" style="max-width:100%;height:auto">
+<polygon points="80,15 101,90 59,90" fill="#1f4e9c"/>
+<text x="80" y="80" font-size="15" fill="#fff" text-anchor="middle">知恵</text>
+<polygon points="59,90 101,90 121,160 39,160" fill="#3d6bb3"/>
+<text x="80" y="132" font-size="17" fill="#fff" text-anchor="middle">知識</text>
+<polygon points="39,160 121,160 140,230 20,230" fill="#6b8fc9"/>
+<text x="80" y="202" font-size="17" fill="#fff" text-anchor="middle">情報</text>
+<polygon points="20,230 140,230 160,300 0,300" fill="#a9c0e4"/>
+<text x="80" y="272" font-size="17" fill="#1a1a1a" text-anchor="middle">データ</text>
+<text x="175" y="52" font-size="16" fill="#1a1a1a">どうするかを決める</text>
+<text x="175" y="74" font-size="15" fill="#555">例：請求書が届く週の</text>
+<text x="175" y="95" font-size="15" fill="#555">月曜朝にシフトを増やす</text>
+<text x="175" y="122" font-size="16" fill="#1a1a1a">くり返し成り立つ決まり</text>
+<text x="175" y="144" font-size="15" fill="#555">例：請求書が届く週に増える</text>
+<text x="175" y="192" font-size="16" fill="#1a1a1a">意味を付けて整理したもの</text>
+<text x="175" y="214" font-size="15" fill="#555">例：月曜朝は放棄呼が多い</text>
+<text x="175" y="262" font-size="16" fill="#1a1a1a">ばらばらの記録</text>
+<text x="175" y="284" font-size="15" fill="#555">例：10:03 着信 120秒 放棄</text>
+<text x="10" y="322" font-size="14" fill="#555">上へ行くほど量は少なく、判断に近い</text>
+</svg><figcaption>図1-1 DIKWモデル。例はこの章のために作った架空のもの（放棄呼：つながる前にお客様が切った電話）</figcaption></figure>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> DIKWモデル DIKW model</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データ → 情報 → 知識 → 知恵 と、記録が判断に使える形へ積み上がる段階を表すモデル</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：料理。野菜（データ）を切って下ごしらえし（情報）、レシピを覚え（知識）、その日の客に合わせて献立を決める（知恵）</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Data・Information・Knowledge・Wisdom の頭文字。4段のピラミッドで描かれる</dd>
+<dt>② 仕組み</dt><dd>記録に「いつ・どこの・何の」という意味を付けると情報、情報から決まりを見つけると知識、知識をもとに行動を選ぶと知恵になる</dd>
+<dt>③ なぜ生まれたか</dt><dd>「データがたくさんある」ことと「役に立つ」ことは違う。その間に何段の手間があるかを説明するため</dd>
+<dt>④ 世の中では</dt><dd>基本情報技術者試験のシラバス案でも、データマネジメントの目的と考え方の用語例に入っている</dd>
+<dt>⑤ 会社では</dt><dd>通話記録（データ）を、時間帯別の件数（情報）にし、増える理由（知識）を見つけ、シフト（知恵）に生かす。今どこまでできているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>データは記録そのもの、情報は意味を付けたもの。日常語ではどちらも「データ」と呼ぶことがあるが、このモデルでは分ける</dd>
+<dt>⑦ よくある誤解</dt><dd>「下の段は価値が低いから要らない」は誤解。データの段が間違っていると、上の段は全部まちがう</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 記録をまとめて、きまりを見つけて、どうするか決める4つの段だよ</li><li><strong>中学生</strong> 記録→意味のある情報→決まり→判断、と価値が上がる段階の図</li><li><strong>高校生</strong> データに文脈を与え、法則化し、意思決定に使う4段の階層モデル</li><li><strong>IT未経験の社会人</strong> 通話ログを集計し、理由を見つけ、シフトに生かす流れのこと</li><li><strong>専門家</strong> データから情報・知識・知恵への変換で価値が生まれることを示す階層</li></ol></div>
+<p class="drift">たとえのずれ：料理は一度食べたら終わりだが、データは何度でも使い直せる。古い記録から新しい知識が見つかることもある</p>
+</div>
+</div>
+
+<h3>データマネジメントとデータガバナンス</h3>
+<p>データマネジメントは、データを資産として、集め、保管し、品質を保ち、守り、使えるようにし、最後に消すまでを計画的に管理する活動の全体です。<span data-src="dama-dmbok-page">データマネジメントの知識体系としては、DAMA International という団体が DAMA-DMBOK（Data Management Body of Knowledge＝データマネジメント知識体系）をまとめています。公式ページによると、第2版（2024年に改訂版 DMBOK 2.0 Revision）が出ています。2025年からは、内容を新しく保ち続けるための DMBOK 3.0 の取り組みが進んでいます。</span></p>
+<p>データガバナンスは、データマネジメントの中で「ルールを決め、ルールが守られているかを確かめる」部分です。詳しくは1-2と1-4で扱います。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> データマネジメント data management</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データを会社の資産として、生まれてから消えるまで、計画的に管理し、使える状態に保つ活動の全体</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：図書館の運営。本を集め、分類して棚に並べ、傷んだら直し、貸し出しのルールを決め、古い本を処分する</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>data（データ）＋management（管理・経営）。データを「経営の資源として管理する」という意味</dd>
+<dt>② 仕組み</dt><dd>ルール作り（ガバナンス）、日々の運用（マネジメント）、全体の設計（アーキテクチャ）、品質管理、メタデータ管理などの機能を組み合わせる（1-2）</dd>
+<dt>③ なぜ生まれたか</dt><dd>システムごとにデータがばらばらに作られ、同じ顧客が二重に登録される、数字が部署で合わない、などの問題が起きたため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="dama-dmbok-page">DAMA International が知識体系を DAMA-DMBOK としてまとめている</span>。基本情報技術者試験のシラバス案では、独立した中分類になっている</dd>
+<dt>⑤ 会社では</dt><dd>CRMの顧客データ・応対記録・通話録音を、誰が・どのルールで管理しているかを知ることが入口。担当や文書があるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>データベース管理はDBMSを動かす技術の仕事。データマネジメントは、データの意味・品質・責任・使い方まで含む、より広い活動</dd>
+<dt>⑦ よくある誤解</dt><dd>「情報システム部門だけの仕事」は誤解。データを入力し使うのは業務の現場なので、業務部門の責任者や担当者も役割を持つ（1-5）</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 会社の記録を、なくさず、まちがえず、ちゃんと使えるようにすること</li><li><strong>中学生</strong> データを大事な財産として、集めてから捨てるまで管理すること</li><li><strong>高校生</strong> データの品質・安全・使いやすさを、全社のルールで保つ活動</li><li><strong>IT未経験の社会人</strong> 顧客情報や通話記録の、置き場所・正しさ・使い方の決まりごと全体</li><li><strong>専門家</strong> データ資産の価値を引き出すための計画・方針・実行・監督の総称</li></ol></div>
+<p class="drift">たとえのずれ：図書館の本は人が書いたものを受け入れるが、会社のデータは自分たちの業務の中で毎日新しく生まれ、書き換わる</p>
+</div>
+</div>
+
+<h3>データスペース ― 会社の外とデータを分け合う場</h3>
+<p>ここまでは会社の中の話でした。データスペースは、会社や国の外とデータをやりとりする話です。<span data-src="ipa-dataspace-page">IPA（情報処理推進機構）の説明では、データスペースは国境や分野の壁を越えた新しい経済空間・社会活動の空間のことで、近年は主に欧州で注目されている考え方です。そこでは、データを出す側がデータの権利を持ち続ける「データ主権」が大事にされています。IPAはデータスペースの推進に取り組んでいます。</span></p>
+<p>つまり、データを渡したら終わりではなく、「誰に、どの目的で、どこまで使わせるか」を、データを出した側が決め続けられる仕組みです。社内で「誰がデータの持ち主か」をはっきりさせておくこと（1-5のデータオーナー）は、外とデータを分け合うときの前提にもなります。</p>
+<p class="tabcap">表1-1 データに関わる「場所・空間」の言葉</p>
+<div class="tablewrap"><table>
+<thead><tr><th>言葉</th><th>どこの話か</th><th>何のためか</th></tr></thead>
+<tbody>
+<tr><td>データベース</td><td>1つのシステムの中</td><td>業務の入力・更新（<a href="../vol5/ch04.html">第5巻第4章</a>）</td></tr>
+<tr><td>データウェアハウス・データレイク</td><td>1つの会社の中</td><td>分析のために集めてためる（<a href="../vol5/ch19.html">第5巻第19章</a>）</td></tr>
+<tr><td>データスペース</td><td>会社・業界・国の境を越える</td><td>データを出す側が権利を持ち続けたまま、組織をまたいで分け合う</td></tr>
+</tbody></table></div>
+
+<h2 id="s1-2">1-2 データマネジメントの機能</h2>
+<p>データマネジメントは、いくつかの機能（役目）の組み合わせです。シラバス案は、その機能の例として、マネジメント・ガバナンス・アーキテクチャを挙げ、<span data-src="ipa-fe-syllabus-0.1">マネジメントを「行政」、ガバナンスを「司法・立法」</span>にたとえています。国の仕組みに置き換えると、次のようになります。</p>
+<ul>
+<li><strong>ガバナンス（立法・司法）</strong>：データの扱いのルールを決める（立法）。ルールが守られているかを確かめ、部署どうしのもめごとや違反を判断する（司法）。</li>
+<li><strong>マネジメント（行政）</strong>：決まったルールに沿って、日々のデータの管理を実際に行う。保管、バックアップ、権限の設定、品質の点検など。</li>
+<li><strong>アーキテクチャ</strong>：会社全体で、どのデータを、どのシステムに、どんな形で持ち、どうつなぐかの設計図を描く。</li>
+</ul>
+<p>決める人と実行する人を分けるのは、実行する側が自分に都合のよいルールを作ったり、自分の失敗を見逃したりしないためです。会社全体の仕組みとして同じ考え方をとる内部統制やガバナンスは、<a href="../vol8/ch01.html">第8巻第1章</a>（1-5 ルールを守るしくみ）と<a href="../vol8/ch20a.html">第8巻補章1（ガバナンスと監査）</a>で扱います。</p>
+<figure id="fig1-2"><svg viewBox="0 0 380 535" role="img" aria-label="データマネジメントの機能。ガバナンスがルールを決めて監視し、マネジメントが実行する。アーキテクチャが設計図を描く。その下に品質管理、メタデータ管理" style="max-width:100%;height:auto">
+<rect x="5" y="5" width="370" height="525" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="20" y="32" font-size="17" fill="#1f4e9c" font-weight="bold">データマネジメント（全体）</text>
+<rect x="20" y="48" width="340" height="80" rx="8" fill="#1f4e9c"/>
+<text x="190" y="80" font-size="18" fill="#fff" text-anchor="middle">ガバナンス（立法・司法）</text>
+<text x="190" y="108" font-size="15" fill="#fff" text-anchor="middle">ルールを決め、守られているか判断</text>
+<line x1="110" y1="128" x2="110" y2="162" stroke="#1a1a1a" stroke-width="2"/><polygon points="103,160 117,160 110,168" fill="#1a1a1a"/>
+<text x="122" y="154" font-size="14" fill="#1a1a1a">方針・ルール</text>
+<line x1="260" y1="168" x2="260" y2="134" stroke="#1a1a1a" stroke-width="2"/><polygon points="253,136 267,136 260,128" fill="#1a1a1a"/>
+<text x="272" y="154" font-size="14" fill="#1a1a1a">報告</text>
+<rect x="20" y="168" width="340" height="72" rx="8" fill="#6b8fc9"/>
+<text x="190" y="198" font-size="18" fill="#fff" text-anchor="middle">マネジメント（行政）</text>
+<text x="190" y="224" font-size="15" fill="#fff" text-anchor="middle">ルールに沿って日々の管理を行う</text>
+<rect x="20" y="256" width="340" height="108" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="190" y="284" font-size="17" fill="#1f4e9c" text-anchor="middle">アーキテクチャ（全体の設計図）</text>
+<text x="190" y="310" font-size="15" fill="#1a1a1a" text-anchor="middle">どのデータを</text>
+<text x="190" y="332" font-size="15" fill="#1a1a1a" text-anchor="middle">どこに・どんな形で</text>
+<text x="190" y="354" font-size="15" fill="#1a1a1a" text-anchor="middle">持ち、どうつなぐか</text>
+<text x="20" y="392" font-size="15" fill="#1a1a1a">個別の管理の機能（例）</text>
+<rect x="20" y="404" width="340" height="50" rx="8" fill="#fff" stroke="#1f4e9c"/>
+<text x="32" y="435" font-size="17" fill="#1f4e9c">データ品質管理</text>
+<text x="190" y="435" font-size="15" fill="#1a1a1a">正しさを測って保つ</text>
+<rect x="20" y="464" width="340" height="50" rx="8" fill="#fff" stroke="#1f4e9c"/>
+<text x="32" y="495" font-size="17" fill="#1f4e9c">メタデータ管理</text>
+<text x="190" y="495" font-size="15" fill="#1a1a1a">意味と置き場所の台帳</text>
+</svg><figcaption>図1-2 データマネジメントの機能の関係（シラバス案の「行政」「司法・立法」のたとえを図にしたもの）</figcaption></figure>
+
+<h3>データ品質管理とメタデータ管理</h3>
+<p>データ品質管理とメタデータ管理の入口は、<a href="../vol5/ch19.html#s19-5">第5巻第19章（19-5）</a>で学びました。ここでは、データマネジメントの機能として、何をするかをまとめます。</p>
+<p><strong>データ品質管理</strong>は、データが使える状態かを、決めた基準で測り、問題があれば原因を直して、良い状態を保つ活動です。たとえば「正確か」「欠けていないか」「矛盾していないか」「新しいか」「重複していないか」を見ます。見つけた誤りをその場で直すだけでなく、誤りが入る原因（入力画面の作り、手順）まで直すのが管理です。</p>
+<p><strong>メタデータ管理</strong>は、「データについてのデータ」（表や列の名前と意味、型、管理している人、更新のタイミング、どこから来たか）を台帳にまとめ、誰でも探して理解できるようにする活動です。メタデータがないと、同じ「応対件数」という言葉が部署によって違う数え方をされていても、誰も気づけません。</p>
+<p class="tabcap">表1-2 データ品質管理とメタデータ管理の違い</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>データ品質管理</th><th>メタデータ管理</th></tr></thead>
+<tbody>
+<tr><td>見る対象</td><td>データの中身（値）</td><td>データの説明（意味・形・持ち主・出どころ）</td></tr>
+<tr><td>問い</td><td>この値は正しいか、欠けていないか</td><td>このデータは何で、どこにあり、誰が責任者か</td></tr>
+<tr><td>コールセンターの例</td><td>同じ顧客の二重登録、ありえない通話時間を見つけて直す</td><td>「応対件数」に転送や放棄呼を含めるかの定義を台帳に書く</td></tr>
+<tr><td>主に関わる役割（1-5）</td><td>データスチュワード、データオーナー</td><td>データスチュワード、データアーキテクト</td></tr>
+</tbody></table></div>
+
+<h2 id="s1-3">1-3 データライフサイクル ― 生まれてから消えるまで</h2>
+<p>データライフサイクルは、データが生まれてから消えるまでの一生です。シラバス案は、<span data-src="ipa-fe-syllabus-0.1">生成・保管・処理・活用・廃棄</span>の5つを挙げています。段階ごとに、やるべき管理が違います。</p>
+<figure id="fig1-3"><svg viewBox="0 0 380 520" role="img" aria-label="データライフサイクル。生成、保管、処理、活用、廃棄の5段階を上から順に並べ、それぞれにコールセンターの例" style="max-width:100%;height:auto">
+<rect x="34" y="10" width="100" height="84" rx="8" fill="#1f4e9c"/>
+<text x="84" y="59.0" font-size="19" fill="#fff" text-anchor="middle">① 生成</text>
+<text x="146" y="42" font-size="15" fill="#1a1a1a">通話する、CRMに応対を入力する</text>
+<text x="146" y="64" font-size="14" fill="#555">入力のルール、必須項目</text>
+<line x1="84" y1="94" x2="84" y2="108" stroke="#1a1a1a" stroke-width="2"/><polygon points="77,106 91,106 84,114" fill="#1a1a1a"/>
+<rect x="34" y="114" width="100" height="84" rx="8" fill="#2f5ea8"/>
+<text x="84" y="163.0" font-size="19" fill="#fff" text-anchor="middle">② 保管</text>
+<text x="146" y="138" font-size="15" fill="#1a1a1a">DB・録音サーバ・</text>
+<text x="146" y="160" font-size="15" fill="#1a1a1a">バックアップに置く</text>
+<text x="146" y="182" font-size="14" fill="#555">置き場所、権限、保存期間</text>
+<line x1="84" y1="198" x2="84" y2="212" stroke="#1a1a1a" stroke-width="2"/><polygon points="77,210 91,210 84,218" fill="#1a1a1a"/>
+<rect x="34" y="218" width="100" height="84" rx="8" fill="#3d6bb3"/>
+<text x="84" y="267.0" font-size="19" fill="#fff" text-anchor="middle">③ 処理</text>
+<text x="146" y="250" font-size="15" fill="#1a1a1a">名寄せ・集計・形の変換（ETL）</text>
+<text x="146" y="272" font-size="14" fill="#555">品質の点検、変換のルール</text>
+<line x1="84" y1="302" x2="84" y2="316" stroke="#1a1a1a" stroke-width="2"/><polygon points="77,314 91,314 84,322" fill="#1a1a1a"/>
+<rect x="34" y="322" width="100" height="84" rx="8" fill="#577fc0"/>
+<text x="84" y="371.0" font-size="19" fill="#fff" text-anchor="middle">④ 活用</text>
+<text x="146" y="346" font-size="15" fill="#1a1a1a">日報・分析・</text>
+<text x="146" y="368" font-size="15" fill="#1a1a1a">シフトの判断に使う</text>
+<text x="146" y="390" font-size="14" fill="#555">目的の範囲内か、誰が見てよいか</text>
+<line x1="84" y1="406" x2="84" y2="420" stroke="#1a1a1a" stroke-width="2"/><polygon points="77,418 91,418 84,426" fill="#1a1a1a"/>
+<rect x="34" y="426" width="100" height="84" rx="8" fill="#6b8fc9"/>
+<text x="84" y="475.0" font-size="19" fill="#fff" text-anchor="middle">⑤ 廃棄</text>
+<text x="146" y="450" font-size="15" fill="#1a1a1a">期限が来たら消す、</text>
+<text x="146" y="472" font-size="15" fill="#1a1a1a">媒体を処分する</text>
+<text x="146" y="494" font-size="14" fill="#555">消す時期、復元できない消し方</text>
+<path d="M34,364 H24 V52 H28" fill="none" stroke="#999" stroke-width="2" stroke-dasharray="5 4"/>
+<polygon points="26,46 26,58 34,52" fill="#999"/>
+<text x="11" y="92.0" font-size="14" fill="#555" writing-mode="tb">活用の結果が新しいデータに</text>
+</svg><figcaption>図1-3 データライフサイクル（黒い文字：コールセンターの例、灰色の文字：その段階で決めておくこと。点線：活用の結果が、また新しいデータとして生まれる）</figcaption></figure>
+<p class="tabcap">表1-3 段階ごとの管理と、関係する既刊の章</p>
+<div class="tablewrap"><table>
+<thead><tr><th>段階</th><th>すること</th><th>管理で気をつけること</th><th>もっと詳しく</th></tr></thead>
+<tbody>
+<tr><td>生成</td><td>データが生まれる（入力・自動の記録・外から受け取る）</td><td>入口で誤りを防ぐ。必須項目・入力チェック・コードの統一</td><td><a href="../vol5/ch04.html">第5巻第4章</a>（設計）</td></tr>
+<tr><td>保管</td><td>データベースやファイルに置き、守る</td><td>置き場所、アクセス権、暗号化、バックアップ</td><td><a href="../vol3/ch12.html">第3巻第12章</a>（端末とデータの守り）</td></tr>
+<tr><td>処理</td><td>集める・きれいにする・形を変える</td><td>名寄せ、欠損値・外れ値の扱い、変換のルールを決めて記録する</td><td><a href="../vol5/ch19.html">第5巻第19章</a></td></tr>
+<tr><td>活用</td><td>分析し、判断や業務に使う</td><td>目的の範囲内で使う。見てよい人を限る</td><td><a href="../vol5/ch20.html">第5巻第20章</a></td></tr>
+<tr><td>廃棄</td><td>要らなくなったデータを消す</td><td>消す時期を決める。復元できない方法で消す。消した記録を残す</td><td><a href="../vol3/ch16.html">第3巻第16章</a>（16-5 媒体の処分）</td></tr>
+</tbody></table></div>
+<p>見落としやすいのが「廃棄」です。データは置いておくだけで、保管の費用がかかり、漏えいしたときの被害も大きくなります。個人情報については、<span data-src="egov-kojinjoho-hogo-ho">個人情報保護法の第22条が、利用目的の達成に必要な範囲内で個人データを正確かつ最新の内容に保つこと、そして利用する必要がなくなったときは遅滞なく消去することを、事業者の努力義務（努めなければならないこと）として定めています</span>（<span data-src="ppc-guideline-tsusoku">個人情報保護委員会のガイドライン（通則編）3-4-1</span>）。法律の全体は<a href="../vol3/ch15.html">第3巻第15章</a>と<a href="../vol8/ch12.html">第8巻第12章</a>で扱いました。</p>
+<p>一方で、法令や契約で決まった期間は残さなければならないデータもあります。「いつまで残し、いつ消すか」は、データの種類ごとにルールとして決めておく必要があり、それを決めるのがガバナンス（1-4）の仕事です。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> データライフサイクル data lifecycle</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データが生まれてから消えるまでの一生。生成・保管・処理・活用・廃棄の段階に分けて管理する</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：食品の一生。作り（生成）、冷蔵庫にしまい（保管）、調理し（処理）、食べ（活用）、期限が過ぎたら捨てる（廃棄）</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>life（生涯）＋cycle（周期）。生き物の一生にたとえた言葉</dd>
+<dt>② 仕組み</dt><dd>段階ごとに、誰が、どのルールで扱うかを決める。活用の結果が新しいデータになり、また生成から始まることもある</dd>
+<dt>③ なぜ生まれたか</dt><dd>「ためる」ことばかり考えると、古いデータが消されずに残り、費用と漏えいの危険がふくらむ。一生を通して管理するため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="egov-kojinjoho-hogo-ho">個人情報保護法の第22条は、利用する必要がなくなった個人データを遅滞なく消去するよう努めることを定めている</span></dd>
+<dt>⑤ 会社では</dt><dd>通話録音・CRMの応対記録・バックアップを、何年残し、いつ、誰が、どう消すか。ルールがあるか、守られているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>システムのライフサイクル（企画→開発→運用→廃棄）はシステムの一生。データライフサイクルは中身のデータの一生で、システムを入れ替えてもデータは引き継がれることがある</dd>
+<dt>⑦ よくある誤解</dt><dd>「消すのは損。全部とっておけば安全」は誤解。持ち続けるほど費用と漏えいの危険が増える。残す期間を決めることが管理</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データが生まれて、使われて、さいごに消されるまでの流れ</li><li><strong>中学生</strong> 作る・しまう・加工する・使う・捨てる、のデータの一生</li><li><strong>高校生</strong> 生成から廃棄までの各段階で、扱い方を決めて管理する考え方</li><li><strong>IT未経験の社会人</strong> 通話録音を録ってから消すまで、段階ごとのルールを決めること</li><li><strong>専門家</strong> 生成・保管・処理・活用・廃棄の各段階で統制を設計する管理の枠組み</li></ol></div>
+<p class="drift">たとえのずれ：食品は傷めば見て分かるが、データは古くなっても見た目は変わらない。だから期限をルールで決めておく</p>
+</div>
+</div>
+<div class="tip"><p><strong>今の会社では：通話記録とCRMデータの一生で確認すること</strong></p>
+<ul>
+<li>通話録音・通話ログ・CRMの応対記録が、それぞれどこに保管されているか（社内のサーバか、クラウドのサービスか）。</li>
+<li>それぞれの保存期間は決まっているか。決まっているなら、何年で、誰が決めたか。法令・契約・お客様との約束のどれが根拠か。</li>
+<li>期限が来たデータを、誰が、どの方法で消しているか。バックアップの中の古いデータも消えているか。</li>
+<li>分析のためにCSVに書き出したデータが、個人のパソコンや共有フォルダに残っていないか。</li>
+<li>すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s1-4">1-4 データガバナンス ― ルールを決めて、守られているか見る</h2>
+<p>データガバナンスは、データの扱いについて、方針やルールを決め、それが守られているかを見張り、必要なら直させる仕組みです。シラバス案は、<span data-src="ipa-fe-syllabus-0.1">データガバナンスの基本行動として「評価」「方針又は指示」「監視」</span>を挙げています。</p>
+<figure id="fig1-4"><svg viewBox="0 0 380 550" role="img" aria-label="データガバナンスの基本行動。評価、方針又は指示、監視の順に進み、監視の結果を次の評価に生かす。方針はデータマネジメントの実行へ渡り、実行の状況が報告として戻る" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="360" height="362" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="24" y="34" font-size="17" fill="#1f4e9c" font-weight="bold">データガバナンス</text>
+<text x="24" y="56" font-size="15" fill="#1f4e9c">（CDO・データガバナンス委員会など）</text>
+<rect x="24" y="70" width="306" height="70" rx="8" fill="#1f4e9c"/>
+<text x="38" y="98" font-size="18" fill="#fff">① 評価</text>
+<text x="38" y="124" font-size="15" fill="#fff">今の状態とこれからの必要を見積もる</text>
+<line x1="177" y1="140" x2="177" y2="158" stroke="#1a1a1a" stroke-width="2"/><polygon points="170,156 184,156 177,164" fill="#1a1a1a"/>
+<rect x="24" y="164" width="306" height="70" rx="8" fill="#3d6bb3"/>
+<text x="38" y="192" font-size="18" fill="#fff">② 方針又は指示</text>
+<text x="38" y="218" font-size="15" fill="#fff">ルール・責任者を決めて実行させる</text>
+<line x1="177" y1="234" x2="177" y2="252" stroke="#1a1a1a" stroke-width="2"/><polygon points="170,250 184,250 177,258" fill="#1a1a1a"/>
+<rect x="24" y="258" width="306" height="70" rx="8" fill="#6b8fc9"/>
+<text x="38" y="286" font-size="18" fill="#fff">③ 監視</text>
+<text x="38" y="312" font-size="15" fill="#fff">守られているか、効果が出ているかを見る</text>
+<path d="M330,293 H352 V105 H340" fill="none" stroke="#1a1a1a" stroke-width="2"/><polygon points="340,99 340,111 331,105" fill="#1a1a1a"/>
+<text x="190" y="358" font-size="14" fill="#1a1a1a" text-anchor="middle">監視の結果を、次の評価に生かす</text>
+<line x1="270" y1="372" x2="270" y2="418" stroke="#1a1a1a" stroke-width="2"/><polygon points="263,416 277,416 270,424" fill="#1a1a1a"/>
+<text x="280" y="402" font-size="14" fill="#1a1a1a">方針・ルール</text>
+<line x1="110" y1="424" x2="110" y2="378" stroke="#1a1a1a" stroke-width="2"/><polygon points="103,380 117,380 110,372" fill="#1a1a1a"/>
+<text x="120" y="402" font-size="14" fill="#1a1a1a">状況の報告</text>
+<rect x="10" y="424" width="360" height="116" rx="10" fill="#fff" stroke="#6b8fc9" stroke-width="2"/>
+<text x="190" y="452" font-size="17" fill="#1a1a1a" text-anchor="middle">データマネジメントの実行</text>
+<text x="190" y="476" font-size="15" fill="#1a1a1a" text-anchor="middle">（DMO・現場の担当）</text>
+<text x="190" y="502" font-size="15" fill="#555" text-anchor="middle">保管・権限の設定・品質の点検・</text>
+<text x="190" y="524" font-size="15" fill="#555" text-anchor="middle">期限が来たデータの削除</text>
+</svg><figcaption>図1-4 データガバナンスの基本行動（3つの行動はシラバス案の用語例。順番と、次の評価に戻る矢印は、この本の整理）</figcaption></figure>
+<p class="tabcap">表1-4 基本行動の3つと、通話録音の保存期間を決める例</p>
+<div class="tablewrap"><table>
+<thead><tr><th>基本行動</th><th>すること</th><th>例（架空）</th></tr></thead>
+<tbody>
+<tr><td>評価</td><td>今のデータの扱いと、これからの必要（業務・法令・危険）を調べて見積もる</td><td>録音が何年分残っているか、どの業務で使っているか、法令や契約の決まりは何かを調べる</td></tr>
+<tr><td>方針又は指示</td><td>方針・ルール・責任者を決め、実行する側に指示する</td><td>「録音は決めた期間だけ残し、過ぎたら削除する」と決め、担当と手順を指示する</td></tr>
+<tr><td>監視</td><td>ルールが守られ、効果が出ているかを見る。結果を次の評価に生かす</td><td>毎月、期限を過ぎた録音が残っていないか報告を受ける</td></tr>
+</tbody></table></div>
+<p>3つの行動の順番は、シラバス案には書かれていません。この本では、評価 → 方針又は指示 → 監視 → 次の評価、と整理します。見張って終わりにせず、監視で分かったことを次の評価に生かし、方針を直す、という流れです。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> データガバナンス data governance</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データの扱いの方針とルールを決め、守られているかを見張り、直させる仕組み。基本行動は評価・方針又は指示・監視</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：学校の生徒会と先生。校則を話し合って決め（立法）、守られているかを見て、もめごとを裁く（司法）。掃除などの実行は各クラス（行政）</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>governance は「統治・かじ取り」という意味の英語。コーポレートガバナンス（企業統治）の「ガバナンス」と同じ語</dd>
+<dt>② 仕組み</dt><dd>CDOやデータガバナンス委員会が方針を決め、DMOや現場が実行し、その状況を報告させて監視する（1-5）</dd>
+<dt>③ なぜ生まれたか</dt><dd>部署ごとに勝手なルールでデータを扱うと、数字が合わない、持ち出される、消されない、といった問題が起き、誰も責任をとれないため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="ipa-fe-syllabus-0.1">基本情報技術者試験のシラバス案では、データガバナンスが独立した小分類で、その項目に基本行動（評価・方針又は指示・監視）と運営体制がある</span></dd>
+<dt>⑤ 会社では</dt><dd>CRMのデータを誰が見てよいか、外部に出してよいか、いつ消すかを、誰が決めているか。決める会議や文書があるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>データマネジメントは管理の全体。データガバナンスはその中の「決めて見張る」部分。マネジメント（行政）は「実行する」部分（表1-5）</dd>
+<dt>⑦ よくある誤解</dt><dd>「ガバナンス＝禁止を増やすこと」は誤解。使ってよい範囲をはっきりさせることで、安心してデータを使えるようにする目的もある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データの使い方のきまりを作って、守れているか見るしくみ</li><li><strong>中学生</strong> データのルールを決める人と、守れているか見る人がいるしくみ</li><li><strong>高校生</strong> データの方針を定め、実行を指示し、遵守を監視する統治の仕組み</li><li><strong>IT未経験の社会人</strong> 顧客データの使い方と消し方を決め、守られているか確かめる仕組み</li><li><strong>専門家</strong> データ資産に関する評価・指示・監視による意思決定と統制の枠組み</li></ol></div>
+<p class="drift">たとえのずれ：校則は生徒全員が同じものを守るが、データのルールは、データの種類（顧客情報、録音、集計表）ごとに違う中身になる</p>
+</div>
+</div>
+<p class="tabcap">表1-5 データマネジメント・データガバナンス・マネジメント（行政）の違い</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>データマネジメント</th><th>データガバナンス</th><th>マネジメント（行政）</th></tr></thead>
+<tbody>
+<tr><td>範囲</td><td>全体（下の2つ、アーキテクチャ、品質、メタデータなどを含む）</td><td>その一部</td><td>その一部</td></tr>
+<tr><td>役目</td><td>データを資産として管理し、価値を出す</td><td>決める・見張る（立法・司法）</td><td>実行する（行政）</td></tr>
+<tr><td>問い</td><td>データを使える状態に保てているか</td><td>何をしてよいか、誰が責任者か、守られているか</td><td>決まったとおりに保管・点検・削除できているか</td></tr>
+<tr><td>主に担う役割</td><td>全員（1-5の役割すべて）</td><td>CDO、データガバナンス委員会、データオーナー</td><td>DMO、データスチュワード、データエンジニア</td></tr>
+</tbody></table></div>
+<p>情報システム全体についての同じような考え方がITガバナンスで、<a href="../vol8/ch07.html">第8巻第7章</a>で入口を扱いました。データガバナンスは、その対象を「データ」にしぼったものと考えると、つながりが分かります。セキュリティのルールを文書にする情報セキュリティポリシーは<a href="../vol3/ch13.html">第3巻第13章</a>で扱いました。</p>
+
+<h2 id="s1-5">1-5 データガバナンスの運営体制と役割</h2>
+<p>ルールを決めて回すには、「誰が」を決めておく必要があります。シラバス案は、運営体制とステークホルダ（関係者）として、<span data-src="ipa-fe-syllabus-0.1">最高データ責任者（CDO）、データマネジメントオフィス（DMO）、データガバナンス委員会、データオーナー、データスチュワード、データエンジニア、データアーキテクト</span>を挙げています。</p>
+<figure id="fig1-5"><svg viewBox="0 0 380 574" role="img" aria-label="データガバナンスの体制の一例。上にCDO、その下にデータガバナンス委員会、その下にDMO、いちばん下にデータオーナー、データスチュワード、データエンジニア、データアーキテクト" style="max-width:100%;height:auto">
+<rect x="30" y="10" width="330" height="64" rx="8" fill="#1f4e9c"/>
+<text x="195" y="38" font-size="18" fill="#fff" text-anchor="middle">CDO（最高データ責任者）</text>
+<text x="195" y="62" font-size="14" fill="#fff" text-anchor="middle">経営陣の中でデータに責任を持つ</text>
+<line x1="195" y1="74" x2="195" y2="98" stroke="#1a1a1a" stroke-width="2"/>
+<rect x="30" y="98" width="330" height="64" rx="8" fill="#3d6bb3"/>
+<text x="195" y="126" font-size="18" fill="#fff" text-anchor="middle">データガバナンス委員会</text>
+<text x="195" y="150" font-size="14" fill="#fff" text-anchor="middle">部門をまたいで方針を決め、裁く</text>
+<line x1="195" y1="162" x2="195" y2="186" stroke="#1a1a1a" stroke-width="2"/>
+<rect x="30" y="186" width="330" height="64" rx="8" fill="#6b8fc9"/>
+<text x="195" y="214" font-size="16" fill="#fff" text-anchor="middle">DMO（データマネジメントオフィス）</text>
+<text x="195" y="238" font-size="14" fill="#fff" text-anchor="middle">全社の推進役・事務局</text>
+<polyline points="195,250 195,262 14,262 14,530" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="14" y1="302" x2="30" y2="302" stroke="#1a1a1a" stroke-width="2"/>
+<rect x="30" y="270" width="330" height="64" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="195" y="298" font-size="18" fill="#1f4e9c" text-anchor="middle">データオーナー</text>
+<text x="195" y="322" font-size="14" fill="#1a1a1a" text-anchor="middle">そのデータの持ち主・最終責任者</text>
+<line x1="14" y1="378" x2="30" y2="378" stroke="#1a1a1a" stroke-width="2"/>
+<rect x="30" y="346" width="330" height="64" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="195" y="374" font-size="18" fill="#1f4e9c" text-anchor="middle">データスチュワード</text>
+<text x="195" y="398" font-size="14" fill="#1a1a1a" text-anchor="middle">日々の品質と定義の世話役</text>
+<line x1="14" y1="454" x2="30" y2="454" stroke="#1a1a1a" stroke-width="2"/>
+<rect x="30" y="422" width="330" height="64" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="195" y="450" font-size="18" fill="#3d6bb3" text-anchor="middle">データエンジニア</text>
+<text x="195" y="474" font-size="14" fill="#1a1a1a" text-anchor="middle">集める・流す・ためる仕組みを作る</text>
+<line x1="14" y1="530" x2="30" y2="530" stroke="#1a1a1a" stroke-width="2"/>
+<rect x="30" y="498" width="330" height="64" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="195" y="526" font-size="18" fill="#3d6bb3" text-anchor="middle">データアーキテクト</text>
+<text x="195" y="550" font-size="14" fill="#1a1a1a" text-anchor="middle">全社のデータの設計図を描く</text>
+</svg><figcaption>図1-5 体制の一例（上の段ほど「決める」、下の段ほど「実行する・作る」。実際の形は会社ごとに違う）</figcaption></figure>
+<p class="tabcap">表1-6 運営体制と役割</p>
+<div class="tablewrap"><table>
+<thead><tr><th>役割</th><th>元の英語と意味</th><th>主な仕事</th><th>コールセンターで置き換えると（例）</th></tr></thead>
+<tbody>
+<tr><td>CDO</td><td>Chief Data Officer＝最高データ責任者</td><td>経営陣の一員として、全社のデータの活用と管理に責任を持つ</td><td>会社全体のデータの方針に責任を持つ役員</td></tr>
+<tr><td>DMO</td><td>Data Management Office＝データマネジメントオフィス</td><td>全社のデータマネジメントを進める推進役・事務局。ルール案や台帳を作り、各部門を支える</td><td>全社のデータのルールや用語の台帳を整える部署</td></tr>
+<tr><td>データガバナンス委員会</td><td>data governance committee</td><td>部門の代表が集まり、全社の方針・ルールを決め、部門どうしの食い違いを裁く</td><td>「応対件数」の定義がセンターと営業で違うとき、どちらに合わせるか決める</td></tr>
+<tr><td>データオーナー</td><td>data owner＝データの持ち主</td><td>担当するデータに最終責任を持ち、誰が使ってよいか、品質の基準、残す期間を決める</td><td>応対記録・通話録音の責任者（誰かは職場で確認）</td></tr>
+<tr><td>データスチュワード</td><td>data steward＝データの世話役</td><td>オーナーの決めたルールに沿って、日々の品質の点検、定義やメタデータの整備、利用者からの質問への対応をする</td><td>CRMの入力ルールを守らせ、重複登録や項目の誤りを見つけて直す担当</td></tr>
+<tr><td>データエンジニア</td><td>data engineer</td><td>データを集め、運び、ためる仕組み（データの流れ、ETL、DWH）を作って動かす</td><td>電話システムのログをCRMのデータと合わせる仕組みを作る技術者</td></tr>
+<tr><td>データアーキテクト</td><td>data architect</td><td>全社のデータの設計図（データモデル、どのシステムに何を置くか、つなぎ方）を描く</td><td>顧客を表すデータを、CRM・電話・請求の各システムでどうそろえるか設計する</td></tr>
+</tbody></table></div>
+<p class="memo"><strong>言葉メモ</strong> CDO は Chief Digital Officer（最高デジタル責任者）の略としても使われます。どちらの意味かは文脈で確かめます。steward は「執事・財産の管理を任された人」という意味の英語です。データアーキテクトが描く設計図の土台になるデータモデル（E-R図など）は、<a href="../vol5/ch04.html">第5巻第4章</a>で学びました。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> データオーナー data owner</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：担当するデータの「持ち主」として最終責任を持ち、誰が使ってよいか・品質の基準・残す期間を決める人</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：家の持ち主（大家）。誰に貸すか、どこまで改装してよいかを決める。毎日の掃除や修理は管理人に任せる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>data（データ）＋owner（持ち主）。データそのものは会社の資産なので、ここでの「持ち主」は、会社に代わって責任を持つ人のこと</dd>
+<dt>② 仕組み</dt><dd>データの種類ごとに1人（1つの立場）を決める。アクセスを許すかの判断、品質の基準、保存期間を決め、データスチュワードに日々の管理を任せる</dd>
+<dt>③ なぜ生まれたか</dt><dd>「このデータを外に出してよいか」と聞かれても、決められる人がいないと、何も決まらないか、誰かが勝手に決めてしまうため</dd>
+<dt>④ 世の中では</dt><dd>基本情報技術者試験のシラバス案で、データガバナンスのステークホルダの1つとして挙げられている</dd>
+<dt>⑤ 会社では</dt><dd>応対記録・通話録音・顧客情報の、それぞれのオーナーは誰か。情報システム部門なのか、コールセンターの責任者なのかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>オーナーは「決める・責任を持つ」。スチュワードは「ルールに沿って日々世話をする」。エンジニアは「仕組みを作る」</dd>
+<dt>⑦ よくある誤解</dt><dd>「データを保管しているシステムの担当者がオーナー」は誤解。置き場所を管理していることと、使い方を決める責任は別</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> そのデータをだれが使っていいか決める、いちばんの責任者</li><li><strong>中学生</strong> データの使い方・正しさ・残す期間を決めて責任を持つ人</li><li><strong>高校生</strong> 特定のデータについて利用許可や品質基準を決める最終責任者</li><li><strong>IT未経験の社会人</strong> 「この録音を外に出してよいか」に最後に答える立場の人</li><li><strong>専門家</strong> データ領域ごとに説明責任を負い、利用と品質の方針を決める者</li></ol></div>
+<p class="drift">たとえのずれ：家の持ち主は家を売れるが、データオーナーはデータを自分のものにできない。会社の資産を預かる責任者である</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> データスチュワード data steward</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データオーナーの決めたルールに沿って、データの品質・定義・メタデータを日々世話する担当</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：マンションの管理人。持ち主の決めたルールに沿って、毎日見回り、壊れた所を見つけて直してもらい、住人の質問に答える</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>steward は「執事・財産の管理を任された人」。人の財産を預かって世話をする人のたとえ</dd>
+<dt>② 仕組み</dt><dd>品質の点検（重複・欠け・誤り）、用語や項目の定義をそろえる、メタデータの台帳を更新する、利用者からの質問に答える、問題をオーナーに上げる</dd>
+<dt>③ なぜ生まれたか</dt><dd>オーナーは決める立場で、日々の細かい点検まではできない。現場の業務とデータの両方が分かる人が、毎日面倒を見る必要があったため</dd>
+<dt>④ 世の中では</dt><dd>基本情報技術者試験のシラバス案で、データガバナンスのステークホルダの1つとして挙げられている</dd>
+<dt>⑤ 会社では</dt><dd>CRMの入力ルールを決めて守らせ、重複した顧客や誤った項目を直している人は誰か。SVや社内SEが兼ねているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>スチュワードは業務の目でデータの中身と意味を見る。データエンジニアは技術の目で、データを運ぶ仕組みを作る</dd>
+<dt>⑦ よくある誤解</dt><dd>「スチュワード＝データを好きに直せる人」は誤解。直す基準はオーナーが決める。勝手に書き換えると、記録が信用できなくなる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データがまちがっていないか、毎日見回ってなおしてもらう係</li><li><strong>中学生</strong> 決まったルールで、データの正しさや意味を毎日見守る担当者</li><li><strong>高校生</strong> 所有者の方針に沿い、データの品質と定義を日常的に管理する人</li><li><strong>IT未経験の社会人</strong> CRMの重複登録や入力ミスを見つけ、ルールに沿って直す世話役</li><li><strong>専門家</strong> オーナーの方針の下で品質・定義・メタデータを運用する実務責任者</li></ol></div>
+<p class="drift">たとえのずれ：管理人は建物という目に見えるものを見回るが、スチュワードは、項目の意味や定義という目に見えないものもそろえる</p>
+</div>
+</div>
+<div class="tip"><p><strong>今の会社では：CRMと通話記録の「誰が」を確認すること</strong></p>
+<ul>
+<li>CRMの顧客データ・応対記録・通話録音、それぞれのデータオーナーは誰か（決まっていない場合は、誰が実際に判断しているか）。</li>
+<li>重複した顧客や入力ミスを、誰が見つけて、誰の判断で直しているか（データスチュワードにあたる人）。</li>
+<li>「応対件数」「通話時間」などの言葉の定義が、文書や台帳になっているか。誰が更新しているか。</li>
+<li>電話システムとCRMのデータをつなぐ仕組みを、誰が作り、誰が動かしているか（データエンジニアにあたる人）。</li>
+<li>データの扱いを決める会議（委員会）や、全社の担当部署（DMO）、責任を持つ役員（CDO）があるか。</li>
+<li>小さな会社では、1人が何役も兼ねていることもあります。兼ねているなら、決める人と直す人が同じになっていないか。すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s1-q">1-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。新制度の出題形式は公式資料に記載がないため、形式は本試験と同じとは限りません。範囲は<a href="../shikaku/map-fe.html">試験の地図：基本情報</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong>　DIKWモデルの4つの段階を、記録に近いものから判断に近いものへ順に並べたものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 情報 → データ → 知識 → 知恵</li><li data-k="イ">イ データ → 情報 → 知識 → 知恵</li><li data-k="ウ">ウ データ → 知識 → 情報 → 知恵</li><li data-k="エ">エ 知恵 → 知識 → 情報 → データ</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　データガバナンスの基本行動の組合せとして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 生成、保管、廃棄</li><li data-k="イ">イ 抽出、変換、書き込み</li><li data-k="ウ">ウ 計画、実行、点検、改善の4つ</li><li data-k="エ">エ 評価、方針又は指示、監視</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong>　データライフサイクルの段階を、データが生まれてから消えるまでの順に並べたものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 生成 → 保管 → 処理 → 活用 → 廃棄</li><li data-k="イ">イ 保管 → 生成 → 活用 → 処理 → 廃棄</li><li data-k="ウ">ウ 生成 → 活用 → 保管 → 廃棄 → 処理</li><li data-k="エ">エ 処理 → 生成 → 保管 → 活用 → 廃棄</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ウ">
+<p class="qz-stem"><strong>問4</strong>　データスチュワードの役割として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 経営陣の一員として、全社のデータの活用と管理に責任を持つ</li><li data-k="イ">イ データを集めて運び、ためる仕組み（ETLやDWH）を作って動かす</li><li data-k="ウ">ウ データオーナーが決めたルールに沿って、日々の品質の点検や、定義・メタデータの整備を行う</li><li data-k="エ">エ 全社のデータモデルや、どのシステムにどのデータを置くかの設計図を描くことで、全体の整合を保つ役割</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="イ">
+<p class="qz-stem"><strong>問5</strong>　データマネジメントの機能を国の仕組みにたとえたとき、データガバナンスにあたるものとして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 決まったルールに沿って、日々の保管やバックアップを実行する行政</li><li data-k="イ">イ データの扱いのルールを決め、守られているかを判断する立法・司法</li><li data-k="ウ">ウ どのデータをどのシステムに置くかを設計する都市計画</li><li data-k="エ">エ データを外部に販売して収入を得る貿易</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　メタデータ管理の例として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 同じ顧客が二重に登録されている行を見つけて、1つにまとめる</li><li data-k="イ">イ 通話録音のファイルを暗号化して保管する</li><li data-k="ウ">ウ 保存期間を過ぎた応対記録を削除する</li><li data-k="エ">エ 表や列の名前・意味・型・管理者・更新のタイミングを台帳にまとめ、誰でも探せるようにする</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ア">
+<p class="qz-stem"><strong>問7</strong>　データスペースの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 組織や国の境を越えてデータを分け合う空間で、データを出す側がデータの権利を持ち続けることが大事にされる</li><li data-k="イ">イ 1つの会社の中で、加工前の生のデータを形を問わずためておく保管場所</li><li data-k="ウ">ウ データベースの表を保存するために、ディスク上に確保された領域</li><li data-k="エ">エ 部門ごとに必要なデータだけを、データウェアハウスから切り出したもの</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong>　コールセンターの通話録音を置いているサーバの容量が足りなくなってきた。調べると、録音を何年残すかのルールがなく、開設以来のすべての録音が残っていた。社内SEとして、最も適切な対応はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 容量を空けるため、社内SEの判断で、古い録音から順に削除する</li><li data-k="イ">イ ルールがないので、全部を残せるようにサーバの容量を増やし続ける</li><li data-k="ウ">ウ 録音のデータオーナーにあたる責任者を確かめ、業務での必要と法令・契約の決まりをもとに保存期間を決めてもらい、その方針に沿って削除の手順を作る</li><li data-k="エ">エ 古い録音を外付けのディスクに書き出して、自分の机の引き出しで保管する</li></ol>
+</div>
+
+<h2 id="s1-c">1-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>データドリブン経営とは何か、そのためになぜデータマネジメントが必要か。</li>
+<li>DIKWモデルの4段階を、通話記録の例で説明できる。</li>
+<li>データマネジメントの機能（ガバナンス＝立法・司法、マネジメント＝行政、アーキテクチャ）と、データ品質管理・メタデータ管理の違い。</li>
+<li>データライフサイクルの5段階（生成・保管・処理・活用・廃棄）と、廃棄まで管理する理由。</li>
+<li>データガバナンスの基本行動（評価・方針又は指示・監視）を、録音の保存期間の例で説明できる。</li>
+<li>CDO・DMO・データガバナンス委員会・データオーナー・データスチュワード・データエンジニア・データアーキテクトの仕事の違い。</li>
+<li>データスペースとデータ主権の意味。</li>
+<li>今の会社で、CRMと通話記録の「持ち主・品質を見る人・消す時期」を、誰に何を確認すればよいか。</li>
+</ul>
+
+<h2 id="s1-r">出典</h2>
+<ul>
+<li>IPA（独立行政法人情報処理推進機構）「基本情報技術者試験 シラバス（案）」Ver.0.1、2026年9月30日掲載。https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi00000068ss-att/syllabus_fe_ver0_1.pdf（中分類8 データマネジメント）。IPAは変更の可能性を明記。</li>
+<li>IPA デジタル＆AIシステムズ・デザインセンター「データスペースの推進」（ウェブページ）、2023年10月17日公開、2026年9月11日最終更新。https://www.ipa.go.jp/digital/data/data-space.html（2026年12月9日確認）</li>
+<li>個人情報保護委員会「個人情報の保護に関する法律についてのガイドライン（通則編）」平成28年11月（令和8年6月一部改正）、3-4-1 データ内容の正確性の確保等（法第22条関係）。https://www.ppc.go.jp/personalinfo/legal/guidelines_tsusoku/（2026年12月9日確認）</li>
+<li>e-Gov法令検索「個人情報の保護に関する法律」（平成15年法律第57号）第22条。https://laws.e-gov.go.jp/law/415AC0000000057</li>
+<li>DAMA International「DAMA Data Management Body of Knowledge（DAMA-DMBOK）」（ウェブページ）。https://dama.org/learning-resources/dama-data-management-body-of-knowledge-dmbok/（2026年12月9日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch01" data-qid="問1"><p>問1 正解 <strong>イ</strong>　記録（データ）に意味を付けると情報、決まりを見つけると知識、判断に使うと知恵（1-1、図1-1）。アはデータと情報が逆。ウは情報と知識が逆。エは判断に近いほうから並べていて、問いの順と逆。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch01" data-qid="問2"><p>問2 正解 <strong>エ</strong>　シラバス案が挙げる基本行動は評価・方針又は指示・監視（1-4、表1-4）。アはデータライフサイクルの段階の一部（1-3）。イはETL（第5巻第19章）。ウは改善の輪（PDCA）で、ガバナンスの基本行動として挙げられているものではない。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch01" data-qid="問3"><p>問3 正解 <strong>ア</strong>　生成・保管・処理・活用・廃棄の順（1-3、図1-3）。イは生まれる前に保管している。ウは廃棄の後に処理している。エは生まれる前に処理している。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch01" data-qid="問4"><p>問4 正解 <strong>ウ</strong>　オーナーのルールに沿って品質と定義を日々世話するのがデータスチュワード（1-5、表1-6）。アはCDO、イはデータエンジニア、エはデータアーキテクトの説明。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch01" data-qid="問5"><p>問5 正解 <strong>イ</strong>　シラバス案は、ガバナンスを「司法・立法」、マネジメントを「行政」にたとえている（1-2、図1-2）。アはマネジメント（行政）。ウは設計図を描くアーキテクチャにあたる。エはデータマネジメントの機能のたとえとして挙げられているものではない。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch01" data-qid="問6"><p>問6 正解 <strong>エ</strong>　「データについてのデータ」を台帳にまとめて探せるようにするのがメタデータ管理（1-2、表1-2）。アは中身の値を直すデータ品質管理（名寄せ）。イは保管段階のセキュリティ。ウはライフサイクルの廃棄。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch01" data-qid="問7"><p>問7 正解 <strong>ア</strong>　IPAの説明では、データスペースは国境や分野の壁を越えた経済・社会活動の空間で、データの提供元が権利を持ち続ける「データ主権」が大事にされる（1-1、表1-1）。イはデータレイク、ウはDBMSの記憶領域、エはデータマートの説明（第5巻第19章）。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch01" data-qid="ボス"><p>まとめ問題 正解 <strong>ウ</strong>　残す期間は、データオーナーにあたる責任者が、業務の必要と法令・契約をもとに決めるガバナンスの仕事。決まった方針に沿って削除の手順を作るのがマネジメント（1-3、1-4、1-5）。アは決める権限のない人が決めていて、法令や契約で残すべき録音まで消すおそれがある。イは保管の費用と漏えいの危険がふくらみ続け、必要がなくなった個人データを消す努力義務（個人情報保護法第22条）にも沿わない。エは個人情報を管理の外に持ち出すことになり、紛失や漏えいの危険が大きい。</p></div></template>
+
+<div class="pager"><span><a href="ch00.html">← はじめに この巻の使い方</a></span><span><a href="ch02.html">第2章 データ基盤とデータの下ごしらえ ― ためる・集める・整える →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

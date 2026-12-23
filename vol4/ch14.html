@@ -1,0 +1,438 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 第14章　論理と言語の数学 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 第14章　論理と言語の数学。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css">
+<link rel="stylesheet" href="../tools.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch14.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="cur" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第14章　論理と言語の数学 -->
+<h1>第14章　論理と言語の数学</h1>
+<p>― 集合・命題・オートマトン</p>
+<p><strong>条件を「集合」と「命題」で整理し、式を「逆ポーランド」で計算し、言葉の決まりを「オートマトン」で見分ける。</strong></p>
+<h3>この章でできるようになること</h3>
+<ul>
+<li>集合の和・積・補と命題論理の真理値表を、Pythonの式と対応させられる</li>
+<li>カルノー図で論理式を簡単にでき、逆ポーランド表記法の式をスタックで計算できる</li>
+<li>有限オートマトンの状態遷移図を読み、受理するかを判定できる</li>
+</ul>
+<table>
+<tr><th><strong>目安日数（1日30分の場合）</strong><strong>4日</strong><br>1日目 14-1〜14-2、2日目 14-3〜14-4、3日目 14-5〜14-6、4日目14-7〜確認問題</th><th><strong>試験での重要度</strong><strong>★★☆</strong><br>出題数・配点は公式資料に記載なし。シラバスの小分類1（集合論・符号理論・計算量）。計算問題として出やすい</th></tr>
+</table>
+<div class="point">
+<p><strong>■ この章のポイント</strong></p>
+<ul>
+<li><strong>集合</strong>は、はっきり区別できるものの集まり。<strong>和集合</strong>（∪、または）、<strong>積集合</strong>（∩、かつ）、<strong>補集合</strong>（でない）、<strong>部分集合</strong>（すべて含まれる）。Pythonの <strong>set</strong> でそのまま計算できる。</li>
+<li><strong>命題</strong>は、真か偽かが決まる文。命題を「かつ・または・でない・ならば」で組み合わせて考えるのが<strong>命題論理</strong>。第2巻（コンピューターとOS）2-5の論理演算の続き。</li>
+<li><strong>カルノー図</strong>は、真理値表を、隣どうしが1か所だけ違うように並べた表。1の固まりを囲むと、論理式を簡単にできる。</li>
+<li><strong>逆ポーランド表記法</strong>は、演算子を後ろに書く式（3 4 ＋）。かっこが要らず、スタックで左から計算できる。</li>
+<li><strong>形式言語</strong>は、決まりで作られる文字列の集まり。<strong>オートマトン</strong>は、状態と遷移で文字列を読み、受け入れるかを決める機械のモデル。正規表現やプログラム言語の解析の土台。</li>
+</ul>
+</div>
+<h2>14-1 集合 ― ものの集まりを計算する</h2>
+<p><strong>集合</strong>（set）は、「ある条件に当てはまるかどうか」がはっきり決まる、ものの集まりです。集合に入っている1つ1つを<strong>要素</strong>（元）と呼びます。第2巻（コンピューターとOS）2-5では、論理演算とベン図を学びました。ここでは、集合そのものの言葉を整理します。</p>
+<table>
+<tr><th><strong>言葉</strong></th><th><strong>記号</strong></th><th><strong>意味</strong></th><th><strong>Python（set）</strong></th></tr>
+<tr><td>和集合</td><td>A ∪ B</td><td>AかBの少なくとも一方に入る（または）</td><td><code>A | B</code></td></tr>
+<tr><td>積集合</td><td>A ∩ B</td><td>AとBの両方に入る（かつ）</td><td><code>A &amp; B</code></td></tr>
+<tr><td>差集合</td><td>A − B</td><td>Aに入り、Bに入らない</td><td><code>A - B</code></td></tr>
+<tr><td>補集合</td><td>Ā（Aの上に線）</td><td>全体集合Uのうち、Aに入らない（でない）</td><td><code>U - A</code></td></tr>
+<tr><td>部分集合</td><td>A ⊆ B</td><td>Aの要素は、すべてBにも入る</td><td><code>A &lt;= B</code></td></tr>
+<tr><td>空集合</td><td>∅</td><td>要素が1つもない</td><td><code>set()</code></td></tr>
+</table>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 873 856 245" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図14-1 2つの集合のベン図。Aを薄い色、Bを斜線で表す。重なりが積集合 A∩" style="--mw:702px"><defs><pattern id="v4f14_1h" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fff" fill-opacity="0"/><line x1="0" y1="0" x2="0" y2="8" stroke="#b9bec8" stroke-width="2"/></pattern></defs><rect x="204" y="881" width="444" height="202" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="216" y="905" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="start">全体集合 U（全顧客）</text><ellipse cx="372" cy="988" rx="79" ry="79" fill="#f0f4fa" stroke="#1c2f5e" stroke-width="1.8"/><circle cx="480" cy="988" r="79" fill="url(#v4f14_1h)" stroke="#1c2f5e" stroke-width="1.8" stroke-dasharray="5 4"/><text x="333" y="994" font-size="17.3" fill="#1c2f5e" font-weight="700" text-anchor="middle">A</text><text x="333" y="1018" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">石川の顧客</text><text x="520" y="994" font-size="17.3" fill="#1c2f5e" font-weight="700" text-anchor="middle">B</text><text x="520" y="1018" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">架電同意あり</text><text x="422" y="1100" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">重なり＝A∩B（積集合）</text></svg></div><figcaption>図14-1 2つの集合のベン図。Aを薄い色、Bを斜線で表す。重なりが積集合 A∩B、どちらかに入る部分全体が和集合 A∪B</figcaption></figure>
+<p><strong>コード14-1 顧客の集合を計算する</strong> <small>（Python）</small></p>
+<pre><code>U = {"山田", "佐藤", "鈴木", "田中", "高橋"}
+A = {"山田", "佐藤", "鈴木"}
+B = {"佐藤", "鈴木", "田中"}
+print(sorted(A | B))
+print(sorted(A &amp; B))
+print(sorted(A - B), sorted(U - A))
+print(A &lt;= U, A &lt;= B, len(A &amp; B))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>['佐藤', '山田', '田中', '鈴木']
+['佐藤', '鈴木']
+['山田'] ['田中', '高橋']
+True False 2</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>全体集合 U（全顧客）を作る</td><td><code>{ }</code> に値を並べると集合（set）。同じ値は1つにまとめられ、順番はない</td></tr>
+<tr><td><strong>2</strong></td><td>A（石川の顧客）を作る</td><td>例として名前で表している</td></tr>
+<tr><td><strong>3</strong></td><td>B（架電同意ありの顧客）を作る</td><td></td></tr>
+<tr><td><strong>4</strong></td><td>和集合（石川または同意あり）を、並べて表示する</td><td>集合は順番がないので、 <code>sorted</code> で並べてから表示する</td></tr>
+<tr><td><strong>5</strong></td><td>積集合（石川かつ同意あり）</td><td>「石川の顧客で、電話してよい人」の一覧になる</td></tr>
+<tr><td><strong>6</strong></td><td>差集合（石川で同意なし）と、補集合（石川以外）</td><td></td></tr>
+<tr><td><strong>7</strong></td><td>部分集合かどうかと、積集合の要素の数</td><td>A は U の部分集合（True）、B の部分集合ではない（False）</td></tr>
+</table>
+<h2>14-2 命題と命題論理</h2>
+<p><strong>命題</strong>（proposition）は、「<strong>真か偽かが、はっきり決まる文</strong>」です。「今日の応対件数は100件以上だ」は命題ですが、「今日は忙しい」は人によって違うので命題ではありません。</p>
+<p>命題を「かつ（∧）・または（∨）・でない（¬）・ならば（→）」で組み合わせ、全体の真偽を考えるのが<strong>命題論理</strong>（propositional logic）です。AND・OR・NOTは、第2巻（コンピューターとOS）2-5と同じです。新しいのは「<strong>ならば</strong>」（含意）です。</p>
+<table>
+<tr><th><strong>P</strong></th><th><strong>Q</strong></th><th><strong>P → Q</strong></th><th><strong>読み方</strong></th></tr>
+<tr><td>真</td><td>真</td><td>真</td><td>「雨なら、かさをさす」で、雨が降り、かさをさした。約束どおり</td></tr>
+<tr><td>真</td><td>偽</td><td><strong>偽</strong></td><td>雨が降ったのに、かさをささなかった。<strong>約束やぶりはここだけ</strong></td></tr>
+<tr><td>偽</td><td>真</td><td>真</td><td>雨でないのに、かさをさした。約束はやぶっていない</td></tr>
+<tr><td>偽</td><td>偽</td><td>真</td><td>雨でもなく、かさもささない。約束はやぶっていない</td></tr>
+</table>
+<p>「P → Q」は、<strong>「P でない、または Q」と同じ</strong>です（¬P ∨ Q）。Pythonには「ならば」の演算子がないので、 <code>not P or</code> <code>Q</code> と書きます。</p>
+<p><strong>コード14-2 「ならば」の真理値表を、すべての組合せで作る</strong> <small>（Python）</small></p>
+<pre><code>for p in [True, False]:
+    for q in [True, False]:
+        imp = (not p) or q
+        print(p, q, imp)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>True True True
+True False False
+False True True
+False False True</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>p に True と False を順に入れる</td><td></td></tr>
+<tr><td><strong>2</strong></td><td>q にも True と False を順に入れる</td><td>2重の繰返しで、2×2＝4通りを全部作る</td></tr>
+<tr><td><strong>3</strong></td><td>「p ならば q」を「p でない、または q」で計算する</td><td>含意を、Pythonの演算子で表した形</td></tr>
+<tr><td><strong>4</strong></td><td>p, q, 結果を表示する</td><td>結果が False になるのは「True False」の行だけ</td></tr>
+</table>
+<p>すべての組合せで真になる論理式を<strong>恒真式</strong>（トートロジー）と呼びます。たとえば「P または（P でない）」は、P が何であっても真です。ド・モルガンの法則（第2巻 2-5）も、両辺が等しいことを示す恒真式です。</p>
+<div class="tc">
+<h3 class="term tc-name">命題<small>　proposition</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>真か偽かが、はっきり決まる文</p>
+<p class="tc-ana"><strong>たとえ：</strong>○×クイズの問題文。○か×か、どちらかに必ず決まる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>proposition＝提案・主張（propose＝前に置く）。論理学の言葉。命題を記号で扱うのが命題論理</dd>
+<dt><strong>② 仕組み</strong></dt><dd>命題を P・Q などの記号で表し、∧（かつ）・∨（または）・¬（でない）・→（ならば）で組み合わせる。全体の真偽は真理値表で決まる</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>「正しい推論とは何か」を、言葉のあいまいさに頼らず、記号と計算で確かめるために古代ギリシャから研究されてきた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>検索サイトの「AND検索・OR検索」、家電の自動運転の条件（「室温が28度以上かつ人がいる」なら冷房）</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>「平日かつ 9〜18時」の受付時間の判定（第3章のまとめ問題）は、命題を組み合わせた条件そのもの</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>命題</strong>は真偽が決まる文。<strong>条件式</strong>（プログラム）は、命題を式で書いたもの。<strong>述語</strong>は「x は100以上」のように、x によって真偽が変わる文</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「P → Q が真なら、Q → P も真」は誤解（逆は必ずしも真ではない）。「雨ならかさ」が正しくても「かさなら雨」とは限らない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　「ほんとう」か「うそ」かが、きまる文</li>
+<li><strong>中学生</strong>　正しいか正しくないかが、はっきり決まる文</li>
+<li><strong>高校生</strong>　真理値（真・偽）が一意に定まる平叙文。論理演算で結合できる</li>
+<li><strong>IT未経験の社会人</strong>　「はい・いいえ」で必ず答えられる確認事項</li>
+<li><strong>専門家</strong>　真理値を持つ文。命題論理では原子命題と論理結合子で論理式を作る</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：○×クイズは出題者が答えを決めるが、命題の真偽は、文の中身と事実だけで決まる</p>
+</div>
+</div>
+</div>
+<h2>14-3 カルノー図 ― 論理式を簡単にする</h2>
+<p>論理式は、同じ意味でも、短く書けることがあります。短い式は、回路なら部品が減り、プログラムなら読みやすくなります。<strong>カルノー図</strong>（Karnaugh map）は、論理式を簡単にするための表です。</p>
+<p>作り方：4つの変数 A・B・C・D なら、縦に AB、横に CD の組合せを並べた4×4の表を作ります。並べる順番は <strong>00,</strong> <strong>01, 11, 10</strong>（隣どうしが1か所だけ違う順番。<strong>グレイコード</strong>と呼ぶ）にします。そして、式が真になる組合せのマスに1を書きます。</p>
+<p>例として、次の4つの組合せのときだけ真になる式を考えます。</p>
+<p>f ＝ (¬A∧B∧¬C∧D) ∨ (¬A∧B∧C∧D) ∨ (A∧B∧¬C∧D) ∨ (A∧B∧C∧D)</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 1142 856 318" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図14-2 カルノー図。1のマスが2×2の固まりになっている。この固まりで変わら" style="--mw:702px"><text x="252" y="1163" font-size="14.0" fill="#1c2f5e" font-weight="700" text-anchor="middle">AB＼CD</text><text x="320.375" y="1167" font-size="15.1" fill="#1c2f5e" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">00</text><text x="266" y="1216.375" font-size="15.1" fill="#1c2f5e" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">00</text><text x="385.125" y="1167" font-size="15.1" fill="#1c2f5e" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">01</text><text x="266" y="1281.125" font-size="15.1" fill="#1c2f5e" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">01</text><text x="449.875" y="1167" font-size="15.1" fill="#1c2f5e" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">11</text><text x="266" y="1345.875" font-size="15.1" fill="#1c2f5e" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">11</text><text x="514.625" y="1167" font-size="15.1" fill="#1c2f5e" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">10</text><text x="266" y="1410.625" font-size="15.1" fill="#1c2f5e" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">10</text><rect x="288.0" y="1179.0" width="64.75" height="64.75" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="320.375" y="1216.875" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="352.75" y="1179.0" width="64.75" height="64.75" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="385.125" y="1216.875" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="417.5" y="1179.0" width="64.75" height="64.75" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="449.875" y="1216.875" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="482.25" y="1179.0" width="64.75" height="64.75" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="514.625" y="1216.875" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="288.0" y="1243.75" width="64.75" height="64.75" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="320.375" y="1281.625" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="352.75" y="1243.75" width="64.75" height="64.75" rx="0" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="385.125" y="1281.625" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">1</text><rect x="417.5" y="1243.75" width="64.75" height="64.75" rx="0" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="449.875" y="1281.625" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">1</text><rect x="482.25" y="1243.75" width="64.75" height="64.75" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="514.625" y="1281.625" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="288.0" y="1308.5" width="64.75" height="64.75" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="320.375" y="1346.375" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="352.75" y="1308.5" width="64.75" height="64.75" rx="0" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="385.125" y="1346.375" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">1</text><rect x="417.5" y="1308.5" width="64.75" height="64.75" rx="0" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="449.875" y="1346.375" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">1</text><rect x="482.25" y="1308.5" width="64.75" height="64.75" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="514.625" y="1346.375" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="288.0" y="1373.25" width="64.75" height="64.75" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="320.375" y="1411.125" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="352.75" y="1373.25" width="64.75" height="64.75" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="385.125" y="1411.125" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="417.5" y="1373.25" width="64.75" height="64.75" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="449.875" y="1411.125" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="482.25" y="1373.25" width="64.75" height="64.75" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="514.625" y="1411.125" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="358" y="1248" width="119" height="120" rx="10" fill="none" stroke="#1e8a7a" stroke-width="2.4" stroke-dasharray="7 4"/><text x="567" y="1314" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="start">B∧D に簡単になる</text></svg></div><figcaption>図14-2 カルノー図。1のマスが2×2の固まりになっている。この固まりで変わらないのは B＝1 と D＝1 だけなので、f ＝ B∧D</figcaption></figure>
+<p><strong>隣り合う1を、2個・4個・8個の長方形（はしは反対側とつながっているとみなす）で囲むと、その中で値が変わらない変数だけが残ります</strong>。この例では、囲んだ4マスで A と C は0と1の両方があり、B と D はいつも1です。だから、長い式が <strong>f ＝ B∧D</strong> にまとまります。</p>
+<p><strong>コード14-3 簡単にした式が、元の式と同じかを全部の組合せで確かめる</strong> <small>（Python）</small></p>
+<pre><code>from itertools import product
+
+def f(a, b, c, d):
+    return ((not a and b and not c and d) or (not a and b and c and d)
+            or (a and b and not c and d) or (a and b and c and d))
+
+same = all(f(*v) == (v[1] and v[3]) for v in product([False, True], repeat=4))
+print(same)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>True</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>組合せを全部作る部品 product を取り込む</td><td>itertools（くり返しの道具の標準ライブラリ）</td></tr>
+<tr><td><strong>2</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>3</strong></td><td>元の長い式を関数にする</td><td>4つの組合せの「または」</td></tr>
+<tr><td><strong>4〜5</strong></td><td>長い式を、かっこの中で2行に分けて書く</td><td><code>( )</code> の中なら、改行しても1つの式として読まれる</td></tr>
+<tr><td><strong>6</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>7</strong></td><td>A〜Dの16通りすべてで、元の式と「B かつ D」が同じかを調べる</td><td><code>product([False, True], repeat=4)</code> で16通り<code>を作</code>る。<code>f(*v)</code> は v の4つを引数として渡す書き方。 <code>all</code> は「全部が真か」</td></tr>
+<tr><td><strong>8</strong></td><td>結果を表示する</td><td>True なら、どの組合せでも同じ＝簡単にした式は正しい</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">カルノー図<small>　Karnaugh map</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>真理値表を、隣が1か所だけ違う順に並べた表。1の固まりから、論理式を簡単にできる</p>
+<p class="tc-ana"><strong>たとえ：</strong>座席表で、同じ班の人が固まって座っているのを見つけ、「この列の人全員」と短く言いかえる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>考案者モーリス・カルノー（アメリカの技術者、1953年）の名前から。カルノー図表とも</dd>
+<dt><strong>② 仕組み</strong></dt><dd>変数の組合せを、グレイコード（00, 01, 11, 10）の順で縦横に並べ、真のマスに1を書く。隣り合う1を2のべき乗の個数の長方形で囲み、囲みの中で値が変わらない変数だけを残す</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>論理回路を作るとき、部品（ゲート）の数を減らしたかった。式を手で変形するより、目で見て簡単にできる方法として広まった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>CPUや家電の制御回路の設計、デジタル回路の教科書の定番</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>業務の条件が複雑になったとき（「石川かつ同意あり、または…」）、条件の重なりを表にして整理するのに考え方が使える</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>カルノー図</strong>は目で見て式を簡単にする表。<strong>真理値表</strong>は全部の組合せを縦に並べた表。<strong>ベン図</strong>（第2巻）は集合の重なりを円で表した図</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「カルノー図は、どんな大きさでも使える」は誤解。変数が5〜6個を超えると表が大きくなり、目で見るのは難しくなる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　1がかたまっているところを見つけて、式を短くする表</li>
+<li><strong>中学生</strong>　論理式が真になる場所を表にして、まとめて短い式に直す方法</li>
+<li><strong>高校生</strong>　グレイコード順の真理値表で、隣接する1を括り論理式を簡単化する図</li>
+<li><strong>IT未経験の社会人</strong>　複雑な条件の組合せを表にして、短いルールにまとめ直す道具</li>
+<li><strong>専門家</strong>　隣接性を利用した積和形の最簡化図。主項の被覆で最小式を得る</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：座席表の班は人が見れば分かるが、カルノー図は並べ方（グレイコード）を間違えると、固まりが見えなくなる</p>
+</div>
+</div>
+</div>
+<h2>14-4 逆ポーランド表記法 ― スタックで計算する式</h2>
+<p>ふつうの式は <code>3 ＋ 4</code> のように、演算子を数の<strong>間</strong>に書きます（<strong>中置記法</strong>）。これを、演算子を数の<strong>後ろ</strong>に書くのが<strong>逆ポーランド表記法</strong>（後置記法）です。 <code>3 4 ＋</code>と書きます。ポーランドの論理学者ウカシェヴィチが考えた「演算子を前に書く記法（ポーランド記法）」の、逆向き版です。</p>
+<table>
+<tr><th><strong>中置記法（ふつうの式）</strong></th><th><strong>逆ポーランド表記法</strong></th><th><strong>読み方</strong></th></tr>
+<tr><td>3 ＋ 4</td><td>3 4 ＋</td><td>3と4を足す</td></tr>
+<tr><td>(3 ＋ 4) × 2</td><td>3 4 ＋ 2 ×</td><td>3と4を足し、その結果に2を掛ける</td></tr>
+<tr><td>3 ＋ 4 × 2</td><td>3 4 2 × ＋</td><td>4と2を掛け、その結果に3を足す</td></tr>
+<tr><td>(a ＋ b) × (c − d)</td><td>a b ＋ c d − ×</td><td>2つのかっこの結果を掛ける</td></tr>
+</table>
+<p>逆ポーランド表記法の良いところは、<strong>かっこも優先順位も要らず、左から読んでスタック（第8章）で計算できる</strong>ことです。</p>
+<ol>
+<li>左から1つずつ読む。</li>
+<li>数なら、スタックに積む。</li>
+<li>演算子なら、スタックから2つ取り出して計算し、結果を積む（先に取り出した方が右の数）。</li>
+<li>最後にスタックに残った1つが答え。</li>
+</ol>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 24 856 251" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図14-3 「3 4 ＋ 2 ×」をスタックで計算する。黄色がスタックのいちばん" style="--mw:702px"><text x="96" y="45" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">読んだもの</text><text x="324" y="45" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">スタック（右が上）</text><text x="588" y="45" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="start">したこと</text><rect x="71" y="56" width="49" height="32" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="95.5" y="78" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">3</text><rect x="263" y="56" width="53" height="32" rx="0" fill="#fdf6e0" stroke="#d4a017" stroke-width="1.6"/><text x="289.5" y="78" font-size="15.1" fill="#222" font-weight="700" text-anchor="middle">3</text><text x="588" y="78" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="start">積む</text><rect x="71" y="97" width="49" height="32" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="95.5" y="119" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">4</text><rect x="263" y="97" width="54" height="32" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="290" y="119" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">3</text><rect x="317" y="97" width="53" height="32" rx="0" fill="#fdf6e0" stroke="#d4a017" stroke-width="1.6"/><text x="343.5" y="119" font-size="15.1" fill="#222" font-weight="700" text-anchor="middle">4</text><text x="588" y="119" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="start">積む</text><rect x="71" y="138" width="49" height="32" rx="0" fill="#1c2f5e"/><text x="95.5" y="160" font-size="15.1" fill="#fff" font-weight="700" text-anchor="middle">+</text><rect x="263" y="138" width="53" height="32" rx="0" fill="#fdf6e0" stroke="#d4a017" stroke-width="1.6"/><text x="289.5" y="160" font-size="15.1" fill="#222" font-weight="700" text-anchor="middle">7</text><text x="588" y="160" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">3 + 4 ＝ 7</text><rect x="71" y="179" width="49" height="32" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="95.5" y="201" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">2</text><rect x="263" y="179" width="54" height="32" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="290" y="201" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">7</text><rect x="317" y="179" width="53" height="32" rx="0" fill="#fdf6e0" stroke="#d4a017" stroke-width="1.6"/><text x="343.5" y="201" font-size="15.1" fill="#222" font-weight="700" text-anchor="middle">2</text><text x="588" y="201" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="start">積む</text><rect x="71" y="220" width="49" height="32" rx="0" fill="#1c2f5e"/><text x="95.5" y="242" font-size="15.1" fill="#fff" font-weight="700" text-anchor="middle">*</text><rect x="263" y="220" width="53" height="32" rx="0" fill="#fdf6e0" stroke="#d4a017" stroke-width="1.6"/><text x="289.5" y="242" font-size="15.1" fill="#222" font-weight="700" text-anchor="middle">14</text><text x="588" y="242" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">7 × 2 ＝ 14</text></svg></div><figcaption>図14-3 「3 4 ＋ 2 ×」をスタックで計算する。黄色がスタックのいちばん上</figcaption></figure>
+<p><strong>コード14-4 逆ポーランド表記法の式を、スタックで計算する</strong> <small>（Python）</small></p>
+<pre><code>def rpn(expr):
+    stack = []
+    for t in expr.split():
+        if t in "+-*/":
+            b = stack.pop()
+            a = stack.pop()
+            if t == "+": stack.append(a + b)
+            elif t == "-": stack.append(a - b)
+            elif t == "*": stack.append(a * b)
+            else: stack.append(a / b)
+        else:
+            stack.append(float(t))
+    return stack.pop()
+
+print(rpn("3 4 + 2 *"), rpn("3 4 2 * +"), rpn("10 2 8 * + 3 -"))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>14.0 11.0 23.0</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>逆ポーランド表記法の文字列を計算する関数</td><td></td></tr>
+<tr><td><strong>2</strong></td><td>空のスタック</td><td></td></tr>
+<tr><td><strong>3</strong></td><td>空白で区切った1つずつを t に取り出す</td><td><code>split()</code> は空白で分割（第7章）</td></tr>
+<tr><td><strong>4</strong></td><td>演算子なら</td><td></td></tr>
+<tr><td><strong>5</strong></td><td>上から取り出す。これが<strong>右側</strong>の数</td><td>「8 2 −」なら、先に出る2が右（8−2）。順番を逆にすると、引き算と割り算が間違う</td></tr>
+<tr><td><strong>6</strong></td><td>次を取り出す。これが左側の数</td><td></td></tr>
+<tr><td><strong>7〜10</strong></td><td>演算子に応じて計算し、結果を積む</td><td>1行に <code>if 条件: 文</code>と書いてもよい（短いときだけ）</td></tr>
+<tr><td><strong>11〜12</strong></td><td>数なら、小数として積む</td><td><code>float()</code> で文字列を数に変換（第3章）</td></tr>
+<tr><td><strong>13</strong></td><td>最後に残った1つを返す</td><td></td></tr>
+<tr><td><strong>15</strong></td><td>3つの式を計算する</td><td>(3＋4)×2＝14、3＋4×2＝11、10＋2×8−3＝23</td></tr>
+</table>
+<p>電卓の一部の機種や、コンピューターが式を計算するとき（コンパイラが式を機械語に直すとき）にも、この考え方が使われています。</p>
+<div class="tool" data-tool="rpn"></div><div class="tc">
+<h3 class="term tc-name">逆ポーランド表記法<small>　reverse Polish notation</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>演算子を数の後ろに書く式の書き方。かっこなしで、スタックで計算できる</p>
+<p class="tc-ana"><strong>たとえ：</strong>料理の手順書で「卵、牛乳、まぜる、砂糖、加える」と、材料をそろえてから作業を書く</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>ポーランドの論理学者ヤン・ウカシェヴィチの「前置記法（ポーランド記法）」を逆にしたもの。後置記法（postfix notation）、RPNとも</dd>
+<dt><strong>② 仕組み</strong></dt><dd>左から読み、数はスタックに積み、演算子が来たら2つ取り出して計算し、結果を積む。最後に残った値が答え</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>かっこや優先順位の判断なしに、機械が左から一度読むだけで計算できるので、計算機の内部や電卓で使われた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>一部の関数電卓、プログラム言語の内部（式の構文木を後行順でたどると逆ポーランドになる）、PostScript（印刷の言語）</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>直接使う場面は少ないが、科目Aの定番の計算問題。スタックの練習としても役に立つ</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>逆ポーランド（後置）</strong>は演算子が後ろ。<strong>ポーランド（前置）</strong>は演算子が前（＋ 3 4）。<strong>中置</strong>はふつうの式。<ins class="fix" title="修正 4-026: 第9章に「式の木」はなく、木の走査の説明があるため">式を木で表したもの（木の走査は第9章）</ins>を後行順でたどると後置、先行順なら前置になる</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「逆ポーランドでは、数を読む順番も逆になる」は誤解。数の並び順はふつうの式と同じで、演算子の位置だけが変わる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　「たす」や「かける」を、数のあとに書く式のかきかた</li>
+<li><strong>中学生</strong>　演算子を数の後ろに書く書き方。かっこなしで計算の順番が決まる</li>
+<li><strong>高校生</strong>　演算子を被演算子の後に置く後置記法。スタックで一走査評価できる</li>
+<li><strong>IT未経験の社会人</strong>　材料を並べてから作業を書く手順書のような、計算式の書き方</li>
+<li><strong>専門家</strong>　後置記法。構文木の後行順走査に対応し、スタック機械で評価される</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：料理の手順書は人が全体を見て読むが、逆ポーランドの式は1つずつ左から読み、スタックの一番上だけを使って計算する</p>
+</div>
+</div>
+</div>
+<h2>14-5 形式言語 ― 決まりで作られる文字列</h2>
+<p>日本語のような自然言語（第7章7-5）に対して、<strong>決まり（文法）で、どの文字列がその言語に入るかがはっきり決まっている言語</strong>を<strong>形式言語</strong>（formal language）と呼びます。プログラム言語は形式言語の一種で、文法に合わない文字列は「文法エラー」になります（第4章の IndentationError など）。</p>
+<p>文法を書く方法の1つが<strong>BNF</strong>（Backus-Naur Form＝バッカス・ナウア記法）です。</p>
+<p><strong>コード14-5 BNFで「整数」の決まりを書く</strong> <small>（BNF）</small></p>
+<pre><code>&lt;数字&gt; ::= 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+&lt;整数&gt; ::= &lt;数字&gt; | &lt;整数&gt; &lt;数字&gt;</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>「数字」とは、0から9のどれか1文字</td><td><code>::=</code> は「〜とは次のもの」、 <code>|</code> は「または」</td></tr>
+<tr><td><strong>2</strong></td><td>「整数」とは、数字1つ、または「整数」の後ろに数字を1つつけたもの</td><td>自分自身（整数）を使って定義している（再帰。第10章）ので、何けたでも表せる</td></tr>
+</table>
+<h3>■ 正規表現</h3>
+<p>文字列の「形」を短く書く方法に<strong>正規表現</strong>（regular expression）があります。「数字が3つ、ハイフン、数字が4つ」のような形を、 <code>\d{3}-\d{4}</code> と書けます。正規表現で表せる言語（正規言語）は、次の節の有限オートマトンで判定できます。</p>
+<p><strong>コード14-6 正規表現で、電話番号の形かを調べる</strong> <small>（Python）</small></p>
+<pre><code>import re
+
+pattern = r"0\d{1,4}-\d{1,4}-\d{4}"
+for s in ["076-123-4567", "090-1234-5678", "0761234567", "76-123-4567"]:
+    print(s, bool(re.fullmatch(pattern, s)))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>076-123-4567 True
+090-1234-5678 True
+0761234567 False
+76-123-4567 False</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>正規表現の標準ライブラリ re を取り込む</td><td>re＝regular expression</td></tr>
+<tr><td><strong>2</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>3</strong></td><td>「0、数字1〜4個、-、数字1〜4個、-、数字4個」という形を決める</td><td><code>\d</code> は数字1文字、 <code>{1,4}</code> は1〜4回。 <code>r"…"</code> は <code>\</code> をそのまま書くための書き方</td></tr>
+<tr><td><strong>4</strong></td><td>4つの文字列を調べる</td><td></td></tr>
+<tr><td><strong>5</strong></td><td>全体がその形に合うかを表示する</td><td><code>fullmatch</code> は「最初から最後まで合うか」。ハイフンがないもの・0で始まらないものは False</td></tr>
+</table>
+<div class="warn">
+<p><strong>▲ 注意：正規表現の「入力チェック」だけでは足りない</strong></p>
+<p>正規表現で形を確かめても、その番号が本当に存在するか、その人の番号かは分かりません。また、入力チェックは画面（ブラウザ）側だけでなく、サーバー側でも行う必要があります（第3巻（セキュリティ）第6章、第19章）。</p>
+</div>
+<h2>14-6 オートマトン ― 状態で文字列を読む機械</h2>
+<p><strong>オートマトン</strong>（automaton＝自動機械）は、<strong>決まった数の「状態」を持ち、文字を1つ読むたびに、決まりに従って状態を移す</strong>、機械のモデルです。状態の数が有限のものを<strong>有限オートマトン</strong>（FA：Finite Automaton）と呼びます。</p>
+<p>文字列を最後まで読んだとき、<strong>受理状態</strong>（二重丸）にいれば、その文字列を「受け入れる（受理する）」と言います。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 299 856 219" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図14-4 「0と1の文字列で、1の個数が偶数なら受理する」有限オートマトン。1" style="--mw:702px"><defs><marker id="v4f14_4a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><ellipse cx="288" cy="407" rx="46" ry="46" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><ellipse cx="288" cy="407" rx="38" ry="38" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><ellipse cx="564" cy="407" rx="46" ry="46" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="288" y="413" font-size="18.4" fill="#1c2f5e" font-weight="700" text-anchor="middle">偶</text><text x="564" y="413" font-size="18.4" fill="#1c2f5e" font-weight="700" text-anchor="middle">奇</text><path d="M262,370 C236,305 340,305 318,368" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f14_4a1c2f5e)"/><path d="M538,370 C512,305 616,305 594,368" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f14_4a1c2f5e)"/><rect x="280" y="305" width="16" height="19" rx="0" fill="#fff"/><text x="288" y="320" font-size="16.2" fill="#c0651a" font-weight="700" text-anchor="middle">0</text><rect x="556" y="305" width="16" height="19" rx="0" fill="#fff"/><text x="564" y="320" font-size="16.2" fill="#c0651a" font-weight="700" text-anchor="middle">0</text><path d="M325,374 Q426,290 528,372" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f14_4a1c2f5e)"/><rect x="418" y="321" width="16" height="20" rx="0" fill="#fff"/><text x="426" y="337" font-size="16.2" fill="#c0651a" font-weight="700" text-anchor="middle">1</text><path d="M528,442 Q426,522 326,446" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f14_4a1c2f5e)"/><rect x="418" y="475" width="16" height="20" rx="0" fill="#fff"/><text x="426" y="491" font-size="16.2" fill="#c0651a" font-weight="700" text-anchor="middle">1</text><text x="170" y="396" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">開始</text><path d="M156,407 L239,407" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f14_4a1c2f5e)"/><text x="288" y="477" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">二重丸＝受理状態</text><text x="738" y="409" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">「1が偶数個」</text><text x="738" y="430" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">を見分ける</text></svg></div><figcaption>図14-4 「0と1の文字列で、1の個数が偶数なら受理する」有限オートマトン。1を読むたびに偶と奇が入れかわり、0では変わらない</figcaption></figure>
+<p>状態の移り方を表にしたものを<strong>状態遷移表</strong>と呼びます。</p>
+<table>
+<tr><th><strong>今の状態</strong></th><th><strong>0を読んだら</strong></th><th><strong>1を読んだら</strong></th></tr>
+<tr><td>偶（開始・受理）</td><td>偶</td><td>奇</td></tr>
+<tr><td>奇</td><td>奇</td><td>偶</td></tr>
+</table>
+<p><strong>コード14-7 状態遷移表どおりに文字列を読み、受理するかを判定する</strong> <small>（Python）</small></p>
+<pre><code>table = {("偶", "0"): "偶", ("偶", "1"): "奇",
+         ("奇", "0"): "奇", ("奇", "1"): "偶"}
+
+def accept(s):
+    state = "偶"
+    for ch in s:
+        state = table[(state, ch)]
+    return state == "偶"
+
+for s in ["1001", "1101", "", "0000"]:
+    print(repr(s), accept(s))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>'1001' True
+'1101' False
+'' True
+'0000' True</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1〜2</strong></td><td>状態遷移表を辞書にする</td><td>キーは（今の状態, 読んだ文字）の組、値は次の状態</td></tr>
+<tr><td><strong>4</strong></td><td>文字列 s を受理するかを返す関数</td><td></td></tr>
+<tr><td><strong>5</strong></td><td>開始状態「偶」から始める</td><td>まだ1を1つも読んでいない（0個は偶数）</td></tr>
+<tr><td><strong>6〜7</strong></td><td>1文字ずつ読み、表に従って状態を移す</td><td>オートマトンの動きはこの2行だけ</td></tr>
+<tr><td><strong>8</strong></td><td>最後の状態が受理状態「偶」なら True</td><td></td></tr>
+<tr><td><strong>10〜11</strong></td><td>4つの文字列を試す</td><td><code>repr</code> は文字列を引用符つきで表示する（空の文字列 ''が見えるように）</td></tr>
+</table>
+<p>"1001" は1が2個で受理、"1101" は3個で受理しない、空の文字列と "0000" は0個（偶数）で受理です。</p>
+<div class="tc">
+<h3 class="term tc-name">オートマトン<small>　automaton</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>状態を持ち、文字を1つ読むたびに決まりに従って状態を移す、機械のモデル</p>
+<p class="tc-ana"><strong>たとえ：</strong>自動販売機。「お金を入れた」「ボタンを押した」で状態が変わり、決まった状態で飲み物が出る</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>automaton＝自動で動くもの（ギリシャ語 automatos＝自分で動く）。複数形は automata。状態が有限のものが有限オートマトン</dd>
+<dt><strong>② 仕組み</strong></dt><dd>状態の集まり・開始状態・受理状態・遷移の決まり（状態遷移図・状態遷移表）でできる。入力を読み終えた時点で受理状態なら受理</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>「機械にできる計算とは何か」を数学で研究するために生まれた。同時に、文字列のパターンの判定を機械的に行う方法になった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>自動販売機・エレベーター・信号機の制御、正規表現の検索、プログラム言語の字句解析（ソースコードを単語に分ける処理）</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>電話の自動音声応答（IVR）の「1を押すと〇〇へ」という流れも、状態と遷移で描ける</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>オートマトン</strong>は状態と遷移の機械。<strong>流れ図</strong>（第4章）は処理の手順。<strong>状態遷移図</strong>は、オートマトンを図にしたもの</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「オートマトンはロボットのこと」は誤解。物の機械ではなく、状態の移り方だけを考える数学のモデル</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　じょうたいをかえながら、もじをよんでいくきかいのしくみ</li>
+<li><strong>中学生</strong>　状態を持ち、入力に応じて次の状態へ移る機械の考え方のモデル</li>
+<li><strong>高校生</strong>　有限個の状態と遷移関数で入力列を読み、受理を判定する計算模型</li>
+<li><strong>IT未経験の社会人</strong>　「この操作をしたら、次はこの状態」と決めた、仕組みの動きの設計図</li>
+<li><strong>専門家</strong>　有限オートマトンは正規言語を認識する。DFAとNFAは等価</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：自動販売機は飲み物という物を出すが、オートマトンが出すのは「受理するか、しないか」の答えだけ</p>
+</div>
+</div>
+</div>
+<h2>14-7 符号理論の入口 ― 誤りを見つける</h2>
+<p><strong>符号理論</strong>（coding theory）は、データを0と1の並び（符号）で表すときの、効率と誤りへの強さを研究する分野です。文字コード（第2巻（コンピューターとOS）2-6）も符号の一種でした。ここでは、<strong>誤りを見つける</strong>符号の入口を見ます。</p>
+<p>通信や記録の途中で、0と1が入れかわってしまうことがあります（ノイズ）。そこで、データに少しだけ<strong>検査用のビット</strong>を足して、誤りに気づけるようにします。</p>
+<ul>
+<li><strong>パリティビット</strong>：データの1の個数が偶数（または奇数）になるように、1ビットを足す。1ビットの誤りなら見つけられる（14-6のオートマトンで判定できる）。</li>
+<li><strong>ハミング符号</strong>：検査用のビットを複数足して、1ビットの誤りなら<strong>どこが誤ったかまで分かり、直せる</strong>ようにした符号。</li>
+</ul>
+<ul>
+<li><strong>チェックディジット</strong>：番号の最後に、計算で決まる1けたをつける（第3章の剰余を使う）。打ち間違いを見つける。</li>
+</ul>
+<p><strong>コード14-8 偶数パリティをつけて、誤りを見つける</strong> <small>（Python）</small></p>
+<pre><code>def add_parity(bits):
+    return bits + str(bits.count("1") % 2)
+
+def ok(code):
+    return code.count("1") % 2 == 0
+
+c = add_parity("1011001")
+print(c, ok(c))
+broken = c[:2] + ("0" if c[2] == "1" else "1") + c[3:]
+print(broken, ok(broken))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>10110010 True
+10010010 False</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1〜2</strong></td><td>1の個数が偶数になるように、最後に0か1を足す関数</td><td><code>count("1")</code> で1の個数を数え、 <code>% 2</code> で奇数なら1、偶数なら0（第3章の剰余）</td></tr>
+<tr><td><strong>4〜5</strong></td><td>1の個数が偶数なら、誤りなしとする関数</td><td></td></tr>
+<tr><td><strong>7</strong></td><td>"1011001"（1が4個）にパリティをつける</td><td>4は偶数なので0を足して "10110010"</td></tr>
+<tr><td><strong>8</strong></td><td>つけた符号と、検査結果を表示する</td><td>True（誤りなし）</td></tr>
+<tr><td><strong>9</strong></td><td>3文字目（0から数えて2番）のビットを反転させる</td><td>通信の途中で1ビットが誤った、というつもり</td></tr>
+<tr><td><strong>10</strong></td><td>誤った符号を検査する</td><td>1の個数が奇数になり、False（誤りあり）と分かる</td></tr>
+</table>
+<div class="warn">
+<p><strong>▲ 注意：パリティは「2か所の誤り」を見逃す</strong></p>
+<p>2ビットが同時に反転すると、1の個数の偶奇が元に戻り、パリティでは気づけません。強いノイズがある通信では、ハミング符号やCRC（巡回冗長検査）など、もっと強い仕組みを使います。</p>
+</div>
+<div class="tip">
+<p><strong>● 今の会社では：条件の重なりを、集合で整理する</strong></p>
+<ul>
+<li>「石川の顧客で、架電同意があり、過去30日に応対していない人」のような抽出条件は、集合の積・差の組合せです。CRMやデータベースでは、SQL（第5巻（データベースとCRM））の <code>AND</code> ・ <code>OR</code> ・ <code>NOT</code> で書きます。</li>
+<li>抽出の条件は、業務のルール（個人情報の扱いを含む。第3巻（セキュリティ）第15章）そのものです。条件を集合の図に描いてから、現場の人と確認すると、もれや思い違いが減ります。</li>
+</ul>
+</div>
+<p><strong>★ 試験ではこう出る</strong></p>
+<ul>
+<li>科目Aでは、逆ポーランド表記法への変換、カルノー図での簡単化、状態遷移図からの受理判定、集合の要素の数の計算が、計算問題として出やすい。どれも、手で表や図を書けば解ける。</li>
+</ul>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="tool" data-tool="parity"></div><div class="qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong> A＝{1, 2, 3, 4}、B＝{3, 4, 5} のとき、A∩B の要素の数と、A∪B の要素の数の組合せはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 2 と 5</li><li data-k="イ"><strong>イ</strong> 2 と 7</li><li data-k="ウ"><strong>ウ</strong> 5 と 2</li><li data-k="エ"><strong>エ</strong> 3 と 5</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong> 命題「P ならば Q」が<strong>偽</strong>になるのは、どの場合か。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> P が真、Q が偽</li><li data-k="イ"><strong>イ</strong> P が真、Q が真</li><li data-k="ウ"><strong>ウ</strong> P が偽、Q が真</li><li data-k="エ"><strong>エ</strong> P が偽、Q が偽</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong> 中置記法の式 (a − b) × (c ＋ d) を逆ポーランド表記法で表したものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> a b c d − ＋ ×</li><li data-k="イ"><strong>イ</strong> a − b × c ＋ d</li><li data-k="ウ"><strong>ウ</strong> × − a b ＋ c d</li><li data-k="エ"><strong>エ</strong> a b − c d ＋ ×</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ア">
+<p class="qz-stem"><strong>問4</strong> 逆ポーランド表記法の式「8 2 − 3 ×」の値はどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 18</li><li data-k="イ"><strong>イ</strong> −18</li><li data-k="ウ"><strong>ウ</strong> 2</li><li data-k="エ"><strong>エ</strong> 30</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ウ">
+<p class="qz-stem"><strong>問5</strong> 図14-4のオートマトンで、受理される文字列はどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 1</li><li data-k="イ"><strong>イ</strong> 111</li><li data-k="ウ"><strong>ウ</strong> 0110</li><li data-k="エ"><strong>エ</strong> 1000</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong> 4変数の論理式 f は、ABCD が 0100, 0101, 1100, 1101 のときだけ真になる。カルノー図で簡単にした式として正しいものはどれか（¬は「でない」）。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> B ∧ D</li><li data-k="イ"><strong>イ</strong> A ∧ B</li><li data-k="ウ"><strong>ウ</strong> B ∧ ¬C</li><li data-k="エ"><strong>エ</strong> ¬A ∧ B ∧ ¬C ∧ ¬D</li></ol>
+</div>
+<div class="pager"><span><a href="ch13.html">← 第13章　グラフとアルゴリズム</a></span><span><a href="ch15.html">第15章　プログラムで計算する →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch14" data-qid="問1">
+<p><strong>問1 答え ア</strong> A∩B＝{3, 4} で2個、A∪B＝{1, 2, 3, 4, 5} で5個（14-1）。検算：Pythonの set で <code>len(A &amp; B), len(A | B)</code> を計算し (2, 5) を確認。イは和集合で重なりを2回数えた誤り（4＋3）。ウは積と和が逆。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch14" data-qid="問2">
+<p><strong>問2 答え ア</strong>「ならば」が偽になるのは、P が真なのに Q が偽のときだけ（14-2）。検算：本文のコードで、False になるのは「True False」の行だけであることを確認。ウとエは、P が偽なら約束をやぶったことにならないので真。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch14" data-qid="問3">
+<p><strong>問3 答え エ</strong>かっこの中を先に後置にして「a b −」「c d ＋」、それを掛けるので最後に × （14-4）。検算：a＝7, b＝2, c＝3, d＝1 として、本文の rpn 関数で「7 2 − 3 1 ＋ ×」を計算し 20.0＝(7−2)×(3＋1) を確認。アは a×(b＋(c−d)) を表す、別の式になってしまう。ウは前置記法（ポーランド記法）。イは中置記法のまま。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch14" data-qid="問4">
+<p><strong>問4 答え ア</strong> 8と2を積み、− で 8−2＝6、3を積み、× で 6×3＝18（14-4）。検算：rpn("8 2 - 3 *") が 18.0。イは引き算の順番を逆（2−8）にした誤り。ウは 8−2×3 と中置で読んだ誤り。エは足し算と取り違えた誤りなど。</p>
+</div></template><template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch14" data-qid="問5">
+<p><strong>問5 答え ウ</strong> 1の個数が偶数のときに受理する。「0110」は1が2個で受理（14-6）。検算：本文の accept 関数で、ウだけがTrue。アは1個、イは3個、エは1個で、どれも奇数。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch14" data-qid="ボス">
+<p><strong>まとめ問題 答え ウ</strong> 4つのマスは、AB が 01 と 11、CD が 00 と 01 の2×2の固まりになる。固まりの中で変わらないのは B＝1 とC＝0 なので、B ∧ ¬C（14-3）。検算：16通りすべてで、元の4つの組合せの「または」と B ∧ ¬C が一致することをPythonで確認。イは A が0の組合せ（0100など）も真なので誤り。アは D が0の組合せ（0100）も真なので誤り。エは4つのうち1つ（0100）しか表していない。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol4.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../tools.js" defer></script><script src="../app.js" defer></script></body></html>

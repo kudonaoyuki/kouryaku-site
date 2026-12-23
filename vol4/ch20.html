@@ -1,0 +1,106 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 第20章　職場で確認すること | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 第20章　職場で確認すること。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch20.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="cur" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第20章　職場で確認すること -->
+<h1>第20章　職場で確認すること</h1>
+<p>― 自分の会社の開発を描く</p>
+<p><strong>本で学んだ言葉を、自分の会社の開発の現場に当てはめる。分からないことを、聞ける形の質問にする。</strong></p>
+<h3>この章でできるようになること</h3>
+<ul>
+<li>内製CRMの言語・フレームワーク・データベース・置き場所を、質問して確かめられる</li>
+<li>レビュー・テスト・AI利用のルールを、自分の言葉で書き留められる</li>
+<li>次の巻（データベースとCRM）で何を学ぶかを言える</li>
+</ul>
+<table>
+<tr><th><strong>目安日数（1日30分の場合）</strong><strong>1日</strong><br>先輩に聞く時間をもらう日を含めて1日。答えは何日かかけて埋めてよい</th><th><strong>試験での重要度</strong><strong>★☆☆</strong><br>出題数・配点は公式資料に記載なし。試験には出ない。仕事のための章</th></tr>
+</table>
+<div class="point">
+<p><strong>■ この章のポイント</strong></p>
+<ul>
+<li>この本では、会社の実際の環境を推測で書かず、「職場で確認」としてきた。この章は、その確認を1つのリストにまとめたもの。</li>
+<li>質問は「<strong>目的</strong>（何のために知りたいか）」と「<strong>自分が今分かっていること</strong>」を添えると、答えてもらいやすい。</li>
+<li>答えは、この章のメモ欄に書く。ただし、<strong>パスワード・アクセスキー・顧客情報・会社のコードそのものは書かない</strong>。</li>
+</ul>
+</div>
+<h2>20-1 先輩に聞くことリスト</h2>
+<div class="warn">
+<p><strong>▲ 注意：書いてはいけないもの</strong></p>
+<p>このページと巻末のワークシートに、<strong>パスワード、APIキーなどの秘密の文字列、顧客の個人情報、会社のソースコードそのもの</strong>は書かないでください。書くのは「どこにあるか」「誰に聞けばよいか」「どういう決まりか」までにします。紙の持ち出し・保管は、会社のルールに従います（第3巻（セキュリティ）第16章）。</p>
+</div>
+<h3>■ A. 内製CRMの作り</h3>
+<table>
+<tr><th></th><th><strong>聞くこと（この本の章）</strong></th><th><strong>答えのメモ</strong></th></tr>
+<tr><td>1</td><td>画面（ブラウザ側）の言語とフレームワークは何か（第1章・第18章）</td><td></td></tr>
+<tr><td>2</td><td>サーバー側の言語とフレームワークは何か（第1章・第18章）</td><td></td></tr>
+<tr><td>3</td><td>データベースは何を使っているか（第9章・第5巻）</td><td></td></tr>
+<tr><td>4</td><td>言語のバージョン（Python・Node.js・TypeScriptなど）は何か（第1章）</td><td></td></tr>
+<tr><td>5</td><td>主な外部ライブラリと、その一覧のファイルの場所（第19章）</td><td></td></tr>
+<tr><td>6</td><td>ほかのシステム（電話システム・SaaS）とつながっているか。つながり方（API・CSV）は（第18章）</td><td></td></tr>
+</table>
+<h3>■ B. コードの置き場所と、変更の流れ</h3>
+<table>
+<tr><th></th><th><strong>聞くこと</strong></th><th><strong>答えのメモ</strong></th></tr>
+<tr><td>7</td><td>ソースコードはどこに置いてあるか（Gitなどの版管理を使っているか）</td><td></td></tr>
+<tr><td>8</td><td>自分はコードを見てよいか。見るための申請・手順は</td><td></td></tr>
+<tr><td>9</td><td>変更は誰が、どんな流れで取り込むか（コードレビューの流れ。第19章）</td><td></td></tr>
+<tr><td>10</td><td>試す場所（開発用・テスト用の環境）と、本番の環境は分かれているか</td><td></td></tr>
+<tr><td>11</td><td>不具合の報告と修正の管理は、何で行っているか（チケット・チャットツールなど。第17章）</td><td></td></tr>
+</table>
+<h3>■ C. 決まりとAIの使い方</h3>
+<table>
+<tr><th></th><th><strong>聞くこと</strong></th><th><strong>答えのメモ</strong></th></tr>
+<tr><td>12</td><td>コーディング規約はあるか。フォーマッタ・リンタは使っているか（第17章）</td><td></td></tr>
+<tr><td>13</td><td>テストの方法（自動テストはあるか、手で確かめる手順書はあるか。第17章）</td><td></td></tr>
+<tr><td>14</td><td>Cursorなど、AIの利用ルール（入力してよい情報・使ってよい設定。第1章・第19章）</td><td></td></tr>
+<tr><td>15</td><td>AIが書いたコードを取り込むときの決まり（レビュー・テストの必須など）</td><td></td></tr>
+<tr><td>16</td><td>エラーの記録（ログ）はどこに残るか。見てよいか（第17章）</td><td></td></tr>
+</table>
+<h3>■ D. 自分の学び方</h3>
+<table>
+<tr><th></th><th><strong>聞くこと</strong></th><th><strong>答えのメモ</strong></th></tr>
+<tr><td>17</td><td>開発に加わるとしたら、最初にどの部分を読むとよいか</td><td></td></tr>
+<tr><td>18</td><td>社内で、コードを読む練習に使ってよい小さなプログラム（社内ツールなど）はあるか</td><td></td></tr>
+<tr><td>19</td><td>自分のPCで練習（Pythonの練習フォルダ）するとき、会社のPCで気をつけることは</td><td></td></tr>
+</table>
+<h3>■ 質問のしかたの例</h3>
+<table>
+<tr><th><strong>よくない聞き方</strong></th><th><strong>よい聞き方</strong></th></tr>
+<tr><td>「CRMって何でできてるんですか？」</td><td>「CRMのコードを読む練習をしたいので、サーバー側の言語とフレームワークを教えてください。画面の見た目から、Webのシステムだとは思っています」</td></tr>
+<tr><td>「AI使っていいですか？」</td><td>「Cursorでコードの意味を説明させたいのですが、会社のコードを貼ってよいか、設定の決まりはありますか？」</td></tr>
+</table>
+<h2>20-2 自分の会社の開発を1枚に描く</h2>
+<p>聞いた答えをもとに、内製CRMの全体を、下の枠に描きます。第19章19-4の「データの流れの図」の描き方（入力→処理→保存→出力）を使います。</p>
+<p>例：オペレーターのPC（ブラウザ）→ 画面の言語 → サーバー（言語・フレームワーク）→ データベース／電話システム・SaaSとのつながり／コードの置き場所とレビューの流れ</p>
+<h2>20-3 次の巻とのつながり</h2>
+<table>
+<tr><th><strong>次の巻</strong></th><th><strong>この巻のどこがつながるか</strong></th></tr>
+<tr><td>第5巻（データベースとCRM）</td><td>型（第2章）、配列と辞書（第7章）、木構造・B+木・ハッシュ表による索引（第9章）、集合（第14章）、集計（第15章）、CSV・JSON（第18章）、プレースホルダ（第19章）</td></tr>
+<tr><td>第6巻（Linuxとサーバー・クラウド）</td><td>実行の流れ（第1章）、YAMLの設定ファイル（第18章）、言語の地図のGo（第18章）</td></tr>
+<tr><td>第7巻（システム開発とプロジェクト管理）</td><td>テスト・デバッグ・コーディング標準（第17章）、コードレビュー（第19章）、モジュール分割（第5章）、品質特性（第17章）</td></tr>
+<tr><td>第8巻（経営・法務・調達）</td><td>ライセンスと依存関係（第1章・第19章）、統計と集計（第15章）</td></tr>
+</table>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong> 先輩に質問するときの聞き方として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 何のために知りたいかと、今分かっていることを添えて聞く</li><li data-k="イ"><strong>イ</strong> 目的を言わずに、思いついたことをまとめて聞く</li><li data-k="ウ"><strong>ウ</strong> 答えを、パスワードも含めてすべてメモ欄に書き写す</li><li data-k="エ"><strong>エ</strong> 分からないことは聞かずに、AIの答えだけで決める</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong> ワークシートやメモ欄に書いてよいものとして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 内製CRMのデータベースのパスワード</li><li data-k="イ"><strong>イ</strong> 顧客の氏名と電話番号</li><li data-k="ウ"><strong>ウ</strong> 会社のソースコードの全文</li><li data-k="エ"><strong>エ</strong> 「コードの置き場所はどこで、誰に申請するか」という情報</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ウ">
+<p class="qz-stem"><strong>問3</strong> AIが書いたコードを会社のCRMに取り込む前に確かめることとして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> AIが書いたので、確かめずにそのまま取り込む</li><li data-k="イ"><strong>イ</strong> 動いたかどうかだけ、自分のPCで一度確かめる</li><li data-k="ウ"><strong>ウ</strong> 会社の決まり（レビュー・テスト）に従い、観点（第19章）で読んで、テストで確かめる</li><li data-k="エ"><strong>エ</strong> AIにもう一度「正しいですか」と聞いて、正しいと言えば取り込む</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong> 第5巻（データベースとCRM）に進む前に、この巻の内容で特に復習しておくとよい組合せとして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 三角関数とオイラー法</li><li data-k="イ"><strong>イ</strong> 流れ図の記号とJIS規格の番号</li><li data-k="ウ"><strong>ウ</strong> 辞書（連想配列）、B+木・ハッシュ表の索引、集合、プレースホルダ</li><li data-k="エ"><strong>エ</strong> 言語の地図のFortranとJulia</li></ol>
+</div>
+<div class="pager"><span><a href="ch19a.html">← 補章 数理・データサイエンス・AIを題材にしたプログラム</a></span><span><a href="ch21.html">解答・解説編 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch20" data-qid="問1">
+<p><strong>問1 答え ア</strong>目的と現在の理解を添えると、相手が答えやすい（20-1の質問のしかた）。イは何を答えればよいか分かりにくい。ウはパスワードを書いてはいけない（20-1の注意）。エはAIは会社の実際の環境を知らないので、職場で確かめる必要がある。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch20" data-qid="問2">
+<p><strong>問2 答え エ</strong>書くのは「どこにあるか」「誰に聞くか」「どういう決まりか」まで（20-1）。ア・イ・ウは、秘密の情報・個人情報・会社の資産で、紙に書き写してはいけない。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch20" data-qid="問3">
+<p><strong>問3 答え ウ</strong> AIのコードも、人が書いたコードと同じく、レビューとテストの流れに乗せる（第19章・20-1のC）。アは確かめていない。イは境目や異常の場合、安全、会社の決まりを確かめていない。エはAIの自己評価は保証にならない。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch20" data-qid="ボス">
+<p><strong>まとめ問題 答え ウ</strong>データベースは、データを表（辞書の集まりに近い形）で持ち、索引（B+木・ハッシュ）で速く探し、条件（集合の考え方）で絞り込み、プレースホルダで安全に命令を渡す（20-3の表）。アは数値計算の話で、データベースとのつながりは小さい。イとエも、データベースを学ぶ前の復習としては優先度が低い。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

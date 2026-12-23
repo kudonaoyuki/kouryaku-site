@@ -1,0 +1,329 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5巻 第10章 SQL（4）変える | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第5巻 第10章 SQL（4）変える。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol5/ch10.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第5巻 データベースとCRM</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データベースとは何か</a><a class="" href="ch02.html">第2章 データモデル</a><a class="" href="ch03.html">第3章 表の基本</a><a class="" href="ch04.html">第4章 データベース設計</a><a class="" href="ch05.html">第5章 正規化</a><a class="" href="ch06.html">第6章 表を計算する</a><a class="" href="ch07.html">第7章 SQL（1）取り出す</a><a class="" href="ch08.html">第8章 SQL（2）まとめる</a><a class="" href="ch09.html">第9章 SQL（3）つなぐ</a><a class="cur" href="ch10.html">第10章 SQL（4）変える</a><a class="" href="ch11.html">第11章 表を作る・守る</a><a class="" href="ch12.html">第12章 誰が何をできるか</a><a class="" href="ch13.html">第13章 プログラムからSQLを使う</a><a class="" href="ch14.html">第14章 トランザクション</a><a class="" href="ch15.html">第15章 同時実行制御</a><a class="" href="ch16.html">第16章 速く探す</a><a class="" href="ch17.html">第17章 壊れても戻す</a><a class="" href="ch18.html">第18章 大きなデータを扱う</a><a class="" href="ch19.html">第19章 データを活かす入口</a><a class="" href="ch20.html">第20章 社内CRMのデータを読む入口</a><a class="" href="ch21.html">第21章 職場で確認すること</a><a class="" href="ch22.html">巻末 解答・解説編</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第10章 SQL（4）変える -->
+<h1>第10章 SQL（4）変える</h1>
+<p class="subtitle">― INSERT・UPDATE・DELETE</p>
+<div class="stagehead">
+<p>データを入れる・変える・消す命令は、1文で何千行も変えられる。WHEREを1つ書き忘れたときに何が起きるかを知り、安全な手順を身につける。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>2日 1日目 10-1〜10-3、2日目 10-4〜確認問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★ 出題数・配点は公式資料に記載なし。DMLの文の形と、実行後の表を選ぶ問題が出る</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul><li>データを操作する命令をまとめてDMLという。取り出す SELECT（第7〜9章）と、変える INSERT（追加）・UPDATE（更新）・DELETE（削除）。</li><li>INSERT INTO 表 (列, …) VALUES (値, …) で行を追加する。列の名前を書くと、値の対応がはっきりする。</li><li>UPDATE 表 SET 列 = 値 WHERE 条件 で、条件に合う行の値を変える。 DELETE FROM 表 WHERE 条件 で行を消す。</li><li>WHEREを書き忘れると、表の全部の行が変わる・消える。実行前に同じWHEREでSELECTして件数を確かめ、トランザクション（第14章）の中で実行し、確認してから確定する。</li><li>実際の業務では、行を本当に消さずに「削除済み」の印をつける論理削除もよく使われる。</li></ul>
+</div>
+<h2 id="s10-1">10-1 INSERT ― 行を追加する</h2>
+<p>INSERT（挿入する）は、表に行を追加する命令です。</p>
+<div class="codeblock"><div class="codecap">SQL 10-1　新しい顧客を1人追加する</div><pre><code>INSERT INTO customers
+(customer_id, name, phone, prefecture, rank, created_at)
+VALUES
+(109, '木村 次郎', '080-0000-0009', '石川県', 'C', '2026-11-04');</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<p class="tabcap">実行後の表（確かめるためのSELECT： SELECT customer_id, name, rank FROM customers WHERE customer_id &gt;= 107 ）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>customer_id</th><th>name</th><th>rank</th></tr></thead>
+<tbody>
+<tr><td>107</td><td>山本 拓海</td><td>B</td></tr>
+<tr><td>108</td><td>中村 愛</td><td>C</td></tr>
+<tr><td>109</td><td>木村 次郎</td><td>C</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（3行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>customers の表に行を入れる</td><td>INSERT INTO（〜の中へ入れる）</td></tr>
+<tr><td>2</td><td>値を入れる列の名前を、順番に並べる</td><td>列名を書かずに VALUES だけ書くこともできるが、表の列の順番に頼ることになり、列が増えたときに事故になる</td></tr>
+<tr><td>3</td><td>ここから入れる値</td><td>VALUES（値の並び）</td></tr>
+<tr><td>4</td><td>2行目の列の順番どおりに、値を並べる</td><td>文字と日付は ' ' で囲み、数値は囲まない。NULLを入れたい列は NULL と書く</td></tr>
+</tbody></table>
+</div>
+<p>「実行後の表」は、変化が分かるように、同じ表をSELECTして確かめたものです（0-4の約束どおり、例ごとに表は最初の状態に戻しています）。</p>
+<h3>自動採番 ― 番号をDBMSに振らせる</h3>
+<p>主キーの番号を毎回自分で決めると、重複の心配があります。多くの製品には、番号を自動で振る仕組みがあります。</p>
+<div class="codeblock"><div class="codecap">SQL 10-2　応対番号を書かずに追加すると、自動で番号が振られる（SQLite）</div><pre><code>INSERT INTO calls
+(customer_id, operator_id, called_at,
+direction, duration_sec, result)
+VALUES (108, 5, '2026-10-07 16:30', '着信', 200, '解決');</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<p class="tabcap">実行後の表（確かめるためのSELECT： SELECT call_id, customer_id, operator_id FROM calls WHERE call_id &gt;= 11 ）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>call_id</th><th>customer_id</th><th>operator_id</th></tr></thead>
+<tbody>
+<tr><td>11</td><td>103</td><td>3</td></tr>
+<tr><td>12</td><td>105</td><td>1</td></tr>
+<tr><td>13</td><td>108</td><td>5</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（3行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>calls に行を入れる</td><td class="blank"></td></tr>
+<tr><td>2〜3</td><td>call_id 以外の列を並べる</td><td>主キーの call_id を書かない</td></tr>
+<tr><td>4</td><td>値を並べる</td><td>中村さん（108）の最初の応対を、大野さん（5）が担当した、という行</td></tr>
+</tbody></table>
+</div>
+<p>SQLiteでは、 INTEGER PRIMARY KEY の列に値を入れないと、それまでの最大の番号より大きい番号が自動で入ります。製品ごとの書き方は次のとおりです。</p>
+<p class="tabcap">表10-1　自動採番の書き方（会社で使う製品は職場で確認）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>製品</th><th>表を作るときの書き方の例</th><th>確認</th></tr></thead>
+<tbody>
+<tr><td>SQLite</td><td>customer_id INTEGER PRIMARY KEY</td><td>この巻で実行して確認</td></tr>
+<tr><td>PostgreSQL</td><td>id bigint GENERATED ALWAYS AS IDENTITY</td><td></td></tr>
+<tr><td>MySQL</td><td>id INT NOT NULL AUTO_INCREMENT</td><td></td></tr>
+<tr><td>SQL Server</td><td>id INT IDENTITY(1,1)</td><td></td></tr>
+</tbody></table>
+</div>
+<h3>SELECTの結果をまとめて入れる</h3>
+<p>INSERT INTO 表 (列…) SELECT … と書くと、問合せの結果をまとめて追加できます。集計の表を作る、古いデータを保存用の表に移す、などに使います。</p>
+<h2 id="s10-2">10-2 UPDATE ― 値を変える</h2>
+<p>UPDATE（更新する）は、条件に合う行の値を変える命令です。</p>
+<div class="codeblock"><div class="codecap">SQL 10-3　顧客のランクを変える</div><pre><code>UPDATE customers
+SET rank = 'B'
+WHERE customer_id = 104;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<p class="tabcap">実行後の表（確かめるためのSELECT： SELECT customer_id, name, rank FROM customers WHERE customer_id IN (103, 104, 105) ）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>customer_id</th><th>name</th><th>rank</th></tr></thead>
+<tbody>
+<tr><td>103</td><td>高橋 健太</td><td>B</td></tr>
+<tr><td>104</td><td>田中 美穂</td><td>B</td></tr>
+<tr><td>105</td><td>伊藤 翔</td><td>A</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（3行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>customers の表の値を変える</td><td>UPDATE（更新する）</td></tr>
+<tr><td>2</td><td>rank の列を 'B' にする</td><td>SET（設定する）。複数の列を変えるときは SET rank ='B', phone = '…' のように , で並べる</td></tr>
+<tr><td>3</td><td>顧客番号が104の行だけを対象にする</td><td>主キーで1行に決めるのが最も安全</td></tr>
+</tbody></table>
+</div>
+<p>SET の右側には式も書けます。 SET duration_sec = duration_sec + 30 なら、今の値に30を足した値にします。右側のduration_sec は「変える前の値」です。</p>
+<h2 id="s10-3">10-3 DELETE ― 行を消す</h2>
+<p>DELETE（削除する）は、条件に合う行を消す命令です。</p>
+<div class="codeblock"><div class="codecap">SQL 10-4　応対記録を1件消す</div><pre><code>DELETE FROM calls
+WHERE call_id = 12;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<p class="tabcap">実行後の表（確かめるためのSELECT： SELECT COUNT(*) AS rows FROM calls ）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>rows</th></tr></thead>
+<tbody>
+<tr><td>11</td></tr>
+</tbody></table></div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>calls の表から行を消す</td><td>DELETE FROM（〜から削除する）。列は指定しない（行ごと消える）</td></tr>
+<tr><td>2</td><td>応対番号が12の行だけを対象にする</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<h3>参照されている行は消せない</h3>
+<p>外部キー（第3章）で参照されている行を消そうとすると、DBMSが断ります（参照制約。第11章）。応対記録がある顧客を消すと、応対記録が「行き先のない記録」になってしまうからです。</p>
+<div class="codeblock"><div class="codecap">SQL 10-5　応対記録がある顧客は消せない</div><pre><code>DELETE FROM customers
+WHERE customer_id = 101;</code></pre></div>
+<p class="runnote">▶ 実行結果（わざとエラーを出す例）（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<pre class="out"><code>sqlite3.IntegrityError: FOREIGN KEY constraint failed</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>customers から行を消す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>顧客101（佐藤さん）を対象にする</td><td>calls に佐藤さんの応対が2件あり、外部キーで参照されているので断られるはず</td></tr>
+</tbody></table>
+</div>
+<p>DELETE は行を消しますが、表そのものは残ります。表そのものを消すのは DROP TABLE（第11章、DDL）で、まったく別の命令です。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> DML Data Manipulation Language</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：表の中身を取り出す・追加する・変える・消すSQLの命令。SELECT・INSERT・UPDATE・DELETE</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：帳簿への記帳。帳簿（表）そのものは作らず、中の行を読んだり書いたり消したりする</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Data（データ）＋Manipulation（操作）＋Language（言語）。データ操作言語</dd>
+<dt>② 仕組み</dt><dd>表の定義（DDL）は変えずに、中身の行だけを扱う。変える命令は、トランザクション（第14章）の中で確定・取り消しできる</dd>
+<dt>③ なぜ生まれたか</dt><dd>表の形を決める仕事と、日々の中身の出し入れを分け、ふだんの業務では中身だけを扱えるようにするため</dd>
+<dt>④ 世の中では</dt><dd>通販の注文登録（INSERT）、住所変更（UPDATE）、退会（DELETE）、注文履歴の表示（SELECT）</dd>
+<dt>⑤ 会社では</dt><dd>CRMの画面で顧客を登録・編集・削除するたびに、裏でDMLが実行されているはず</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>DMLは中身。DDL（第11章）は入れ物（表）。DCL（第12章）は権限</dd>
+<dt>⑦ よくある誤解</dt><dd>「DELETEで表がなくなる」は誤解。消えるのは行で、空の表は残る。表を消すのはDDLのDROP</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 表の中のデータを、読んだり書いたり消したりする命令</li><li><strong>中学生</strong> 表の中身を取り出す・入れる・変える・消すSQLの命令</li><li><strong>高校生</strong> SELECT・INSERT・UPDATE・DELETEからなる、データ操作の言語</li><li><strong>IT未経験の社会人</strong> 顧客の登録・変更・削除・検索など、中身を扱う命令のこと</li><li><strong>専門家</strong> 関係の内容（タプル）を検索・挿入・更新・削除する言語要素</li></ol></div>
+<p class="drift">たとえのずれ：帳簿は書き間違えても二重線で直した跡が残るが、DMLで変えた値は、ログやバックアップがなければ元の値が残らない</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> INSERT文 INSERT statement</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：表に新しい行を追加するSQLの命令。INSERT INTO 表 (列…) VALUES (値…)</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：名簿の一番下に、新しい人の欄を1行書き足す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>insert（差し込む・挿入する）。シラバスでは「INSERT文」</dd>
+<dt>② 仕組み</dt><dd>列名の並びと値の並びを対応させて1行を作る。SELECTの結果をまとめて入れることもできる。制約（型・一意・参照）に違反すると断られる</dd>
+<dt>③ なぜ生まれたか</dt><dd>新しいデータ（顧客・応対）を記録するための、最も基本の操作</dd>
+<dt>④ 世の中では</dt><dd>会員登録、注文の確定、ログの記録。ボタンを押すたびに行が増えていく処理</dd>
+<dt>⑤ 会社では</dt><dd>CRMで応対を入力して保存すると、応対記録の表にINSERTされるはず</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>INSERTは行を増やす。UPDATEは既存の行を変える。同じ主キーがあれば更新、なければ追加する製品独自の書き方（UPSERT）もある</dd>
+<dt>⑦ よくある誤解</dt><dd>「列名は書かなくてよい」は危険な思い込み。表の列の順番が変わると、違う列に値が入る</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 表に、新しい1行を書き足す命令</li><li><strong>中学生</strong> 表に新しい行を追加するSQL。列と値を対応させて書く</li><li><strong>高校生</strong> 表へタプルを追加する文。制約違反時は拒否される</li><li><strong>IT未経験の社会人</strong> 新しい顧客や応対を、表に1件登録する命令</li><li><strong>専門家</strong> 関係へのタプル挿入。VALUES句または問合せ結果を用いる</li></ol></div>
+<p class="drift">たとえのずれ：名簿は最後の行に書き足すが、表には順番がなく、どこに入ったかは意味を持たない（並べるのはORDER BY）</p>
+</div>
+</div>
+<h2 id="s10-4">10-4 WHEREを忘れたときの事故</h2>
+<p>UPDATE と DELETE は、WHEREに合う行すべてを変えます。WHEREを書かなければ、表の全部の行が対象です。DBMSは確認のダイアログを出さず、すぐに実行します。</p>
+<figure id="fig10-1"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 876 374" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図10-1" style="--mw:718px"><text x="13" y="21" font-size="19.8" fill="#2f7a52" font-weight="700" text-anchor="start">WHERE customer_id = 104 あり</text><text x="508" y="21" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="start">WHERE を書き忘れた</text><rect x="13" y="36" width="344" height="297" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="13" y="36" width="344" height="33" rx="0" fill="#e9eef7"/><rect x="283" y="168" width="74" height="33" rx="0" fill="#fbe0c6"/><line x1="13" y1="69" x2="357" y2="69" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="102" x2="357" y2="102" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="135" x2="357" y2="135" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="168" x2="357" y2="168" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="201" x2="357" y2="201" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="234" x2="357" y2="234" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="267" x2="357" y2="267" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="300" x2="357" y2="300" stroke="#c9d0dc" stroke-width="1.2"/><line x1="147" y1="36" x2="147" y2="333" stroke="#c9d0dc" stroke-width="1.2"/><line x1="283" y1="36" x2="283" y2="333" stroke="#c9d0dc" stroke-width="1.2"/><text x="22" y="59.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">customer_id</text><text x="157" y="59.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">name</text><text x="291" y="59.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">rank</text><text x="22" y="92.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">101</text><text x="157" y="92.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">佐藤 一郎</text><text x="291" y="92.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">A</text><text x="22" y="125.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">102</text><text x="157" y="125.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">鈴木 花子</text><text x="291" y="125.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">B</text><text x="22" y="158.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">103</text><text x="157" y="158.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">高橋 健太</text><text x="291" y="158.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">B</text><text x="22" y="191.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">104</text><text x="157" y="191.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">田中 美穂</text><text x="291" y="191.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">C</text><text x="22" y="224.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">105</text><text x="157" y="224.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">伊藤 翔</text><text x="291" y="224.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">A</text><text x="22" y="257.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">106</text><text x="157" y="257.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">渡辺 由美</text><text x="291" y="257.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">C</text><text x="22" y="290.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">107</text><text x="157" y="290.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">山本 拓海</text><text x="291" y="290.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">B</text><text x="22" y="323.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">108</text><text x="157" y="323.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">中村 愛</text><text x="291" y="323.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">C</text><rect x="13" y="36" width="344" height="297" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><rect x="508" y="36" width="344" height="297" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="508" y="36" width="344" height="33" rx="0" fill="#e9eef7"/><rect x="778" y="69" width="74" height="33" rx="0" fill="#fbe0c6"/><rect x="778" y="102" width="74" height="33" rx="0" fill="#fbe0c6"/><rect x="778" y="135" width="74" height="33" rx="0" fill="#fbe0c6"/><rect x="778" y="168" width="74" height="33" rx="0" fill="#fbe0c6"/><rect x="778" y="201" width="74" height="33" rx="0" fill="#fbe0c6"/><rect x="778" y="234" width="74" height="33" rx="0" fill="#fbe0c6"/><rect x="778" y="267" width="74" height="33" rx="0" fill="#fbe0c6"/><rect x="778" y="300" width="74" height="33" rx="0" fill="#fbe0c6"/><line x1="508" y1="69" x2="852" y2="69" stroke="#c9d0dc" stroke-width="1.2"/><line x1="508" y1="102" x2="852" y2="102" stroke="#c9d0dc" stroke-width="1.2"/><line x1="508" y1="135" x2="852" y2="135" stroke="#c9d0dc" stroke-width="1.2"/><line x1="508" y1="168" x2="852" y2="168" stroke="#c9d0dc" stroke-width="1.2"/><line x1="508" y1="201" x2="852" y2="201" stroke="#c9d0dc" stroke-width="1.2"/><line x1="508" y1="234" x2="852" y2="234" stroke="#c9d0dc" stroke-width="1.2"/><line x1="508" y1="267" x2="852" y2="267" stroke="#c9d0dc" stroke-width="1.2"/><line x1="508" y1="300" x2="852" y2="300" stroke="#c9d0dc" stroke-width="1.2"/><line x1="642" y1="36" x2="642" y2="333" stroke="#c9d0dc" stroke-width="1.2"/><line x1="778" y1="36" x2="778" y2="333" stroke="#c9d0dc" stroke-width="1.2"/><text x="517" y="59.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">customer_id</text><text x="652" y="59.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">name</text><text x="787" y="59.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">rank</text><text x="517" y="92.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">101</text><text x="652" y="92.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">佐藤 一郎</text><text x="787" y="92.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">B</text><text x="517" y="125.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">102</text><text x="652" y="125.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">鈴木 花子</text><text x="787" y="125.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">B</text><text x="517" y="158.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">103</text><text x="652" y="158.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">高橋 健太</text><text x="787" y="158.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">B</text><text x="517" y="191.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">104</text><text x="652" y="191.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">田中 美穂</text><text x="787" y="191.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">B</text><text x="517" y="224.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">105</text><text x="652" y="224.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">伊藤 翔</text><text x="787" y="224.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">B</text><text x="517" y="257.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">106</text><text x="652" y="257.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">渡辺 由美</text><text x="787" y="257.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">B</text><text x="517" y="290.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">107</text><text x="652" y="290.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">山本 拓海</text><text x="787" y="290.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">B</text><text x="517" y="323.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">108</text><text x="652" y="323.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">中村 愛</text><text x="787" y="323.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">B</text><rect x="508" y="36" width="344" height="297" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><text x="13" y="360" font-size="19.2" fill="#2f7a52" font-weight="700" text-anchor="start">1行だけ C → B</text><text x="508" y="360" font-size="18.1" fill="#c0651a" font-weight="700" text-anchor="start">8行すべてが B に ×（元に戻す情報がない）</text></svg></div><figcaption>図10-1　UPDATEで WHERE を書いたとき（左）と、書き忘れたとき（右）</figcaption></figure>
+<div class="codeblock"><div class="codecap">SQL 10-6　WHEREを書き忘れたUPDATE ― 全員のランクが変わる</div><pre><code>UPDATE customers
+SET rank = 'B';</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<p class="tabcap">実行後の表（確かめるためのSELECT： SELECT rank, COUNT(*) AS people FROM customers GROUP BY rank ）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>rank</th><th>people</th></tr></thead>
+<tbody>
+<tr><td>B</td><td>8</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>customers の表の値を変える</td><td class="blank"></td></tr>
+<tr><td>2</td><td>rank を 'B' にする。WHEREがない</td><td>全8行が対象になる。もともとAやCだった人の情報は、どこにも残らない</td></tr>
+</tbody></table>
+</div>
+<p>DELETE FROM calls; なら、応対記録が全部消えます。範囲を間違えたWHERE（第7章の BETWEEN の落とし穴、ANDと OR の優先順位）でも、同じような事故が起きます。</p>
+<h3>事故を防ぐ手順</h3>
+<div class="tablewrap"><table>
+<tbody>
+<tr><td>① SELECTで確認</td><td>② BEGIN</td><td>③ 実行</td><td>④ 再び確認</td><td>⑤ COMMIT かROLLBACK</td></tr>
+<tr><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+<tr><td>同じWHEREで対象と件数を見る</td><td>トランザクションを始める（14章）</td><td>UPDATE／DELETE変わった件数を見る</td><td>変更後をSELECTで見る</td><td>正しければ確定おかしければ取消</td></tr>
+</tbody></table>
+</div>
+<figure id="fig10-2"><svg class="redrawn" viewBox="0 0 380 380" role="img" aria-label="図10-2" style="max-width:100%;height:auto"><g data-step="1"><rect x="25" y="8" width="330" height="50" rx="8" fill="#eaf0fa" stroke="#2f5ea8" stroke-width="2"/><text x="190.0" y="27.7" font-size="14" fill="#1f4e9c" font-weight="700" text-anchor="middle">① SELECTで確認</text><text x="190.0" y="47.7" font-size="12" fill="#555" text-anchor="middle">同じWHEREで対象と件数を見る</text></g><g data-step="2"><path d="M190,58 L190.0,65.0" fill="none" stroke="#2c3e66" stroke-width="2.5" stroke-linejoin="round"/><polygon points="190,72 185.2,64.0 194.8,64.0" fill="#2c3e66"/><rect x="25" y="72" width="330" height="50" rx="8" fill="#eaf0fa" stroke="#2f5ea8" stroke-width="2"/><text x="190.0" y="91.7" font-size="14" fill="#1f4e9c" font-weight="700" text-anchor="middle">② BEGIN</text><text x="190.0" y="111.7" font-size="12" fill="#555" text-anchor="middle">トランザクションを始める（14章）</text></g><g data-step="3"><path d="M190,122 L190.0,129.0" fill="none" stroke="#2c3e66" stroke-width="2.5" stroke-linejoin="round"/><polygon points="190,136 185.2,128.0 194.8,128.0" fill="#2c3e66"/><rect x="25" y="136" width="330" height="50" rx="8" fill="#eaf0fa" stroke="#2f5ea8" stroke-width="2"/><text x="190.0" y="155.7" font-size="14" fill="#1f4e9c" font-weight="700" text-anchor="middle">③ 実行</text><text x="190.0" y="175.7" font-size="12" fill="#555" text-anchor="middle">UPDATE／DELETE 変わった件数を見る</text></g><g data-step="4"><path d="M190,186 L190.0,193.0" fill="none" stroke="#2c3e66" stroke-width="2.5" stroke-linejoin="round"/><polygon points="190,200 185.2,192.0 194.8,192.0" fill="#2c3e66"/><rect x="25" y="200" width="330" height="50" rx="8" fill="#eaf0fa" stroke="#2f5ea8" stroke-width="2"/><text x="190.0" y="219.7" font-size="14" fill="#1f4e9c" font-weight="700" text-anchor="middle">④ 再び確認</text><text x="190.0" y="239.7" font-size="12" fill="#555" text-anchor="middle">変更後をSELECTで見る</text></g><g data-step="5"><path d="M190,250 L190.0,257.0" fill="none" stroke="#2c3e66" stroke-width="2.5" stroke-linejoin="round"/><polygon points="190,264 185.2,256.0 194.8,256.0" fill="#2c3e66"/><rect x="25" y="264" width="330" height="50" rx="8" fill="#4a5a7a"/><text x="190.0" y="283.7" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">⑤ COMMIT か ROLLBACK</text><text x="190.0" y="303.7" font-size="12" fill="#e5e7eb" text-anchor="middle">正しければ確定、おかしければ取消</text></g><g data-step="6"><text x="190" y="340" font-size="12.5" fill="#c96a12" font-weight="700" text-anchor="middle">そもそも本番のデータベースで直接実行してよいか、</text><text x="190" y="360" font-size="12.5" fill="#c96a12" font-weight="700" text-anchor="middle">権限とルールを先に確認する（第12章・第21章）</text></g></svg><figcaption>図10-2　データを変えるSQLを実行するときの安全な手順</figcaption></figure>
+<ol><li>同じWHEREで、まずSELECTする。 SELECT * FROM customers WHERE customer_id = 104; と書いて、対象が思ったとおりの行・件数かを見る。そのあとで SELECT … を UPDATE … SET … に書き換える。</li><li>トランザクションの中で実行する（第14章）。BEGIN してから実行し、変わった件数と結果を確かめ、正しければCOMMIT、おかしければ ROLLBACK で取り消す。</li><li>変わった件数を見る。多くの製品やツールは「○行が更新された」と表示します。1行のつもりが8行なら、すぐ取り消す。</li><li>本番で直接実行しない。まず確認用の環境で試す。そもそも自分に変更の権限があるか、誰の承認が要るかを確認する（第12章・第21章）。</li><li>バックアップがあるかを知っておく（第17章）。</li></ol>
+<div class="warn"><p><strong>注意：AIが書いたUPDATE・DELETEは、実行する前に必ず読む</strong></p>
+<p>AIは、WHEREの条件を広くしすぎたり、テスト用のSQLに WHERE を付け忘れたりすることがあります。「どの表の、どの行が、何行変わるか」を1行ずつ説明できないSQLは実行しません。会社のデータベースでデータを変えるSQLを実行してよいかは、必ず職場で確認します。</p>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> UPDATE文 UPDATE statement</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：条件に合う行の、指定した列の値を変えるSQLの命令。UPDATE 表 SET 列 = 値 WHERE 条件</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：名簿の、ある人の電話番号の欄を消して書き直す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>update（最新にする・更新する）。シラバスでは「UPDATE文」</dd>
+<dt>② 仕組み</dt><dd>WHEREに合うすべての行について、SETの値に書き換える。WHEREがなければ全部の行。右辺の列は変える前の値</dd>
+<dt>③ なぜ生まれたか</dt><dd>住所や状態のように、時間とともに変わる事実を最新に保つため</dd>
+<dt>④ 世の中では</dt><dd>住所変更、注文の状態を「発送済み」にする、ポイントの加算</dd>
+<dt>⑤ 会社では</dt><dd>CRMで顧客情報を編集・保存すると、その顧客の行がUPDATEされるはず。一括変更のSQLは特に慎重に</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>UPDATEは既存の行の値を変える。INSERTは行を増やす。ALTER TABLE（第11章）は表の形（列）を変える</dd>
+<dt>⑦ よくある誤解</dt><dd>「UPDATEは1行ずつ変える」は誤解。条件に合う行を一度に全部変える。WHEREを忘れると全行</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 表の中の、ある値を書き直す命令</li><li><strong>中学生</strong> 条件に合う行の値を、新しい値に書き換えるSQL</li><li><strong>高校生</strong> 条件を満たすタプルの属性値を一括で変更する文</li><li><strong>IT未経験の社会人</strong> 顧客の住所やランクを、新しい値に書き換える命令</li><li><strong>専門家</strong> 選択条件を満たす全タプルの属性値を代入式で更新する文</li></ol></div>
+<p class="drift">たとえのずれ：名簿は書き直す欄を目で選ぶが、UPDATEは条件に合う行を機械的に全部書き換え、確認はしてくれない</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> DELETE文 DELETE statement</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：条件に合う行を表から消すSQLの命令。DELETE FROM 表 WHERE 条件</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：名簿から、退会した人の行を切り取る</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>delete（消す・削除する）。シラバスでは「DELETE文」</dd>
+<dt>② 仕組み</dt><dd>WHEREに合う行を消す。WHEREがなければ全部の行。外部キーで参照されている行は、参照制約の設定によって断られる（第11章）</dd>
+<dt>③ なぜ生まれたか</dt><dd>不要になったデータや、誤って登録したデータを取り除くため</dd>
+<dt>④ 世の中では</dt><dd>退会した会員の削除、期限切れのデータの整理</dd>
+<dt>⑤ 会社では</dt><dd>CRMで、顧客を本当に消す（物理削除）か、「削除済み」の印をつける（論理削除）かは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>DELETEは行を消し、表は残る。DROP TABLEは表ごと消す。TRUNCATE（標準SQL（SQL:2008）にもあるが、SQLiteにはない）は全行を速く消す<ins class="fix" title="修正 5-013: TRUNCATEは製品固有ではなく標準SQLにもあるため。SQLiteに無い点は本巻の範囲の注記"></ins></dd>
+<dt>⑦ よくある誤解</dt><dd>「DELETEしても、ごみ箱から戻せる」は誤解。トランザクションを確定（COMMIT）したら、バックアップやログなしでは戻らない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 表から、いらなくなった行を消す命令</li><li><strong>中学生</strong> 条件に合う行を、表から取り除くSQLの命令</li><li><strong>高校生</strong> 条件を満たすタプルを関係から削除する文</li><li><strong>IT未経験の社会人</strong> 退会した顧客などの行を、表から消す命令</li><li><strong>専門家</strong> 選択条件を満たすタプル集合を関係から除去する文</li></ol></div>
+<p class="drift">たとえのずれ：切り取った紙は手元に残るが、DELETEで消した行は、COMMITしたあとはどこにも残らない（ログとバックアップを除く）</p>
+</div>
+</div>
+<h2 id="s10-5">10-5 論理削除 ― 本当には消さない</h2>
+<p>実際の業務システムでは、行を DELETE で消す（物理削除）代わりに、「削除済み」の印の列（ deleted_at に消した日時を入れる、など）を持たせて、見えなくするだけのことがよくあります。これを論理削除といいます。</p>
+<p class="tabcap">表10-2　物理削除と論理削除</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>物理削除（DELETE）</th><th>論理削除（印をつける）</th></tr></thead>
+<tbody>
+<tr><td>戻せるか</td><td>バックアップがなければ戻せない</td><td>印を外せば戻せる</td></tr>
+<tr><td>過去の記録</td><td>消えるので、過去の集計が変わる</td><td>残るので、過去の応対記録とつながったまま</td></tr>
+<tr><td>注意点</td><td>参照されている行は消せない</td><td>すべてのSELECTに「削除済みを除く」条件を書き忘れない。個人情報を本当に消す必要があるときは別の手順が要る</td></tr>
+</tbody></table>
+</div>
+<p>論理削除の表では、 WHERE deleted_at IS NULL のような条件を、ほぼすべてのSELECTに書く必要があります。AIが書いたSQLでこの条件が抜けていると、消したはずの顧客が一覧に出てしまいます。会社のCRMがどちらの方式かは職場で確認します。また、本人から個人情報の削除を求められたときにどうするかは、第3巻（セキュリティ）の個人情報保護法の話とつながる、会社のルールの問題です。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 論理削除 logical delete（soft delete）</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：行を本当には消さず、「削除済み」の印の列を立てて、ふだんの検索から見えなくすること</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：書類を捨てずに「廃止」のはんこを押して、別の棚に移しておく</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>logical（論理的な＝意味の上での）＋delete。英語では soft delete（やわらかい削除）とも。反対は物理削除（hard delete）</dd>
+<dt>② 仕組み</dt><dd>deleted_at や is_deleted の列を持たせ、削除の操作では UPDATE で印をつける。検索では印のない行だけを取り出す</dd>
+<dt>③ なぜ生まれたか</dt><dd>誤って消しても戻せる、過去の記録との関係を保てる、いつ誰が消したかを残せる、などの理由から</dd>
+<dt>④ 世の中では</dt><dd>通販の退会会員、メールのごみ箱、管理画面の「無効にする」ボタン</dd>
+<dt>⑤ 会社では</dt><dd>CRMで「削除」したはずの顧客がSQLでは見える、ということがありうる。方式と、検索の条件の決まりは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>論理削除は印をつける（実はUPDATE）。物理削除は DELETE で本当に消す。アーカイブは別の表や保存先に移すこと</dd>
+<dt>⑦ よくある誤解</dt><dd>「論理削除したから個人情報は消えた」は誤解。データは残っているので、本当に消す義務がある場合は別に対応が要る</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 捨てずに「もう使わない」の印をつけて、隠しておくこと</li><li><strong>中学生</strong> 行を消さずに、削除済みの印をつけて見えなくする方法</li><li><strong>高校生</strong> 削除フラグや削除日時で無効化を表し、行は保持する方式</li><li><strong>IT未経験の社会人</strong> 消したように見せて実は残し、戻せるようにする方法</li><li><strong>専門家</strong> タプルを物理的に除去せず、状態属性で無効を表現する設計</li></ol></div>
+<p class="drift">たとえのずれ：はんこを押した書類は目で見て分かるが、論理削除の行は、SQLに条件を書き忘れると普通の行と区別なく出てくる</p>
+</div>
+</div>
+<p>★ 試験ではこう出る</p>
+<ul><li>INSERT・UPDATE・DELETEの文の形と、実行後の表の中身を選ぶ問題が出ます。UPDATE の SET の右辺は変更前の値、WHERE がなければ全行、の2点が鍵です。</li></ul>
+<h2 id="s10-6">10-6 SQLを読む練習</h2>
+<div class="codeblock"><div class="codecap">SQL 10-7　UPDATEのあとの集計を予想する</div><pre><code>UPDATE calls
+SET result = '解決'
+WHERE result = '折り返し'
+AND operator_id = 1;
+SELECT result, COUNT(*) AS calls
+FROM calls
+GROUP BY result
+ORDER BY result;</code></pre></div>
+<p class="runnote">▶ 結果の表：自分で予想して書き込む（答えは巻末の解答・解説編。制作時にSQLiteで実行して確かめた結果を載せています）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>calls の値を変える</td><td class="blank"></td></tr>
+<tr><td>2</td><td>result を「解決」にする</td><td class="blank"></td></tr>
+<tr><td>3</td><td>結果が「折り返し」の行で</td><td class="blank"></td></tr>
+<tr><td>4</td><td>かつ、オペレーター1の行だけ</td><td>青木さんの折り返しを、すべて解決に変える</td></tr>
+<tr><td>5</td><td>結果ごとの件数を出す</td><td>変更のあとの表で数える</td></tr>
+<tr><td>6</td><td>calls から</td><td class="blank"></td></tr>
+<tr><td>7</td><td>結果ごとにまとめる</td><td class="blank"></td></tr>
+<tr><td>8</td><td>結果の文字の順に並べる</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>UPDATEで何行が変わるかを0-4の calls の表で確かめてから、変更後の結果別の件数を書いてみてください。<strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　表「顧客(顧客番号, 氏名, ランク)」に行を追加するSQLとして、適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア UPDATE 顧客 VALUES (201, '山田 一', 'A')</li><li data-k="イ">イ INSERT 顧客 SET 顧客番号 = 201, 氏名 = '山田 一'</li><li data-k="ウ">ウ INSERT INTO 顧客 (顧客番号, 氏名, ランク) VALUES (201, '山田 一', 'A')</li><li data-k="エ">エ ADD INTO 顧客 (201, '山田 一', 'A')</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="イ">
+<p class="qz-stem"><strong>問2</strong>　表「応対」が100行あるとき、「UPDATE 応対 SET 結果 = '解決'」を実行した結果として、適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 結果がNULLの行だけが「解決」になる</li><li data-k="イ">イ 100行すべての結果が「解決」になる</li><li data-k="ウ">ウ 1行目だけが「解決」になる</li><li data-k="エ">エ WHERE句がないのでエラーになり、何も変わらない</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ウ">
+<p class="qz-stem"><strong>問3</strong>　DELETE文とDROP TABLE文の説明として、適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア DELETE文は表そのものを消し、DROP TABLE文は行だけを消すので、どちらも元に戻せない</li><li data-k="イ">イ どちらも行だけを消し、表は残る</li><li data-k="ウ">ウ DELETE文は条件に合う行を消して表は残し、DROP TABLE文は表そのものを消す</li><li data-k="エ">エ どちらも表そのものを消す</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ア">
+<p class="qz-stem"><strong>問4</strong>　本番のデータベースで、ある顧客のランクを変えるUPDATE文を実行する前に行うこととして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 同じWHEREでSELECTを実行し、対象の行と件数が意図どおりかを確かめる</li><li data-k="イ">イ WHEREを書くと間違いの元になるので、WHEREを書かずに実行することにする</li><li data-k="ウ">ウ 実行後に確認できるので、事前の確認は不要である</li><li data-k="エ">エ 速く終わらせるため、ほかの人が使っている時間に実行する</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ア">
+<p class="qz-stem"><strong>まとめ問題</strong>　AIに「顧客104の電話番号を登録して」と頼んだら、次のSQLが出てきた。先輩に「これ、そのまま本番で流していい？」と聞かれた。最も適切な返事はどれか。</p>
+<div class="codeblock"><pre><code>UPDATE customers
+SET phone = '070-0000-0004';</code></pre></div>
+<ol class="qz-ch"><li data-k="ア">ア WHEREがないので、全員の電話番号が同じ番号に書き換わってしまう。WHERE customer_id = 104 を足し、まず同じ条件でSELECTして1行だけか確かめ、権限と手順を確認してから、トランザクションの中で実行して確かめる</li><li data-k="イ">イ 電話番号の形が正しいので、そのまま実行してよい</li><li data-k="ウ">ウ UPDATEではなくINSERTで新しい行を追加すれば安全である</li><li data-k="エ">エ DELETEで顧客104を消してから、INSERTし直すのが安全である</li></ol>
+</div>
+<div class="pager"><span><a href="ch09.html">← 第9章 SQL（3）つなぐ</a></span><span><a href="ch11.html">第11章 表を作る・守る →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch10" data-qid="問1">
+<p>問1 答え ウ　INSERT INTO 表 (列…) VALUES (値…) の形（10-1）。イは標準SQLの形ではない（MySQL独自の書き方に似ている）。アは UPDATE の形が違う。エの ADD INTO はない。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch10" data-qid="問2">
+<p>問2 答え イ　WHERE がない UPDATE は全行が対象（10-4）。アは WHERE 結果 IS NULL が必要。ウは誤り（行に順番はない）。エは誤りで、WHERE は省略でき、エラーにならない。だからこそ事故になる。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch10" data-qid="問3">
+<p>問3 答え ウ　DELETE は行を消し、表は残る。DROP TABLE は表そのもの（定義ごと）を消す（10-3、第11章）。アは逆。イ・エは区別できていない。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch10" data-qid="問4">
+<p>問4 答え ア　同じ WHERE で SELECT して、対象と件数を確かめる（10-4、図10-2）。イは全行が変わる。ウは、変えてからでは元の値が分からないことがある。エは、使っている人に影響し、ロックの待ち（第15章）の原因にもなる。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch10" data-qid="ボス">
+<p>まとめ問題 答え ア　WHERE がないので、全8人の電話番号が '070-0000-0004' になる（10-4、SQL 10-6と同じ事故）。WHERE customer_id = 104 を足し、SELECT で1行だけか確かめ、自分に実行の権限があるか・誰の承認が要るかを確認してから、トランザクションの中で実行し、確かめてから COMMIT する（図10-2）。ウは顧客が2重に登録される。エは、応対記録から参照されている顧客は消せないうえ（参照制約）、手順として危険。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol5.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

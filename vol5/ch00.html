@@ -1,0 +1,274 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5巻 はじめに この巻の使い方 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第5巻 はじめに この巻の使い方。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol5/ch00.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第5巻 データベースとCRM</h4><a class="cur" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データベースとは何か</a><a class="" href="ch02.html">第2章 データモデル</a><a class="" href="ch03.html">第3章 表の基本</a><a class="" href="ch04.html">第4章 データベース設計</a><a class="" href="ch05.html">第5章 正規化</a><a class="" href="ch06.html">第6章 表を計算する</a><a class="" href="ch07.html">第7章 SQL（1）取り出す</a><a class="" href="ch08.html">第8章 SQL（2）まとめる</a><a class="" href="ch09.html">第9章 SQL（3）つなぐ</a><a class="" href="ch10.html">第10章 SQL（4）変える</a><a class="" href="ch11.html">第11章 表を作る・守る</a><a class="" href="ch12.html">第12章 誰が何をできるか</a><a class="" href="ch13.html">第13章 プログラムからSQLを使う</a><a class="" href="ch14.html">第14章 トランザクション</a><a class="" href="ch15.html">第15章 同時実行制御</a><a class="" href="ch16.html">第16章 速く探す</a><a class="" href="ch17.html">第17章 壊れても戻す</a><a class="" href="ch18.html">第18章 大きなデータを扱う</a><a class="" href="ch19.html">第19章 データを活かす入口</a><a class="" href="ch20.html">第20章 社内CRMのデータを読む入口</a><a class="" href="ch21.html">第21章 職場で確認すること</a><a class="" href="ch22.html">巻末 解答・解説編</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: はじめに この巻の使い方 -->
+<h1>はじめに　この巻の使い方</h1>
+<div class="box cover">
+<p>STRATEGY GUIDE SERIES</p>
+<p><strong>ITのしくみ</strong></p>
+<p><strong>第5巻　データベースとCRM</strong></p>
+<p>表とつながりで、データを読む</p>
+<p>表、キー、正規化、SQL、トランザクション、インデックス。</p>
+<p>データが「どんな表に、どうつながって入っているか」を、1行ずつ・図で読み解く一冊です。</p>
+<p>AIが書いたSQLを、自分の言葉で説明できるようになる。</p>
+<p>2026年11月4日版</p>
+</div>
+<h2>目次</h2>
+<ul class="toc">
+<li><a href="ch00.html">はじめに この巻の使い方 ― 全体の地図のどこか・章の一覧・前の巻とのつながり・SQLの読み方の約束</a></li>
+<li><a href="ch01.html">第1章 データベースとは何か ― ファイルで管理する限界</a></li>
+<li><a href="ch02.html">第2章 データモデル ― データの形の選び方</a></li>
+<li><a href="ch03.html">第3章 表の基本 ― 行・列・キー</a></li>
+<li><a href="ch04.html">第4章 データベース設計 ― 概念・論理・物理</a></li>
+<li><a href="ch05.html">第5章 正規化 ― 同じデータを1か所に</a></li>
+<li><a href="ch06.html">第6章 表を計算する ― 関係演算と集合演算</a></li>
+<li><a href="ch07.html">第7章 SQL（1）取り出す ― SELECT</a></li>
+<li><a href="ch08.html">第8章 SQL（2）まとめる ― 集約とグループ化</a></li>
+<li><a href="ch09.html">第9章 SQL（3）つなぐ ― 結合と副問合せ</a></li>
+<li><a href="ch10.html">第10章 SQL（4）変える ― INSERT・UPDATE・DELETE</a></li>
+<li><a href="ch11.html">第11章 表を作る・守る ― DDLと制約</a></li>
+<li><a href="ch12.html">第12章 誰が何をできるか ― DCLと権限</a></li>
+<li><a href="ch13.html">第13章 プログラムからSQLを使う ― 埋込みSQL・カーソル・プレースホルダ</a></li>
+<li><a href="ch14.html">第14章 トランザクション ― 全部か、なしか</a></li>
+<li><a href="ch15.html">第15章 同時実行制御 ― 排他制御とロック</a></li>
+<li><a href="ch16.html">第16章 速く探す ― インデックスと性能</a></li>
+<li><a href="ch17.html">第17章 壊れても戻す ― 障害回復</a></li>
+<li><a href="ch18.html">第18章 大きなデータを扱う ― 分散とデータ資源管理</a></li>
+<li><a href="ch19.html">第19章 データを活かす入口 ― 集めて、きれいにして、見る</a></li>
+<li><a href="ch20.html">第20章 社内CRMのデータを読む入口 ― AIが書いたSQLを1行ずつ</a></li>
+<li><a href="ch21.html">第21章 職場で確認すること ― 自分の会社のデータを描く</a></li>
+<li><a href="ch22.html">巻末 解答・解説編 ― 全章の確認問題とまとめ問題</a></li>
+<li><a href="wsheet.html">巻末 ワークシート ― 共通3種・第5巻専用4種</a></li>
+<li><a href="appendix.html">巻末 用語集 ― 「やさしく言うと」つき</a></li>
+<li><a href="appendix.html">巻末 出典一覧 ― URLと何が根拠か</a></li>
+</ul>
+<h3>この巻の決まりごと</h3>
+<p>他の巻に触れるときは「第3巻（セキュリティ）」のようにテーマ名も併記します。</p>
+<p>英語の略語は、元の英語と意味をセットで書きます（例：DBMS＝DataBase Management System＝データベース管理システム）。</p>
+<p>SQLはすべて、制作時にPythonの標準ライブラリsqlite3（SQLite 3.53.1）で実際に実行して確かめ、結果の表をそのまま載せています。SQLiteで動かない書き方（製品ごとの違い）は、そう書いたうえで理由を書いています。</p>
+<p>例に出てくる顧客・オペレーター・電話番号は、すべて架空です。会社の表の中身・顧客情報・パスワードはこの本に書いていません。会社の実際の環境（データベース製品や表の構成）は分からないため「職場で確認」と書き、推測で埋めていません。</p>
+<p>「SQLを読む練習」の答えは、巻末の「解答・解説編」にあります。</p>
+<h2>この巻の使い方</h2>
+<p>第5巻は、データがどんな表に、どうつながって入っているかを読み、SQLを1行ずつ説明できるようになる巻です。</p>
+<div class="point"><h3>この章のポイント</h3>
+<ul><li>前半（第1〜6章）で、データベースの考え方・表とキー・設計・正規化・表の計算を、中盤（第7〜13章）でSQLの読み方を、後半（第14〜21章）で、同時に使っても壊れない仕組み・速く探す仕組み・大きなデータ・データ活用の入口・社内CRMを読む入口を学びます。</li><li>ゴールは2つ。社内CRMの「顧客」「応対記録」などのデータがどんな表に、どうつながって入っているかを読めることと、AI（Cursor）が書いたSQLの意味を1行ずつ説明できること。</li><li>全21章あります。章末のまとめ問題まで解いたら「この章を読み終えた」を押します。</li></ul>
+</div>
+<h3>読み方（1日30分〜1時間）</h3>
+<ol><li>章扉で「この章でできるようになること」を確かめる。</li><li>本文を読む。SQLは、1行ずつの説明の表と見比べながら、指で行をなぞって読む。初めて出る言葉は本文の（　）か、節の終わりの「言葉メモ」で説明しています。</li><li>結果の表は、先に自分で予想してから見る。0-4の例の表を開いたまま読むと、どの行が残るかを目で追えます。</li><li>「SQLを読む練習」では、結果の表を自分で書く（巻末のワークシート専用4）。答えは巻末の解答・解説編。</li><li>重要用語カード（1章に5語前後）は、7つの観点の表を読んだあと、5段階の説明を声に出して、小学生から専門家まで順に言えるか試す。最後の「たとえのずれ」で、たとえの限界を確かめる。</li><li>確認問題とまとめ問題を解く。答えを選ぶと、その場で解説が出る。解説の「なぜ他の選択肢が違うか」まで読む。</li><li>章を読み終えたら、いちばん下の「この章を読み終えた」を押す。あやしい章は、1週間後にもう一度。</li></ol>
+<div class="warn"><p><strong>注意：PCでSQLを打つ実習はありません</strong></p>
+<p>SQLを打って動かす実習・「見てみよう」欄はありません（第3巻・第4巻と同じ）。SQLはすべて制作時に実際に動かし、その結果の表を載せているので、「読んで、結果を予想して、答え合わせする」ことで学べます。試したくなったら自分のPCの練習用フォルダで打ってみるのは自由です（第13章のPythonの形がそのまま使えます）。ただし、会社のデータベースにつないで試すことはしないでください（第20章）。</p>
+</div>
+<h3>重要用語カードの読み方（第3巻・第4巻と同じ形）</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>カードの欄</th><th>中身</th></tr></thead>
+<tbody>
+<tr><td>一言で・たとえ</td><td>その言葉を1行で。身近なものにたとえると</td></tr>
+<tr><td>① 言葉の成り立ち</td><td>語源。略語なら元の英語と、その意味</td></tr>
+<tr><td>② 仕組み</td><td>どう動くか</td></tr>
+<tr><td>③ なぜ生まれたか</td><td>どんな問題を解決するために生まれたか。歴史</td></tr>
+<tr><td>④ 世の中では</td><td>スマホ・銀行・ネット通販など、身近な使われ方</td></tr>
+<tr><td>⑤ 会社では</td><td>コールセンターの社内SEの業務での使われ方（分からない部分は職場で確認）</td></tr>
+<tr><td>⑥ 似た言葉との違い</td><td>混同しやすい言葉との区別</td></tr>
+</tbody></table>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>カードの欄</th><th>中身</th></tr></thead>
+<tbody>
+<tr><td>⑦ よくある誤解</td><td>間違えやすい思い込み</td></tr>
+<tr><td>5段階の説明</td><td>小学生／中学生／高校生／IT未経験の社会人／専門家。各40字以内</td></tr>
+<tr><td>たとえのずれ</td><td>たとえと本物が違う点。たとえだけで覚えると誤解する所</td></tr>
+</tbody></table>
+</div>
+<h3>囲みは4種類だけ（色のほかに記号でも区別できます）</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>囲み</th><th>見た目</th><th>中身</th></tr></thead>
+<tbody>
+<tr><td>■ この章のポイント</td><td>濃い紺の塗り</td><td>章の結論。最初に読み、最後にもう一度読む</td></tr>
+<tr><td>▲ 注意</td><td>オレンジの左線</td><td>間違えやすいこと、変わりうる情報、やってはいけないこと</td></tr>
+<tr><td>● 今の会社では</td><td>緑の左線</td><td>コールセンターの社内SE業務のどこで出てくるか</td></tr>
+<tr><td>★ 試験ではこう出る</td><td>紺の枠線</td><td>基本情報・応用情報レベルでの問われ方（短く）</td></tr>
+</tbody></table>
+</div>
+<h3>内容の確かさ</h3>
+<p>事実として書いた部分は、公式ページ（IPA、SQLite公式、Python公式ドキュメント、PostgreSQL・MySQL・SQL Serverの公式ドキュメントなど）で、2026年11月4日に確かめています。出典は巻末にあります。</p>
+<p>それ以外は、教科書でよく説明される一般的な内容や、仕組みの説明（たとえ・図）や、SQLの実行結果・計算のように自分で確かめられる内容です。SQLはすべて実際に動かし、計算はすべてPythonで検算しています。</p>
+<div class="warn"><p><strong>注意：試験制度について（2026年12月24日に確認）</strong></p>
+<ul><li>新しい試験制度は、2026年12月22日に正式に決まりました（IPA発表）。新しい基本情報技術者試験は2027年4月に始まる予定です。</li><li>応用情報技術者試験と今の高度試験は2026年度で終わり、「高度情報技術試験」（マネジメント／データ・AI／システムの3区分。案のときの名前は「プロフェッショナルデジタルスキル試験（仮称）」）に変わります。始まりは2027年秋以降の予定で、「データマネジメント試験」も同じ時期に始まります。データベースの知識は、どちらにもつながります。</li><li>この巻は、基本情報技術者試験シラバス（案）Ver.0.1（2026年9月30日掲載）の大分類4 中分類17「データベース」の小分類1〜5のすべてと、大分類2 中分類8「データマネジメント」・中分類9「データ分析・データ利活用」のうちデータベースに近い部分（入口）を扱います（巻末の対応表）。シラバスの正式版は2027年1月上旬ごろに掲載される予定なので、受験前に最新版を確認してください。</li><li>中分類8・9の残り（データガバナンス、確率・分布・回帰分析・仮説検定などの統計的手法、可視化、業務分析・需要予測）は、第9巻（データ分析とデータ活用）で扱います。</li><li>分からないこと：中分類ごとの出題数・配点は公式資料に記載がありません。章扉の「重要度」は、この本の目安です。</li><li><ins class="fix" title="修正 5-001: 2026-11-05のIPA公表（CBT試験の休止）が未反映だったため">現行の基本情報はCBT方式ですが、IPAは2026年11月5日に、2026年12月28日から休止し、2027年1月下旬に再開する予定と公表しました（2026年内申込分の受験は12月27日まで）。最新の日程はIPAで確認してください（https://www.ipa.go.jp/shiken/2026/cbt-202701-yotei.html）。</ins></li></ul>
+</div>
+<p class="memo"><strong>言葉メモ</strong> シラバス：試験に出る範囲と用語の一覧表 ／ IPA：Information-technology Promotion Agency＝情報処理推進機構。国の試験を実施する独立行政法人</p>
+<h2 id="s0-1">0-1 全体の地図のどこか</h2>
+<p>このサイトでは、目標をπ型（広い土台＋深い柱2本）で考えます。第1巻（ネットワーク）と第2巻（コンピューターとOS）で土台が、第3巻（セキュリティ）で横断の守りが、第4巻（プログラミング）で開発の柱の一番下の段ができました。この巻は、柱1「開発」の2冊目です。</p>
+<figure id="fig0-1"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 900 409" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図0-1" style="--mw:738px"><defs><marker id="v5f0_1ac0651a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0651a"/></marker></defs><rect x="12" y="7" width="751" height="45" rx="4" fill="#f1f3f6" stroke="#8a94a6" stroke-width="1.6"/><text x="387.5" y="35.4" font-size="19.2" fill="#1c2f5e" font-weight="400" text-anchor="middle">横断：セキュリティ（第3巻）学習済み ／ AI（第10巻）</text><rect x="12" y="67" width="361" height="44" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="192.5" y="94.9" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">柱1 開発</text><rect x="12" y="113" width="361" height="49" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="192.5" y="143.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">第4巻 プログラミング 学習済み</text><rect x="12" y="164" width="361" height="50" rx="4" fill="#1c2f5e"/><text x="192" y="195" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">第5巻 データベースとCRM ← 今ここ</text><rect x="12" y="216" width="361" height="50" rx="4" fill="#fff" stroke="#888" stroke-width="1.6" stroke-dasharray="6 4"/><text x="192.5" y="246.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">第7巻・第9巻・第11巻</text><rect x="403" y="67" width="360" height="44" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="583.0" y="94.9" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">柱2 サーバー・クラウド</text><rect x="403" y="113" width="360" height="153" rx="4" fill="#fff" stroke="#888" stroke-width="1.6" stroke-dasharray="6 4"/><text x="583.0" y="182.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">第6巻</text><text x="583.0" y="207.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">Linuxとサーバー・クラウド</text><text x="785" y="160" font-size="18.1" fill="#c0651a" font-weight="700" text-anchor="start">開発の柱の</text><path d="M779,189 L823,189" fill="none" stroke="#c0651a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f0_1ac0651a)"/><text x="785" y="225" font-size="18.1" fill="#c0651a" font-weight="700" text-anchor="start">2冊目</text><rect x="12" y="283" width="361" height="61" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="192.5" y="306.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">土台：ネットワーク</text><text x="192.5" y="331.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">第1巻 学習済み</text><rect x="403" y="283" width="360" height="61" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="583.0" y="306.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">土台：コンピューターとOS</text><text x="583.0" y="331.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">第2巻 学習済み</text><rect x="12" y="358" width="751" height="42" rx="4" fill="#f1f3f6" stroke="#8a94a6" stroke-width="1.6"/><text x="387.5" y="384.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">外側：経営・法務・調達（第8巻） 会社を動かす決まり</text></svg></div><figcaption>図0-1　全体の地図。塗りつぶしが「今ここ」</figcaption></figure>
+<p>プログラムは「処理」、データベースは「データ」です。業務システムは、ほぼ必ずこの2つの組み合わせでできています。第4巻でコードを読めるようになり、この巻でデータを読めるようになると、内製CRMの「画面のボタンを押したら、どの表の、どの行が、どう変わるか」を追えるようになります。「開発からインフラまで一人でできる」ための、2本目の柱の土台です。</p>
+<h2 id="s0-2">0-2 この巻の章の一覧</h2>
+<p>全21章の一覧です。読み終えた章には、目次に ✓ が付きます。目安日数は1日30分の場合で、合計61日です。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>番号</th><th>章のタイトル</th><th>目安</th><th>重要度（目安）</th></tr></thead>
+<tbody>
+<tr><td>01</td><td>第1章 データベースとは何か</td><td>2日</td><td>★★☆</td></tr>
+<tr><td>02</td><td>第2章 データモデル</td><td>3日</td><td>★★☆</td></tr>
+<tr><td>03</td><td>第3章 表の基本</td><td>3日</td><td>★★★</td></tr>
+<tr><td>04</td><td>第4章 データベース設計</td><td>4日</td><td>★★★</td></tr>
+<tr><td>05</td><td>第5章 正規化</td><td>4日</td><td>★★★</td></tr>
+<tr><td>06</td><td>第6章 表を計算する（関係演算と集合演算）</td><td>3日</td><td>★★★</td></tr>
+<tr><td>07</td><td>第7章 SQL（1）取り出す</td><td>4日</td><td>★★★</td></tr>
+<tr><td>08</td><td>第8章 SQL（2）まとめる</td><td>4日</td><td>★★★</td></tr>
+<tr><td>09</td><td>第9章 SQL（3）つなぐ</td><td>4日</td><td>★★★</td></tr>
+<tr><td>10</td><td>第10章 SQL（4）変える</td><td>2日</td><td>★★★</td></tr>
+<tr><td>11</td><td>第11章 表を作る・守る</td><td>3日</td><td>★★★</td></tr>
+<tr><td>12</td><td>第12章 誰が何をできるか</td><td>2日</td><td>★★☆</td></tr>
+</tbody></table>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>番号</th><th>章のタイトル</th><th>目安</th><th>重要度（目安）</th></tr></thead>
+<tbody>
+<tr><td>13</td><td>第13章 プログラムからSQLを使う</td><td>3日</td><td>★★☆</td></tr>
+<tr><td>14</td><td>第14章 トランザクション</td><td>2日</td><td>★★★</td></tr>
+<tr><td>15</td><td>第15章 同時実行制御</td><td>3日</td><td>★★★</td></tr>
+<tr><td>16</td><td>第16章 速く探す</td><td>3日</td><td>★★☆</td></tr>
+<tr><td>17</td><td>第17章 壊れても戻す</td><td>3日</td><td>★★★</td></tr>
+<tr><td>18</td><td>第18章 大きなデータを扱う</td><td>3日</td><td>★★☆</td></tr>
+<tr><td>19</td><td>第19章 データを活かす入口</td><td>3日</td><td>★★☆</td></tr>
+<tr><td>20</td><td>第20章 社内CRMのデータを読む入口</td><td>2日</td><td>★☆☆</td></tr>
+<tr><td>21</td><td>第21章 職場で確認すること</td><td>1日</td><td>★☆☆</td></tr>
+</tbody></table>
+</div>
+<p>重要度は、シラバス案の用語例の多さと、科目Aで問われやすい度合いから判断した、この本の目安です（出題数・配点は公式資料に記載なし）。</p>
+<h2 id="s0-3">0-3 前の巻とのつながり</h2>
+<p>前の巻で学んだことは、この巻では繰り返さず、参照します。忘れていたら、その章に戻ってから進んでください。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>前の巻で学んだこと</th><th>場所</th><th>この巻で使う所</th></tr></thead>
+<tbody>
+<tr><td>ストレージ（HDD・SSD）・ファイル・ディレクトリ</td><td>第2巻（コンピューターとOS）</td><td>第1章（ファイル管理）・第4章（物理設計）・第16章（ディスクの読み出し）</td></tr>
+<tr><td>RAID・バックアップ（フル・差分・増分）</td><td>第2巻</td><td>第17章（障害回復）・第18章（レプリケーション）</td></tr>
+<tr><td>文字コード（Unicode・UTF-8）</td><td>第2巻</td><td>第3章（文字型）・第7章（LIKEと並び順）</td></tr>
+<tr><td>SQLインジェクション</td><td>第3巻（セキュリティ）</td><td>第13章・第20章（プレースホルダで防ぐ理由）</td></tr>
+<tr><td>個人情報保護法・個人データ</td><td>第3巻</td><td>第19章（名寄せ）・第20章（AIに見せてよいか）</td></tr>
+<tr><td>最小特権・アクセス制御・ログ</td><td>第3巻</td><td>第12章（GRANT・REVOKE）・第20章</td></tr>
+<tr><td>B木・B+木・ハッシュ表</td><td>第4巻（プログラミング）第9章</td><td>第16章（インデックス）</td></tr>
+<tr><td>集合（和・差・積）</td><td>第4巻 第14章</td><td>第6章（集合演算）</td></tr>
+<tr><td>CSV・JSON・XML・YAML</td><td>第4巻 第18章</td><td>第18章（半構造化データ）・第19章（ETL）</td></tr>
+<tr><td>プレースホルダの入口・関数・ループ</td><td>第4巻 第5章・第19章</td><td>第13章（PythonからSQL）</td></tr>
+<tr><td>計算量（O記法）</td><td>第4巻 第12章</td><td>第16章（インデックスで速くなる理由）</td></tr>
+</tbody></table>
+</div>
+<h2 id="s0-4">0-4 SQLの読み方の約束</h2>
+<h3>① SQLの例の形</h3>
+<p>SQLの例はすべて同じ形で載せています。原則10行前後と短くしてあります。</p>
+<p>1. SQL：左に行番号。右上に「SQL」などの種類。</p>
+<p>2. 結果の表：点線の枠。「SQLite 3.53.1で動作確認済み」のように、実際に動かした環境を書いています。わざとエラーを出す例は、そう書いています。</p>
+<p>3. 1行ずつの説明：「行」「何をしているか」「なぜそう書くか」の3列の表。</p>
+<div class="codeblock"><div class="codecap">SQL 0-1　読み方の約束の見本</div><pre><code>SELECT name, rank
+FROM customers
+WHERE rank = 'A';</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>name</th><th>rank</th></tr></thead>
+<tbody>
+<tr><td>佐藤 一郎</td><td>A</td></tr>
+<tr><td>伊藤 翔</td><td>A</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（2行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>name（名前）と rank（ランク）の列を取り出す</td><td>SELECT のあとに、ほしい列を , （カンマ）で区切って並べる</td></tr>
+<tr><td>2</td><td>customers（顧客）の表から</td><td>FROM のあとに表の名前</td></tr>
+<tr><td>3</td><td>rank が 'A' の行だけに絞る</td><td>WHERE のあとに条件。文字の値は ' （シングルクォート）で囲む</td></tr>
+</tbody></table>
+</div>
+<h3>② SQLの書き方の形</h3>
+<p>この巻のSQLは、次の形にそろえています。</p>
+<ul><li>SQLの命令の言葉（キーワード）は大文字（SELECT、FROM、WHERE）、表や列の名前は小文字。SQLは大文字・小文字を区別しないので、小文字で書いても動きますが、命令と名前を見分けやすくするためです。</li><li>1行に1つの句（SELECT の行、FROM の行、WHERE の行）。句（く）は、SQLの文を作る部品です。</li><li>文の終わりに ;（セミコロン）。</li><li>表と列の名前は、英語の小文字と _ （アンダースコア）でつなぐ形（customer_id）。実際の開発でよく使われる形です。Cursorが書いたSQLがこの形かどうかは、出てきたコードで確かめます。試験では「顧客」「顧客番号」のように日本語の名前で出ます。</li><li>-- から行の終わりまではコメント（説明のメモ）で、DBMSは読み飛ばします。</li></ul>
+<h3>③ 結果の表の読み方</h3>
+<ul><li>1行目（太字の行）は列の名前。2行目からがデータの行です。下の「（3行）」は、データの行の数です。</li><li>NULL（灰色の斜体）は「値がない」という印です（第3章）。0や空の文字とは違います。</li><li>結果の行の順番は、ORDER BY（第7章）を書かない限り、決まっていません。この本の結果は、SQLiteで実行したときの順番をそのまま載せています。製品が違うと順番が変わることがあります。</li></ul>
+<h3>④ 例の表（架空のコールセンターのCRM）</h3>
+<p>この巻のSQLは、すべて次の3つの表に対して実行しています。このページを開いたまま読み進めると、結果の表を自分で予想できます。</p>
+<figure id="fig0-2"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 985 335" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図0-2" style="--mw:808px"><text x="12" y="18" font-size="18.1" fill="#5f6b7e" font-weight="400" text-anchor="start">実線の下線＝主キー（PK） オレンジの破線の下線＝外部キー（FK） 1と＊＝何件対何件か</text><rect x="12" y="34" width="294" height="232" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="12" y="34" width="294" height="40" rx="4" fill="#1c2f5e"/><rect x="12" y="68" width="294" height="6" rx="0" fill="#1c2f5e"/><text x="159.0" y="61.03" font-size="21.6" fill="#fff" font-weight="700" text-anchor="middle">customers（顧客）</text><text x="28" y="101" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">customer_id</text><line x1="28" y1="106" x2="134.748928" y2="106" stroke="#222" stroke-width="1.8"/><text x="28" y="131" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">name</text><text x="28" y="161" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">phone</text><text x="28" y="191" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">prefecture</text><text x="28" y="221" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">rank</text><text x="28" y="251" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">created_at</text><rect x="345" y="34" width="294" height="262" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="345" y="34" width="294" height="40" rx="4" fill="#1c2f5e"/><rect x="345" y="68" width="294" height="6" rx="0" fill="#1c2f5e"/><text x="492.0" y="61.03" font-size="21.6" fill="#fff" font-weight="700" text-anchor="middle">calls（応対記録）</text><text x="361" y="101" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">call_id</text><line x1="361" y1="106" x2="428.93113600000004" y2="106" stroke="#222" stroke-width="1.8"/><text x="361" y="131" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">customer_id</text><line x1="361" y1="136" x2="467.748928" y2="136" stroke="#c0651a" stroke-width="1.8" stroke-dasharray="6 4"/><text x="361" y="161" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">operator_id</text><line x1="361" y1="166" x2="467.748928" y2="166" stroke="#c0651a" stroke-width="1.8" stroke-dasharray="6 4"/><text x="361" y="191" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">called_at</text><text x="361" y="221" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">direction</text><text x="361" y="251" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">duration_sec</text><text x="361" y="281" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">result</text><rect x="679" y="34" width="293" height="172" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="679" y="34" width="293" height="40" rx="4" fill="#1c2f5e"/><rect x="679" y="68" width="293" height="6" rx="0" fill="#1c2f5e"/><text x="825.5" y="61.03" font-size="21.6" fill="#fff" font-weight="700" text-anchor="middle">operators（オペレーター）</text><text x="695" y="101" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">operator_id</text><line x1="695" y1="106" x2="801.748928" y2="106" stroke="#222" stroke-width="1.8"/><text x="695" y="131" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">name</text><text x="695" y="161" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">site</text><text x="695" y="191" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">hired_on</text><path d="M306,96 L345,126" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M639,153 L680,95" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><text x="318" y="84" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">1</text><text x="327" y="147" font-size="21.0" fill="#c0651a" font-weight="700" text-anchor="middle">*</text><text x="665" y="84" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">1</text><text x="654" y="177" font-size="21.0" fill="#c0651a" font-weight="700" text-anchor="middle">*</text><text x="488" y="320" font-size="18.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">1人の顧客に、応対記録は0件以上（*）。1件の応対記録の顧客は、ちょうど1人（1）</text></svg></div><figcaption>図0-2　3つの表のつながり（E-R図。第4章でくわしく学ぶ）</figcaption></figure>
+<p class="tabcap">表 customers（顧客）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>customer_id</th><th>name</th><th>phone</th><th>prefecture</th><th>rank</th><th>created_at</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>佐藤 一郎</td><td>090-0000-0001</td><td>石川県</td><td>A</td><td>2024-05-10</td></tr>
+<tr><td>102</td><td>鈴木 花子</td><td>090-0000-0002</td><td>福岡県</td><td>B</td><td>2024-08-22</td></tr>
+<tr><td>103</td><td>高橋 健太</td><td>080-0000-0003</td><td>石川県</td><td>B</td><td>2025-01-15</td></tr>
+<tr><td>104</td><td>田中 美穂</td><td>NULL</td><td>栃木県</td><td>C</td><td>2025-03-03</td></tr>
+<tr><td>105</td><td>伊藤 翔</td><td>070-0000-0005</td><td>東京都</td><td>A</td><td>2025-06-30</td></tr>
+<tr><td>106</td><td>渡辺 由美</td><td>090-0000-0006</td><td>千葉県</td><td>C</td><td>2025-11-11</td></tr>
+<tr><td>107</td><td>山本 拓海</td><td>080-0000-0007</td><td>石川県</td><td>B</td><td>2026-02-01</td></tr>
+<tr><td>108</td><td>中村 愛</td><td>090-0000-0008</td><td>大阪府</td><td>C</td><td>2026-09-18</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（8行）</p>
+<p>customers の列の意味  型（第3章）  意味</p>
+<div class="tablewrap"><table>
+<thead><tr><th>列</th><th>型（第3章）</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td>customer_id</td><td>整数</td><td>顧客番号。顧客を1人に決める番号（主キー、第3章）</td></tr>
+<tr><td>name</td><td>文字</td><td>氏名</td></tr>
+<tr><td>phone</td><td>文字</td><td>電話番号。田中 美穂さん（104）は未登録で NULL</td></tr>
+<tr><td>prefecture</td><td>文字</td><td>都道府県</td></tr>
+<tr><td>rank</td><td>文字</td><td>ランク。A・B・Cのどれか</td></tr>
+<tr><td>created_at</td><td>文字（日付）</td><td>登録日。'年-月-日' の形の文字で持つ（第3章）</td></tr>
+</tbody></table>
+</div>
+<p class="tabcap">表 operators（オペレーター）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>operator_id</th><th>name</th><th>site</th><th>hired_on</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>青木 さくら</td><td>石川</td><td>2023-04-01</td></tr>
+<tr><td>2</td><td>井上 大輔</td><td>石川</td><td>2024-10-01</td></tr>
+<tr><td>3</td><td>上田 美咲</td><td>栃木</td><td>2022-07-01</td></tr>
+<tr><td>4</td><td>江口 健</td><td>千葉</td><td>2025-04-01</td></tr>
+<tr><td>5</td><td>大野 結衣</td><td>東京</td><td>2026-10-01</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（5行）</p>
+<p>operators の列の意味  型  意味</p>
+<div class="tablewrap"><table>
+<thead><tr><th>列</th><th>型</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td>operator_id</td><td>整数</td><td>オペレーター番号（主キー）</td></tr>
+<tr><td>name</td><td>文字</td><td>氏名</td></tr>
+<tr><td>site</td><td>文字</td><td>拠点。「県」はつけない（石川・栃木・千葉・東京）</td></tr>
+<tr><td>hired_on</td><td>文字（日付）</td><td>入社日。大野 結衣さん（5）は入社したばかりで、まだ応対記録がない</td></tr>
+</tbody></table>
+</div>
+<p class="tabcap">表 calls（応対記録）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>call_id</th><th>customer_id</th><th>operator_id</th><th>called_at</th><th>direction</th><th>duration_sec</th><th>result</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>101</td><td>1</td><td>2026-10-05 09:12</td><td>着信</td><td>180</td><td>解決</td></tr>
+<tr><td>2</td><td>102</td><td>1</td><td>2026-10-05 09:40</td><td>着信</td><td>420</td><td>折り返し</td></tr>
+<tr><td>3</td><td>103</td><td>2</td><td>2026-10-05 10:05</td><td>着信</td><td>95</td><td>解決</td></tr>
+<tr><td>4</td><td>102</td><td>3</td><td>2026-10-05 13:30</td><td>発信</td><td>300</td><td>解決</td></tr>
+<tr><td>5</td><td>104</td><td>3</td><td>2026-10-05 15:02</td><td>着信</td><td>610</td><td>転送</td></tr>
+<tr><td>6</td><td>105</td><td>4</td><td>2026-10-06 09:05</td><td>着信</td><td>240</td><td>解決</td></tr>
+<tr><td>7</td><td>101</td><td>2</td><td>2026-10-06 10:48</td><td>着信</td><td>130</td><td>解決</td></tr>
+<tr><td>8</td><td>106</td><td>1</td><td>2026-10-06 11:20</td><td>着信</td><td>520</td><td>折り返し</td></tr>
+<tr><td>9</td><td>106</td><td>4</td><td>2026-10-06 16:10</td><td>発信</td><td>210</td><td>解決</td></tr>
+<tr><td>10</td><td>107</td><td>2</td><td>2026-10-07 09:30</td><td>着信</td><td>75</td><td>解決</td></tr>
+<tr><td>11</td><td>103</td><td>3</td><td>2026-10-07 10:15</td><td>着信</td><td>360</td><td>解決</td></tr>
+<tr><td>12</td><td>105</td><td>1</td><td>2026-10-07 14:00</td><td>着信</td><td>450</td><td>転送</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（12行）</p>
+<p>calls の列の意味  型  意味</p>
+<div class="tablewrap"><table>
+<thead><tr><th>列</th><th>型</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td>call_id</td><td>整数</td><td>応対番号（主キー）</td></tr>
+<tr><td>customer_id</td><td>整数</td><td>どの顧客の応対か。customers の customer_id を指す（外部キー、第3章）</td></tr>
+<tr><td>operator_id</td><td>整数</td><td>どのオペレーターが応対したか。operators の operator_id を指す（外部キー）</td></tr>
+<tr><td>called_at</td><td>文字（日時）</td><td>応対の日時。'年-月-日 時:分' の形</td></tr>
+<tr><td>direction</td><td>文字</td><td>着信（お客様からかかってきた）か、発信（こちらからかけた）か</td></tr>
+<tr><td>duration_sec</td><td>整数</td><td>通話の秒数</td></tr>
+<tr><td>result</td><td>文字</td><td>結果。解決・折り返し・転送のどれか</td></tr>
+</tbody></table>
+</div>
+<div class="warn"><p><strong>注意：この3つの表は練習用の架空のもの</strong></p>
+<p>社内CRMの実際の表の名前・列・つながりは分かりません。「たぶんこうなっている」と思い込まず、職場で確認します（第21章）。この本の表は、コールセンターでよくありそうな形を、学ぶために単純にしたものです。</p>
+</div>
+<h3>⑤ この巻のSQLで気をつけていること</h3>
+<ul><li>会社のSQL・パスワード・顧客情報は使っていません。例に出てくる名前・電話番号は、すべて架空です（電話番号は実在しない 0000 の形にしています）。</li><li>データを変えるSQL（第10章など）は、実行するたびに例の表を最初の状態に戻してから実行しています。前の例の変更は、次の例に残りません（「続き」と書いた例だけは、前の例の変更が残った状態で実行しています）。</li><li>攻撃に使えるSQLや入力は載せていません。SQLインジェクションは「なぜ成り立つか」の理解までにしています（第13章・第3巻（セキュリティ））。</li></ul>
+<div class="pager"><span></span><span><a href="ch01.html">第1章 データベースとは何か →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol5.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

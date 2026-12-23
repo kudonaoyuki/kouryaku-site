@@ -1,0 +1,478 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第12巻 第2章 AWSクラウドへの移行 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第12巻 第2章 AWSクラウドへの移行。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol12/ch02.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第12巻 AWSクラウド入門（CLF-C02）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 AWSクラウドの価値と設計原則</a><a class="cur" href="ch02.html">第2章 AWSクラウドへの移行</a><a class="" href="ch03.html">第3章 AWSのセキュリティとアクセス管理</a><a class="" href="ch04.html">第4章 AWSの使い方・世界の拠点・コンピューティング</a><a class="" href="ch05.html">第5章 データベース・ネットワーク・ストレージ</a><a class="" href="ch06.html">第6章 AI・分析とその他のサービス</a><a class="" href="ch07.html">第7章 料金・請求・サポート</a></nav><main>
+<h1>第2章 AWSクラウドへの移行</h1>
+<p class="subtitle">― CAFと移行戦略</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 2</p>
+<p>会社のシステムを、自社で持っている機器からAWSのクラウドへ移すときの考え方を学びます。AWSがまとめた導入の手引き「AWS CAF」で、何のために、誰が、どんな順番で進めるかを整理し、アプリケーションごとの移し方「7つのR」と、移行を助けるAWSのサービスの名前と役割を、コールセンターのシステムの例で確かめます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>3日　1日目 2-1〜2-2、2日目 2-3〜2-4、3日目 2-5〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆（この本の目安） コンテンツ分野1「クラウドのコンセプト」は採点対象の24%（分野全体の割合。タスク1.3だけの割合は公式資料に記載なし）。CAFのビジネス成果4つ、6つのパースペクティブとそれぞれの関心ごと、4つのフェーズの順番、7つのRの名前と「どれだけ変えるか」、移行サービスの名前と「何を移す・何をする」を結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>移行（migration）：システムやデータを、今ある場所（自社の機器など）からクラウドへ移すこと。一度きりの引っ越しではなく、段階を踏んで進める「旅（ジャーニー）」として考える。</li>
+<li>AWS CAF（AWS クラウド導入フレームワーク）：AWSの経験とベストプラクティスをまとめた、クラウド導入の手引き。試験ガイドが挙げるビジネス成果は、ビジネスリスクの軽減・ESGパフォーマンスの向上・収益の増大・運用効率の向上。</li>
+<li>CAFの6つのパースペクティブ（見る立場）：ビジネス・人材・ガバナンス・プラットフォーム・セキュリティ・オペレーション。</li>
+<li>CAFの4つのフェーズ：構想 → 調整 → 起動 → スケール。くり返しながら少しずつ進める。</li>
+<li>移行戦略の7つのR：リタイア・リテイン・リホスト・リロケート・再購入・リプラットフォーム・リファクタリング。アプリケーションごとに選ぶ。</li>
+<li>移行のサービス：調べる（Application Discovery Service）、見積もる（Migration Evaluator）、サーバーを移す（Application Migration Service）、データベースを移す（DMS・SCT）、進み具合を見る（Migration Hub）、災害に備える（Elastic Disaster Recovery）。</li>
+</ul>
+</div>
+<p>範囲は、AWS『AWS Certified Cloud Practitioner (CLF-C02) 試験ガイド』版1.3（2026年10月29日）の、コンテンツ分野1「クラウドのコンセプト」のタスク1.3「AWS クラウドへの移行の利点と戦略を理解する」です。<span data-src="aws-clf-c02-guide">タスク1.3の対象知識は「クラウド導入戦略」と「クラウド移行ジャーニーをサポートするリソース」、対象スキルは「AWS クラウド導入フレームワーク (AWS CAF) のコンポーネントの理解」と「適切な移行戦略の特定 (データベースのレプリケーションなど)」です。</span>あわせて、<span data-src="aws-clf-scope">試験ガイドの対象サービス一覧の「移行と転送」にあるサービスと、「ストレージ」にある AWS Elastic Disaster Recovery</span>の、名前と役割を扱います。クラウドの中身と、会社でクラウドがどう使われるかの入口は、<a href="../vol6/ch13.html">第6巻第13章（クラウドの中身と会社での使われ方）</a>で学びました。この章はその上に積みます。</p>
+
+<h2 id="s2-1">2-1 クラウドへの移行とは ― 引っ越しではなく「旅」</h2>
+<h3>オンプレミスからクラウドへ</h3>
+<p>オンプレミス（on-premises）は、「自社の建物の中で」という意味です。サーバーやネットワーク機器を自社で買い、自社のサーバールームやデータセンターに置いて動かす形をいいます。移行（migration）は、そこで動いているシステムやデータを、クラウド（ここではAWS）へ移すことです。</p>
+<p>移行は、サーバーを1台ずつトラックで運ぶような単純な引っ越しではありません。会社には、問い合わせを記録するシステム、電話の仕組み、ファイルの置き場所、勤怠や請求のシステムなど、たくさんのシステムがあり、それぞれに使う人・つながっている相手・決まりごとがあります。どれを、いつ、どう移すかを決め、人の仕事のやり方や体制も合わせて変えていく必要があります。そのため、移行は時間をかけて段階を踏む「旅（ジャーニー）」と呼ばれます。</p>
+
+<h3>何のために移すのか ― ビジネスの成果</h3>
+<p>移行は、それ自体が目的ではありません。<span data-src="aws-caf-overview-ja">AWSのホワイトペーパー（技術解説の文書）『AWS クラウド導入フレームワークの概要』は、AWSを導入することで期待できることとして、コストの削減、ビジネスリスクの低減、オペレーションの効率の向上、俊敏性の向上、イノベーションの迅速化、新しい収益源の創出、顧客や従業員のエクスペリエンス（体験）の改革を挙げています。</span>俊敏性（agility）は、変化にすばやく対応できること、イノベーションは、新しいやり方や商品を生み出すことです。</p>
+<p>試験ガイドのタスク1.3は、このうち次の4つを、AWS CAFの例として挙げています。</p>
+<ul>
+<li><span data-src="aws-clf-c02-guide"><strong>ビジネスリスクの軽減</strong></span>：事業が止まる、情報が漏れる、といった危険を小さくする。</li>
+<li><span data-src="aws-clf-c02-guide"><strong>環境・社会・ガバナンス (ESG) パフォーマンスの向上</strong></span>：ESGは Environmental（環境）・Social（社会）・Governance（企業統治）の頭文字。環境への負担や、社会への責任、会社の治め方の面での成績を良くする。</li>
+<li><span data-src="aws-clf-c02-guide"><strong>収益の増大</strong></span>：新しい商品やサービスで、売上を増やす。</li>
+<li><span data-src="aws-clf-c02-guide"><strong>運用効率の向上</strong></span>：同じ仕事を、より少ない手間や費用でこなせるようにする。</li>
+</ul>
+<p class="memo"><strong>言葉メモ</strong> 同じ4つの成果を、<span data-src="aws-caf-jp">AWSの日本語の製品ページは「ビジネスリスクを軽減」「環境、社会、ガバナンスに関するパフォーマンスの向上」「収益の拡大」「業務効率の向上」</span>と書いています。訳し方が少し違うだけで、中身は同じです。この章では試験ガイドの日本語版の表記を使います。</p>
+
+<h3>クラウド導入戦略と、旅を助けるリソース</h3>
+<p>試験ガイドの対象知識にある「クラウド導入戦略」は、会社としてクラウドを何のために、どの順番で、どこまで使うかの方針のことです。「クラウド移行ジャーニーをサポートするリソース」は、その旅を助ける手引きや道具のことです。この章では、AWSが用意している次の3種類を扱います。</p>
+<ul>
+<li><strong>考え方の手引き</strong>：AWS CAF（2-2、2-3）。会社全体として、何を目指し、どこが足りないかを整理する。</li>
+<li><strong>移し方の手引き</strong>：<span data-src="aws-pg-7rs">AWS Prescriptive Guidance（AWSの規範ガイダンス、実践のための手引き集）にある移行戦略の説明</span>（2-4）。アプリケーションごとに、どう移すかを選ぶ。</li>
+<li><strong>移すための道具</strong>：移行と転送のサービス（2-5）。調べる・見積もる・移す・進み具合を見る。</li>
+</ul>
+<p>どれも、クラウドの基本（必要なときに必要な分だけ借りる、使った分だけ払う）の上に成り立っています。クラウドの利点そのものは<a href="ch01.html">第1章</a>で扱いました。</p>
+
+<h2 id="s2-2">2-2 AWS CAF ― クラウド導入の手引き</h2>
+<h3>AWS CAFとは</h3>
+<p><span data-src="aws-caf-overview-ja">AWS CAF（AWS Cloud Adoption Framework＝AWS クラウド導入フレームワーク）は、AWSの経験とベストプラクティス（うまくいったやり方）を活用し、AWSを使ったデジタルトランスフォーメーションとビジネスの成果の加速を支援するものです。AWS CAFを使って、トランスフォーメーションの機会を見つけて優先順位を付け、クラウドへの対応の準備ができているか（クラウドへの対応）を評価して改善し、トランスフォーメーションのロードマップ（道のり表）をくり返し育てていきます。</span></p>
+<p>トランスフォーメーション（transformation）は「変身・大きな変化」という意味です。デジタルトランスフォーメーション（DX）は、デジタル技術を使って、仕事のやり方や会社のあり方まで変えることです。CAFは「クラウドの使い方の説明書」ではなく、「会社がクラウドで変わっていくための進め方の手引き」だと考えると分かりやすくなります。</p>
+
+<h3>クラウドトランスフォーメーションのバリューチェーン</h3>
+<p><span data-src="aws-caf-overview">ホワイトペーパーは、ビジネスの成果が、クラウドを使った組織の変化（トランスフォーメーション）によって速まり、その変化を「基礎となる能力（foundational capabilities）」が支える、という流れを「クラウドトランスフォーメーションのバリューチェーン」として示しています。トランスフォーメーションには4つの領域があり、技術の変化がプロセスの変化を可能にし、プロセスの変化が組織の変化を、組織の変化が製品の変化を可能にする、とつながっています。</span>バリューチェーン（value chain）は「価値の連なり」という意味で、1つの段階の結果が次の段階の土台になることを表します。</p>
+<figure id="fig2-1"><svg viewBox="0 0 380 520" role="img" aria-label="クラウドトランスフォーメーションのバリューチェーン。下から基礎となる能力、技術、プロセス、組織、製品の4つの領域、いちばん上にビジネスの成果" style="max-width:100%;height:auto">
+<rect x="20" y="10" width="340" height="96" rx="10" fill="#1f4e9c"/>
+<text x="190" y="38" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">ビジネスの成果</text>
+<text x="190" y="62" font-size="14" fill="#fff" text-anchor="middle">ビジネスリスクの軽減・ESGの向上</text>
+<text x="190" y="84" font-size="14" fill="#fff" text-anchor="middle">収益の増大・運用効率の向上</text>
+<line x1="190" y1="126" x2="190" y2="110" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,112 197,112 190,104" fill="#1a1a1a"/>
+<rect x="20" y="126" width="340" height="62" rx="8" fill="#3d6bb3"/>
+<text x="36" y="153" font-size="17" fill="#fff">製品</text>
+<text x="120" y="153" font-size="14" fill="#fff">新しい商品・サービス・</text>
+<text x="120" y="175" font-size="14" fill="#fff">稼ぎ方を考え直す</text>
+<line x1="190" y1="208" x2="190" y2="192" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,194 197,194 190,186" fill="#1a1a1a"/>
+<rect x="20" y="208" width="340" height="62" rx="8" fill="#3d6bb3"/>
+<text x="36" y="235" font-size="17" fill="#fff">組織</text>
+<text x="120" y="235" font-size="14" fill="#fff">チームの組み方・</text>
+<text x="120" y="257" font-size="14" fill="#fff">動き方を考え直す</text>
+<line x1="190" y1="290" x2="190" y2="274" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,276 197,276 190,268" fill="#1a1a1a"/>
+<rect x="20" y="290" width="340" height="62" rx="8" fill="#6b8fc9"/>
+<text x="36" y="317" font-size="17" fill="#fff">プロセス</text>
+<text x="120" y="317" font-size="14" fill="#fff">業務をデジタル化し、</text>
+<text x="120" y="339" font-size="14" fill="#fff">自動化して、良くする</text>
+<line x1="190" y1="372" x2="190" y2="356" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,358 197,358 190,350" fill="#1a1a1a"/>
+<rect x="20" y="372" width="340" height="62" rx="8" fill="#6b8fc9"/>
+<text x="36" y="399" font-size="17" fill="#fff">技術</text>
+<text x="120" y="399" font-size="14" fill="#fff">古い機器・アプリ・データの</text>
+<text x="120" y="421" font-size="14" fill="#fff">基盤を移し、新しくする</text>
+<rect x="20" y="452" width="340" height="58" rx="8" fill="#a9c0e4"/>
+<text x="190" y="478" font-size="16" fill="#1a1a1a" text-anchor="middle">基礎となる能力</text>
+<text x="190" y="499" font-size="14" fill="#1a1a1a" text-anchor="middle">6つのパースペクティブにまとめられる（2-3）</text>
+</svg><figcaption>図2-1 クラウドトランスフォーメーションのバリューチェーン（AWSのホワイトペーパーの説明を、この本で縦に並べて図にしたもの。下の段が上の段を可能にする）</figcaption></figure>
+<p class="tabcap">表2-1 トランスフォーメーションの4つの領域</p>
+<div class="tablewrap"><table>
+<thead><tr><th>領域</th><th>何を変えるか（ホワイトペーパーの説明の要点）</th><th>コールセンターに置き換えると（例は架空）</th></tr></thead>
+<tbody>
+<tr><td>技術</td><td><span data-src="aws-caf-overview">クラウドを使って、古いインフラ・アプリケーション・データと分析の基盤を移行し、新しくする</span></td><td>社内に置いた問い合わせ管理システムのサーバーをクラウドへ移す</td></tr>
+<tr><td>プロセス</td><td><span data-src="aws-caf-overview">業務をデジタル化・自動化・最適化する。新しいデータ分析の基盤や機械学習の活用も含む</span></td><td>通話記録の集計を手作業から自動にし、混む時間帯の予測に使う</td></tr>
+<tr><td>組織</td><td><span data-src="aws-caf-overview">業務とITのチームが、お客様への価値を生むためにどう力を合わせるか（運営モデル）を考え直す</span></td><td>現場とシステム部が同じチームで、少しずつ改善をくり返す</td></tr>
+<tr><td>製品</td><td><span data-src="aws-caf-overview">新しい価値（商品・サービス）と稼ぎ方を生み出し、ビジネスモデルを考え直す</span></td><td>応対の分析結果を、お客様の会社への新しい報告サービスにする</td></tr>
+</tbody></table></div>
+<p><span data-src="aws-caf-overview">ホワイトペーパーは、このバリューチェーンの主なビジネス成果として、ビジネスリスクの低減、ESGパフォーマンスの向上、収益と運用効率の増大を挙げています。</span>試験ガイドのタスク1.3が「AWS CAFのコンポーネント」の例として挙げている4つは、ここから来ています。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> AWS CAF（AWS クラウド導入フレームワーク） AWS Cloud Adoption Framework</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：AWSの経験とベストプラクティスをまとめた、会社がクラウドで変わっていくための進め方の手引き</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：家族で海外に移り住むときの手引き書。何のために行くか、家族それぞれの準備、どの順番で手続きするかを整理する</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Cloud（クラウド）＋Adoption（導入・取り入れること）＋Framework（枠組み）。頭文字でCAF。日本語では「AWS クラウド導入フレームワーク」</dd>
+<dt>② 仕組み</dt><dd>ビジネスの成果を目標に置き、それを支える能力を6つのパースペクティブに整理し、構想・調整・起動・スケールの4つのフェーズで、くり返しながら進める（2-3）</dd>
+<dt>③ なぜ生まれたか</dt><dd>クラウドへの移行は技術だけの話ではなく、人・体制・ルール・お金の話でもある。どこから手を付け、何が足りないかを、多くの会社の経験から整理するため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-caf-overview">AWSはホワイトペーパー『An Overview of the AWS Cloud Adoption Framework』として公開している（公開日2021年11月22日）</span>。試験ガイドのタスク1.3の対象スキルに入っている</dd>
+<dt>⑤ 会社では</dt><dd>クラウドへ移す話が出たとき、目的・関係する人・足りない力を整理する道具として使える。会社でCAFを使っているか、クラウドへ移す計画があるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Well-Architected フレームワークは、クラウドで作るシステムの設計の良し悪しを見る枠組み（第1章）。CAFは、会社がクラウドを取り入れる進め方の枠組み</dd>
+<dt>⑦ よくある誤解</dt><dd>「CAFは移行の作業手順書」は誤解。サーバーの移し方の細かい手順ではなく、目的・体制・準備の整え方の手引き。移し方は7つのR（2-4）やサービス（2-5）で扱う</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 会社がクラウドを使い始めるときの、じゅんびのしかたの本</li><li><strong>中学生</strong> クラウドに移るとき、目的や準備や順番を整理するAWSの手引き</li><li><strong>高校生</strong> 成果・能力・段階の3つの面から、クラウド導入の進め方を示す枠組み</li><li><strong>IT未経験の社会人</strong> クラウド移行を、技術だけでなく人や体制まで含めて進める手引き</li><li><strong>専門家</strong> 成果起点で能力のギャップを特定し、段階的に導入を進めるAWSの枠組み</li></ol></div>
+<p class="drift">たとえのずれ：移住の手引き書は一度読めば終わりだが、CAFは、進みながら何度も見直し、道のり表をくり返し育てていく前提で作られている</p>
+</div>
+</div>
+
+<h2 id="s2-3">2-3 6つのパースペクティブと4つのフェーズ</h2>
+<h3>パースペクティブ ― 誰の立場から見るか</h3>
+<p>パースペクティブ（perspective）は「ものの見方・視点」という意味です。<span data-src="aws-caf-overview">AWS CAFは、クラウドトランスフォーメーションを支える基礎となる能力を、ビジネス・人材・ガバナンス・プラットフォーム・セキュリティ・オペレーションの6つのパースペクティブにまとめ、それぞれに主な関係者（ステークホルダー）を示しています。</span>移行を、1つの部署の目だけで見ると、見落としが出ます。6つの立場から見ることで、「技術はできたが、使う人の準備ができていない」「お金の管理のルールがない」といった穴に気づけます。</p>
+<figure id="fig2-2"><svg viewBox="0 0 380 452" role="img" aria-label="AWS CAFの6つのパースペクティブ。ビジネス、人材、ガバナンス、プラットフォーム、セキュリティ、オペレーションと、それぞれの関心ごと" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="175" height="132" rx="10" fill="#1f4e9c"/>
+<text x="97" y="42" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">ビジネス</text>
+<text x="97" y="72" font-size="14" fill="#fff" text-anchor="middle">投資が成果に</text>
+<text x="97" y="94" font-size="14" fill="#fff" text-anchor="middle">つながるように</text>
+<text x="97" y="126" font-size="14" fill="#fff" text-anchor="middle">戦略と成果</text>
+<rect x="195" y="10" width="175" height="132" rx="10" fill="#1f4e9c"/>
+<text x="282" y="42" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">人材</text>
+<text x="282" y="72" font-size="14" fill="#fff" text-anchor="middle">技術と業務の</text>
+<text x="282" y="94" font-size="14" fill="#fff" text-anchor="middle">かけ橋になる</text>
+<text x="282" y="126" font-size="14" fill="#fff" text-anchor="middle">文化と変化</text>
+<rect x="10" y="152" width="175" height="132" rx="10" fill="#3d6bb3"/>
+<text x="97" y="184" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">ガバナンス</text>
+<text x="97" y="214" font-size="14" fill="#fff" text-anchor="middle">利益を最大に、</text>
+<text x="97" y="236" font-size="14" fill="#fff" text-anchor="middle">リスクを最小に</text>
+<text x="97" y="268" font-size="14" fill="#fff" text-anchor="middle">管理と監督</text>
+<rect x="195" y="152" width="175" height="132" rx="10" fill="#3d6bb3"/>
+<text x="282" y="184" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">プラットフォーム</text>
+<text x="282" y="214" font-size="14" fill="#fff" text-anchor="middle">クラウドの基盤を</text>
+<text x="282" y="236" font-size="14" fill="#fff" text-anchor="middle">速く届ける</text>
+<text x="282" y="268" font-size="14" fill="#fff" text-anchor="middle">インフラとアプリ</text>
+<rect x="10" y="294" width="175" height="132" rx="10" fill="#6b8fc9"/>
+<text x="97" y="326" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">セキュリティ</text>
+<text x="97" y="356" font-size="14" fill="#fff" text-anchor="middle">機密性・完全性・</text>
+<text x="97" y="378" font-size="14" fill="#fff" text-anchor="middle">可用性を守る</text>
+<text x="97" y="410" font-size="14" fill="#fff" text-anchor="middle">準拠と保証</text>
+<rect x="195" y="294" width="175" height="132" rx="10" fill="#6b8fc9"/>
+<text x="282" y="326" font-size="17" fill="#fff" text-anchor="middle" font-weight="bold">オペレーション</text>
+<text x="282" y="356" font-size="14" fill="#fff" text-anchor="middle">合意した水準で</text>
+<text x="282" y="378" font-size="14" fill="#fff" text-anchor="middle">サービスを届ける</text>
+<text x="282" y="410" font-size="14" fill="#fff" text-anchor="middle">健全性と可用性</text>
+<text x="190" y="446" font-size="14" fill="#555" text-anchor="middle">各枠の下の行：ホワイトペーパーの見出しの訳</text>
+</svg><figcaption>図2-2 AWS CAFの6つのパースペクティブ（名前はAWSの日本語の製品ページ、説明はホワイトペーパーの要点をこの本で短くしたもの）</figcaption></figure>
+<p class="tabcap">表2-2 6つのパースペクティブ</p>
+<div class="tablewrap"><table>
+<thead><tr><th>パースペクティブ</th><th>何に重点を置くか</th><th>主な関係者（例）</th><th>能力の数と例</th></tr></thead>
+<tbody>
+<tr><td>ビジネス</td><td><span data-src="aws-caf-overview">クラウドへの投資が、デジタルトランスフォーメーションの目標とビジネスの成果を速めるようにする</span></td><td><span data-src="aws-caf-overview">CEO、CFO、COO、CIO、CTO</span></td><td><span data-src="aws-caf-overview">8つ。戦略管理、ポートフォリオ管理、データの収益化など</span></td></tr>
+<tr><td>人材</td><td><span data-src="aws-caf-overview">技術と業務のかけ橋になり、学び続け、変化が当たり前になる文化へ変わるのを助ける。文化・組織の形・リーダーシップ・働く人に注目する</span></td><td><span data-src="aws-caf-overview">CIO、COO、CTO、クラウドの責任者、部門をまたぐリーダー</span></td><td><span data-src="aws-caf-overview">7つ。文化の進化、クラウドの知識（クラウドフルエンシー）、組織設計など</span></td></tr>
+<tr><td>ガバナンス</td><td><span data-src="aws-caf-overview">組織の利益を最大にし、変化にともなうリスクを最小にしながら、クラウドの取り組みをまとめ上げる</span></td><td><span data-src="aws-caf-overview">変革の責任者、CIO、CTO、CFO、CDO、CRO</span></td><td><span data-src="aws-caf-overview">7つ。プログラムとプロジェクトの管理、リスク管理、クラウドの財務管理など</span></td></tr>
+<tr><td>プラットフォーム</td><td><span data-src="aws-caf-overview">大企業でも使える、規模を変えられるハイブリッドなクラウド環境で、クラウドのワークロードを速く届ける</span></td><td><span data-src="aws-caf-overview">CTO、技術のリーダー、アーキテクト、エンジニア</span></td><td><span data-src="aws-caf-overview">7つ。プラットフォームのアーキテクチャ、データエンジニアリング、CI/CDなど</span></td></tr>
+<tr><td>セキュリティ</td><td><span data-src="aws-caf-overview">データとクラウドのワークロードの機密性・完全性・可用性を実現する</span></td><td><span data-src="aws-caf-overview">CISO、CCO、内部監査のリーダー、セキュリティのアーキテクトとエンジニア</span></td><td><span data-src="aws-caf-overview">9つ。IDとアクセスの管理、脅威の検出、インシデント対応など</span></td></tr>
+<tr><td>オペレーション</td><td><span data-src="aws-caf-overview">クラウドのサービスが、業務の関係者と合意した水準で届けられるようにする。運用の自動化と最適化で、信頼性を上げながら規模を広げる</span></td><td><span data-src="aws-caf-overview">インフラと運用のリーダー、サイト信頼性エンジニア、ITサービスの管理者</span></td><td><span data-src="aws-caf-overview">9つ。オブザーバビリティ（観測できること）、変更とリリースの管理、パッチ管理など</span></td></tr>
+</tbody></table></div>
+<p class="memo"><strong>言葉メモ</strong> ワークロード（workload）は、クラウドの上で動かすシステムやアプリケーションのひとまとまりのことです。ハイブリッドは、クラウドと自社の機器を組み合わせて使う形です。機密性（見てよい人だけが見られる）・完全性（勝手に書き換えられない）・可用性（使いたいときに使える）は、情報セキュリティの3つの要素で、<a href="ch03.html">第3章</a>でも扱います。表の役職名のCIOは最高情報責任者、CTOは最高技術責任者、CISOは最高情報セキュリティ責任者です。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> パースペクティブ（AWS CAF） perspective</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：クラウド導入に必要な能力を、関係者の立場ごとに6つにまとめたもの。ビジネス・人材・ガバナンス・プラットフォーム・セキュリティ・オペレーション</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：家を建てるときの、施主・家族・お金の管理役・大工・防犯の担当・管理会社。それぞれが自分の立場で必要なことを確かめる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>perspective は「見方・視点」。ラテン語の「見通す」が元。CAFでは「誰の立場から見るか」を表す</dd>
+<dt>② 仕組み</dt><dd>各パースペクティブに、主な関係者と、いくつかの「基礎となる能力」がある。調整のフェーズで、6つの立場ごとに足りない能力（ギャップ）を見つける</dd>
+<dt>③ なぜ生まれたか</dt><dd>移行がIT部門だけの仕事にされると、経営の目的・人の育成・お金のルール・運用の準備が抜け落ちる。立場ごとに確かめる場所を分けて、抜けを防ぐため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-caf-overview">ホワイトペーパーは、パースペクティブごとに主な関係者と能力の数を示している（ビジネス8、人材7、ガバナンス7、プラットフォーム7、セキュリティ9、オペレーション9）</span></dd>
+<dt>⑤ 会社では</dt><dd>社内SEの仕事は、主にプラットフォーム・セキュリティ・オペレーションに近い。ただ、移行の話では、現場（人材）や予算（ガバナンス）の確認も欠かせない。誰が何を担うかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>パースペクティブは「誰が・何を見るか」の分け方。フェーズは「どの順番で進めるか」の分け方。トランスフォーメーションの領域は「何が変わるか」の分け方</dd>
+<dt>⑦ よくある誤解</dt><dd>「6つは順番に片付けるもの」は誤解。6つは同時に見る立場の違いで、順番を表すのは4つのフェーズのほう</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> クラウドに移るとき、6つの立場から見て、たりないものをさがすこと</li><li><strong>中学生</strong> 経営・人・ルール・基盤・守り・運用の6つの目で準備を確かめる</li><li><strong>高校生</strong> 導入に必要な能力を、関係者の立場ごとに6つに整理したCAFの区分</li><li><strong>IT未経験の社会人</strong> 移行の準備を、経営から運用まで6つの担当目線で点検する考え方</li><li><strong>専門家</strong> 基礎となる能力をステークホルダー別に6分類し、ギャップ分析に使う枠</li></ol></div>
+<p class="drift">たとえのずれ：家づくりの担当は別々の人だが、小さな会社では1人が何役も兼ねる。立場は6つでも、人が6人いるとは限らない</p>
+</div>
+</div>
+
+<h3>4つのフェーズ ― どの順番で進めるか</h3>
+<p><span data-src="aws-caf-overview">AWS CAFは、くり返しながら少しずつ進める4つのクラウドトランスフォーメーションのフェーズを勧めています。</span><span data-src="aws-caf-jp">日本語の製品ページでの名前は「構想」「調整」「起動」「スケール」です。</span></p>
+<p class="tabcap">表2-3 AWS CAFの4つのフェーズ</p>
+<div class="tablewrap"><table>
+<thead><tr><th>フェーズ</th><th>何に重点を置くか（ホワイトペーパーの説明の要点）</th><th>コールセンターの例（架空）</th></tr></thead>
+<tbody>
+<tr><td>① 構想（Envision）</td><td><span data-src="aws-caf-overview">クラウドがビジネスの成果をどう速めるかを示す。4つの領域で変化の機会を見つけて優先順位を付け、関係者と測れる成果に結びつける</span></td><td>「問い合わせ記録の分析を速くする」を目標に決め、責任者と、測る数字を決める</td></tr>
+<tr><td>② 調整（Align）</td><td><span data-src="aws-caf-overview">6つのパースペクティブで足りない能力を見つけ、部門をまたぐ依存関係と、関係者の心配ごとや課題を洗い出す</span></td><td>現場の研修が足りない、クラウドの費用を管理するルールがない、と分かる</td></tr>
+<tr><td>③ 起動（Launch）</td><td><span data-src="aws-caf-overview">試験的な取り組み（パイロット）を本番で動かし、少しずつ価値を示す。パイロットから学んで、広げる前にやり方を直す</span></td><td>1つのセンターだけで新しい仕組みを本番で使い、困ったことを集める</td></tr>
+<tr><td>④ スケール（Scale）</td><td><span data-src="aws-caf-overview">本番のパイロットと価値を、望む規模まで広げ、クラウドへの投資の利益が実際に得られ、続くようにする</span></td><td>全センターへ広げ、目標の数字が続いて出ているかを見る</td></tr>
+</tbody></table></div>
+<p>名前の訳に引きずられないように注意します。「起動」は機械のスイッチを入れることではなく、試しの取り組みを本番で始める（launch＝送り出す）段階です。4つは一度通って終わりではなく、スケールまで進んだら、また新しい機会の構想に戻ってくり返します。</p>
+
+<h2 id="s2-4">2-4 移行戦略 ― 7つのR</h2>
+<h3>アプリケーションごとに移し方を選ぶ</h3>
+<p>CAFが会社全体の進め方を示すのに対して、移行戦略は、1つ1つのアプリケーションをどう扱うかの選び方です。<span data-src="aws-pg-7rs">AWS Prescriptive Guidance は、移行戦略を「ワークロードをAWSクラウドへ移すときのやり方」とし、アプリケーションをクラウドへ移す7つの移行戦略を「7つのR（7 Rs）」と呼んでいます。</span>どれも英語の頭がRで始まるので、この名前があります。</p>
+<p class="tabcap">表2-4 移行戦略の7つのR</p>
+<div class="tablewrap"><table>
+<thead><tr><th>名前</th><th>何をするか</th><th>向いている場面（例）</th></tr></thead>
+<tbody>
+<tr><td>リタイア（Retire）</td><td><span data-src="aws-pg-7rs">アプリケーションを廃止またはアーカイブ（保存だけして使わない形）にし、サーバーを止める</span></td><td><span data-src="aws-pg-7rs">持ち続けても業務の価値がない、維持の費用が高い、ほとんど使われていない</span></td></tr>
+<tr><td>リテイン（Retain、保持）</td><td><span data-src="aws-pg-7rs">今の環境に残す。または、移す準備ができるまで後回しにする</span></td><td><span data-src="aws-pg-7rs">データを置く場所の決まりがある、先に移すべき別のアプリがある、最近更新したばかり、SaaSへの切り替えを予定している</span></td></tr>
+<tr><td>リホスト（Rehost）</td><td><span data-src="aws-pg-7rs">アプリケーションを変えずに、そのままAWSへ移す。「リフトアンドシフト」とも呼ばれる</span></td><td><span data-src="aws-pg-7rs">物理・仮想・ほかのクラウドのサーバーを、業務への影響を小さく移したい。クラウドで動かしてから最適化するほうが楽な場合</span></td></tr>
+<tr><td>リロケート（Relocate）</td><td><span data-src="aws-pg-7rs">多数のサーバーを、ある時点で、オンプレミスのプラットフォームからそのクラウド版へ移す。別のVPC・リージョン・AWSアカウントへ移すことも含む</span></td><td><span data-src="aws-pg-7rs">新しい機器もアプリの書き直しも運用の変更も要らない。アーキテクチャを変えないので、クラウドで動かす最も速い方法</span></td></tr>
+<tr><td>再購入（Repurchase）</td><td><span data-src="aws-pg-7rs">アプリケーションを、別のバージョンや別の製品（多くはSaaS）に置き換える。「ドロップアンドショップ」とも呼ばれる</span></td><td><span data-src="aws-pg-7rs">従来の買い切り型のライセンスからSaaSへ切り替える、自社で作ったアプリを製品に置き換える。置き換える前に、セキュリティとコンプライアンス（法令や決まりを守ること）を評価する</span></td></tr>
+<tr><td>リプラットフォーム（Replatform）</td><td><span data-src="aws-pg-7rs">中心のアーキテクチャは変えずに、移すときにある程度の最適化を加える。「リフト・ティンカー・アンド・シフト」とも呼ばれる</span></td><td><span data-src="aws-pg-7rs">データベースをマネージドサービスへ移す（例：Microsoft SQL Server を Amazon RDS for SQL Server へ）、OSを新しくする</span></td></tr>
+<tr><td>リファクタリング／リアーキテクト（Refactor）</td><td><span data-src="aws-pg-7rs">クラウドネイティブな機能を最大限に生かせるよう、アーキテクチャを変えて移す</span></td><td><span data-src="aws-pg-7rs">大きな1つのかたまり（モノリス）のアプリが変更の足を引っぱっている、古くて保守できない</span></td></tr>
+</tbody></table></div>
+<p class="memo"><strong>言葉メモ</strong> lift and shift は「持ち上げて、ずらす」。中身をいじらずにそのまま運ぶイメージです。tinker は「ちょっといじる」、drop and shop は「捨てて、買う」です。SaaS（サース）は、ソフトウェアを買って入れるのではなく、インターネット越しにサービスとして借りて使う形です。マネージドサービスは、OSの更新やバックアップなどの手間をAWSが引き受けてくれるサービスです。VPC・リージョンは<a href="ch04.html">第4章</a>、<a href="ch05.html">第5章</a>で扱います。</p>
+<figure id="fig2-3"><svg viewBox="0 0 380 520" role="img" aria-label="7つのRの整理。移さないもの（リタイア、リテイン）、製品に置き換えるもの（再購入）、移すもの（リロケート、リホスト、リプラットフォーム、リファクタリング）を、変える量の少ない順に並べた図" style="max-width:100%;height:auto">
+<text x="10" y="24" font-size="16" fill="#1a1a1a" font-weight="bold">移さない</text>
+<rect x="10" y="34" width="175" height="62" rx="8" fill="#a9c0e4"/>
+<text x="97" y="62" font-size="16" fill="#1a1a1a" text-anchor="middle">リタイア</text>
+<text x="97" y="84" font-size="14" fill="#1a1a1a" text-anchor="middle">やめる・止める</text>
+<rect x="195" y="34" width="175" height="62" rx="8" fill="#a9c0e4"/>
+<text x="282" y="62" font-size="16" fill="#1a1a1a" text-anchor="middle">リテイン</text>
+<text x="282" y="84" font-size="14" fill="#1a1a1a" text-anchor="middle">今は残す</text>
+<text x="10" y="128" font-size="16" fill="#1a1a1a" font-weight="bold">置き換える</text>
+<rect x="10" y="138" width="360" height="56" rx="8" fill="#6b8fc9"/>
+<text x="24" y="172" font-size="16" fill="#fff">再購入</text>
+<text x="130" y="172" font-size="14" fill="#fff">別の製品（多くはSaaS）にする</text>
+<text x="10" y="226" font-size="16" fill="#1a1a1a" font-weight="bold">移す（下ほどアプリを大きく変える）</text>
+<rect x="10" y="236" width="360" height="56" rx="8" fill="#3d6bb3"/>
+<text x="24" y="270" font-size="16" fill="#fff">リロケート</text>
+<text x="150" y="270" font-size="14" fill="#fff">形を変えず、まとめて移す</text>
+<rect x="10" y="300" width="360" height="56" rx="8" fill="#3d6bb3"/>
+<text x="24" y="334" font-size="16" fill="#fff">リホスト</text>
+<text x="150" y="334" font-size="14" fill="#fff">変えずにそのまま移す</text>
+<rect x="10" y="364" width="360" height="56" rx="8" fill="#2f5ea8"/>
+<text x="24" y="398" font-size="16" fill="#fff">リプラットフォーム</text>
+<text x="180" y="398" font-size="14" fill="#fff">一部を最適化して移す</text>
+<rect x="10" y="428" width="360" height="56" rx="8" fill="#1f4e9c"/>
+<text x="24" y="462" font-size="16" fill="#fff">リファクタリング</text>
+<text x="180" y="462" font-size="14" fill="#fff">構造を作り直して移す</text>
+<text x="10" y="510" font-size="14" fill="#555">いちばん下は、最も複雑で費用がかかる</text>
+</svg><figcaption>図2-3 7つのRの整理（グループ分けと並び順はこの本の整理。「最も複雑で費用がかかる」はAWS Prescriptive Guidance の説明）</figcaption></figure>
+
+<h3>どれを選ぶか ― 大規模な移行での考え方</h3>
+<p><span data-src="aws-pg-7rs">AWS Prescriptive Guidance は、大規模な移行でよく使われる戦略として、リホスト・リプラットフォーム・リロケート・リタイアを挙げています。リファクタリングは、移行と同時にアプリケーションを新しくするため、移行戦略の中で最も複雑で費用がかかり、多くのアプリケーションで行うと管理が難しくなります。そのため、大規模な移行では勧めておらず、まずリホスト・リロケート・リプラットフォームで移し、移行が終わってから新しくすることを勧めています。</span></p>
+<p>つまり、「まず移す、それから良くする」という順番です。リホストは、変えずに移すので速く進められます。<span data-src="aws-mgn">AWSのサーバー移行サービスの説明でも、移したあとにリプラットフォームやリファクタリングができるので、リホストは新しくするための速い第一歩になる、と書かれています。</span></p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 移行戦略の7つのR 7 Rs</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：アプリケーションをクラウドへ移すときの7つのやり方。リタイア・リテイン・リホスト・リロケート・再購入・リプラットフォーム・リファクタリング</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：引っ越しの荷物の仕分け。捨てる・実家に残す・そのまま運ぶ・買い替える・直してから運ぶ・作り直す、を1つずつ決める</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd><span data-src="aws-pg-7rs">7つの英語名（Retire・Retain・Rehost・Relocate・Repurchase・Replatform・Refactor）がどれもRで始まるので「7 Rs」</span></dd>
+<dt>② 仕組み</dt><dd>会社のアプリケーションを一覧にし、1つずつ、業務の価値・決まりごと・依存関係・費用を見て、7つのどれにするかを決める</dd>
+<dt>③ なぜ生まれたか</dt><dd>全部を同じやり方で移すと、要らないものまで運んだり、移すだけで何年もかかったりする。アプリごとに一番合う扱いを選ぶため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-pg-7rs">AWS Prescriptive Guidance の大規模移行のガイドで、7つの戦略とそれぞれの向いている場面が説明されている</span></dd>
+<dt>⑤ 会社では</dt><dd>古い問い合わせ管理システム、電話の録音サーバー、ファイルサーバーなど、どれを残し、どれを移し、どれを製品に置き換えるか、という話し合いの共通の言葉になる。実際の計画があるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>CAFのフェーズは会社全体の進め方の順番。7つのRは、1つ1つのアプリケーションの扱い方の種類</dd>
+<dt>⑦ よくある誤解</dt><dd>「クラウドに移すなら、全部作り直すのが一番」は誤解。作り直し（リファクタリング）は最も複雑で費用がかかる。まず移してから良くするほうが勧められている</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> ひっこしの荷物を、すてる・のこす・はこぶなど7つに分けること</li><li><strong>中学生</strong> アプリをクラウドへ移すとき、どう扱うかの7つの選び方</li><li><strong>高校生</strong> 廃止・保持・そのまま移す・置換・最適化・再設計などの7分類</li><li><strong>IT未経験の社会人</strong> 社内のシステムごとに、残すか移すか買い替えるかを決める物差し</li><li><strong>専門家</strong> ワークロード単位で移行方式を決めるための、7種類の移行戦略の分類</li></ol></div>
+<p class="drift">たとえのずれ：引っ越しの荷物はふつう独立しているが、システムどうしはつながっている。片方だけ先に移すと動かなくなることがあるので、依存関係も見て決める</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> リホスト（リフトアンドシフト） rehost</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：アプリケーションを変えずに、今の環境からそのままAWSへ移す移行戦略</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：家具を分解も修理もせず、そのままトラックに積んで新しい家へ運ぶ。新しい家に合わせた模様替えは、住んでから考える</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>re（もう一度）＋host（置いて動かす場所）。動かす場所だけを変える。別名 lift and shift（持ち上げて、ずらす）</dd>
+<dt>② 仕組み</dt><dd><span data-src="aws-mgn">サーバー移行サービスは、移行元のサーバーのディスクを続けて複製し、AWSで起動できる形に変換する</span>。アプリケーションの中身は変えない</dd>
+<dt>③ なぜ生まれたか</dt><dd>アプリを直しながら移すと時間も危険も増える。まず場所だけ移してしまえば、データセンターの契約更新などの期限に間に合わせやすく、移したあとで良くできる</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-pg-7rs">AWS Prescriptive Guidance は、大規模な移行でよく使われる戦略の1つとして挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>社内のサーバーで動く古いシステムを、まず形を変えずにクラウドへ移す、という場面で候補になる。対象があるか、移す計画があるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>リプラットフォームは、移すときに一部を最適化する（例：データベースをマネージドサービスへ）。リホストは何も変えない。リロケートは、プラットフォームごとまとめてそのクラウド版へ移す</dd>
+<dt>⑦ よくある誤解</dt><dd>「そのまま移せば、クラウドの利点がすべて手に入る」は誤解。動く場所が変わっただけで、作りは古いまま。費用や運用の改善は、移したあとの最適化で進める</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 中身はそのままで、おいてある場所だけをクラウドにうつすこと</li><li><strong>中学生</strong> アプリを直さずに、そのままの形でクラウドへ引っ越すやり方</li><li><strong>高校生</strong> アプリに変更を加えず、稼働環境だけをAWSへ移す移行戦略</li><li><strong>IT未経験の社会人</strong> 古いシステムを作り直さず、まず丸ごとクラウドへ移す方法</li><li><strong>専門家</strong> アプリを無改修で移すリフトアンドシフト。移行後の最適化が前提</li></ol></div>
+<p class="drift">たとえのずれ：家具はトラックで運ぶあいだ使えないが、サーバーの複製は動かしたまま続けられ、切り替えの時だけ止める形にできる</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> リプラットフォーム replatform</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：中心のアーキテクチャは変えずに、移すときにある程度の最適化を加える移行戦略</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：引っ越しのついでに、古い冷蔵庫だけ省エネの新型に替える。家具の配置や暮らし方は変えない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>re（もう一度）＋platform（土台）。土台の一部を載せ替える。<span data-src="aws-pg-7rs">別名 lift, tinker, and shift（持ち上げて、少しいじって、ずらす）</span></dd>
+<dt>② 仕組み</dt><dd><span data-src="aws-pg-7rs">アプリケーションの作りの中心は変えず、データベースをマネージドサービスにする、OSを新しくする、などの最適化を移行と同時に行う</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>そのまま移すだけでは、OSの更新やバックアップなどの手間が残る。大きく作り直さずに、手間と費用の一部を減らしたいため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-pg-7rs">例として、Microsoft SQL Server を Amazon RDS for SQL Server へ移すことが挙げられている。費用を下げ、性能やセキュリティを良くできると説明されている</span></dd>
+<dt>⑤ 会社では</dt><dd>自社のサーバーに入れたデータベースを、AWSのマネージドなデータベースへ移す、といった場面で候補になる。対象があるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>リホストは何も変えない。リファクタリングはアーキテクチャそのものを変える。リプラットフォームはその間で、「作りは変えず、一部を載せ替える」</dd>
+<dt>⑦ よくある誤解</dt><dd>「最適化するならアプリの書き直しが必要」は誤解。書き直しはリファクタリング。リプラットフォームは中心の作りを変えない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> ひっこしのついでに、一部だけ新しいものにとりかえること</li><li><strong>中学生</strong> アプリの作りは変えずに、土台の一部を良いものに替えて移す</li><li><strong>高校生</strong> 構造を維持しつつ、管理型サービスへの移行など一部を最適化する</li><li><strong>IT未経験の社会人</strong> 移すついでにDBをAWS管理のものに替え、保守の手間を減らす方法</li><li><strong>専門家</strong> コアアーキテクチャを維持し、移行時に部分的な最適化を加える戦略</li></ol></div>
+<p class="drift">たとえのずれ：冷蔵庫は買い替えても中身の食べ物はそのまま移せるが、データベースの載せ替えでは、データを移す作業と動作の確かめが別に要る</p>
+</div>
+</div>
+
+<h3>データベースのレプリケーション</h3>
+<p>試験ガイドは、「適切な移行戦略の特定」の例として「データベースのレプリケーション」を挙げています。レプリケーション（replication）は「複製」という意味で、あるデータベースの内容を、別のデータベースへ写し続けることです。</p>
+<p><span data-src="aws-dms">AWS DMS（AWS Database Migration Service）では、1回限りの移行を実行するだけでなく、変更を継続的にレプリケートして、移行元と移行先の同期を保つこともできます。</span>移行元に新しい記録が入り続けていても、移行先へ写し続けられるので、移行先が追いついたところで使う側を切り替える、という進め方を考えられます。いつ、どう切り替えるかは、業務への影響を見て決めます。</p>
+
+<h2 id="s2-5">2-5 移行を助けるサービス</h2>
+<h3>調べる・見積もる・移す・見守る・備える</h3>
+<p>試験ガイドの対象サービスのうち、移行に関わるものを、移行の流れに沿って並べると次のようになります。<span data-src="aws-clf-scope">AWS Elastic Disaster Recovery は、対象サービス一覧では「移行と転送」ではなく「ストレージ」に入っています</span>が、サーバーを複製してAWSで起動するという仕組みが近いので、ここで一緒に扱います。</p>
+<figure id="fig2-4"><svg viewBox="0 0 380 560" role="img" aria-label="移行を助けるサービスを流れに沿って並べた図。調べる Application Discovery Service、見積もる Migration Evaluator、移す（サーバー Application Migration Service、データベース DMS と SCT）、進み具合を見る Migration Hub、備える Elastic Disaster Recovery" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="90" height="70" rx="8" fill="#1f4e9c"/>
+<text x="55" y="51" font-size="17" fill="#fff" text-anchor="middle">調べる</text>
+<rect x="110" y="10" width="260" height="70" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="122" y="38" font-size="15" fill="#1f4e9c">Application Discovery Service</text>
+<text x="122" y="62" font-size="14" fill="#1a1a1a">今のサーバーの構成と使われ方</text>
+<line x1="55" y1="80" x2="55" y2="96" stroke="#1a1a1a" stroke-width="2"/><polygon points="48,94 62,94 55,102" fill="#1a1a1a"/>
+<rect x="10" y="102" width="90" height="70" rx="8" fill="#2f5ea8"/>
+<text x="55" y="143" font-size="17" fill="#fff" text-anchor="middle">見積もる</text>
+<rect x="110" y="102" width="260" height="70" rx="8" fill="#fff" stroke="#2f5ea8" stroke-width="2"/>
+<text x="122" y="130" font-size="15" fill="#2f5ea8">Migration Evaluator</text>
+<text x="122" y="154" font-size="14" fill="#1a1a1a">移す理由と費用の見通し</text>
+<line x1="55" y1="172" x2="55" y2="188" stroke="#1a1a1a" stroke-width="2"/><polygon points="48,186 62,186 55,194" fill="#1a1a1a"/>
+<rect x="10" y="194" width="90" height="162" rx="8" fill="#3d6bb3"/>
+<text x="55" y="281" font-size="17" fill="#fff" text-anchor="middle">移す</text>
+<rect x="110" y="194" width="260" height="70" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="122" y="222" font-size="15" fill="#3d6bb3">Application Migration Service</text>
+<text x="122" y="246" font-size="14" fill="#1a1a1a">サーバーを丸ごと（リホスト）</text>
+<rect x="110" y="286" width="260" height="70" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="122" y="314" font-size="15" fill="#3d6bb3">DMS と SCT</text>
+<text x="122" y="338" font-size="14" fill="#1a1a1a">データベースの中身と設計図</text>
+<line x1="55" y1="356" x2="55" y2="372" stroke="#1a1a1a" stroke-width="2"/><polygon points="48,370 62,370 55,378" fill="#1a1a1a"/>
+<rect x="10" y="378" width="90" height="70" rx="8" fill="#6b8fc9"/>
+<text x="55" y="410" font-size="16" fill="#fff" text-anchor="middle">進み具合</text>
+<text x="55" y="432" font-size="16" fill="#fff" text-anchor="middle">を見る</text>
+<rect x="110" y="378" width="260" height="70" rx="8" fill="#fff" stroke="#6b8fc9" stroke-width="2"/>
+<text x="122" y="406" font-size="15" fill="#3d6bb3">Migration Hub</text>
+<text x="122" y="430" font-size="14" fill="#1a1a1a">移行の状況を1か所で見る</text>
+<rect x="10" y="470" width="90" height="70" rx="8" fill="#a9c0e4"/>
+<text x="55" y="511" font-size="17" fill="#1a1a1a" text-anchor="middle">備える</text>
+<rect x="110" y="470" width="260" height="70" rx="8" fill="#fff" stroke="#a9c0e4" stroke-width="2"/>
+<text x="122" y="498" font-size="15" fill="#3d6bb3">Elastic Disaster Recovery</text>
+<text x="122" y="522" font-size="14" fill="#1a1a1a">災害時にAWSで復旧する</text>
+<line x1="10" y1="458" x2="370" y2="458" stroke="#999" stroke-width="1" stroke-dasharray="5 4"/>
+</svg><figcaption>図2-4 移行を助けるサービス（流れの並べ方はこの本の整理。点線の下の Elastic Disaster Recovery は移行ではなく災害対策のサービス）</figcaption></figure>
+<p class="tabcap">表2-5 移行を助けるサービスの名前と役割</p>
+<div class="tablewrap"><table>
+<thead><tr><th>サービス（試験ガイドの表記）</th><th>何をするか</th><th>覚え方</th></tr></thead>
+<tbody>
+<tr><td>AWS Application Discovery Service</td><td><span data-src="aws-ads">オンプレミスのサーバーとデータベースの使用状況と構成のデータを集めて、AWSクラウドへの移行の計画を助ける。エージェント（各サーバーに入れる小さなプログラム）を使う方法と、使わない方法がある。集めたネットワークの接続の情報から、サーバーどうしのつながりを調べ、アプリケーションのまとまりに分けられる</span></td><td>移す前の「家の中の荷物調べ」</td></tr>
+<tr><td>Migration Evaluator</td><td><span data-src="aws-me">AWSへ移す、データにもとづいたビジネスケース（移す理由と費用の見通しをまとめた資料）づくりを助ける。エージェントを使わない収集の道具を入れるか、手元の機器の一覧データを取り込んで、今の状態を分析し、移した後の費用の見通しを出す</span>。<span data-src="aws-me-pg">料金はかからない（公式ページ、2026年12月確認）</span></td><td>「移すといくらになるか」の見積もり</td></tr>
+<tr><td>AWS Application Migration Service</td><td><span data-src="aws-mgn">物理・仮想・クラウドのサーバーを、停止時間をできるだけ短くしてAWSへ移す作業を自動化する。移行元のサーバーをブロック単位（ディスクの小さな区切りごと）で続けて複製し、AWSで起動できる形に変換する</span></td><td>リホストの主役。サーバーを丸ごと移す</td></tr>
+<tr><td>AWS Database Migration Service (AWS DMS)</td><td><span data-src="aws-dms">リレーショナルデータベース、データウェアハウス、NoSQLデータベースなどのデータストアを移行する。1回限りの移行も、変更を継続的にレプリケートして移行元と移行先の同期を保つこともできる</span></td><td>データベースの「中身」を移す</td></tr>
+<tr><td>AWS Schema Conversion Tool (AWS SCT)</td><td><span data-src="aws-sct">既存のデータベースのスキーマ（表の形などの設計図）を、あるデータベースエンジンから別のエンジン用に変換する。アプリケーションのコードの中のSQLも変換できる</span></td><td>違う種類のDBへ移すときの「設計図の書き換え」</td></tr>
+<tr><td>AWS Migration Hub</td><td><span data-src="aws-mh">今あるサーバーを見つけ、移行を計画し、アプリケーションごとの移行の状況を1か所で追える。どの移行ツールを使っていても、状況を見られる</span></td><td>移行の「進み具合の掲示板」</td></tr>
+<tr><td>AWS Elastic Disaster Recovery</td><td><span data-src="aws-drs">オンプレミスやクラウドのアプリケーションを、安いストレージと最小限のコンピューティングで続けて複製し、問題が起きたときにAWSで速く復旧させて、停止時間とデータの損失を小さくする。ある時点の状態に戻すことや、問題が解決した後に元の場所へ戻すこと（フェイルバック）もできる</span></td><td>移行ではなく「災害への備え」</td></tr>
+</tbody></table></div>
+<p class="memo"><strong>言葉メモ</strong> データベースエンジンは、データベースを動かすソフトウェアの種類（Oracle、PostgreSQL、MySQL など）のことです。スキーマ（schema）は「図式・設計図」という意味で、データベースではどんな表があり、どんな列を持つかの定義です。<span data-src="aws-dms">別のデータベースエンジンへ移すときは、AWS DMS の機能である DMS Schema Conversion でスキーマを変換できます。AWS SCT を自分のパソコンにダウンロードして変換する方法もあります。</span>データベースそのものの仕組みは<a href="ch05.html">第5章</a>で扱います。</p>
+
+<h3>名前と提供状況の変化に注意</h3>
+<p>移行のサービスは、名前や受け付けの状況が変わりやすい分野です。試験ガイドの表記で覚えたうえで、次の変化も知っておきます（2026年12月11日に公式ページで確認）。</p>
+<ul>
+<li><span data-src="aws-mgn-rename">2026年6月8日、AWS Application Migration Service（MGN）の名前が AWS Transform MGN に変わったと発表されました。</span>試験ガイド（版1.3）の対象サービス一覧では、AWS Application Migration Service の名前のままです。</li>
+<li><span data-src="aws-ads">AWS Application Discovery Service は、新しいお客様の受け付けを終えています。似た機能は AWS Transform で提供されています。</span></li>
+<li><span data-src="aws-mh">AWS Migration Hub は、2025年11月7日から新しいお客様の受け付けを終えています。似た機能は AWS Transform で提供されています。</span></li>
+</ul>
+<p><span data-src="aws-transform">AWS Transform は、AIエージェント（自分で考えて作業を進めるAI）を使って、インフラやアプリケーションを新しくするサービスです。製品ページは、調査（ディスカバリー）や移す順番の計画（ウェーブ計画）から、ネットワークの変換、切り替えまでの移行を自動化すると説明しています。</span>AWS Transform は、試験ガイド（版1.3）の対象サービス一覧の「移行と転送」には入っていません。試験の対策としては、表2-5の7つの名前と役割を結びつけることを優先します。</p>
+
+<h3>移行サービスどうしの違い</h3>
+<p>名前が似ているので、「何を移すか」「何をするか」で分けて覚えます。</p>
+<ul>
+<li><strong>サーバーを移す</strong>のが Application Migration Service、<strong>データベースの中身を移す</strong>のが DMS。DMS は、移行先が違う種類のデータベースなら、SCT（または DMS Schema Conversion）で設計図を変換してから使う。</li>
+<li><strong>調べる</strong>のが Application Discovery Service（技術の情報を集める）、<strong>お金の見通しを出す</strong>のが Migration Evaluator（ビジネスケースを作る）。</li>
+<li><strong>移行の状況を見る</strong>のが Migration Hub。自分では移さない。</li>
+<li><strong>災害に備える</strong>のが Elastic Disaster Recovery。仕組みはサーバーの複製で Application Migration Service と似ているが、目的は移行ではなく、問題が起きたときの復旧。</li>
+</ul>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> AWS DMS（AWS Database Migration Service） AWS Database Migration Service</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データベースなどのデータを、AWSへ、またはクラウドとオンプレミスの間で移すサービス。変更を続けて写して、両方を同じ状態に保つこともできる</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：お店の帳簿を新しい帳簿へ書き写す係。書き写している間に入った新しい注文も、追いかけて新しい帳簿へ書き足し続ける</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Database（データベース）＋Migration（移行）＋Service（サービス）。頭文字でDMS</dd>
+<dt>② 仕組み</dt><dd><span data-src="aws-dms">移行元と移行先をつないでデータを移す。1回限りの移行のほか、変更を継続的にレプリケートして同期を保てる。違うエンジンへ移すときは、DMS Schema Conversion や AWS SCT でスキーマを先に変換する</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>データベースは業務で使われ続けているので、止めて丸ごと写すと業務も長く止まる。変更を追いかけて写し続け、切り替えの準備をしやすくするため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-dms">リレーショナルデータベースだけでなく、データウェアハウスやNoSQLデータベースなどのデータストアも対象になる</span></dd>
+<dt>⑤ 会社では</dt><dd>CRMや問い合わせ管理のデータベースを移す話が出たとき、名前が出てくるサービス。会社のデータベースがどこにあり、移す計画があるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>DMSはデータの中身を移す。SCTはスキーマ（設計図）を変換する。Application Migration Service はサーバーを丸ごと移す</dd>
+<dt>⑦ よくある誤解</dt><dd>「DMSを使えば、違う種類のデータベースにも、何もせずそのまま移せる」は誤解。エンジンが違うなら、先にスキーマの変換（DMS Schema Conversion や SCT）が要る</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データのきろくを、新しい場所へうつしてくれるAWSのしくみ</li><li><strong>中学生</strong> データベースの中身をAWSへ移し、新しい変更も写し続けるサービス</li><li><strong>高校生</strong> 一回限りの移行と継続的な複製で、DBのデータを移すサービス</li><li><strong>IT未経験の社会人</strong> 顧客データの入ったDBを、使いながらAWSへ写していける道具</li><li><strong>専門家</strong> 全量移行と変更の継続レプリケーションを行うマネージド移行サービス</li></ol></div>
+<p class="drift">たとえのずれ：帳簿を書き写す係は字の形を見てそのまま写すが、違う種類のデータベースへ移すときは、先に「帳簿の様式」そのものを書き換える作業（スキーマ変換）が別に要る</p>
+</div>
+</div>
+
+<div class="tip"><p><strong>今の会社では：クラウドへの移行の話が出たときに確認すること</strong></p>
+<ul>
+<li>会社がAWSなどのクラウドを使っているか、使う予定があるか。あるなら、何のため（費用、災害への備え、分析など）か。</li>
+<li>社内に置いているサーバー（問い合わせ管理、録音、ファイル、勤怠など）の一覧があるか。それぞれ、誰が使い、ほかのどのシステムとつながっているか。</li>
+<li>それぞれのシステムを、7つのRで言うとどう扱うのがよさそうか（もう使っていないものはないか、製品に置き換えられるものはないか）。決めるのは誰か。</li>
+<li>移す場合の予算、移したあとの費用の管理、セキュリティのルール、運用の担当（CAFのガバナンス・セキュリティ・オペレーションにあたる部分）は決まっているか。</li>
+<li>現場のオペレーターやSVへの説明と研修（CAFの人材にあたる部分）は、誰がいつ行うか。</li>
+<li>すべて職場で確認します。社内SEがひとりで決めず、責任者に確かめながら進めます。</li>
+</ul>
+</div>
+<div class="memo"><p><strong>会社の場面（架空）：古いサーバーの保守が切れる</strong></p>
+<p>社内のサーバールームに置いた問い合わせ管理システムのサーバーが、来年で機器の保守契約が切れることになった、という場面を考えます（話は架空）。社内SEとして、すぐに「クラウドで全部作り直しましょう」と言うのではなく、①そのシステムを今後も使うのか（リタイアできないか）、②同じ働きをする製品やSaaSがないか（再購入）、③形を変えずに移せるか（リホスト）、④データベースだけマネージドサービスにできないか（リプラットフォーム）、を整理して上司に相談します。期限が近いなら、まず移してから良くする、という考え方が使えます。どれを選ぶかは、費用・業務への影響・決まりごとを見て、責任者が決めます。</p>
+</div>
+
+<h2 id="s2-q">2-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。本試験は択一選択と複数選択ですが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-clf.html">試験の地図：AWS CLF-C02</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong>　AWS クラウド導入フレームワーク（AWS CAF）が示すビジネス成果の例として、試験ガイドに挙げられている組合せはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 機器の購入の増加、データセンターの拡大、担当者の増員、紙の書類の増加の4つの項目</li><li data-k="イ">イ ビジネスリスクの軽減、ESGパフォーマンスの向上、収益の増大、運用効率の向上</li><li data-k="ウ">ウ 生成、保管、処理、廃棄</li><li data-k="エ">エ リホスト、リプラットフォーム、リファクタリング、リタイア</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　アプリケーションの中心のアーキテクチャは変えずに、移行のときに自社で管理していたデータベースをマネージドなデータベースサービスへ移すなど、ある程度の最適化を加える移行戦略はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア リファクタリング（作り直し）</li><li data-k="イ">イ リテイン</li><li data-k="ウ">ウ リホスト</li><li data-k="エ">エ リプラットフォーム</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="イ">
+<p class="qz-stem"><strong>問3</strong>　AWS CAF のパースペクティブのうち、クラウドのサービスが業務の関係者と合意した水準で届けられるようにすることに重点を置くものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア ビジネス</li><li data-k="イ">イ オペレーション</li><li data-k="ウ">ウ プラットフォーム</li><li data-k="エ">エ 人材</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="エ">
+<p class="qz-stem"><strong>問4</strong>　ある会社が、Oracle のデータベースを PostgreSQL 系のデータベースへ移すことにした。表の形などのスキーマを、移行先のデータベースエンジン用に変換するために使えるものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS Migration Hub</li><li data-k="イ">イ Migration Evaluator</li><li data-k="ウ">ウ AWS Elastic Disaster Recovery</li><li data-k="エ">エ AWS Schema Conversion Tool (AWS SCT)</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ウ">
+<p class="qz-stem"><strong>問5</strong>　データベースの移行で、1回限りの移行だけでなく、移行元の変更を継続的にレプリケートして移行元と移行先の同期を保つことができるサービスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS Application Discovery Service</li><li data-k="イ">イ AWS Application Migration Service</li><li data-k="ウ">ウ AWS Database Migration Service (AWS DMS)</li><li data-k="エ">エ AWS Migration Hub</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　AWS CAF が勧める4つのフェーズを、進める順に並べたものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 起動 → 構想 → 調整 → スケール</li><li data-k="イ">イ 調整 → 構想 → スケール → 起動</li><li data-k="ウ">ウ 構想 → 起動 → スケール → 調整</li><li data-k="エ">エ 構想 → 調整 → 起動 → スケール</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ア">
+<p class="qz-stem"><strong>問7</strong>　オンプレミスのサーバーとデータベースの構成や使用状況のデータを集め、サーバーどうしのネットワークのつながりも調べて、移行の計画を助けるサービスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS Application Discovery Service</li><li data-k="イ">イ AWS Schema Conversion Tool (AWS SCT)</li><li data-k="ウ">ウ AWS Elastic Disaster Recovery</li><li data-k="エ">エ AWS Database Migration Service (AWS DMS)</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="エ">
+<p class="qz-stem"><strong>まとめ問題</strong>　コールセンターで使っている社内の問い合わせ管理システムのサーバーが、半年後に機器の保守契約が切れる（話は架空）。システムは毎日使われていて、やめる予定はない。責任者からは「期限までに確実にAWSへ移し、改善は移した後で進めたい」と言われている。社内SEとして提案する移行戦略として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 移行と同時にアプリケーションのアーキテクチャをすべて作り直し、クラウドネイティブな形にしてから移す（リファクタリング）</li><li data-k="イ">イ セキュリティや決まりごとの確認をせずに、すぐに別の SaaS 製品と契約して置き換える（再購入）</li><li data-k="ウ">ウ 使われていても費用がかかるので、システムを廃止する（リタイア）</li><li data-k="エ">エ アプリケーションを変えずにそのままAWSへ移し（リホスト）、移した後で最適化を進める</li></ol>
+</div>
+
+<h2 id="s2-c">2-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>クラウドへの移行を「旅（ジャーニー）」と呼ぶ理由と、移行で目指すビジネスの成果。</li>
+<li>試験ガイドが挙げるAWS CAFのビジネス成果4つ（ビジネスリスクの軽減・ESGパフォーマンスの向上・収益の増大・運用効率の向上）。</li>
+<li>クラウドトランスフォーメーションのバリューチェーンと、4つの領域（技術・プロセス・組織・製品）のつながり。</li>
+<li>6つのパースペクティブ（ビジネス・人材・ガバナンス・プラットフォーム・セキュリティ・オペレーション）と、それぞれが重点を置くこと。</li>
+<li>4つのフェーズ（構想・調整・起動・スケール）の順番と、それぞれですること。</li>
+<li>移行戦略の7つのRの名前と、変える量の違い。大規模な移行で「まず移して、それから良くする」が勧められる理由。</li>
+<li>データベースのレプリケーションの意味と、AWS DMS の継続的なレプリケーション。</li>
+<li>Application Discovery Service・Migration Evaluator・Application Migration Service・DMS・SCT・Migration Hub・Elastic Disaster Recovery の役割の違い。</li>
+<li>移行のサービスの名前や受け付けの状況が変わっていること（AWS Transform MGN への名前の変更、新しいお客様の受け付け終了）。</li>
+<li>今の会社でクラウドへの移行の話が出たとき、誰に何を確認すればよいか。</li>
+</ul>
+
+<h2 id="s2-r">出典</h2>
+<ul>
+<li>AWS「コンテンツ分野 1: クラウドのコンセプト」AWS Certified Cloud Practitioner (CLF-C02) 試験ガイド（ウェブページ、日本語版・英語版）。https://docs.aws.amazon.com/ja_jp/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain1.html 、https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain1.html（2026年12月11日確認）</li>
+<li>AWS「対象の AWS サービス」AWS Certified Cloud Practitioner (CLF-C02) 試験ガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/aws-certification/latest/cloud-practitioner-02/clf-02-in-scope-services.html（2026年12月11日確認）</li>
+<li>AWS「Revisions」AWS Certified Cloud Practitioner (CLF-C02) 試験ガイド（ウェブページ、版1.3 2026年10月29日の確認）。https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-revisions.html（2026年12月11日確認）</li>
+<li>AWS「AWS クラウド導入フレームワークの概要」（ウェブページ、公開日2021年11月22日）。https://docs.aws.amazon.com/ja_jp/whitepapers/latest/overview-aws-cloud-adoption-framework/welcome.html（2026年12月11日確認）</li>
+<li>AWS「An Overview of the AWS Cloud Adoption Framework」AWS Whitepaper（PDF、公開日2021年11月22日）。https://docs.aws.amazon.com/whitepapers/latest/overview-aws-cloud-adoption-framework/overview-aws-cloud-adoption-framework.pdf（2026年12月11日確認）</li>
+<li>AWS「AWS クラウド導入フレームワーク」（ウェブページ）。https://aws.amazon.com/jp/cloud-adoption-framework/（2026年12月11日確認）</li>
+<li>AWS「About the migration strategies」AWS Prescriptive Guidance, Guide for AWS large migrations（ウェブページ、英語版・日本語版）。https://docs.aws.amazon.com/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html 、https://docs.aws.amazon.com/ja_jp/prescriptive-guidance/latest/large-migration-guide/migration-strategies.html（2026年12月11日確認）</li>
+<li>AWS「What is AWS Application Discovery Service?」（ウェブページ）。https://docs.aws.amazon.com/application-discovery/latest/userguide/what-is-appdiscovery.html（2026年12月11日確認）</li>
+<li>AWS「What is AWS Transform MGN」AWS Transform MGN User Guide（ウェブページ）。https://docs.aws.amazon.com/mgn/latest/ug/what-is-application-migration-service.html（2026年12月11日確認）</li>
+<li>AWS「AWS Application Migration Service is now AWS Transform MGN」（ウェブページ、2026年6月8日掲載）。https://aws.amazon.com/about-aws/whats-new/2026/06/aws-transform-mgn-rebrand/（2026年12月11日確認）</li>
+<li>AWS「What is AWS Database Migration Service?」（ウェブページ、英語版・日本語版）。https://docs.aws.amazon.com/dms/latest/userguide/Welcome.html 、https://docs.aws.amazon.com/ja_jp/dms/latest/userguide/Welcome.html（2026年12月11日確認）</li>
+<li>AWS「What is the AWS Schema Conversion Tool?」（ウェブページ）。https://docs.aws.amazon.com/SchemaConversionTool/latest/userguide/CHAP_Welcome.html（2026年12月11日確認）</li>
+<li>AWS「Migration Evaluator」（ウェブページ）。https://aws.amazon.com/migration-evaluator/（2026年12月11日確認）</li>
+<li>AWS「Migration Evaluator」AWS Prescriptive Guidance, Tools for migrating to the AWS Cloud（ウェブページ）。https://docs.aws.amazon.com/prescriptive-guidance/latest/migration-tools/business-case-migration-evaluator.html（2026年12月11日確認）</li>
+<li>AWS「What is AWS Migration Hub?」（ウェブページ）。https://docs.aws.amazon.com/migrationhub/latest/ug/whatishub.html（2026年12月11日確認）</li>
+<li>AWS「What is AWS Elastic Disaster Recovery?」（ウェブページ）。https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html（2026年12月11日確認）</li>
+<li>AWS「AWS Transform」（ウェブページ）。https://aws.amazon.com/transform（2026年12月11日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch02" data-qid="問1"><p>問1 正解 <strong>イ</strong>　試験ガイドのタスク1.3は、AWS CAFのコンポーネントの例として、ビジネスリスクの軽減・ESGパフォーマンスの向上・収益の増大・運用効率の向上を挙げている（2-1、2-2）。アは成果ではなく、クラウドで減らしたい負担の例で、CAFが挙げるものではない。ウは第9巻で学んだデータライフサイクルの段階の一部。エは移行戦略の7つのRの一部（2-4）。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch02" data-qid="問2"><p>問2 正解 <strong>エ</strong>　中心のアーキテクチャは変えず、マネージドサービスへの移行などある程度の最適化を加えるのがリプラットフォーム（2-4、表2-4）。イのリテインは今の環境に残すこと。ウのリホストは何も変えずにそのまま移すこと。アのリファクタリングはアーキテクチャそのものを変えて移すこと。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch02" data-qid="問3"><p>問3 正解 <strong>イ</strong>　クラウドのサービスが合意した水準で届けられるようにするのはオペレーションのパースペクティブ（2-3、表2-2）。アのビジネスは投資がビジネスの成果につながるようにすること。エの人材は技術と業務のかけ橋になり、文化と変化を助けること。ウのプラットフォームはクラウドのワークロードを速く届ける基盤づくり。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch02" data-qid="問4"><p>問4 正解 <strong>エ</strong>　あるデータベースエンジンのスキーマを別のエンジン用に変換するのが AWS SCT（2-5、表2-5）。アの Migration Hub は移行の状況を1か所で見るもので、変換はしない。ウの Elastic Disaster Recovery は災害時の復旧のためのサービス。イの Migration Evaluator は移行のビジネスケースと費用の見通しを作るもの。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch02" data-qid="問5"><p>問5 正解 <strong>ウ</strong>　AWS DMS は、1回限りの移行のほか、変更を継続的にレプリケートして移行元と移行先の同期を保てる（2-4、2-5）。アの Application Discovery Service は移行の計画のために情報を集めるもの。イの Application Migration Service はサーバーを丸ごと移すもので、データベースの同期を保つ役割として説明されているサービスではない。エの Migration Hub は移行の状況を見るもので、自分ではデータを移さない。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch02" data-qid="問6"><p>問6 正解 <strong>エ</strong>　構想（機会を見つけて優先順位を付ける）→ 調整（足りない能力を見つける）→ 起動（パイロットを本番で動かす）→ スケール（望む規模まで広げる）の順（2-3、表2-3）。アは機会を決める前に本番で始めている。イは目標を決める前に足りない能力を調べ、広げた後に試している。ウは足りない能力の確認が最後になっている。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch02" data-qid="問7"><p>問7 正解 <strong>ア</strong>　オンプレミスのサーバーとデータベースの使用状況と構成のデータを集め、ネットワークの接続からサーバーどうしのつながりを調べて移行の計画を助けるのが Application Discovery Service（2-5、表2-5）。イの SCT はスキーマの変換。ウの Elastic Disaster Recovery は災害時の復旧。エの DMS はデータベースのデータを移すもの。なお、Application Discovery Service は新しいお客様の受け付けを終えている。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch02" data-qid="ボス"><p>まとめ問題 正解 <strong>エ</strong>　期限までに確実に移し、改善は後で、という条件には、変えずにそのまま移すリホストが合う。AWS Prescriptive Guidance も、大規模な移行では、まずリホストなどで移し、移行が終わってから新しくすることを勧めている（2-4）。アのリファクタリングは最も複雑で費用がかかり、期限に間に合わない危険が大きい。ウのリタイアは、毎日使われていてやめる予定のないシステムには合わない。イの再購入は選択肢の1つだが、AWS Prescriptive Guidance は先にセキュリティと決まりごとを確かめることを求めており、確認なしに契約するのは不適切。どれを選ぶかは、最後は責任者が決める。</p></div></template>
+
+<div class="pager"><span><a href="ch01.html">← 第1章 AWSクラウドの価値と設計原則</a></span><span><a href="ch03.html">第3章 AWSのセキュリティとアクセス管理 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

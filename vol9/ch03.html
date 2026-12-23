@@ -1,0 +1,596 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第9巻 第3章 分析の手法と統計 ― 確率・分布・回帰・検定 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第9巻 第3章 分析の手法と統計 ― 確率・分布・回帰・検定。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol9/ch03.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第9巻 データ分析とデータ活用</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データマネジメント ― データを会社の資産として扱う</a><a class="" href="ch02.html">第2章 データ基盤とデータの下ごしらえ ― ためる・集める・整える</a><a class="cur" href="ch03.html">第3章 分析の手法と統計 ― 確率・分布・回帰・検定</a><a class="" href="ch04.html">第4章 見せる・予測する・計画する ― 可視化と業務分析</a></nav><main>
+<h1>第3章 分析の手法と統計</h1>
+<p class="subtitle">― 確率・分布・回帰・検定</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 3</p>
+<p>整えたデータから、意味のある答えを引き出すための統計の道具を学びます。平均や標準偏差でデータをまとめ、確率と分布で「どのくらい起こりそうか」を考え、回帰で関係を式にし、検定で「たまたまか、本当の差か」を見分けます。すべて、コールセンターの架空の数字で手を動かして確かめます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>5日　1日目 3-1、2日目 3-2、3日目 3-3、4日目 3-4〜3-5、5日目 3-6〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆（この本の目安） 出題数・配点は公式資料に記載なし。言葉と「何に使うか」を結びつけて覚える：平均・中央値（外れ値に強いのはどちらか）、条件付き確率とベイズの定理（逆向きの確率）、二項分布（回数）・正規分布（釣り鐘）・指数分布（間隔）、単回帰・重回帰・ロジスティック回帰（確率を出す）、帰無仮説・対立仮説・有意水準、支持度・信頼度・リフト値。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>代表値（平均・中央値・最頻値）と散らばり（分散・標準偏差）で、データをひと目で分かる数字にまとめる。平均は外れ値に引っぱられ、中央値は引っぱられにくい。</li>
+<li>条件付き確率は「〜のとき〜になる確率」。ベイズの定理は、結果から原因の確率を逆向きに求める式。</li>
+<li>二項分布は「n回中何回起こるか」、正規分布は左右対称の釣り鐘形、指数分布は「次に起こるまでの間隔」。</li>
+<li>回帰分析は、説明変数（原因側）から目的変数（結果側）を予測する式を作る。1つなら単回帰、2つ以上なら重回帰、「はい／いいえ」の確率ならロジスティック回帰。</li>
+<li>推定は一部（標本）から全体（母集団）を推し量ること。仮説検定は、帰無仮説を立てて、有意水準を基準に棄却するかを決める。</li>
+<li>アソシエーション分析（支持度・信頼度・リフト値）、パターン発見、シミュレーションは、データから決まりを見つけ、先を試す手法。</li>
+<li>統計的バイアス：集め方がかたよると、計算が正しくても答えがずれる。</li>
+</ul>
+</div>
+<p>範囲は、IPA「基本情報技術者試験 シラバス（案）Ver.0.1」（2026年9月30日掲載）の、大分類2「データ・AIの利活用」中分類9「データ分析・データ利活用」小分類2「データ分析・データ利活用」のうち、<span data-src="ipa-fe-syllabus-0.1">項目「データの加工・分析」の分析の手法（アソシエーション分析・シミュレーション・パターン発見）と、項目「データ分析における統計的手法」（確率・条件付き確率・ベイズの定理・二項分布・正規分布・指数分布・単回帰分析・重回帰分析・ロジスティック回帰分析・説明変数・目的変数・尺度・推定・仮説検定（対立仮説・帰無仮説・有意水準）・統計的バイアス）</span>です。IPAは内容を変更する可能性があると明記しています。プログラムで計算する基本は<a href="../vol4/ch15.html">第4巻 第15章（プログラムで計算する）</a>、統計やデータサイエンスを題材にしたプログラムは<a href="../vol4/ch19a.html">第4巻 補章（数理・データサイエンス・AIを題材にしたプログラム）</a>、機械学習の仕組みは<a href="../vol10/ch01.html">第10巻 第1章（AIの仕組み）</a>で学びます。データの種類・尺度・標準化などの下ごしらえは<a href="ch02.html">第2章</a>で扱いました。時間の流れにそった分析（移動平均・季節調整）と、グラフでの見せ方は<a href="ch04.html">第4章</a>で扱います。</p>
+
+<h2 id="s3-1">3-1 データを数字でまとめる ― 代表値と散らばり</h2>
+<h3>代表値 ― 平均・中央値・最頻値</h3>
+<p>代表値は、たくさんのデータを「だいたいこのくらい」と1つの数で表す値です。よく使うのは次の3つです。</p>
+<ul>
+<li><strong>平均（算術平均）</strong>：<span data-src="nist-location">合計 ÷ 個数</span>。</li>
+<li><strong>中央値（メジアン）</strong>：小さい順に並べたとき、<span data-src="nist-location">ちょうど真ん中にくる値（その値より小さいデータが半分になる点）</span>。個数が偶数のときは、真ん中の2つの平均にします。</li>
+<li><strong>最頻値（モード）</strong>：<span data-src="nist-location">いちばん多く出てくる値</span>。</li>
+</ul>
+<p>架空の例で計算します。ある日の午前に受けた7本の電話の通話時間（分）が、3、4、4、5、6、7、20 だったとします。</p>
+<ul>
+<li>平均：(3＋4＋4＋5＋6＋7＋20) ÷ 7 ＝ 49 ÷ 7 ＝ <strong>7分</strong></li>
+<li>中央値：7個の真ん中は4番目なので <strong>5分</strong></li>
+<li>最頻値：4分が2回出てくるので <strong>4分</strong></li>
+</ul>
+<p>7本のうち6本は7分以下なのに、平均は7分です。1本だけの長い電話（20分）が、平均を上へ引っぱっています。<span data-src="nist-location">NISTの統計の手引きも、両はしの極端な値は平均をゆがめるが、順位で決まる中央値はゆがめない、と説明しています。</span>このような、ほかから大きく離れた値を<strong>外れ値</strong>と呼びます（外れ値の見つけ方と扱い方は<a href="ch02.html">第2章</a>）。</p>
+<figure id="fig3-1"><svg viewBox="0 0 380 330" role="img" aria-label="通話時間7本を数直線に点で並べた図。上は20分の電話を含み平均7分・中央値5分。下は20分を除き平均約4.8分・中央値4.5分" style="max-width:100%;height:auto">
+<text x="10" y="24" font-size="16" fill="#1a1a1a">① 20分の電話を含む7本</text>
+<line x1="30" y1="120" x2="360" y2="120" stroke="#555" stroke-width="2"/>
+<circle cx="75" cy="108" r="7" fill="#3d6bb3"/><circle cx="90" cy="108" r="7" fill="#3d6bb3"/><circle cx="90" cy="92" r="7" fill="#3d6bb3"/><circle cx="105" cy="108" r="7" fill="#3d6bb3"/><circle cx="120" cy="108" r="7" fill="#3d6bb3"/><circle cx="135" cy="108" r="7" fill="#3d6bb3"/><circle cx="330" cy="108" r="7" fill="#1f4e9c"/>
+<text x="330" y="84" font-size="14" fill="#1f4e9c" text-anchor="middle">外れ値</text>
+<line x1="105" y1="50" x2="105" y2="128" stroke="#6b8fc9" stroke-width="3" stroke-dasharray="5 3"/>
+<text x="100" y="46" font-size="15" fill="#1a1a1a" text-anchor="end">中央値5</text>
+<line x1="135" y1="56" x2="135" y2="128" stroke="#1f4e9c" stroke-width="3"/>
+<text x="140" y="52" font-size="15" fill="#1f4e9c">平均7</text>
+<text x="30" y="142" font-size="14" fill="#555" text-anchor="middle">0</text><text x="105" y="142" font-size="14" fill="#555" text-anchor="middle">5</text><text x="180" y="142" font-size="14" fill="#555" text-anchor="middle">10</text><text x="255" y="142" font-size="14" fill="#555" text-anchor="middle">15</text><text x="330" y="142" font-size="14" fill="#555" text-anchor="middle">20分</text>
+<text x="10" y="186" font-size="16" fill="#1a1a1a">② 20分の電話を除いた6本</text>
+<line x1="30" y1="270" x2="360" y2="270" stroke="#555" stroke-width="2"/>
+<circle cx="75" cy="258" r="7" fill="#3d6bb3"/><circle cx="90" cy="258" r="7" fill="#3d6bb3"/><circle cx="90" cy="242" r="7" fill="#3d6bb3"/><circle cx="105" cy="258" r="7" fill="#3d6bb3"/><circle cx="120" cy="258" r="7" fill="#3d6bb3"/><circle cx="135" cy="258" r="7" fill="#3d6bb3"/>
+<line x1="97.5" y1="206" x2="97.5" y2="278" stroke="#6b8fc9" stroke-width="3" stroke-dasharray="5 3"/>
+<text x="92" y="202" font-size="15" fill="#1a1a1a" text-anchor="end">中央値4.5</text>
+<line x1="102.5" y1="212" x2="102.5" y2="278" stroke="#1f4e9c" stroke-width="3"/>
+<text x="110" y="226" font-size="15" fill="#1f4e9c">平均 約4.8</text>
+<text x="30" y="292" font-size="14" fill="#555" text-anchor="middle">0</text><text x="105" y="292" font-size="14" fill="#555" text-anchor="middle">5</text><text x="180" y="292" font-size="14" fill="#555" text-anchor="middle">10</text><text x="255" y="292" font-size="14" fill="#555" text-anchor="middle">15</text><text x="330" y="292" font-size="14" fill="#555" text-anchor="middle">20分</text>
+<text x="10" y="322" font-size="14" fill="#555">1本の長電話で、平均は約2分も動く。中央値は0.5分だけ</text>
+</svg><figcaption>図3-1 外れ値が平均と中央値に与える影響（通話時間の例は架空）</figcaption></figure>
+<p class="tabcap">表3-1 代表値の比べ方</p>
+<div class="tablewrap"><table>
+<thead><tr><th>代表値</th><th>求め方</th><th>外れ値の影響</th><th>向いている場面（例）</th></tr></thead>
+<tbody>
+<tr><td>平均</td><td>合計 ÷ 個数</td><td>受けやすい</td><td>1日の着信の合計から、人数の計画を立てる</td></tr>
+<tr><td>中央値</td><td>並べた真ん中の値</td><td>受けにくい</td><td>長電話が混じる通話時間の「ふつう」を知る</td></tr>
+<tr><td>最頻値</td><td>いちばん多い値</td><td>受けにくい</td><td>アンケートで最も多く選ばれた満足度の段階を知る</td></tr>
+</tbody></table></div>
+
+<h3>散らばり ― 分散と標準偏差</h3>
+<p>平均が同じでも、日によって大きく上下するかどうかで、シフトの組み方は変わります。この「ばらつきの大きさ」を表すのが分散と標準偏差です。</p>
+<ol>
+<li>各データから平均を引く（この差を<strong>偏差</strong>という）。</li>
+<li>偏差を2乗する（そのまま足すと、プラスとマイナスが打ち消し合って必ず0になるため）。</li>
+<li>2乗した値の平均をとる。これが<strong>分散</strong>。</li>
+<li>分散の平方根（2乗するとその数になる数）をとる。これが<strong>標準偏差</strong>。2乗した分を元に戻すので、元のデータと同じ単位（件・分など）になる。</li>
+</ol>
+<p><span data-src="stat-chirabari">総務省統計局の学習サイトも、分散は偏差の2乗の平均、標準偏差は分散の正の平方根で、単位をそろえるために平方根をとる、と説明しています。</span></p>
+<p>架空の例です。4日間の、10時台と14時台の着信数（件）を比べます。</p>
+<ul>
+<li>10時台：8、12、8、12　→ 平均10。偏差は −2、2、−2、2。2乗は 4、4、4、4。分散 ＝ 16 ÷ 4 ＝ 4。標準偏差 ＝ √4 ＝ <strong>2件</strong></li>
+<li>14時台：5、15、5、15　→ 平均10。偏差は −5、5、−5、5。2乗は 25、25、25、25。分散 ＝ 100 ÷ 4 ＝ 25。標準偏差 ＝ √25 ＝ <strong>5件</strong></li>
+</ul>
+<p>平均はどちらも10件ですが、14時台のほうがばらつきが大きく、人数を平均どおりに置くと、足りない日と余る日の差が大きくなります。</p>
+<p>注意点が1つあります。上の計算は「データの個数」で割りました。手元のデータが全体の一部（標本）で、そこから全体のばらつきを推し量るときは「個数−1」で割る式も使われます。<span data-src="nist-scale">NISTの手引きが示す分散の式は、個数−1で割る形です</span>。<span data-src="py-statistics">Pythonの statistics モジュールでも、全体として計算する pvariance・pstdev と、標本として計算する variance・stdev が分かれています。</span>どちらで割ったかを、資料に書いておくことが大事です。また、<span data-src="nist-scale">分散と標準偏差も、両はしの極端な値に大きく影響されます。</span></p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 標準偏差 standard deviation</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データが平均からどのくらい離れて散らばっているかを、元のデータと同じ単位で表した値。分散の平方根</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：通勤時間の「ぶれ」。毎朝ほぼ30分で着く道と、20分の日も40分の日もある道。平均は同じでも、ぶれの大きさが違う</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>「標準的な偏差（平均からのずれ）」という意味。英語の standard deviation の訳</dd>
+<dt>② 仕組み</dt><dd>偏差を2乗して平均すると分散。分散の平方根をとると標準偏差。2乗したぶんを戻すので単位が元にそろう</dd>
+<dt>③ なぜ生まれたか</dt><dd><span data-src="stat-chirabari">偏差をそのまま平均すると0になってしまう</span>。プラスとマイナスを打ち消さずに、ずれの大きさを1つの数で表すため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="stat-chirabari">試験の偏差値は、平均と標準偏差を使って、自分の点が集団のどのあたりにあるかを表したもの</span></dd>
+<dt>⑤ 会社では</dt><dd>時間帯別の着信数のばらつきを見て、余裕を持たせる人数の目安にする。実際にどう決めているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>分散は2乗した単位（件の2乗）で、そのままでは読みにくい。標準偏差は元の単位なので、平均と並べて読める</dd>
+<dt>⑦ よくある誤解</dt><dd>「標準偏差が小さい＝成績がよい」は誤解。そろっているだけで、平均が高いか低いかは別の話</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 数がどれだけバラバラかを、1つの数であらわしたもの</li><li><strong>中学生</strong> 平均からのずれの大きさを、元と同じ単位で表した数</li><li><strong>高校生</strong> 偏差の2乗の平均（分散）の正の平方根。散らばりの指標</li><li><strong>IT未経験の社会人</strong> 毎日の着信数が平均からどれだけぶれるかを示す、ぶれの目安</li><li><strong>専門家</strong> 分散の正の平方根。分布の広がり（尺度）を表す統計量</li></ol></div>
+<p class="drift">たとえのずれ：通勤のぶれは体感で分かるが、標準偏差は計算しないと分からない。体感より大きいことも小さいこともある</p>
+</div>
+</div>
+
+<h2 id="s3-2">3-2 確率と条件付き確率・ベイズの定理</h2>
+<h3>確率 ― 起こりやすさを0から1で表す</h3>
+<p>確率は、ある出来事（<strong>事象</strong>）の起こりやすさを、0（決して起こらない）から1（必ず起こる）までの数で表したものです。<span data-src="stat-dss-mid">総務省統計局の教材は、確率の意味として、実際に何回も試して数えた割合で考える経験的確率と、どれも同じくらい起こりやすいと考えて場合の数から求める理論的確率を挙げています。</span></p>
+<p>コールセンターでは、記録を数えた経験的確率をよく使います。架空の例で、ある日の着信200件のうち、請求に関する問い合わせが50件なら、「請求の問い合わせである確率」は 50 ÷ 200 ＝ 0.25（25%）です。</p>
+
+<h3>条件付き確率 ― 「〜のとき」の確率</h3>
+<p>条件付き確率は、<span data-src="stat-dss-mid">ある事象Aが起きたという条件のもとで、事象Bが起きる確率</span>です。P(B|A) と書き、「Aのとき、Bの確率」と読みます。</p>
+<p><span data-src="stat-dss-mid">P(B|A) ＝ P(AかつB) ÷ P(A)</span></p>
+<p>つまり、全体ではなく「Aにあてはまるものだけ」を分母にして数え直します。分割表（2つの項目の組み合わせごとに件数を数えた表）で確かめます。</p>
+<p class="tabcap">表3-2 着信200件の内訳（架空）</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>上の担当へ回した（エスカレーション）</th><th>その場で解決</th><th>合計</th></tr></thead>
+<tbody>
+<tr><td>請求の問い合わせ</td><td>10</td><td>40</td><td>50</td></tr>
+<tr><td>その他の問い合わせ</td><td>15</td><td>135</td><td>150</td></tr>
+<tr><td>合計</td><td>25</td><td>175</td><td>200</td></tr>
+</tbody></table></div>
+<p>表3-2から、3つの確率を計算します。</p>
+<ul>
+<li>全体でエスカレーションになる確率：25 ÷ 200 ＝ <strong>0.125</strong></li>
+<li>請求の問い合わせのとき、エスカレーションになる確率 P(エスカレーション|請求)：10 ÷ 50 ＝ <strong>0.2</strong></li>
+<li>エスカレーションになったもののうち、請求の問い合わせだった確率 P(請求|エスカレーション)：10 ÷ 25 ＝ <strong>0.4</strong></li>
+</ul>
+<p>何を条件にするか（分母を何にするか）で、0.2と0.4のように答えが変わります。向きを取りちがえないことが、いちばん大事な点です。</p>
+<p>定義の式を変形すると、<span data-src="stat-dss-mid">P(AかつB) ＝ P(A) × P(B|A)（乗法定理）</span>になります。また、Aが起きても起きなくてもBの起こりやすさが変わらない（P(B|A) ＝ P(B)）とき、AとBは<strong>独立</strong>であるといいます。表3-2では P(エスカレーション|請求)＝0.2 が全体の0.125と違うので、請求の問い合わせとエスカレーションは独立ではありません。</p>
+
+<h3>ベイズの定理 ― 結果から原因を推し量る</h3>
+<p>乗法定理は、AとBを入れかえても成り立ちます。P(AかつB) ＝ P(A) × P(B|A) ＝ P(B) × P(A|B) です。この両辺を P(B) で割ると、次の式になります。これが<strong>ベイズの定理</strong>です。</p>
+<p>P(A|B) ＝ P(B|A) × P(A) ÷ P(B)</p>
+<p>表3-2で確かめます。P(請求|エスカレーション) ＝ P(エスカレーション|請求) × P(請求) ÷ P(エスカレーション) ＝ 0.2 × 0.25 ÷ 0.125 ＝ 0.4。数えて出した0.4と一致します。</p>
+<p><span data-src="stat-bayes-column">総務省統計局の統計図書館コラムは、ベイズの定理は式の上では条件付き確率の式を変形したものだが、原因から結果を考える条件付き確率に対して、結果から原因を探る逆向きの確率である、と説明しています。同じコラムは、感染検査で「陽性と出た人が本当に感染している割合」をこの考え方で計算しています。</span></p>
+<p>コールセンターの架空の例でやってみます。着信の2%が迷惑電話だとします。迷惑電話を見分ける機能は、迷惑電話の90%に警告を出しますが、ふつうの電話にも5%の割合でまちがって警告を出します。「警告が出た電話が、本当に迷惑電話である確率」はいくつでしょうか。10,000件で数えると分かりやすくなります（図3-2）。</p>
+<figure id="fig3-2"><svg viewBox="0 0 380 470" role="img" aria-label="10,000件の着信を、迷惑電話200件とふつうの電話9,800件に分け、それぞれ警告が出た件数を数えた木の図。警告が出た670件のうち迷惑電話は180件で約27%" style="max-width:100%;height:auto">
+<rect x="115" y="10" width="150" height="48" rx="8" fill="#1f4e9c"/>
+<text x="190" y="40" font-size="17" fill="#fff" text-anchor="middle">着信 10,000件</text>
+<line x1="160" y1="58" x2="95" y2="96" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="220" y1="58" x2="285" y2="96" stroke="#1a1a1a" stroke-width="2"/>
+<text x="70" y="84" font-size="14" fill="#555">2%</text>
+<text x="290" y="84" font-size="14" fill="#555">98%</text>
+<rect x="10" y="96" width="170" height="48" rx="8" fill="#3d6bb3"/>
+<text x="95" y="126" font-size="16" fill="#fff" text-anchor="middle">迷惑電話 200件</text>
+<rect x="200" y="96" width="170" height="48" rx="8" fill="#6b8fc9"/>
+<text x="285" y="126" font-size="16" fill="#fff" text-anchor="middle">ふつう 9,800件</text>
+<line x1="55" y1="144" x2="50" y2="186" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="135" y1="144" x2="140" y2="186" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="245" y1="144" x2="240" y2="186" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="325" y1="144" x2="330" y2="186" stroke="#1a1a1a" stroke-width="2"/>
+<text x="16" y="170" font-size="14" fill="#555">90%</text><text x="144" y="170" font-size="14" fill="#555">10%</text>
+<text x="210" y="170" font-size="14" fill="#555">5%</text><text x="334" y="170" font-size="14" fill="#555">95%</text>
+<rect x="10" y="186" width="80" height="62" rx="6" fill="#1f4e9c"/>
+<text x="50" y="211" font-size="15" fill="#fff" text-anchor="middle">警告</text><text x="50" y="235" font-size="16" fill="#fff" text-anchor="middle">180</text>
+<rect x="100" y="186" width="80" height="62" rx="6" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="140" y="211" font-size="15" fill="#1a1a1a" text-anchor="middle">見逃し</text><text x="140" y="235" font-size="16" fill="#1a1a1a" text-anchor="middle">20</text>
+<rect x="200" y="186" width="80" height="62" rx="6" fill="#1f4e9c"/>
+<text x="240" y="211" font-size="15" fill="#fff" text-anchor="middle">警告</text><text x="240" y="235" font-size="16" fill="#fff" text-anchor="middle">490</text>
+<rect x="290" y="186" width="80" height="62" rx="6" fill="#fff" stroke="#6b8fc9" stroke-width="2"/>
+<text x="330" y="211" font-size="15" fill="#1a1a1a" text-anchor="middle">警告なし</text><text x="330" y="235" font-size="16" fill="#1a1a1a" text-anchor="middle">9,310</text>
+<path d="M50,248 V282 H240 V248" fill="none" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="40" y="290" width="300" height="104" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="318" font-size="16" fill="#1a1a1a" text-anchor="middle">警告が出たのは 180＋490＝670件</text>
+<text x="190" y="344" font-size="16" fill="#1a1a1a" text-anchor="middle">そのうち本当の迷惑電話は180件</text>
+<text x="190" y="376" font-size="18" fill="#1f4e9c" text-anchor="middle">180 ÷ 670 ≒ 0.27（約27%）</text>
+<text x="190" y="424" font-size="15" fill="#555" text-anchor="middle">90%当たる機能でも、もともと迷惑電話が</text>
+<text x="190" y="446" font-size="15" fill="#555" text-anchor="middle">少ないと、警告の多くはふつうの電話</text>
+</svg><figcaption>図3-2 ベイズの定理を件数で数える（迷惑電話の割合と機能の精度は架空）</figcaption></figure>
+<p>式でも同じ答えになります。P(迷惑|警告) ＝ P(警告|迷惑) × P(迷惑) ÷ P(警告) ＝ 0.9 × 0.02 ÷ (0.9 × 0.02 ＋ 0.05 × 0.98) ＝ 0.018 ÷ 0.067 ≒ 0.27。分母の P(警告) は、「迷惑電話で警告」と「ふつうの電話で警告」を足したものです。</p>
+<p>ここで大事なのは、もとの割合（迷惑電話は2%）です。これを<strong>事前確率</strong>（結果を見る前の確率）と呼び、結果（警告）を見たあとに計算し直した確率を<strong>事後確率</strong>と呼びます。事前確率が小さいと、精度の高い機能でも「警告の多くは空振り」になります。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ベイズの定理 Bayes' theorem</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：P(A|B) ＝ P(B|A) × P(A) ÷ P(B)。「原因→結果」の確率から、「結果→原因」の確率を逆向きに求める式</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：火災報知器。鳴ったとき本当に火事かどうかは、報知器の精度だけでなく、そもそも火事がどれだけ珍しいかでも決まる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>人の名前（ベイズ）が付いた定理。英語では Bayes' theorem。事前確率・事後確率という言葉と組みで使う</dd>
+<dt>② 仕組み</dt><dd>乗法定理 P(A)×P(B|A)＝P(B)×P(A|B) の両辺を P(B) で割る。事前確率 P(A) を、結果Bを見たあとの事後確率 P(A|B) に更新する</dd>
+<dt>③ なぜ生まれたか</dt><dd>手に入るのは「原因があるときの結果の出方」なのに、知りたいのは「結果を見たときの原因」ということが多いため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="stat-bayes-column">統計局のコラムは、感染検査で陽性と出た人が本当に陽性である割合を、この考え方で計算している</span></dd>
+<dt>⑤ 会社では</dt><dd>迷惑電話の判定やCRMの自動分類で「警告が出たら本当にそうか」を見積もるときに使える。使っている機能の精度は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>条件付き確率は「Aのとき、B」の確率そのもの。ベイズの定理は、その向きを入れかえるための式</dd>
+<dt>⑦ よくある誤解</dt><dd>「90%当たる機能で警告が出た＝90%の確率でそうだ」は誤解。事前確率が小さいと、図3-2のように約27%まで下がる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 起きたことから、その原因がどれくらいありそうかを計算する式</li><li><strong>中学生</strong> 「AのときB」の確率から「BのときA」の確率を求める式</li><li><strong>高校生</strong> 条件付き確率の向きを入れかえ、事前確率を事後確率に直す式</li><li><strong>IT未経験の社会人</strong> 警告が出た電話が本当に迷惑電話かを、もとの割合もふくめて考える式</li><li><strong>専門家</strong> 尤度と事前確率の積を周辺確率で割り、事後確率を得る関係式</li></ol></div>
+<p class="drift">たとえのずれ：火災報知器は鳴るか鳴らないかだけだが、ベイズの定理は何段階もの結果や、何回もの更新にも使える</p>
+</div>
+</div>
+
+<h2 id="s3-3">3-3 確率分布 ― 二項分布・正規分布・指数分布</h2>
+<p>サイコロの目のように、確率によって値が決まる量を確率変数と呼び、とりうる値とその確率の対応を確率分布と呼びます。<span data-src="nist-prob-dist">とびとびの値の分布では、すべての値の確率を足すと1になります。時間のような切れ目のない値の分布では、1つの点ぴったりの確率は0で、確率は「〜から〜まで」の区間で考えます。</span>よく使う確率分布には形の「型」があり、型が分かれば、平均やばらつきを少ない数で表せます。</p>
+
+<h3>二項分布 ― n回のうち何回起こるか</h3>
+<p><span data-src="nist-binomial">二項分布は、1回ごとの結果が「成功」と「失敗」の2通りしかない試行（試すこと）を、成功の確率 p を変えずに n 回くり返したとき、成功が x 回になる確率を表す分布です。</span></p>
+<p><span data-src="nist-binomial">x 回成功する確率 ＝ C(n, x) × p<sup>x</sup> × (1−p)<sup>n−x</sup>。平均は n × p</span>です。C(n, x) は「n 回のうち、成功する x 回をどこにするかの選び方の数」で、たとえば C(5, 1) ＝ 5、C(5, 2) ＝ 10 です。</p>
+<p>架空の例です。通話のあとの満足度アンケートに答えてくれる確率が、1件ごとに0.2（20%）だとします。5件の通話で、ちょうど1件答えてもらえる確率は、C(5, 1) × 0.2 × 0.8<sup>4</sup> ＝ 5 × 0.2 × 0.4096 ＝ 0.4096（約41%）。1件も答えてもらえない確率は 0.8<sup>5</sup> ＝ 0.32768（約33%）です。平均は 5 × 0.2 ＝ 1件です（図3-3の上）。</p>
+
+<h3>正規分布 ― 平均を中心にした釣り鐘形</h3>
+<p>正規分布は、平均のあたりがいちばん多く、左右対称の釣り鐘の形をした分布です。<span data-src="nist-normal">位置（平均）と広がり（標準偏差）の2つで形が決まり、平均・中央値・最頻値はすべて同じ値（中心）になります。平均0・標準偏差1の正規分布を、標準正規分布と呼びます。</span></p>
+<p>正規分布では、平均から標準偏差いくつ分離れているかで、その中に入る割合が決まっています。<span data-src="nist-normal-table">NISTの標準正規分布の表から計算すると</span>、次のとおりです。</p>
+<ul>
+<li>平均 ± 標準偏差1つ分の中に、約68.3%</li>
+<li>平均 ± 標準偏差1.96つ分の中に、95%</li>
+<li>平均 ± 標準偏差2つ分の中に、約95.4%</li>
+<li>平均 ± 標準偏差3つ分の中に、約99.7%</li>
+</ul>
+<p>架空の例です。通話時間が平均6分・標準偏差1.5分の正規分布に近いなら、およそ68%の電話は 4.5〜7.5分、およそ95%の電話は 3〜9分（平均±2つ分）におさまる、と見込めます。ある値が平均から標準偏差いくつ分離れているかは、(値 − 平均) ÷ 標準偏差 で求めます。これが<a href="ch02.html">第2章</a>で学んだ標準化です。たとえば9分の電話は (9−6) ÷ 1.5 ＝ 2 で、「標準偏差2つ分長い」と言えます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 正規分布 normal distribution</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：平均を中心に左右対称の釣り鐘形をした確率分布。平均と標準偏差の2つで形が決まる</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：お祭りの人の集まり方。真ん中のやぐらのまわりがいちばん混み、離れるほどまばらになる。左右どちらにも同じように広がる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>normal（ふつうの、標準の）distribution（分布）。<span data-src="py-random">ガウス分布とも呼ばれる</span></dd>
+<dt>② 仕組み</dt><dd><span data-src="nist-normal">中心の位置を決める平均（位置の母数）と、広がりを決める標準偏差（尺度の母数）の2つで形が決まる</span>。標準偏差が大きいほど、低く横に広がる</dd>
+<dt>③ なぜ使われるか</dt><dd><span data-src="nist-normal-errors">NISTの手引きは、現実の測定の誤差の散らばり方をかなりよく表すことが多いことと、理論がよく整っていて計算に使いやすいことを挙げている</span></dd>
+<dt>④ 世の中では</dt><dd><span data-src="stat-kentei">区間推定や検定（3-5）の計算で、母集団が正規分布に従うと仮定して ±1.96 などの境目を使う</span></dd>
+<dt>⑤ 会社では</dt><dd>通話時間や満足度の点数の平均を比べるとき、この形を前提に計算することが多い。データがこの形に近いかは、まずグラフで確かめる</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>二項分布は回数（0、1、2…のとびとびの値）の分布。正規分布は時間や長さのような切れ目のない値の分布</dd>
+<dt>⑦ よくある誤解</dt><dd>「どんなデータも正規分布になる」は誤解。図3-1の通話時間のように、片側だけに長い値が出るデータもある。形を見ずに当てはめない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> まんなかが一番多くて、左右に同じように少なくなる山の形</li><li><strong>中学生</strong> 平均のところが一番高い、左右対称の釣り鐘の形の分布</li><li><strong>高校生</strong> 平均μと標準偏差σで決まる左右対称の連続型の確率分布</li><li><strong>IT未経験の社会人</strong> 平均±標準偏差の範囲に約68%が入る、よく使う山形の分布</li><li><strong>専門家</strong> 位置μと尺度σを母数とする連続分布。推定・検定の多くの手法の基礎</li></ol></div>
+<p class="drift">たとえのずれ：お祭りの人は場所がなければ横に広がれないが、正規分布の両はしはどこまでも続き、0にはならない</p>
+</div>
+</div>
+
+<h3>指数分布 ― 次に起こるまでの間隔</h3>
+<p><span data-src="nist-exponential">NISTの手引きでは、指数分布は主に信頼性（壊れにくさ）の分野で使われ、故障の起こる割合が一定のデータを表すのに使われる、とされています。</span>さらに、<span data-src="nist-hpp">出来事がでたらめに、一定の割合 λ（ラムダ）で起こるとき、出来事と出来事の間の時間は指数分布に従い、その平均は 1/λ になります。また、決まった時間 T の間に起こる回数は、平均 λT のポアソン分布に従います。</span></p>
+<p>コールセンターに置きかえると、電話がでたらめに、1時間あたり平均12件の割合でかかってくるなら、次の電話までの間隔は指数分布に近く、平均の間隔は 60分 ÷ 12 ＝ <strong>5分</strong>です。</p>
+<p>平均の間隔を β とすると、間隔が t より長くなる確率は e<sup>−t/β</sup>（e は約2.718の数）です。平均5分なら、次の電話まで5分より長く空く確率は e<sup>−1</sup> ≒ 0.37（約37%）、2分以内にかかってくる確率は 1 − e<sup>−2/5</sup> ≒ 0.33（約33%）です。短い間隔ほど起こりやすく、長い間隔ほど起こりにくい、右下がりの形です（図3-3の下）。</p>
+<p>ただし、キャンペーンのはがきが届いた日や障害が起きた直後のように、電話が「でたらめに一定の割合で」来るとは言えないときは、この形に当てはまりません。</p>
+<figure id="fig3-3"><svg viewBox="0 0 380 600" role="img" aria-label="3つの確率分布の形。上は二項分布の棒グラフ、真ん中は正規分布の釣り鐘形で平均±標準偏差1つ分に約68%、下は指数分布の右下がりの曲線で平均の間隔5分" style="max-width:100%;height:auto">
+<text x="10" y="22" font-size="16" fill="#1a1a1a">① 二項分布（5件中、回答する件数）</text>
+<line x1="40" y1="180" x2="360" y2="180" stroke="#555" stroke-width="2"/>
+<rect x="50" y="85" width="40" height="95" fill="#6b8fc9"/><text x="70" y="78" font-size="14" fill="#1a1a1a" text-anchor="middle">0.33</text>
+<rect x="105" y="61" width="40" height="119" fill="#1f4e9c"/><text x="125" y="54" font-size="14" fill="#1a1a1a" text-anchor="middle">0.41</text>
+<rect x="160" y="121" width="40" height="59" fill="#6b8fc9"/><text x="180" y="114" font-size="14" fill="#1a1a1a" text-anchor="middle">0.20</text>
+<rect x="215" y="165" width="40" height="15" fill="#6b8fc9"/><text x="235" y="158" font-size="14" fill="#1a1a1a" text-anchor="middle">0.05</text>
+<rect x="270" y="178" width="40" height="2" fill="#6b8fc9"/><text x="290" y="171" font-size="14" fill="#1a1a1a" text-anchor="middle">0.01</text>
+<text x="70" y="198" font-size="14" fill="#555" text-anchor="middle">0件</text><text x="125" y="198" font-size="14" fill="#555" text-anchor="middle">1件</text><text x="180" y="198" font-size="14" fill="#555" text-anchor="middle">2件</text><text x="235" y="198" font-size="14" fill="#555" text-anchor="middle">3件</text><text x="290" y="198" font-size="14" fill="#555" text-anchor="middle">4件</text><text x="340" y="198" font-size="14" fill="#555" text-anchor="middle">5件</text>
+<text x="10" y="232" font-size="16" fill="#1a1a1a">② 正規分布（釣り鐘形）</text>
+<path d="M147.1,370 L147.1,303.3 L151.4,296.6 L155.7,290.1 L160.0,283.9 L164.3,278.1 L168.6,272.9 L172.9,268.5 L177.1,264.8 L181.4,262.2 L185.7,260.5 L190.0,260.0 L194.3,260.5 L198.6,262.2 L202.9,264.8 L207.1,268.5 L211.4,272.9 L215.7,278.1 L220.0,283.9 L224.3,290.1 L228.6,296.6 L232.9,303.3 L232.9,370 Z" fill="#a9c0e4"/>
+<path d="M40.0,369.8 L48.6,369.5 L57.1,369.1 L65.7,368.4 L74.3,367.1 L82.9,365.2 L91.4,362.2 L100.0,357.9 L108.6,351.9 L117.1,344.1 L125.7,334.3 L134.3,322.7 L142.9,309.9 L151.4,296.6 L160.0,283.9 L168.6,272.9 L177.1,264.8 L185.7,260.5 L194.3,260.5 L202.9,264.8 L211.4,272.9 L220.0,283.9 L228.6,296.6 L237.1,309.9 L245.7,322.7 L254.3,334.3 L262.9,344.1 L271.4,351.9 L280.0,357.9 L288.6,362.2 L297.1,365.2 L305.7,367.1 L314.3,368.4 L322.9,369.1 L331.4,369.5 L340.0,369.8" fill="none" stroke="#1f4e9c" stroke-width="3"/>
+<line x1="40" y1="370" x2="340" y2="370" stroke="#555" stroke-width="2"/>
+<line x1="190" y1="256" x2="190" y2="370" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="190" y="340" font-size="16" fill="#1a1a1a" text-anchor="middle">約68%</text>
+<text x="104" y="390" font-size="14" fill="#555" text-anchor="middle">−2σ</text><text x="147" y="390" font-size="14" fill="#555" text-anchor="middle">−1σ</text><text x="190" y="390" font-size="14" fill="#555" text-anchor="middle">平均</text><text x="233" y="390" font-size="14" fill="#555" text-anchor="middle">+1σ</text><text x="276" y="390" font-size="14" fill="#555" text-anchor="middle">+2σ</text>
+<text x="10" y="426" font-size="16" fill="#1a1a1a">③ 指数分布（次の電話までの間隔）</text>
+<path d="M50.0,450.0 L62.0,469.9 L74.0,486.3 L86.0,499.6 L98.0,510.6 L110.0,519.5 L122.0,526.9 L134.0,532.9 L146.0,537.8 L158.0,541.8 L170.0,545.1 L182.0,547.8 L194.0,550.0 L206.0,551.8 L218.0,553.3 L230.0,554.5 L242.0,555.5 L254.0,556.3 L266.0,557.0 L278.0,557.5 L290.0,558.0 L302.0,558.4 L314.0,558.6 L326.0,558.9 L338.0,559.1 L350.0,559.3" fill="none" stroke="#1f4e9c" stroke-width="3"/>
+<line x1="50" y1="560" x2="355" y2="560" stroke="#555" stroke-width="2"/>
+<line x1="50" y1="445" x2="50" y2="560" stroke="#555" stroke-width="2"/>
+<line x1="110" y1="500" x2="110" y2="560" stroke="#3d6bb3" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="118" y="490" font-size="15" fill="#1f4e9c">平均の間隔 5分</text>
+<text x="50" y="580" font-size="14" fill="#555" text-anchor="middle">0分</text><text x="110" y="580" font-size="14" fill="#555" text-anchor="middle">5分</text><text x="170" y="580" font-size="14" fill="#555" text-anchor="middle">10分</text><text x="290" y="580" font-size="14" fill="#555" text-anchor="middle">20分</text>
+<text x="200" y="596" font-size="14" fill="#555" text-anchor="middle">短い間隔ほど起こりやすい</text>
+</svg><figcaption>図3-3 3つの確率分布の形（①は回答する確率0.2、5件の場合。③は1時間に平均12件の場合。例は架空。σは標準偏差の記号）</figcaption></figure>
+<p class="tabcap">表3-3 3つの確率分布の比べ方</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>二項分布</th><th>正規分布</th><th>指数分布</th></tr></thead>
+<tbody>
+<tr><td>何の分布か</td><td>n回のうち成功する回数</td><td>平均のまわりに散らばる量</td><td>次に起こるまでの間隔</td></tr>
+<tr><td>値の種類</td><td>0、1、2…のとびとびの値</td><td>切れ目のない値</td><td>0以上の切れ目のない値</td></tr>
+<tr><td>形を決めるもの</td><td>回数 n と成功の確率 p</td><td>平均と標準偏差</td><td>平均の間隔（割合 λ の逆数）</td></tr>
+<tr><td>平均</td><td>n × p</td><td>中心の値そのもの</td><td>1/λ</td></tr>
+<tr><td>コールセンターの例（架空）</td><td>5件中、アンケートに答える件数</td><td>通話時間・満足度の平均のばらつき</td><td>着信と着信の間の時間</td></tr>
+</tbody></table></div>
+
+<h2 id="s3-4">3-4 相関と回帰 ― 関係を数字と式にする</h2>
+<h3>散布図と相関係数</h3>
+<p>2つの量の関係を見るときは、まず<strong>散布図</strong>（横に一方、縦にもう一方をとり、データを点で打った図）をかきます。点が右上がりに並べば「一方が増えると、もう一方も増える」関係です。</p>
+<p>その関係の強さを1つの数で表したものが<strong>相関係数</strong>です。<span data-src="stat-hukusu">相関係数は −1 から 1 までの値をとり、1に近いほど正の相関（右上がり）が強く、−1に近いほど負の相関（右下がり）が強く、0のあたりは相関がないと見なします。</span></p>
+<p>注意が2つあります。<span data-src="stat-hukusu">相関係数は「まっすぐな関係」の強さしか測らないので、0でも無関係とは限りません。また、関係のない2つの量でも、たまたま高い値が出る「見せかけの相関」があります。</span>相関があっても、一方が他方の原因だとは、それだけでは言えません。まず散布図で点の散らばりを見ます。</p>
+
+<h3>説明変数と目的変数</h3>
+<p>回帰分析は、ある量（結果の側）を、別の量（原因や手がかりの側）から予測する式を作る手法です。</p>
+<ul>
+<li><strong>目的変数</strong>：予測したい量（結果の側）。<span data-src="stat-hukusu">統計局の学習サイトでは被説明変数と呼び、式の左辺に置きます</span>。</li>
+<li><strong>説明変数</strong>：予測の手がかりにする量（原因や手がかりの側）。式の右辺に置きます。</li>
+</ul>
+<p>どの手法を使えるかは、変数の<strong>尺度</strong>（そのデータで足し算や大小の比べができるか、という性質。名義・順序・間隔・比例の4つは<a href="ch02.html">第2章</a>）で決まります。目的変数が件数や時間のような「量」なら単回帰・重回帰、「解約する／しない」のような2つの区分ならロジスティック回帰を使います。</p>
+
+<h3>単回帰分析 ― 1つの説明変数で直線を引く</h3>
+<p><span data-src="stat-hukusu">単回帰分析は、1つの説明変数で目的変数を説明する式 Y ＝ aX ＋ b を作ります。式は、実際の値と式で予測した値の差を2乗して合計した値が最も小さくなるように決めます。この決め方を最小二乗法と呼びます。</span>a を<strong>傾き</strong>（Xが1増えるとYがどれだけ増えるか）、b を<strong>切片</strong>（Xが0のときのY）といいます。</p>
+<p>架空の例です。5つの時間帯について、1時間の着信数X（件）と、その時間に応対したオペレーターの人数Y（人）を記録しました。</p>
+<ul>
+<li>X：10、20、30、40、50（平均30）</li>
+<li>Y：4、4、7、8、12（平均7）</li>
+</ul>
+<p>最小二乗法の答えは、次の式で計算できます。</p>
+<ul>
+<li>傾き a ＝（Xの偏差 × Yの偏差 の合計）÷（Xの偏差の2乗の合計）</li>
+<li>切片 b ＝ Yの平均 − a × Xの平均</li>
+</ul>
+<p>Xの偏差は −20、−10、0、10、20、Yの偏差は −3、−3、0、1、5 です。かけて足すと 60＋30＋0＋10＋100 ＝ 200。Xの偏差の2乗の合計は 400＋100＋0＋100＋400 ＝ 1000。よって a ＝ 200 ÷ 1000 ＝ 0.2、b ＝ 7 − 0.2 × 30 ＝ 1。回帰式は <strong>Y ＝ 0.2X ＋ 1</strong> です。<span data-src="py-statistics">Pythonの statistics.linear_regression（Python 3.10で追加）を使っても、傾き0.2・切片1.0が出ます。</span></p>
+<p>この式から、着信が35件の時間帯は 0.2 × 35 ＋ 1 ＝ 8人が目安、と予測できます。相関係数は 200 ÷ √(1000 × 44) ≒ 0.95 で、強い正の相関です（44 はYの偏差の2乗の合計）。</p>
+<figure id="fig3-4"><svg viewBox="0 0 380 400" role="img" aria-label="着信数とオペレーター人数の散布図と回帰直線。5つの点の近くを、Y＝0.2X＋1の直線が右上がりに通る。着信35件のとき8人と予測" style="max-width:100%;height:auto">
+<line x1="60" y1="330" x2="350" y2="330" stroke="#555" stroke-width="2"/>
+<line x1="60" y1="330" x2="60" y2="40" stroke="#555" stroke-width="2"/>
+<line x1="60" y1="250" x2="350" y2="250" stroke="#a9c0e4" stroke-width="1"/><line x1="60" y1="170" x2="350" y2="170" stroke="#a9c0e4" stroke-width="1"/><line x1="60" y1="90" x2="350" y2="90" stroke="#a9c0e4" stroke-width="1"/>
+<text x="52" y="335" font-size="14" fill="#555" text-anchor="end">0</text><text x="52" y="255" font-size="14" fill="#555" text-anchor="end">4</text><text x="52" y="175" font-size="14" fill="#555" text-anchor="end">8</text><text x="52" y="95" font-size="14" fill="#555" text-anchor="end">12</text>
+<text x="108.3" y="350" font-size="14" fill="#555" text-anchor="middle">10</text><text x="156.7" y="350" font-size="14" fill="#555" text-anchor="middle">20</text><text x="205" y="350" font-size="14" fill="#555" text-anchor="middle">30</text><text x="253.3" y="350" font-size="14" fill="#555" text-anchor="middle">40</text><text x="301.7" y="350" font-size="14" fill="#555" text-anchor="middle">50</text>
+<text x="205" y="374" font-size="15" fill="#1a1a1a" text-anchor="middle">X：1時間の着信数（件）</text>
+<text x="10" y="28" font-size="15" fill="#1a1a1a">Y：オペレーターの人数（人）</text>
+<line x1="84.2" y1="290" x2="325.8" y2="90" stroke="#1f4e9c" stroke-width="3"/>
+<circle cx="108.3" cy="250" r="7" fill="#6b8fc9" stroke="#1f4e9c"/><circle cx="156.7" cy="250" r="7" fill="#6b8fc9" stroke="#1f4e9c"/><circle cx="205" cy="190" r="7" fill="#6b8fc9" stroke="#1f4e9c"/><circle cx="253.3" cy="170" r="7" fill="#6b8fc9" stroke="#1f4e9c"/><circle cx="301.7" cy="90" r="7" fill="#6b8fc9" stroke="#1f4e9c"/>
+<line x1="229.2" y1="330" x2="229.2" y2="170" stroke="#3d6bb3" stroke-width="2" stroke-dasharray="5 3"/>
+<line x1="60" y1="170" x2="229.2" y2="170" stroke="#3d6bb3" stroke-width="2" stroke-dasharray="5 3"/>
+<circle cx="229.2" cy="170" r="5" fill="#1f4e9c"/>
+<text x="92" y="160" font-size="14" fill="#1f4e9c">35件なら8人</text>
+<text x="200" y="64" font-size="16" fill="#1f4e9c">Y ＝ 0.2X ＋ 1</text>
+<text x="200" y="84" font-size="14" fill="#555">相関係数 約0.95</text>
+<text x="10" y="394" font-size="14" fill="#555">点と直線の縦のずれの2乗の合計が最小になる直線</text>
+</svg><figcaption>図3-4 散布図と回帰直線（最小二乗法）。データは架空</figcaption></figure>
+<p>回帰の式にも限界があります。<span data-src="nist-least-squares">NISTの手引きは、最小二乗法は外れ値にとても敏感で、1つか2つの外れ値で結果が大きくゆがむことがあること、また、データを集めた範囲の外へ広げて予測する（外挿する）のには向かない場合があることを挙げています。</span>上の例で「着信200件なら41人」と言っても、10〜50件の範囲のデータから作った式なので、当てになりません。</p>
+
+<h3>重回帰分析 ― 説明変数を2つ以上使う</h3>
+<p>重回帰分析は、説明変数を2つ以上使って、Y ＝ a<sub>1</sub>X<sub>1</sub> ＋ a<sub>2</sub>X<sub>2</sub> ＋ … ＋ b の形の式を作ります。<span data-src="nist-least-squares">それぞれの説明変数に未知の係数（重み）をかけて足し合わせた形で、係数は単回帰と同じく、データと式のずれの2乗の合計を最も小さくするように決めます。</span></p>
+<p>たとえば、必要な人数（Y）を、着信数（X<sub>1</sub>）だけでなく平均通話時間（X<sub>2</sub>）も使って予測します。着信数が同じでも、1件が長い日は人数が多く要る、という事情を式に入れられます。</p>
+
+<h3>ロジスティック回帰分析 ― 「はい／いいえ」の確率を出す</h3>
+<p>目的変数が「解約する／しない」「折り返しが必要／不要」のような2つの区分のとき、普通の回帰の直線では、予測が1を超えたりマイナスになったりして、確率として読めません。そこで使うのがロジスティック回帰分析です。</p>
+<p><span data-src="gcp-logistic">Google Cloud の BigQuery ML の説明では、2値のロジスティック回帰モデルを使って、ある結果が2つの区分のどちらに入るかの確率を予測できる、とされています。</span></p>
+<p>仕組みは、まず重回帰と同じように説明変数の重みつきの合計 z を作り、それを p ＝ 1 ÷ (1 ＋ e<sup>−z</sup>) という式（ロジスティック関数）に通します。この式は、z がどんな値でも、答えが必ず0と1の間に入ります。z ＝ 0 なら p ＝ 0.5、z ＝ 2 なら約0.88、z ＝ −2 なら約0.12 で、グラフにすると、なだらかなS字の曲線になります。</p>
+<p class="tabcap">表3-4 3つの回帰分析の比べ方</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>単回帰分析</th><th>重回帰分析</th><th>ロジスティック回帰分析</th></tr></thead>
+<tbody>
+<tr><td>説明変数の数</td><td>1つ</td><td>2つ以上</td><td>1つでも2つ以上でもよい</td></tr>
+<tr><td>目的変数</td><td>量（件数・時間など）</td><td>量（件数・時間など）</td><td>2つの区分（はい／いいえ）</td></tr>
+<tr><td>出てくる答え</td><td>予測した量</td><td>予測した量</td><td>「はい」になる確率（0〜1）</td></tr>
+<tr><td>式の形</td><td>Y ＝ aX ＋ b（直線）</td><td>Y ＝ a<sub>1</sub>X<sub>1</sub> ＋ a<sub>2</sub>X<sub>2</sub> ＋ … ＋ b</td><td>重みつきの合計をS字の式に通す</td></tr>
+<tr><td>例（架空）</td><td>着信数から人数を予測</td><td>着信数と平均通話時間から人数を予測</td><td>問い合わせの回数などから、解約の申し出につながる確率を予測</td></tr>
+</tbody></table></div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ロジスティック回帰分析 logistic regression</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：「はい／いいえ」の2つの区分のうち、「はい」になる確率を、説明変数から0〜1の値で予測する回帰分析</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：天気予報の降水確率。雲の量や湿度などの手がかりから「雨が降る／降らない」を、何%という確率で出す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>ロジスティック関数（S字の曲線になる式）を使う回帰、という意味</dd>
+<dt>② 仕組み</dt><dd>説明変数の重みつきの合計 z を、p ＝ 1 ÷ (1 ＋ e<sup>−z</sup>) に通す。z がどんな値でも p は0と1の間に入る</dd>
+<dt>③ なぜ生まれたか</dt><dd>普通の回帰の直線では、2つの区分の予測が1を超えたりマイナスになったりして、確率として読めないため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="gcp-logistic">クラウドの分析サービス（BigQuery ML）にも、2つの区分のどちらに入るかの確率を予測するモデルとして用意されている</span></dd>
+<dt>⑤ 会社では</dt><dd>問い合わせの履歴から、解約の申し出につながりそうなお客様を見つける、などの使い方が考えられる。実際に使うかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>単回帰・重回帰は量を予測する。ロジスティック回帰は区分に入る確率を予測するので、<span data-src="ms-rx-logistic">分類の手法としても説明される</span>（<a href="../vol10/ch01.html">第10巻 第1章</a>）</dd>
+<dt>⑦ よくある誤解</dt><dd>「回帰という名前だから量を予測する」は誤解。出てくるのは確率で、何%以上を「はい」と見なすかは別に決める</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 「そうなる」か「ならない」かを、何%で当てるための計算</li><li><strong>中学生</strong> 手がかりの数字から、はい・いいえの確率をS字の式で出す方法</li><li><strong>高校生</strong> 線形結合をロジスティック関数で0〜1に写し、確率を推定する回帰</li><li><strong>IT未経験の社会人</strong> 履歴から「解約しそうか」を確率で出す、2択専用の予測の式</li><li><strong>専門家</strong> 対数オッズを説明変数の線形結合で表す、2値の目的変数の一般化線形モデル</li></ol></div>
+<p class="drift">たとえのずれ：降水確率は気象の専門家が出すが、ロジスティック回帰の確率は、集めたデータの質がそのまま答えの質になる</p>
+</div>
+</div>
+
+<h2 id="s3-5">3-5 推定と仮説検定 ― 一部から全体を考える</h2>
+<h3>母集団と標本</h3>
+<p><span data-src="stat-dss-mid">特徴や傾向を知りたい集団の全体を母集団、そこから実際に調べる一部を標本といいます。</span>全部を調べる（全数調査）のは手間と費用がかかるので、標本のデータから母集団の性質を推し量ります。<span data-src="stat-dss-mid">そのため標本は母集団の縮図になっていることが望ましく、母集団の情報が標本に正しく反映されていないと、母集団の性質を正しく推計できません</span>（3-6の統計的バイアス）。</p>
+
+<h3>推定 ― 点推定と区間推定</h3>
+<ul>
+<li><strong>点推定</strong>：<span data-src="stat-kentei">母集団の平均などを、1つの値で推定する方法。たとえば標本の平均を、そのまま母集団の平均の推定値にする。</span></li>
+<li><strong>区間推定</strong>：<span data-src="stat-kentei">推定値を、幅のある区間で示す方法。幅は90%、95%、99%などの信頼度で決める。</span>この区間を<strong>信頼区間</strong>といいます。</li>
+</ul>
+<p><span data-src="nist-confidence">NISTの手引きでは、平均の信頼区間は「標本の平均 ± t × 標準偏差 ÷ √標本の大きさ」で求めます。t は信頼度と標本の大きさで決まる数で、表から読みます。</span><span data-src="nist-t-table">95%の信頼区間のとき、標本が100件（自由度99）なら t は1.984、標本が限りなく大きいときは1.960です。</span></p>
+<p>架空の例です。5段階の満足度アンケートで、100件の平均が3.8点、標準偏差が0.8点でした。95%の信頼区間は、3.8 ± 1.984 × 0.8 ÷ √100 ＝ 3.8 ± 0.159 で、およそ <strong>3.64〜3.96点</strong>です。点推定なら「3.8点」と1つで言い、区間推定なら「3.64〜3.96点」と幅で言います。</p>
+<p><span data-src="stat-kentei">95%信頼区間は、同じ方法で標本をとり直して区間を100回作ると、およそ95回は母集団の平均が区間に入る、という意味です。手元の1つの区間に平均が入る確率が95%、という意味ではありません。</span><span data-src="nist-confidence">標本を大きくすると区間は狭くなります。</span></p>
+
+<h3>仮説検定 ― たまたまか、本当の差か</h3>
+<p><span data-src="stat-kentei">仮説検定は、母集団についての仮説が正しいかどうかを、標本のデータで判断する方法で、「仮説の設定」「有意水準の決定」「検証」「結論」の4段階で進めます。</span></p>
+<ul>
+<li><strong>帰無仮説</strong>：<span data-src="stat-kentei">検証の対象にする仮説で、調べたい仮説とは反対の内容</span>。多くは「差がない」「変わっていない」という形。</li>
+<li><strong>対立仮説</strong>：<span data-src="stat-kentei">疑問として立て、検証によって支持したい仮説</span>。「差がある」「変わった」という形。</li>
+<li><strong>有意水準</strong>：<span data-src="stat-kentei">帰無仮説を棄却する（捨てる）基準になる確率。0.05（5%）や0.01（1%）がよく使われる。</span><span data-src="nist-tests">帰無仮説が本当は正しいのに棄却してしまう危険の大きさで、検定はこの危険が小さくなるように組み立てる。</span></li>
+<li><strong>p値</strong>：<span data-src="nist-pvalue">帰無仮説が正しいとしたとき、今回と同じかそれ以上に極端な結果が出る確率。p値が有意水準より小さければ、帰無仮説を棄却する。</span></li>
+</ul>
+<p>架空の例で流れを追います。これまでの平均通話時間は6.0分でした。新しいトークスクリプト（応対の台本）を試し、64件を調べると、平均5.7分、標準偏差0.8分でした。</p>
+<ol>
+<li>仮説の設定：帰無仮説「平均通話時間は6.0分のまま（変わっていない）」、対立仮説「6.0分ではない（変わった）」。長くなった場合も短くなった場合も考えるので、両側を見ます。</li>
+<li>有意水準の決定：5%にする。結果を見る前に決めておきます。</li>
+<li>検証：(5.7 − 6.0) ÷ (0.8 ÷ √64) ＝ −0.3 ÷ 0.1 ＝ <strong>−3.0</strong>。これは「平均が、ばらつきの目安の3つ分ずれている」という意味です。標本が大きいときの近似として正規分布を使うと、両側5%の境目は ±1.96 です（<span data-src="stat-kentei">統計局の学習サイトの例も、±1.96 を境目にしています</span>）。</li>
+<li>結論：−3.0 は境目 −1.96 より外側なので、帰無仮説を棄却し、「平均通話時間は変わった」と判断します。</li>
+</ol>
+<figure id="fig3-5"><svg viewBox="0 0 380 330" role="img" aria-label="仮説検定の図。釣り鐘形の両はしの外側2.5%ずつが棄却域。境目は−1.96と＋1.96。今回の値−3.0は左の棄却域に入る" style="max-width:100%;height:auto">
+<path d="M40.0,250 L40.0,249.6 L43.3,249.5 L46.6,249.4 L49.9,249.2 L53.2,249.0 L56.5,248.7 L59.8,248.3 L63.1,247.9 L66.4,247.3 L69.7,246.7 L73.0,245.9 L76.3,245.0 L79.6,243.8 L82.9,242.5 L86.2,241.0 L89.5,239.1 L92.8,237.0 L96.1,234.6 L99.4,231.8 L102.7,228.6 L106.0,225.1 L106.0,250 Z" fill="#1f4e9c"/>
+<path d="M274.0,250 L274.0,225.1 L277.3,228.6 L280.6,231.8 L283.9,234.6 L287.2,237.0 L290.5,239.1 L293.8,241.0 L297.1,242.5 L300.4,243.8 L303.7,245.0 L307.0,245.9 L310.3,246.7 L313.6,247.3 L316.9,247.9 L320.2,248.3 L323.5,248.7 L326.8,249.0 L330.1,249.2 L333.4,249.4 L336.7,249.5 L340.0,249.6 L340.0,250 Z" fill="#1f4e9c"/>
+<path d="M40.0,249.6 L48.6,249.3 L57.1,248.6 L65.7,247.5 L74.3,245.6 L82.9,242.5 L91.4,237.9 L100.0,231.3 L108.6,222.0 L117.1,209.9 L125.7,194.8 L134.3,177.0 L142.9,157.2 L151.4,136.6 L160.0,116.9 L168.6,100.0 L177.1,87.5 L185.7,80.8 L194.3,80.8 L202.9,87.5 L211.4,100.0 L220.0,116.9 L228.6,136.6 L237.1,157.2 L245.7,177.0 L254.3,194.8 L262.9,209.9 L271.4,222.0 L280.0,231.3 L288.6,237.9 L297.1,242.5 L305.7,245.6 L314.3,247.5 L322.9,248.6 L331.4,249.3 L340.0,249.6" fill="none" stroke="#3d6bb3" stroke-width="3"/>
+<line x1="30" y1="250" x2="350" y2="250" stroke="#555" stroke-width="2"/>
+<line x1="106" y1="60" x2="106" y2="250" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="5 3"/>
+<line x1="274" y1="60" x2="274" y2="250" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="5 3"/>
+<text x="190" y="40" font-size="15" fill="#1a1a1a" text-anchor="middle">帰無仮説が正しいときの散らばり</text>
+<text x="190" y="180" font-size="16" fill="#1a1a1a" text-anchor="middle">棄却しない</text>
+<text x="190" y="200" font-size="15" fill="#555" text-anchor="middle">（95%）</text>
+<text x="70" y="100" font-size="15" fill="#1f4e9c" text-anchor="middle">棄却域</text><text x="70" y="120" font-size="14" fill="#1f4e9c" text-anchor="middle">2.5%</text>
+<text x="310" y="100" font-size="15" fill="#1f4e9c" text-anchor="middle">棄却域</text><text x="310" y="120" font-size="14" fill="#1f4e9c" text-anchor="middle">2.5%</text>
+<text x="106" y="270" font-size="14" fill="#555" text-anchor="middle">−1.96</text><text x="190" y="270" font-size="14" fill="#555" text-anchor="middle">0</text><text x="274" y="270" font-size="14" fill="#555" text-anchor="middle">＋1.96</text>
+<polygon points="61.4,284 55,296 67.8,296" fill="#1a1a1a"/>
+<text x="61.4" y="314" font-size="15" fill="#1a1a1a" text-anchor="middle">今回 −3.0</text>
+<text x="200" y="314" font-size="14" fill="#555">→ 棄却域に入る</text>
+</svg><figcaption>図3-5 両側検定（有意水準5%）の棄却域。標本が大きいときの正規分布による近似。例は架空</figcaption></figure>
+<p>検定には、2種類のまちがいがあります。<span data-src="nist-sample-size">NISTの手引きは、帰無仮説が正しいのに棄却してしまう危険を α（アルファ）、帰無仮説がまちがっているのに受け入れてしまう危険を β（ベータ）と呼んでいます。</span>α が有意水準です。また、<span data-src="nist-tests">帰無仮説を棄却できなかったとき、それは「帰無仮説が正しいと証明された」ことではなく、何かを言うにはもっとデータが要る、ということもあります。</span></p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 仮説検定 hypothesis testing</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：「差がない」という帰無仮説を立て、データがそれと大きく食いちがえば、有意水準を基準に棄却して「差がある」と判断する方法</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：裁判の「疑わしきは罰せず」。まず無罪（差がない）と考え、十分な証拠があるときだけ有罪（差がある）とする</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>仮説（hypothesis）を、データで検（しら）べて定める（test）こと。帰無仮説は、棄却する（捨てる）かどうかを確かめる対象として立てる仮説</dd>
+<dt>② 仕組み</dt><dd><span data-src="stat-kentei">仮説の設定 → 有意水準の決定 → 検証 → 結論</span>。検証で出た値が境目の外（p値が有意水準より小さい）なら棄却する</dd>
+<dt>③ なぜ生まれたか</dt><dd>標本の平均は、取り直すたびに少しずつ変わる。その「たまたまの揺れ」と「本当の差」を、決まった基準で見分けるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="nist-tests">NISTの手引きでは、製造の工程で、線の幅の平均が決められた値（500マイクロメートル）どおりかを確かめる例で説明されている</span></dd>
+<dt>⑤ 会社では</dt><dd>新しいトークスクリプトや画面の改修で、通話時間や満足度が本当に変わったかを確かめるのに使える。社内の評価の決まりは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>推定は「いくつか」を推し量る。検定は「仮説を棄却するかどうか」を決める。同じ式の部品（平均・標準偏差・標本の大きさ）を使う</dd>
+<dt>⑦ よくある誤解</dt><dd>「棄却できなかった＝差がないと証明された」は誤解。データが足りないだけのこともある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 「ちがいはない」と考えて、ちがいの証拠がそろったら考えを変える</li><li><strong>中学生</strong> 差がないと仮定し、データがそれとくい違うかを確率で調べる方法</li><li><strong>高校生</strong> 帰無仮説の下での確率が有意水準未満なら棄却する統計的判断</li><li><strong>IT未経験の社会人</strong> 改善の前と後の差が、たまたまか本当かを決まった基準で見分ける</li><li><strong>専門家</strong> 検定統計量の分布に基づき、誤って棄却する確率をα以下に抑えて判定</li></ol></div>
+<p class="drift">たとえのずれ：裁判は1回の判決で終わるが、検定は有意水準を変えたりデータを増やしたりすると結論が変わりうる</p>
+</div>
+</div>
+
+<h2 id="s3-6">3-6 決まりを見つけ、先を試す ― 分析の手法と統計的バイアス</h2>
+<h3>アソシエーション分析 ― 一緒に起こるものを見つける</h3>
+<p>アソシエーション分析は、「Aがあるときは、Bもあることが多い」という組み合わせの決まり（アソシエーションルール）を、たくさんの記録から見つける手法です。<span data-src="ms-association">Microsoft の説明では、商品をすすめる仕組み（レコメンドエンジン）や、一緒に買われる商品を調べるマーケットバスケット分析によく使われる手法です。</span>ルールは「AならばB（A→B）」の形で書き、次の3つの指標で良し悪しを見ます。</p>
+<ul>
+<li><strong>支持度（サポート）</strong>：<span data-src="ms-association-tech">AとBの両方を含む記録の数（または全体に対する割合）</span>。その組み合わせがどれだけよく出てくるか。</li>
+<li><strong>信頼度（コンフィデンス）</strong>：<span data-src="ms-association">Aを含む記録のうち、Bも含む記録の割合</span>。条件付き確率 P(B|A) と同じです。</li>
+<li><strong>リフト値</strong>：信頼度 ÷（全体でBが出てくる割合）。<span data-src="ms-association-tech">組み合わせの出る確率を、それぞれが出る確率のかけ算で割ったもの</span>と同じ値です。1より大きければ「Aがあると、Bが出やすくなる」、1ならAとBは関係がない（独立）、1より小さければ「Aがあると、Bが出にくくなる」と読みます。</li>
+</ul>
+<p>架空の例です。応対記録1,000件のうち、1回の電話で「住所変更」の用件があったのが200件、「支払方法の変更」があったのが150件、両方あったのが90件でした。ルール「住所変更 → 支払方法の変更」を調べます。</p>
+<p class="tabcap">表3-5 ルール「住所変更 → 支払方法の変更」の3つの指標（架空）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>指標</th><th>計算</th><th>値</th><th>読み方</th></tr></thead>
+<tbody>
+<tr><td>支持度</td><td>両方 ÷ 全体 ＝ 90 ÷ 1,000</td><td>0.09</td><td>全体の9%の電話で、2つの用件が一緒に出る</td></tr>
+<tr><td>信頼度</td><td>両方 ÷ 住所変更 ＝ 90 ÷ 200</td><td>0.45</td><td>住所変更の電話の45%で、支払方法の変更も出る</td></tr>
+<tr><td>リフト値</td><td>信頼度 ÷ 支払方法の変更の割合 ＝ 0.45 ÷ (150 ÷ 1,000)</td><td>3.0</td><td>住所変更の電話では、支払方法の変更が全体の3倍出やすい</td></tr>
+</tbody></table></div>
+<p>この結果から、「住所変更の手続きのあとに、支払方法も変わっていないかを確かめる」という応対の手順を考えられます。信頼度だけを見ると、もともとよく出る用件（全体の割合が高いもの）が、どのルールでも上位に来てしまいます。<span data-src="ms-association-tech">信頼度が高くても新しい情報をくれないルールがあるので、リフト値が大事になる</span>のは、このためです。</p>
+
+<h3>パターン発見 ― 記録の中のくり返しやまとまりを見つける</h3>
+<p>パターン発見は、データの中から、くり返し現れる決まりや、似たもののまとまりを見つけることです。この本では、次のようなものをまとめてパターン発見と考えます。</p>
+<ul>
+<li>一緒に起こる組み合わせを見つける：上のアソシエーション分析。</li>
+<li>似たものどうしをグループに分ける：たとえば問い合わせの内容が似たお客様をまとめる。グループ分け（クラスタリング）の仕組みは<a href="../vol10/ch01.html">第10巻 第1章</a>、グループ分けの結果を木の形で見せるデンドログラムは<a href="ch04.html">第4章</a>で扱います。</li>
+<li>時間の流れの中のくり返しを見つける：曜日や月ごとの波。<a href="ch04.html">第4章</a>の移動平均・季節調整で扱います。</li>
+</ul>
+<p>見つけたパターンは「たまたま」かもしれないので、別の期間のデータでも成り立つかを確かめてから業務に使います。</p>
+
+<h3>シミュレーション ― 乱数で何度も試す（モンテカルロ法）</h3>
+<p>シミュレーションは、現実の仕組みをまねたモデルを作り、条件を変えながら結果を試してみることです。中でも、確率で決まる部分を乱数（でたらめに選ばれた数）で何度も作り、結果の散らばりを見る方法を<strong>モンテカルロ法（モンテカルロシミュレーション）</strong>といいます。<span data-src="aws-montecarlo">AWSの説明では、確率分布にもとづく乱数でたくさんの試行を行い、結果の分布を見る手法で、試行の数が多いほど結果は確かになります。名前は、偶然を使うことから、モナコの有名な賭けの場所にちなみます。</span></p>
+<p>架空の例です。電話がでたらめに、1時間に平均12件（平均の間隔5分、3-3の指数分布）かかってくるとき、「1時間に16件以上かかってくる確率」を、乱数で1万回試して求めます。</p>
+<div class="codeblock"><div class="codecap">例3-1　着信のモンテカルロシミュレーション（Python）</div><pre><code>import random
+random.seed(1)
+N = 10000
+over = 0
+for _ in range(N):
+    t = 0.0
+    count = 0
+    while True:
+        t += random.expovariate(1 / 5)
+        if t &gt; 60:
+            break
+        count += 1
+    if count &gt;= 16:
+        over += 1
+print(over / N)</code></pre></div>
+<ul><li>1〜4行目：乱数の道具箱（random モジュール）を読み込み、乱数の出発点（シード）を1に固定する（同じシードなら毎回同じ結果になり、検算しやすい）。試す回数 N を1万回にし、16件以上だった回数を数える over を0にする。</li><li>5〜12行目：1時間ぶんの試行を N 回くり返す。<span data-src="py-random">random.expovariate(1 / 5) は、平均5の指数分布に従う乱数</span>（次の電話までの間隔）を作る。それを経過時間 t（分）に足していき、60分を超えるまでに数えた件数 count が、その1時間の着信数。</li><li>13〜15行目：16件以上なら over を1増やし、最後に割合を表示する。この例では約0.16（16%）で、計算で求めた値（約15.6%）に近くなる。</li></ul>
+<p>人数を1人増やしたら待ち時間がどう変わるか、のように、式で解くのが難しい問題でも、モデルを作って何度も試せば答えの見当がつきます。なお、<span data-src="py-random">Pythonの公式ドキュメントは、random モジュールの乱数は決まった手順で作る疑似乱数で、セキュリティの目的には使ってはいけない（その目的には secrets モジュールを使う）と警告しています。</span>シミュレーションには使えても、パスワードや暗号の鍵には使いません。</p>
+
+<h3>統計的バイアス ― 集め方のかたよりで答えがずれる</h3>
+<p><span data-src="nist-sp1270">NISTの文書（SP 1270）は、統計でのバイアスを、統計の結果を系統的に（いつも同じ向きに）ゆがめて、全体を代表しないものにしてしまう効果と説明し、統計的なバイアスは、標本が母集団を代表していないことから生まれる誤りだとしています。</span>計算がどれだけ正しくても、集め方がかたよっていれば、答えはずれます。</p>
+<p><span data-src="stat-dss-mid">総務省統計局の教材は、日本全体のコンピュータの利用率をインターネット調査で調べると、標本がインターネットを使う人に限られるので、利用率は実際より高くなると考えられる、という例を挙げ、これを標本に偏りがあると言っています。偏りを防ぐには、くじ引きのように、母集団のどれもが同じ確率で選ばれる無作為抽出（ランダムサンプリング）を使います。</span></p>
+<p>コールセンターで起こりやすい、集め方のかたよりの例（架空）です。</p>
+<ul>
+<li><strong>答えてくれた人だけを見る</strong>：通話後アンケートに答えるのは、最後まで電話を切らずに残ったお客様だけ。待ちきれずに切ったお客様（放棄呼）の不満は、満足度に入りません。</li>
+<li><strong>残っているものだけを見る</strong>：「今も契約しているお客様」の満足度だけで応対を評価すると、不満で解約したお客様の声が抜け落ち、実際より良く見えます。</li>
+<li><strong>見たいものだけを見る</strong>：「新しい台本は効果があるはず」と思い、効果が出た日のデータだけを集める。</li>
+</ul>
+<p><span data-src="nist-sp1270">NISTの文書は、バイアスの種類として、選択バイアス（selection bias）などの名前も挙げています。</span>名前を覚えるより、「このデータに入っていないのは誰か」を毎回考えることが大事です。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 統計的バイアス statistical bias</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データの集め方や選び方がかたよっているために、結果がいつも同じ向きにずれ、全体を正しく表さなくなること</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：味見を鍋の表面だけでする。かき混ぜずに上だけすくうと、底に沈んだ塩の味が分からない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>bias は「かたより・ゆがみ」という意味の英語。統計の結果のかたより</dd>
+<dt>② 仕組み</dt><dd><span data-src="nist-sp1270">標本が母集団を代表していないと、計算の結果が系統的にゆがむ</span>。標本を増やしても、集め方が同じなら直らない</dd>
+<dt>③ なぜ問題になるか</dt><dd>偶然のばらつきは標本を増やせば小さくなるが、かたよりは増やしても消えない。気づかないまま判断をまちがえる</dd>
+<dt>④ 世の中では</dt><dd><span data-src="stat-dss-mid">インターネット調査で利用率を調べると高めに出る、という例が統計局の教材にある。防ぐ方法が無作為抽出</span></dd>
+<dt>⑤ 会社では</dt><dd>アンケートに答えた人・残った契約者・選びやすい通話だけで判断していないか。アンケートの集め方は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>外れ値は1つ2つの極端な値。バイアスはデータ全体が同じ向きにずれること。外れ値を消してもバイアスは直らない</dd>
+<dt>⑦ よくある誤解</dt><dd>「データが多ければ正しい」は誤解。何万件あっても、同じかたよった集め方なら、答えは同じようにずれる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 調べる人の選び方がかたよって、答えがずれてしまうこと</li><li><strong>中学生</strong> 一部の人だけ調べたせいで、全体とちがう結果が出ること</li><li><strong>高校生</strong> 標本が母集団を代表せず、推定が系統的にずれる誤差</li><li><strong>IT未経験の社会人</strong> アンケートに答えた人だけで満足度を判断し、実際よりよく見えること</li><li><strong>専門家</strong> 抽出や測定の偏りで推定量の期待値が真値からずれる系統誤差</li></ol></div>
+<p class="drift">たとえのずれ：鍋はかき混ぜれば直るが、データは集め終わってからでは直せないことが多い。集める前に考える</p>
+</div>
+</div>
+
+<div class="tip"><p><strong>今の会社では：数字を出す前に確かめること</strong></p>
+<ul>
+<li>「平均通話時間」は、平均か中央値か。長電話や保留がどれだけ混じっているか（3-1）。</li>
+<li>内製CRMに用件の項目があるなら、1本の電話で一緒に出やすい用件の組（アソシエーション）を調べられるか（3-6）。</li>
+<li>新しい台本や画面の改修の効果を、前後の平均の差だけで決めていないか。件数とばらつきもそろえて見ているか（3-5）。</li>
+<li>満足度アンケートは、誰に、どう選んで送っているか。放棄呼や解約したお客様の声が抜けていないか（3-6）。</li>
+<li>どの数字を、どの道具（Excel、BIツール、CRMの集計画面など）で出しているか。すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s3-q">3-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。新制度の出題形式は公式資料に記載がないため、形式は本試験と同じとは限りません。範囲は<a href="../shikaku/map-fe.html">試験の地図：基本情報</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　5本の電話の通話時間が、4分、5分、5分、6分、30分だった。平均・中央値・最頻値の組合せとして、正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 平均5分、中央値5分、最頻値5分</li><li data-k="イ">イ 平均10分、中央値6分、最頻値30分</li><li data-k="ウ">ウ 平均10分、中央値5分、最頻値5分</li><li data-k="エ">エ 平均5分、中央値10分、最頻値5分</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　ある月の問い合わせ400件のうち、新規のお客様からが100件で、そのうち20件がクレームだった。既存のお客様からは300件で、そのうち30件がクレームだった。「新規のお客様からの問い合わせのとき、クレームである確率」はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 0.2</li><li data-k="イ">イ 0.125</li><li data-k="ウ">ウ 0.4</li><li data-k="エ">エ 0.05</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　正規分布の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア n回の試行のうち、成功する回数の分布で、0、1、2…のとびとびの値をとる</li><li data-k="イ">イ 出来事が一定の割合ででたらめに起こるとき、次に起こるまでの間隔の分布で、0から右下がりの形になることが多い分布</li><li data-k="ウ">ウ どの値も同じ確率で出る分布で、グラフは平らな形になる</li><li data-k="エ">エ 平均を中心に左右対称の釣り鐘形で、平均・中央値・最頻値が一致し、平均±標準偏差1つ分の中に約68%が入る</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　電話が1時間あたり平均20件の割合で、でたらめにかかってくる。着信と着信の間隔が指数分布に従うとき、間隔の平均はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 20分</li><li data-k="イ">イ 3分</li><li data-k="ウ">ウ 0.05分</li><li data-k="エ">エ 60分</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ウ">
+<p class="qz-stem"><strong>問5</strong>　問い合わせの回数や契約の年数をもとに、お客様が「解約の申し出をする」か「しない」かの確率を0〜1の値で予測したい。最も適切な手法はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 単回帰分析</li><li data-k="イ">イ アソシエーション分析（関連分析）</li><li data-k="ウ">ウ ロジスティック回帰分析</li><li data-k="エ">エ 区間推定</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　新しい台本で平均通話時間が変わったかを、帰無仮説「平均通話時間は変わっていない」、有意水準5%で検定したところ、p値は0.03だった。正しい判断はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア p値が有意水準より小さいので、帰無仮説を棄却できず、平均通話時間は変わっていないと証明された</li><li data-k="イ">イ 帰無仮説が正しい確率が3%だと分かったので、対立仮説が正しい確率は97%である</li><li data-k="ウ">ウ p値が0.05より小さいので、有意水準を1%に変えて、もう一度判断する</li><li data-k="エ">エ p値が有意水準より小さいので、帰無仮説を棄却し、平均通話時間は変わったと判断する</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ア">
+<p class="qz-stem"><strong>問7</strong>　応対記録1,000件のうち、用件Aを含む記録が250件、用件Bを含む記録が200件、AとBの両方を含む記録が100件だった。ルール「A → B」のリフト値はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 2.0</li><li data-k="イ">イ 0.4</li><li data-k="ウ">ウ 0.1</li><li data-k="エ">エ 0.5</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　社内SEのあなたは、上司から「通話後アンケートの満足度の平均が4.5点（5点満点）で高い。応対の品質は十分だと報告してよいか」と相談された。アンケートは、通話を最後まで終えたお客様のうち、自分で回答ボタンを押した人だけが答える仕組みである。最も適切な対応はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 回答の件数が多ければ、集め方に関係なく平均は全体を正しく表すので、そのまま報告してよいと伝える</li><li data-k="イ">イ 待ちきれずに切ったお客様や回答しなかったお客様の声が入っていない、集め方のかたよりがあることを伝え、放棄呼の件数などと合わせて見ることや、無作為に選んだお客様に聞く方法を検討するよう提案する</li><li data-k="ウ">ウ 平均が高すぎるので、1点や2点の回答を外れ値として除いてから、もう一度平均を出し直す</li><li data-k="エ">エ 平均ではなく最頻値で報告すれば、かたよりの問題はなくなると伝える</li></ol>
+</div>
+
+<h2 id="s3-c">3-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>平均・中央値・最頻値の求め方と、外れ値に強いのはどれか。</li>
+<li>分散と標準偏差の計算の手順（偏差 → 2乗 → 平均 → 平方根）と、個数で割るか個数−1で割るかの違い。</li>
+<li>条件付き確率 P(B|A) の意味と、向きを入れかえると値が変わること。</li>
+<li>ベイズの定理の式と、事前確率が小さいと「警告が出ても本当にそうである確率」が下がる理由。</li>
+<li>二項分布（回数）・正規分布（釣り鐘）・指数分布（間隔）の違いと、それぞれの平均。</li>
+<li>相関係数の範囲と、相関と原因・結果の違い。</li>
+<li>説明変数と目的変数、単回帰・重回帰・ロジスティック回帰の使い分け。最小二乗法で直線を引く考え方。</li>
+<li>点推定と区間推定、95%信頼区間の正しい読み方。</li>
+<li>仮説検定の4段階、帰無仮説・対立仮説・有意水準・p値の関係。</li>
+<li>アソシエーション分析の支持度・信頼度・リフト値の計算と読み方。</li>
+<li>パターン発見とシミュレーション（モンテカルロ法）が何をするものか。</li>
+<li>統計的バイアスの意味と、コールセンターのアンケートで起こりやすい例。</li>
+</ul>
+
+<h2 id="s3-r">出典</h2>
+<ul>
+<li>IPA（独立行政法人情報処理推進機構）「基本情報技術者試験 シラバス（案）」Ver.0.1、2026年9月30日掲載。https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi00000068ss-att/syllabus_fe_ver0_1.pdf（中分類9 データ分析・データ利活用）。IPAは変更の可能性を明記。</li>
+<li>NIST「e-Handbook of Statistical Methods」1.3.5.1 Measures of Location（ウェブページ）。https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm（2026年12月16日確認）</li>
+<li>NIST「e-Handbook of Statistical Methods」1.3.5.6 Measures of Scale（ウェブページ）。https://www.itl.nist.gov/div898/handbook/eda/section3/eda356.htm（2026年12月16日確認）</li>
+<li>NIST「e-Handbook of Statistical Methods」1.3.6.1 What is a Probability Distribution（ウェブページ）。https://www.itl.nist.gov/div898/handbook/eda/section3/eda361.htm（2026年12月16日確認）</li>
+<li>NIST「e-Handbook of Statistical Methods」1.3.6.6.18 Binomial Distribution（ウェブページ）。https://www.itl.nist.gov/div898/handbook/eda/section3/eda366i.htm（2026年12月16日確認）</li>
+<li>NIST「e-Handbook of Statistical Methods」1.3.6.6.1 Normal Distribution（ウェブページ）。https://www.itl.nist.gov/div898/handbook/eda/section3/eda3661.htm（2026年12月16日確認）</li>
+<li>NIST「e-Handbook of Statistical Methods」1.3.6.7.1 Cumulative Distribution Function of the Standard Normal Distribution（ウェブページ）。https://www.itl.nist.gov/div898/handbook/eda/section3/eda3671.htm（2026年12月16日確認）</li>
+<li>NIST「e-Handbook of Statistical Methods」4.2.1.4 The random errors follow a normal distribution（ウェブページ）。https://www.itl.nist.gov/div898/handbook/pmd/section2/pmd214.htm（2026年12月16日確認）</li>
+<li>NIST「e-Handbook of Statistical Methods」1.3.6.6.7 Exponential Distribution（ウェブページ）。https://www.itl.nist.gov/div898/handbook/eda/section3/eda3667.htm（2026年12月16日確認）</li>
+<li>NIST「e-Handbook of Statistical Methods」8.1.7.1 Homogeneous Poisson Process (HPP)（ウェブページ）。https://www.itl.nist.gov/div898/handbook/apr/section1/apr171.htm（2026年12月16日確認）</li>
+<li>NIST「e-Handbook of Statistical Methods」4.1.4.1 Linear Least Squares Regression（ウェブページ）。https://www.itl.nist.gov/div898/handbook/pmd/section1/pmd141.htm（2026年12月16日確認）</li>
+<li>NIST「e-Handbook of Statistical Methods」1.3.5.2 Confidence Limits for the Mean（ウェブページ）。https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm（2026年12月16日確認）</li>
+<li>NIST「e-Handbook of Statistical Methods」1.3.6.7.2 Critical Values of the Student's-t Distribution（ウェブページ）。https://www.itl.nist.gov/div898/handbook/eda/section3/eda3672.htm（2026年12月16日確認）</li>
+<li>NIST「e-Handbook of Statistical Methods」7.1.3 What are statistical tests?（ウェブページ）。https://www.itl.nist.gov/div898/handbook/prc/section1/prc13.htm（2026年12月16日確認）</li>
+<li>NIST「e-Handbook of Statistical Methods」7.1.3.1 Critical values and p values（ウェブページ）。https://www.itl.nist.gov/div898/handbook/prc/section1/prc131.htm（2026年12月16日確認）</li>
+<li>NIST「e-Handbook of Statistical Methods」7.2.2.2 Sample sizes required（ウェブページ）。https://www.itl.nist.gov/div898/handbook/prc/section2/prc222.htm（2026年12月16日確認）</li>
+<li>NIST「Towards a Standard for Identifying and Managing Bias in Artificial Intelligence」NIST Special Publication 1270、2022年3月（PDF）。https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1270.pdf（2026年12月16日確認）</li>
+<li>総務省統計局 なるほど統計学園「データの散らばりを見る」（ウェブページ）。https://www.stat.go.jp/naruhodo/10_tokucho/chirabari.html（2026年12月16日確認）</li>
+<li>総務省統計局 なるほど統計学園「複数の変数の関係性を見る」（ウェブページ）。https://www.stat.go.jp/naruhodo/10_tokucho/hukusu.html（2026年12月16日確認）</li>
+<li>総務省統計局 なるほど統計学園「統計的推定と統計的仮説検定」（ウェブページ）。https://www.stat.go.jp/naruhodo/11_tokusei/kentei.html（2026年12月16日確認）</li>
+<li>総務省統計局 データサイエンス・スクール 中級教材「第1部 データ分析の基礎知識」（Ⅴ 確率、Ⅵ 標本調査）（PDF）。https://www.stat.go.jp/dss/getting/pdf/mid.pdf（2026年12月16日確認）</li>
+<li>総務省統計局 統計図書館コラム【雑学編】号外「統計史料でみる昭和・平成期【その３】＋令和期 附録 感染検査の感度」（PDF）。https://www.stat.go.jp/library/pdf/cgogai3102.pdf（2026年12月16日確認）</li>
+<li>Microsoft Learn「Microsoft Association Algorithm」（ウェブページ、SQL Server 2019 以前の Analysis Services の説明）。https://learn.microsoft.com/en-us/analysis-services/data-mining/microsoft-association-algorithm?view=asallproducts-allversions（2026年12月16日確認）</li>
+<li>Microsoft Learn「Microsoft Association Algorithm Technical Reference」（ウェブページ）。https://learn.microsoft.com/en-us/analysis-services/data-mining/microsoft-association-algorithm-technical-reference?view=asallproducts-allversions（2026年12月16日確認）</li>
+<li>Microsoft Learn「rx_logistic_regression: Logistic Regression」（ウェブページ）。https://learn.microsoft.com/en-us/sql/machine-learning/python/reference/microsoftml/rx-logistic-regression?view=sql-server-ver17（2026年12月16日確認）</li>
+<li>Google Cloud「Build and use a classification model on census data」（BigQuery のドキュメント、ウェブページ）。https://docs.cloud.google.com/bigquery/docs/logistic-regression-prediction（2026年12月16日確認）</li>
+<li>AWS「What is The Monte Carlo Simulation?」（ウェブページ）。https://aws.amazon.com/what-is/monte-carlo-simulation/（2026年12月16日確認）</li>
+<li>Python Software Foundation「random — Generate pseudo-random numbers」（Python 3 ドキュメント、ウェブページ）。https://docs.python.org/3/library/random.html（2026年12月16日確認）</li>
+<li>Python Software Foundation「statistics — Mathematical statistics functions」（Python 3 ドキュメント、ウェブページ）。https://docs.python.org/3/library/statistics.html（2026年12月16日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch03" data-qid="問1"><p>問1 正解 <strong>ウ</strong>　平均は (4＋5＋5＋6＋30) ÷ 5 ＝ 50 ÷ 5 ＝ 10分。5個の真ん中（3番目）は5分なので中央値は5分。2回出てくる5分が最頻値（3-1、表3-1）。アは平均を中央値と取りちがえている。30分の外れ値に引っぱられて、平均は5分より大きくなる。イは中央値を4番目の6分にし、最頻値を最大の値にしている。エは平均と中央値が入れかわっている。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch03" data-qid="問2"><p>問2 正解 <strong>ア</strong>　条件付き確率は、条件にあてはまるもの（新規の100件）だけを分母にする。20 ÷ 100 ＝ 0.2（3-2、表3-2）。イは全体400件のうちのクレーム50件の割合（0.125）で、条件を使っていない。ウはクレーム50件のうち新規が20件の割合（0.4）で、条件の向きが逆（P(新規|クレーム)）。エは全体400件のうち「新規かつクレーム」20件の割合（0.05）。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch03" data-qid="問3"><p>問3 正解 <strong>エ</strong>　正規分布は左右対称の釣り鐘形で、平均・中央値・最頻値が一致し、平均±標準偏差1つ分に約68.3%が入る（3-3、表3-3）。アは二項分布、イは指数分布の説明。ウはどの値も同じ確率で出る分布の説明で、正規分布のように中心が高い形ではない。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch03" data-qid="問4"><p>問4 正解 <strong>イ</strong>　割合 λ が1時間に20件なら、間隔の平均は 1/λ ＝ 60分 ÷ 20 ＝ 3分（3-3）。アは件数の20をそのまま分にしている。ウは 1 ÷ 20 ＝ 0.05 を「分」として読んでいる（0.05時間なら3分になる）。エは1時間をそのまま答えている。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch03" data-qid="問5"><p>問5 正解 <strong>ウ</strong>　目的変数が「する／しない」の2つの区分で、答えを確率（0〜1）で出したいので、ロジスティック回帰分析を使う（3-4、表3-4）。アの単回帰分析は量を予測する手法で、説明変数も1つだけ。直線なので、予測が1を超えたりマイナスになったりする。イのアソシエーション分析は「AならB」の組み合わせの決まりを見つける手法（3-6）。エの区間推定は、母集団の平均などを幅で推し量る方法で、1人ずつの予測には使わない（3-5）。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch03" data-qid="問6"><p>問6 正解 <strong>エ</strong>　p値（0.03）が有意水準（0.05）より小さいので、帰無仮説を棄却し、対立仮説「変わった」を支持する（3-5）。アは判断が逆で、さらに「棄却できない」ことは「正しいと証明された」ことではない。イはp値の読み方のまちがい。p値は「帰無仮説が正しいとしたとき、今回以上に極端な結果が出る確率」で、帰無仮説が正しい確率ではない。ウは、有意水準は結果を見る前に決めておくもので、結果を見てから変えてはいけない。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch03" data-qid="問7"><p>問7 正解 <strong>ア</strong>　信頼度は 100 ÷ 250 ＝ 0.4。Bの全体の割合は 200 ÷ 1,000 ＝ 0.2。リフト値は 0.4 ÷ 0.2 ＝ 2.0（3-6、表3-5）。イは信頼度、ウは支持度（100 ÷ 1,000）。エは両方を含む記録をBの記録数で割った値（100 ÷ 200、ルール「B → A」の信頼度）。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch03" data-qid="ボス"><p>まとめ問題 正解 <strong>イ</strong>　回答するのは、最後まで電話を終え、自分でボタンを押した人だけなので、待ちきれずに切ったお客様（放棄呼）や不満で回答しなかったお客様の声が入らない。これは標本が母集団を代表していない、集め方のかたより（統計的バイアス）にあたる（3-6）。放棄呼の件数などのほかの数字と合わせて見ることや、無作為に選んだお客様に聞く方法を検討するのが適切。アは、件数を増やしてもかたよりは消えない。ウは、低い点を外れ値として消すと、かたよりをさらに大きくする。外れ値は計算の都合で消してよいものではない（3-1）。エは、代表値の種類を変えても、集め方のかたよりは直らない。</p></div></template>
+
+<div class="pager"><span><a href="ch02.html">← 第2章 データ基盤とデータの下ごしらえ ― ためる・集める・整える</a></span><span><a href="ch04.html">第4章 見せる・予測する・計画する ― 可視化と業務分析 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

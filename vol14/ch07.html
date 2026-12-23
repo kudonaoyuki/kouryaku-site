@@ -1,0 +1,486 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第14巻 第7章 データベースとネットワークの性能 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第14巻 第7章 データベースとネットワークの性能。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol14/ch07.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第14巻 AWSで設計する（SAA-C03）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 安全なアクセスを設計する</a><a class="" href="ch02.html">第2章 安全なネットワークとアプリを設計する</a><a class="" href="ch03.html">第3章 データを守る設計</a><a class="" href="ch04.html">第4章 スケールする疎結合の設計</a><a class="" href="ch05.html">第5章 止まらない設計と災害対策</a><a class="" href="ch06.html">第6章 ストレージとコンピューティングの性能</a><a class="cur" href="ch07.html">第7章 データベースとネットワークの性能</a><a class="" href="ch08.html">第8章 データの取り込みと変換</a><a class="" href="ch09.html">第9章 コストを最適化する設計</a></nav><main>
+<h1>第7章 データベースとネットワークの性能</h1>
+<p class="subtitle">― 速く読み、近くで届ける</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 7</p>
+<p>システムが遅くなる原因は、データベースとネットワークにあることが多いです。この章では、データの使われ方（読むのが多いか、書くのが多いか）からデータベースの種類を選び、リードレプリカとキャッシュで読み取りを速くし、容量を見積もる方法を学びます。後半は、CloudFront と Global Accelerator で利用者の近くから届ける方法、サブネットの層とIPアドレスの決め方、ロードバランサーと拠点からのつなぎ方の選び方を、コールセンターのCRMを例に考えます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>6日　1日目 7-1、2日目 7-2、3日目 7-3〜7-4、4日目 7-5、5日目 7-6、6日目 練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★（この本の目安） 分野3（採点される問題の24%）のタスク3.3と3.4。タスクごとの割合は試験ガイドに書かれていない。「読み取りが多い → リードレプリカ・キャッシュ」「キーで引くだけ・急な増減 → DynamoDB」「静的なファイルを世界へ → CloudFront」「TCP/UDP・固定IP・速い切り替え → Global Accelerator」「URLで振り分け → ALB、固定IP・TCP/UDP → NLB」「安定した太い線 → Direct Connect」を、要件の言葉と結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>データベースは、データの形と使われ方（アクセスパターン）で選ぶ。表と結合が要るならリレーショナル（RDS・Aurora）、キーで引くだけで量や増減が大きいならDynamoDB、マイクロ秒の読み取りならインメモリ（ElastiCache・DAX）。</li>
+<li>リードレプリカは読み取りを外に逃がす写し。非同期なので少し遅れる。マルチAZのスタンバイは読めない（守りのための写し）。</li>
+<li>キャッシュには、必要になったときに入れる「遅延読み込み」と、書くたびに入れる「書き込みスルー」があり、TTL（有効期限）で両方の弱点を補う。</li>
+<li>容量の見積もり：DynamoDBは読み込み・書き込みの単位（RCU・WCU）、RDSはインスタンスクラスとストレージ（一貫したI/Oならプロビジョンド IOPS）。増減が読めないならオンデマンドやサーバーレス。</li>
+<li>エッジ：キャッシュできるWebの中身はCloudFront、TCP/UDPの通信を固定IPで最適なリージョンへ送り、速く切り替えるならGlobal Accelerator。</li>
+<li>ネットワーク設計：サブネットを層（公開・アプリ・DB）と複数のAZに分ける。VPCのIPアドレスの範囲は後から広げにくいので、社内と重ならず余裕のある範囲を最初に選ぶ。</li>
+<li>ロードバランサーは、URLやホスト名で振り分けるならALB（レイヤー7）、固定IP・TCP/UDP・非常に高い性能ならNLB（レイヤー4）。拠点とのつなぎ方は、すぐ・手軽ならVPN、安定した太い線ならDirect Connect。</li>
+</ul>
+</div>
+<p>範囲は、AWS『AWS Certified Solutions Architect - Associate (SAA-C03) 試験ガイド』版1.1（2026年10月29日）の、コンテンツ分野3「高パフォーマンスなアーキテクチャの設計」のタスク3.3「高パフォーマンスなデータベースソリューションを選択する。」とタスク3.4「高パフォーマンスでスケーラブルなネットワークアーキテクチャを選択する。」です。試験ガイドは、試験に出る内容をすべて並べた一覧ではない、と書いています。各サービスが何をするか（RDS・Aurora・DynamoDB・ElastiCache・VPC・CloudFront・Global Accelerator・VPN・Direct Connect・PrivateLink）は<a href="../vol12/ch05.html">第12巻第5章（データベース・ネットワーク・ストレージ）</a>で学びました。インデックスなど「速く探す」仕組みは<a href="../vol5/ch16.html">第5巻第16章（速く探す）</a>、データが増えたときの分け方や写し方は<a href="../vol5/ch18.html">第5巻第18章（大きなデータを扱う）</a>、IPアドレスとサブネットの計算は<a href="../vol1/ch05.html">第1巻第5章（IPアドレス）</a>が土台です。この章は、その上に「要件を読んで、どれをどう組み合わせると速くなるか」を積みます。</p>
+
+<h2 id="s7-1">7-1 データベースの種類とエンジンを選ぶ</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（タスク3.3をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-guide">①要件に合うデータベースの種類（たとえば Amazon Aurora か Amazon DynamoDB か）を決める。②データベースのエンジン（たとえば MySQL か PostgreSQL か）を決める。③データベースの全体の形（アーキテクチャ）を設計する。</span>「どのサービスが速いか」ではなく、「このデータの使われ方なら、どれが向くか」を言える力です。</p></div>
+<h3>まず「アクセスパターン」を読む</h3>
+<p>アクセスパターン（access pattern）は、データが「どう読まれ、どう書かれるか」の傾向のことです。試験ガイドは、その例として<span data-src="aws-saa-c03-guide">読み取り集中型と書き込み集中型の比較</span>を挙げています。問題文からは、①データの形（表を結合するか、キーで1件を取り出すだけか）、②読むと書くの比率、③量と増減（朝の受付開始や繁忙期に急に増えるか）、④求める速さ（ミリ秒か、マイクロ秒＝1000分の1ミリ秒か）の4つを読み取ると、候補がしぼれます。</p>
+<h3>種類の選び分け ― リレーショナル・キーと値・インメモリ</h3>
+<p>AWSの「データベースサービスの選び方」のガイドは、データベースを、データのモデル（形）で分けて紹介しています。<span data-src="aws-db-decision">リレーショナル（Aurora・RDS）は、トランザクション（まとめて全部成功か、全部取り消すかの処理）と結合が要る業務向け。キーと値（DynamoDB）は、キーで項目を探し、結合が要らない用途（セッションの保存、買い物かご、機器の状態など）向けで、どんな規模でも1桁ミリ秒の性能を出すサーバーレスのNoSQLとされています。インメモリ（ElastiCache）は、キャッシュとして「マイクロ秒の読み取りと1ミリ秒未満の書き込み」を出すもの</span>です。同じガイドは、<span data-src="aws-db-decision">応答時間をミリ秒ではなくマイクロ秒で測るほど高い読み取り性能が要るなら、データベースの手前に ElastiCache のようなインメモリキャッシュを置くことを検討する</span>、とも書いています。</p>
+<p class="tabcap">表7-1 要件の言葉からデータベースを選ぶ</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>選ばない理由（よくある誤り）</th></tr></thead>
+<tbody>
+<tr><td>表どうしを結合して集計する、トランザクションが要る、今のアプリが MySQL や PostgreSQL で動いている</td><td>Amazon Aurora または Amazon RDS</td><td>DynamoDB は結合を使えない（<a href="../vol12/ch05.html#s5-1">第12巻5-1</a>）。結合が多い業務を移すと、アプリの作り直しが大きい</td></tr>
+<tr><td>キーで1件を読む・書くだけ、利用者の数や量の増減が大きい、サーバーを管理したくない</td><td>Amazon DynamoDB</td><td>RDS は、インスタンスの大きさを人が選んで増やす必要がある。急な増減に合わせるのは DynamoDB のほうが手間が少ない</td></tr>
+<tr><td>同じデータを何度も読む、データベースの負荷を下げたい、マイクロ秒の読み取り</td><td>Amazon ElastiCache（データベースの手前に置く）</td><td>キャッシュはデータの「写し」。ElastiCache を唯一の保存先にする設計は、キャッシュとしての使い方とは別の話（7-3）</td></tr>
+<tr><td>DynamoDB の読み取りをマイクロ秒にしたい、アプリの変更は少なく</td><td>DynamoDB Accelerator（DAX）</td><td>強い整合性の読み込みが必要な場合や、書き込みが多い場合には向かない（7-3）</td></tr>
+<tr><td>使う量が読めない、長い時間ほとんど使われない（リレーショナルで）</td><td>Aurora Serverless v2</td><td>決まった大きさのインスタンスは、ピークに合わせて用意すると、空いている時間も同じ大きさのまま（7-4）</td></tr>
+</tbody></table></div>
+<h3>エンジンの選び方 ― 同種移行と異種移行</h3>
+<p>エンジン（engine）は、データベースを実際に動かすソフトの種類のことです（MySQL、PostgreSQL、Oracle、SQL Server など）。Aurora は MySQL と PostgreSQL に互換性がある（同じように使える）AWS製のエンジンでした（<a href="../vol12/ch05.html#s5-1">第12巻5-1</a>）。</p>
+<p>試験では「MySQL と PostgreSQL のどちらにするか」が、性能の優劣ではなく、<strong>今のアプリが何に頼っているか</strong>で決まる形で出ることが多いです。AWSの選び方のガイドは、<span data-src="aws-db-decision">Aurora を選ぶ場面として、オンプレミス（自社の設備）のリレーショナルの業務を移す・作り直すとき、問い合わせの形が読みにくいとき、アプリが PostgreSQL や MySQL の拡張機能に頼っているとき</span>を挙げています。つまり、アプリが PostgreSQL の機能を使っているなら PostgreSQL 互換を選ぶ、という判断です。</p>
+<p>移行の言葉も押さえます。<strong>同種移行</strong>は、同じエンジンのまま場所だけ移すこと（例：社内の PostgreSQL → RDS for PostgreSQL）、<strong>異種移行</strong>は、別のエンジンへ移すこと（例：Oracle → Aurora PostgreSQL）です。<span data-src="aws-dms-ja">AWS DMS（Database Migration Service）は、同じエンジンを使い続ける移行も、別のエンジンへの移行もサポートしています。別のエンジンへ移すときは、DMS Schema Conversion や AWS SCT（Schema Conversion Tool）で、移行元のスキーマ（表の設計図）を移行先のエンジンに合わせて変換し、それを移行先に当ててから、DMS でデータを運びます</span>（<a href="../vol12/ch05.html#s5-2">第12巻5-2</a>）。移行の費用の面は<a href="ch09.html">第9章</a>で扱います。</p>
+
+<h2 id="s7-2">7-2 読み取りを速くする ― リードレプリカ</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（タスク3.3をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-guide">ビジネスの要件を満たすように、リードレプリカを設定する。</span>「レポートが本番を重くする」「世界中から読まれる」などの要件を読んで、写しをどこに、いくつ置き、アプリのどの処理をそちらへ向けるかを決める力です。リージョンやアベイラビリティーゾーン（AZ）などのグローバルインフラの知識も使います。</p></div>
+<h3>RDS のリードレプリカ ― 読み取りを逃がす写し</h3>
+<p>リードレプリカ（read replica）は、データベースの「読み取り専用の写し」です。<span data-src="aws-rds-readrepl">RDS では、プライマリ（本体）の DB インスタンスに更新があると、その変更がリードレプリカへ非同期で（本体の処理を待たせずに、後から）コピーされます。使いどころとして、読み込みの多いデータベースで1台の処理能力を超えて拡張すること、ビジネスのレポートの問い合わせを本番ではなくリードレプリカで実行すること、災害復旧などが挙げられています。リードレプリカは、本体と別のリージョンに置くこともでき、スタンドアロン（単独）のインスタンスに昇格させることもできます</span>。<span data-src="aws-rds-mysql-rr">RDS for MySQL では、同じリージョンの中で1つの DB インスタンスから最大15個のリードレプリカを作れます</span>（2026年12月12日確認。上限はエンジンごとに違い、変わることがあります）。</p>
+<p>注意点は2つです。<span data-src="aws-rds-readrepl">コピーは非同期なので写しのデータは本体より遅れることがあり、また RDS はリードレプリカの自動スケーリングをサポートしていない（作成と削除は手動）</span>ことです。書いた直後に必ず最新を読む処理は本体で読みます。</p>
+<h3>マルチAZのスタンバイとの違い</h3>
+<p>よく混ざるのが、マルチAZ配置のスタンバイ（待機用の写し）です。<span data-src="aws-rds-readrepl">スタンバイへの複製は同期で（本体の書き込みが写しにも届いてから完了する形で）行われ、リードレプリカと違って読み取りのトラフィックを処理できません。スタンバイは高い可用性のため、リードレプリカは読み取りの拡張のため</span>にあります。「止まらないように」はスタンバイ（<a href="ch05.html">第5章</a>）、「速く読めるように」はリードレプリカ、と目的で分けます。</p>
+<h3>Aurora のレプリカ ― 同じストレージを読む</h3>
+<p>Aurora では、写しの作り方が少し違います。<span data-src="aws-aurora-repl">Aurora の DB クラスターには、最大15個の Aurora レプリカを入れられ、リージョン内の複数のAZに分けて置けます。レプリカはデータの写しを別に持たず、本体と同じクラスターボリューム（クラスター全体で共有するストレージ）を読みます。本体が更新を書いてからレプリカに見えるまでの遅れ（レプリカラグ）は、通常100ミリ秒未満です。読み取りを分散するには、クラスターのリーダーエンドポイント（読み取り専用の接続先）につなぐと、読み取りの接続が Aurora レプリカに振り分けられます。本体（ライター）が使えなくなると、Aurora はレプリカの1つを新しいライターに昇格させます</span>（2026年12月12日確認）。つまり Aurora レプリカは、読み取りを速くする役目と、止まりにくくする役目の両方を持ちます。</p>
+<figure id="fig7-1"><svg viewBox="0 0 380 420" role="img" aria-label="Auroraのクラスターの図。アプリは書き込みをクラスターエンドポイント経由でライターへ、読み取りをリーダーエンドポイント経由で2つのリーダーへ送る。3つのAZにライターとリーダーがあり、下で共有のクラスターボリュームを使う" style="max-width:100%;height:auto">
+<rect x="20" y="8" width="340" height="50" rx="8" fill="#1f4e9c"/>
+<text x="190" y="39" font-size="17" fill="#fff" text-anchor="middle">アプリ（CRMの画面・レポート）</text>
+<line x1="80" y1="58" x2="80" y2="128" stroke="#1a1a1a" stroke-width="2"/><polygon points="73,126 87,126 80,134" fill="#1a1a1a"/>
+<text x="88" y="84" font-size="14" fill="#1a1a1a">書き込み</text>
+<text x="88" y="102" font-size="14" fill="#555">クラスター</text>
+<text x="88" y="118" font-size="14" fill="#555">エンドポイント</text>
+<line x1="260" y1="58" x2="260" y2="92" stroke="#1a1a1a" stroke-width="2"/>
+<polyline points="200,92 320,92" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="200" y1="92" x2="200" y2="128" stroke="#1a1a1a" stroke-width="2"/><polygon points="193,126 207,126 200,134" fill="#1a1a1a"/>
+<line x1="320" y1="92" x2="320" y2="128" stroke="#1a1a1a" stroke-width="2"/><polygon points="313,126 327,126 320,134" fill="#1a1a1a"/>
+<text x="268" y="80" font-size="14" fill="#1a1a1a">読み取り</text>
+<text x="208" y="114" font-size="14" fill="#555">リーダーエンドポイント</text>
+<rect x="20" y="134" width="110" height="150" rx="8" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="75" y="154" font-size="14" fill="#1f4e9c" text-anchor="middle">AZ-a</text>
+<rect x="30" y="166" width="90" height="100" rx="8" fill="#1f4e9c"/>
+<text x="75" y="210" font-size="16" fill="#fff" text-anchor="middle">ライター</text>
+<text x="75" y="234" font-size="14" fill="#fff" text-anchor="middle">読み書き</text>
+<rect x="140" y="134" width="110" height="150" rx="8" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="195" y="154" font-size="14" fill="#1f4e9c" text-anchor="middle">AZ-b</text>
+<rect x="150" y="166" width="90" height="100" rx="8" fill="#6b8fc9"/>
+<text x="195" y="210" font-size="16" fill="#fff" text-anchor="middle">リーダー</text>
+<text x="195" y="234" font-size="14" fill="#fff" text-anchor="middle">読み取り専用</text>
+<rect x="260" y="134" width="110" height="150" rx="8" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="315" y="154" font-size="14" fill="#1f4e9c" text-anchor="middle">AZ-c</text>
+<rect x="270" y="166" width="90" height="100" rx="8" fill="#6b8fc9"/>
+<text x="315" y="210" font-size="16" fill="#fff" text-anchor="middle">リーダー</text>
+<text x="315" y="234" font-size="14" fill="#fff" text-anchor="middle">読み取り専用</text>
+<line x1="75" y1="284" x2="75" y2="312" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="195" y1="284" x2="195" y2="312" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="315" y1="284" x2="315" y2="312" stroke="#1a1a1a" stroke-width="2"/>
+<rect x="20" y="312" width="350" height="60" rx="8" fill="#a9c0e4"/>
+<text x="195" y="338" font-size="16" fill="#1a1a1a" text-anchor="middle">共有のクラスターボリューム</text>
+<text x="195" y="360" font-size="14" fill="#1a1a1a" text-anchor="middle">（中は複数のコピーで守られている）</text>
+<text x="20" y="398" font-size="14" fill="#555">ライターが止まると、リーダーの1つが昇格する</text>
+</svg><figcaption>図7-1 Aurora のクラスターとエンドポイント（AZの数と台数は説明のための例）</figcaption></figure>
+<h3>世界から読む ― グローバルな写し</h3>
+<p>利用者が複数の国や地域にいるときは、写しを別のリージョンに置きます。<span data-src="aws-aurora-global">Aurora Global Database は、1つのリージョンにプライマリの DB クラスター、別のリージョンに最大10個のセカンダリ（読み取り専用）の DB クラスターを持ち、セカンダリへの複製は通常1秒未満の遅れで行われます。近いリージョンから読めるので、世界の利用者に低い遅延で読ませることと、リージョン全体の障害からの復旧に使えます</span>（2026年12月12日確認）。</p>
+<p>DynamoDB には、<span data-src="aws-ddb-global">グローバルテーブルがあり、複数のリージョンのレプリカのどれもが読み取りと書き込みの両方を受け付けます（マルチアクティブ）。整合性のモードは、結果整合性（MREC）と強い整合性（MRSC）の2つから作成時に選びます</span>。「世界のどこからでも書き込みも速く」なら DynamoDB グローバルテーブル、「書き込みは1か所でよく、読み取りを世界に」なら Aurora Global Database、という分け方ができます。災害対策としての使い方は<a href="ch05.html">第5章</a>で扱います。</p>
+<p class="tabcap">表7-2 データベースの「写し」の選び分け</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>選ばない理由（よくある誤り）</th></tr></thead>
+<tbody>
+<tr><td>AZの障害でも止めたくない（読み取りの拡張は求めない）</td><td>RDS のマルチAZ配置（スタンバイ）</td><td>スタンバイは読めないので、「レポートで本番が重い」の解決にはならない</td></tr>
+<tr><td>レポートや画面の読み取りで本番が重い、少しの遅れは許せる</td><td>RDS のリードレプリカ（読み取りをそちらへ向ける）</td><td>非同期なので、書いた直後に最新が必須の読み取りは本体で行う</td></tr>
+<tr><td>書き込みは1つのリージョン、世界の利用者に速く読ませたい</td><td>Aurora Global Database</td><td>リージョン内のレプリカだけでは、遠い国の利用者の遅延は縮まらない</td></tr>
+<tr><td>複数のリージョンで読み書きの両方を速く（キーと値のデータ）</td><td>DynamoDB グローバルテーブル</td><td>Aurora Global Database のセカンダリは読み取り専用</td></tr>
+</tbody></table></div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> リードレプリカ read replica</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：本体のデータベースから非同期でコピーされる読み取り専用の写し。読み取りの処理を本体から逃がして速くする</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：図書館の人気の本を何冊も用意する。原本に書き込めるのは1冊だけだが、読む人は写しの棚から借りられるので行列が減る</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>read（読む）＋replica（複製）。「読むための複製」</dd>
+<dt>② 仕組み</dt><dd><span data-src="aws-rds-readrepl">本体の更新が非同期でコピーされる。読み取りの問い合わせを写しに向けて本体の負荷を減らす。別リージョンに置くことも、単独のインスタンスに昇格させることもできる</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>1台のデータベースでは、読み取りの量が増えると処理能力の上限に当たる。読み取りだけなら写しで答えられるので、台数を増やして分けるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-rds-readrepl">AWSの文書は、レポートの問い合わせを本番ではなくリードレプリカで実行する使い方を挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>月末の応対件数の集計や、管理者の分析画面を写しに向けると、オペレーターの画面が遅くなりにくい。今のCRMの構成は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd><span data-src="aws-rds-readrepl">マルチAZのスタンバイは同期で複製され、読み取りを処理できない</span>。目的が「止めない」か「速く読む」かで違う</dd>
+<dt>⑦ よくある誤解</dt><dd>「写しは常に本体と同じ」は誤解。非同期なので少し遅れる。書いた直後に必ず最新を読む処理は本体へ向ける</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 読むためだけのコピー。たくさんの人が同時に読めるようになる</li><li><strong>中学生</strong> 本体から少し遅れて写される、読むだけ用のデータベース</li><li><strong>高校生</strong> 非同期複製の読み取り専用DBで、読み取り負荷を分散する</li><li><strong>IT未経験の社会人</strong> 集計や分析の読み取りを本番から外して、画面を遅くしない写し</li><li><strong>専門家</strong> 非同期レプリケーションによる読み取りスケールアウト用の複製</li></ol></div>
+<p class="drift">たとえのずれ：図書館の本の写しは中身が変わらないが、リードレプリカは本体の変更を追いかけて書き換わり続ける</p>
+</div>
+</div>
+
+<h2 id="s7-3">7-3 キャッシュを組み込む ― ElastiCache と DAX</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（タスク3.3をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-guide">ビジネスの要件に合わせて、キャッシュ（よく使うデータを手前の速い場所に置いておく仕組み）を組み込む。</span>どこにキャッシュを置き、いつデータを入れ、いつ捨てるか（キャッシュ戦略）を、「古いデータをどこまで許せるか」という要件から決める力です。</p></div>
+<h3>キャッシュは「写し」を手前に置く</h3>
+<p>Amazon ElastiCache は、メモリ上にデータを置くキャッシュのサービスでした（<a href="../vol12/ch05.html#s5-1">第12巻5-1</a>）。キャッシュを置くと、同じデータを何度も読むときにデータベースまで行かずにすみ、データベースの負荷も下がります。疎結合とスケールの部品としてのキャッシュの考え方は<a href="ch04.html">第4章</a>で触れました。ここでは「どう入れて、どう捨てるか」を決めます。</p>
+<h3>遅延読み込み・書き込みスルー・TTL</h3>
+<p>ElastiCache のユーザーガイドは、キャッシュにデータを入れて保つ戦略を3つ説明しています。</p>
+<p><strong>遅延読み込み</strong>（レイジーローディング、lazy loading）は、<span data-src="aws-elasticache-strategies">必要になったときにだけデータをキャッシュに読み込む戦略です。リクエストされたデータだけが入るのでキャッシュが要らないデータでいっぱいにならず、キャッシュのノード（サーバー）が壊れても、アプリにとって致命的ではありません。弱点は、キャッシュにないとき（キャッシュミス）に「キャッシュを見る・データベースに問い合わせる・キャッシュに書く」の3往復が要ること、そしてデータベースが変わってもキャッシュは自動では更新されないので、データが古くなりうること</span>です。</p>
+<p><strong>書き込みスルー</strong>（write-through）は、<span data-src="aws-elasticache-strategies">データベースに書き込むたびに、キャッシュも同時に更新する戦略です。キャッシュのデータが古くなりにくくなります。書き込みのたびに手間が増えますが、利用者は一般に、読むときより更新するときの遅さのほうを許しやすいとされています。弱点は、ノードの障害や台数を増やしたときに新しいノードに入っていないデータが欠けること、そして書かれるだけで読まれないデータでキャッシュの場所を無駄に使うこと</span>です。</p>
+<p><strong>TTL</strong>（Time To Live：有効期限）は、<span data-src="aws-elasticache-strategies">キーに期限を付けて、時間がたつと自動で消す方法です。遅延読み込みではデータが古くなりすぎるのを防ぎ、書き込みスルーではキャッシュの無駄を減らします。ただし、値が古くなっていないことを保証するものではありません。また、書き込みスルーでデータが欠ける弱点は、遅延読み込みを組み合わせると小さくできます</span>。</p>
+<figure id="fig7-2"><svg viewBox="0 0 380 400" role="img" aria-label="遅延読み込みの流れ。アプリがまずキャッシュを見て、あれば返す。なければデータベースに問い合わせ、その結果をキャッシュに書いてから返す" style="max-width:100%;height:auto">
+<rect x="20" y="10" width="340" height="50" rx="8" fill="#1f4e9c"/>
+<text x="190" y="41" font-size="17" fill="#fff" text-anchor="middle">アプリ（顧客情報の画面を開く）</text>
+<line x1="100" y1="60" x2="100" y2="102" stroke="#1a1a1a" stroke-width="2"/><polygon points="93,100 107,100 100,108" fill="#1a1a1a"/>
+<text x="110" y="88" font-size="15" fill="#1a1a1a">① キャッシュを見る</text>
+<rect x="20" y="108" width="340" height="66" rx="8" fill="#3d6bb3"/>
+<text x="190" y="136" font-size="17" fill="#fff" text-anchor="middle">ElastiCache（メモリ）</text>
+<text x="190" y="160" font-size="14" fill="#fff" text-anchor="middle">あれば、ここで返して終わり（速い）</text>
+<line x1="100" y1="174" x2="100" y2="216" stroke="#1a1a1a" stroke-width="2"/><polygon points="93,214 107,214 100,222" fill="#1a1a1a"/>
+<text x="110" y="196" font-size="15" fill="#1a1a1a">② なければ DB に問い合わせ</text>
+<rect x="20" y="222" width="340" height="66" rx="8" fill="#6b8fc9"/>
+<text x="190" y="250" font-size="17" fill="#fff" text-anchor="middle">データベース（RDS・Aurora など）</text>
+<text x="190" y="274" font-size="14" fill="#fff" text-anchor="middle">結果を返す</text>
+<path d="M300,222 V196 H340 V180" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="5 4"/>
+<polygon points="333,182 347,182 340,174" fill="#1a1a1a"/>
+<text x="204" y="212" font-size="14" fill="#1a1a1a">③ 結果をキャッシュに書く</text>
+<rect x="20" y="306" width="340" height="80" rx="8" fill="#fff" stroke="#a9c0e4" stroke-width="2"/>
+<text x="34" y="332" font-size="15" fill="#1a1a1a">キャッシュミスのときは3往復</text>
+<text x="34" y="354" font-size="14" fill="#555">DBを直したあとも、キャッシュには古い値が</text>
+<text x="34" y="374" font-size="14" fill="#555">残りうる → TTL（有効期限）で古さを抑える</text>
+</svg><figcaption>図7-2 遅延読み込みの流れ（ElastiCache のユーザーガイドの説明を図にしたもの）</figcaption></figure>
+<p>どれを選ぶかは、「古いデータをどこまで許せるか」で決まります。FAQの文章や商品の説明のように、少し古くても困らず、読まれる物が一部にかたよるデータは遅延読み込み＋TTL。予約の空き状況のように、更新したらすぐ画面に出てほしいデータは書き込みスルー（＋遅延読み込みとTTL）を考えます。どちらにしても、キャッシュは写しなので、正しい値の置き場（データベース）は別に持ちます。</p>
+<h3>DynamoDB 専用のキャッシュ ― DAX</h3>
+<p>DynamoDB の読み取りをさらに速くしたいときは、DAX（DynamoDB Accelerator）を使えます。<span data-src="aws-dax">DAX は DynamoDB と互換性のあるインメモリのキャッシュで、既存のアプリはわずかなコードの変更で使えます。結果整合性の読み込みの応答時間を、1桁ミリ秒からマイクロ秒まで縮めます。向くのは、最速の読み取りが要る用途や、一部の項目に読み取りが集中する場合（人気の商品のセールなど）、読み取りの多い費用重視の用途です。向かないのは、強い整合性の読み込みが必要な（結果整合性を許せない）アプリ、書き込みの多いアプリです。キャッシュに当たる割合（ヒット率）が90%を超えると最もよく働く</span>とされています。</p>
+<p>結果整合性（eventual consistency）は「書いた直後には古い値が返ることがあるが、少し待てば最新になる」読み方、強い整合性（strong consistency）は「必ず最新の値を返す」読み方のことです。「必ず最新」が要件なら、DAX ではなく DynamoDB を直接、強い整合性で読みます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 遅延読み込みと書き込みスルー lazy loading / write-through</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：キャッシュにデータを入れる2つの作戦。遅延読み込みは「聞かれたら入れる」、書き込みスルーは「書くたびに入れる」</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：受付のメモ帳。遅延読み込みは、聞かれて調べた答えをメモしておく。書き込みスルーは、規則が変わるたびにメモも書き直す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>lazy（なまけた＝必要になるまでしない）＋loading（読み込み）。write-through は「書き込みがキャッシュを通り抜けてDBまで届く」</dd>
+<dt>② 仕組み</dt><dd><span data-src="aws-elasticache-strategies">遅延読み込みはキャッシュミスのときだけDBから読んで入れる。書き込みスルーはDBに書くたびにキャッシュも更新する。TTLで期限を付けて両方の弱点を補う</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>キャッシュは速いが、DBと中身がずれる危険がある。「無駄なく入れる」と「古くしない」のどちらを優先するかで、作戦を選べるようにするため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-elasticache-strategies">ElastiCache のユーザーガイドは、遅延読み込み・書き込みスルー・TTLの追加の3つを、利点と欠点つきで説明している</span></dd>
+<dt>⑤ 会社では</dt><dd>オペレーター画面のFAQや商品の説明は遅延読み込み＋TTL、すぐ反映したい受付の設定は書き込みスルー、などと考えられる。実際の作りは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>リードレプリカはDB全体の写しで、問い合わせ（SQL）をそのまま流せる。キャッシュは、アプリが選んだデータだけをキーで置く写し</dd>
+<dt>⑦ よくある誤解</dt><dd>「書き込みスルーなら絶対に古くならない」は誤解。新しいノードには入っていないデータが欠ける。遅延読み込みとTTLを組み合わせる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 聞かれたらメモするやり方と、変わるたびにメモするやり方</li><li><strong>中学生</strong> 必要なときに入れるか、書くたびに入れるか、のキャッシュ作戦</li><li><strong>高校生</strong> ミス時に読み込む方式と、書き込み時に同時更新する方式</li><li><strong>IT未経験の社会人</strong> 古さを少し許すなら遅延読み込み、すぐ反映なら書き込みスルー</li><li><strong>専門家</strong> キャッシュアサイドとライトスルー。TTLで鮮度と容量を調整する</li></ol></div>
+<p class="drift">たとえのずれ：受付のメモは人が古さに気づけるが、キャッシュは古い値でもそのまま返す。だから期限（TTL）を仕組みで付ける</p>
+</div>
+</div>
+
+<h2 id="s7-4">7-4 容量と接続を計画する</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（タスク3.3をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-guide">データベースのアーキテクチャを設計する。</span>その中で、試験ガイドが知識に挙げる<span data-src="aws-saa-c03-guide">キャパシティプランニング（キャパシティユニット、インスタンスタイプ、プロビジョンド IOPS など）と、データベースの接続とプロキシ</span>を使って、「どのくらいの大きさで、どう増やすか」を決める力です。</p></div>
+<h3>DynamoDB ― オンデマンドかプロビジョンドか</h3>
+<p>DynamoDB は、読み書きの能力（スループット）の決め方を2つから選びます。<span data-src="aws-ddb-capacity">オンデマンドモードは、ほとんどのワークロードで推奨される既定の選択で、使った読み書きのリクエストの分だけ支払い、容量の見積もりやスケーリングの設定を気にせずにテーブルを作れます。プロビジョンドモードは、1秒あたりの読み込みと書き込みの回数を指定し、予測できる伸び方の安定したワークロードで、容量の要件を確実に予測できる場合に選べます</span>。</p>
+<p>プロビジョンドモードで指定する単位が、キャパシティユニットです。<span data-src="aws-ddb-provisioned">4KBまでの項目について、1 RCU（読み込みキャパシティユニット）は、1秒あたり1回の強い整合性の読み込み、または2回の結果整合性の読み込みを表します。1 WCU（書き込みキャパシティユニット）は、1KBまでの項目の1秒あたり1回の書き込みを表します</span>。<span data-src="aws-ddb-rw">読み込みでは項目の大きさが4KBの倍数に、書き込みでは1KBの倍数に切り上げられます。トランザクションの読み込みは4KBあたり2単位、トランザクションの書き込みは1KBあたり2単位を使います</span>（2026年12月12日確認）。</p>
+<p class="memo"><strong>計算の例（数字は架空）</strong> 1件6KBの応対記録を、強い整合性で1秒に50回読むとします。6KBは4KBの倍数に切り上げて8KBなので、1回あたり2 RCU。50回で 2×50＝100 RCU です。結果整合性でよければ半分の50 RCU。1件2.5KBの記録を1秒に10回書くなら、1KBの倍数に切り上げて3KB、1回3 WCU、10回で30 WCU です。</p>
+<p>プロビジョンドモードでも、<span data-src="aws-ddb-provisioned">自動スケーリングで、急な増加にリクエストを制限（スロットリング）されずに対応できるよう容量を増やせます（目標の使用率は70%が推奨）</span>。</p>
+<h3>RDS ― インスタンスクラスとストレージ</h3>
+<p>RDS の性能は、インスタンスクラス（CPUとメモリの大きさ、選び方は<a href="ch06.html">第6章</a>）とストレージの種類で決まります。<span data-src="aws-rds-storage">ストレージには汎用SSD（gp3 が推奨）とプロビジョンド IOPS SSD（io2 Block Express が推奨）があり、プロビジョンド IOPS は予測できる性能と一貫して低いレイテンシー（遅れ）を出し、一貫した性能が求められるオンライントランザクション処理（OLTP）向けで、速く一貫したI/Oが必要な本番のアプリに勧められています</span>。IOPS は1秒あたりの読み書きの回数です。「一貫したI/O性能」と出たら、プロビジョンド IOPS を考えます。</p>
+<h3>増減が読めないなら ― Aurora Serverless v2</h3>
+<p><span data-src="aws-aurora-sv2">Aurora Serverless は、Aurora のためのオンデマンドで自動的にスケーリングする設定で、アプリの需要に合わせて容量が自動で変わり、使った分だけ支払います。容量の単位は ACU（Aurora キャパシティユニット）で、スケーリングは通常、処理をまったく止めずに行われ、SQL文の実行中やトランザクションの途中でも起こせます。突然で予測できない利用の増加があるワークロード、開発・テスト、必要なインスタンスの大きさがまだ分からない新しいアプリ</span>などが使いどころとして挙げられています。費用の面の比較は<a href="ch09.html">第9章</a>で扱います。</p>
+<h3>接続とプロキシ ― RDS Proxy</h3>
+<p>接続を開くたびに、データベースはメモリとCPUを使います。<span data-src="aws-rds-proxy">RDS Proxy は、接続のプール（使い回すための接続のたまり場）を作って再利用し、毎回新しい接続を開く負担を避けます。作る接続の数を制御して、データベースを接続の多すぎから守り、予測できない急増を処理できます</span>。「短い処理が大量に接続してDBが重い」と出たら RDS Proxy です。障害時の面は<a href="ch05.html">第5章</a>で扱いました。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> キャパシティユニット（RCU・WCU） capacity unit</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：DynamoDB のプロビジョンドモードで、1秒あたりに読み書きできる量を表す単位。読み込みはRCU、書き込みはWCU</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：高速道路の料金所の窓口の数。1窓口で1秒に通せる車の台数が決まっていて、混む時間に合わせて窓口を開けておく</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>capacity（受け入れられる量）＋unit（単位）。RCU は Read Capacity Unit、WCU は Write Capacity Unit の頭文字</dd>
+<dt>② 仕組み</dt><dd><span data-src="aws-ddb-provisioned">4KBまでの項目で、1 RCU＝強い整合性の読み込み1回/秒（結果整合性なら2回）。1 WCU＝1KBまでの書き込み1回/秒</span>。大きい項目は切り上げて何単位分かを数える</dd>
+<dt>③ なぜ生まれたか</dt><dd>読み書きの能力を前もって決めておけば、費用と性能を予測できる。サーバーの台数ではなく「量」で注文できるようにするため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-saa-c03-guide">SAA-C03の試験ガイドは、データベースのキャパシティプランニングの例に、キャパシティユニットを挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>もし通話の記録を DynamoDB に書くなら、1件の大きさと、繁忙期の1秒あたりの件数から必要な単位を見積もる。使っているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>オンデマンドモードは単位を前もって決めず、使ったリクエストの分だけ払う。プロビジョンドモードは単位を決めて、その時間分を払う</dd>
+<dt>⑦ よくある誤解</dt><dd>「1 RCU は1回の読み込み」とだけ覚えるのは不十分。項目の大きさ（4KB単位で切り上げ）と整合性の種類で、使う単位の数が変わる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 1秒にどれだけ読んだり書いたりできるかを決める、きっぷの数</li><li><strong>中学生</strong> データベースの読み書きの量を、前もって注文するときの単位</li><li><strong>高校生</strong> 項目サイズと整合性から算出する、毎秒の読み書き能力の単位</li><li><strong>IT未経験の社会人</strong> 1件の大きさと1秒の件数から、必要な読み書きの量を見積もる単位</li><li><strong>専門家</strong> DynamoDBのプロビジョンドスループットを表すRCUとWCU</li></ol></div>
+<p class="drift">たとえのずれ：料金所の窓口は車の大きさに関係なく1台ずつ通すが、RCUは項目が大きいほど1回に多くの単位を使う</p>
+</div>
+</div>
+
+<h2 id="s7-5">7-5 近くで届ける ― CloudFront と Global Accelerator</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（タスク3.4をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-guide">いろいろな形（グローバル、ハイブリッド、多層など）のネットワークの構成を作る。ビジネスの要件に合うように、リソースをどこに置くかを決める。</span>この節では「グローバル」、つまり世界の利用者に速く届ける部分を扱います。試験ガイドは、知識として<span data-src="aws-saa-c03-guide">エッジのネットワークサービス（Amazon CloudFront、AWS Global Accelerator など）の適切な使いどころ</span>を挙げています。</p></div>
+<h3>CloudFront ― 近くのエッジにキャッシュして返す</h3>
+<p>エッジロケーション（edge location）は、利用者の近くにあるAWSの配信用の拠点です。<span data-src="aws-cloudfront-ja">CloudFront では、利用者のリクエストが遅延の最も小さいエッジロケーションへ送られ、そこにコンテンツがあればすぐに返します。なければ、最新版の元として決めておいたオリジン（S3のバケットやWebサーバーなど）から取ってきます。AWSのネットワークを使うことで、リクエストが通るネットワークの数が大きく減り、性能が上がります。既定では、各ファイルはエッジロケーションで24時間保たれた後に期限切れになります</span>（2026年12月12日確認）。</p>
+<p>性能を上げるかぎは、キャッシュに当たる割合（キャッシュヒット率）です。<span data-src="aws-cloudfront-hit">CloudFront の文書は、Cache-Control の max-age（キャッシュしてよい時間）を実用上できるだけ長くすること、クエリ文字列・Cookie・ヘッダーはオリジンが違う中身を返すものだけをキャッシュの判断に使うこと、Origin Shield を使うことを挙げています</span>。<span data-src="aws-cloudfront-os">Origin Shield はオリジンの手前の追加のキャッシュの層で、すべての層からオリジンへのリクエストがここを通るのでヒットしやすくなり、同じ物へのリクエストがまとめられてオリジンの負荷が下がります。エッジロケーションになければ、リクエストは中間の層のリージョナルエッジキャッシュへ送られます</span>。</p>
+<h3>Global Accelerator ― 固定IPで最適なリージョンへ</h3>
+<p>エニーキャスト（anycast）は、同じIPアドレスを世界の複数の場所から出し、利用者を近い場所に着かせる方式です。<span data-src="aws-ga-ja">AWS Global Accelerator は、IPv4では2つの静的（固定）IPアドレスを用意し、そのアドレスはAWSのエッジネットワークからエニーキャストで出されます。標準のアクセラレーターは、AWSのグローバルネットワークを使い、エンドポイントの状態（ヘルス）・利用者の場所・設定した方針にもとづいて、最適なリージョンのエンドポイントへトラフィックを送ります。エンドポイントには、Network Load Balancer、Application Load Balancer、EC2 インスタンス、Elastic IP アドレスを使えます</span>。</p>
+<p>CloudFront との違いは、FAQ にまとまっています。<span data-src="aws-ga-faq">CloudFront は、キャッシュできる中身（画像や動画など）と動的な中身の両方の性能を上げます。Global Accelerator は、TCP や UDP のさまざまなアプリの性能を、エッジでパケットを中継することで上げます。ゲーム（UDP）、IoT（MQTT）、音声通話（Voice over IP）のような HTTP ではない用途に向き、HTTP でも、静的IPアドレスが必要な場合や、決まった速さでのリージョンの切り替えが必要な場合に向きます。Global Accelerator は、正常でないエンドポイントを1分未満で見つけて外せます。また、トラフィックダイヤルで、リージョンごとに送る割合を上げ下げできます（既定は100%）</span>。</p>
+<figure id="fig7-3"><svg viewBox="0 0 380 520" role="img" aria-label="CloudFrontとGlobal Acceleratorの通り道の比較。CloudFrontは利用者から近いエッジロケーションへ行き、キャッシュがあれば返し、なければリージョナルエッジキャッシュ、オリジンへ進む。Global Acceleratorは利用者から2つの固定IPのエッジへ行き、AWSのネットワークを通って健全なリージョンのロードバランサーへ届く" style="max-width:100%;height:auto">
+<rect x="5" y="5" width="370" height="250" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="20" y="30" font-size="17" fill="#1f4e9c" font-weight="bold">CloudFront（キャッシュして返す）</text>
+<rect x="20" y="44" width="100" height="44" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="70" y="72" font-size="15" fill="#1a1a1a" text-anchor="middle">利用者</text>
+<line x1="120" y1="66" x2="160" y2="66" stroke="#1a1a1a" stroke-width="2"/><polygon points="158,59 158,73 166,66" fill="#1a1a1a"/>
+<rect x="166" y="44" width="194" height="44" rx="8" fill="#1f4e9c"/>
+<text x="263" y="72" font-size="15" fill="#fff" text-anchor="middle">エッジロケーション</text>
+<text x="200" y="108" font-size="14" fill="#1a1a1a">あれば、ここで返す</text>
+<line x1="263" y1="88" x2="263" y2="126" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="5 4"/><polygon points="256,124 270,124 263,132" fill="#1a1a1a"/>
+<text x="20" y="124" font-size="14" fill="#555">なければ次へ</text>
+<rect x="120" y="132" width="240" height="44" rx="8" fill="#3d6bb3"/>
+<text x="240" y="160" font-size="15" fill="#fff" text-anchor="middle">リージョナルエッジキャッシュ</text>
+<line x1="263" y1="176" x2="263" y2="196" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="5 4"/><polygon points="256,194 270,194 263,202" fill="#1a1a1a"/>
+<rect x="120" y="202" width="240" height="44" rx="8" fill="#a9c0e4"/>
+<text x="240" y="230" font-size="15" fill="#1a1a1a" text-anchor="middle">オリジン（S3・ALBなど）</text>
+<rect x="5" y="268" width="370" height="246" rx="10" fill="#f4f7fc" stroke="#3d6bb3" stroke-width="2"/>
+<text x="20" y="293" font-size="17" fill="#1f4e9c" font-weight="bold">Global Accelerator（運ぶ）</text>
+<rect x="20" y="306" width="100" height="44" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="70" y="334" font-size="15" fill="#1a1a1a" text-anchor="middle">利用者</text>
+<line x1="120" y1="328" x2="160" y2="328" stroke="#1a1a1a" stroke-width="2"/><polygon points="158,321 158,335 166,328" fill="#1a1a1a"/>
+<rect x="166" y="306" width="194" height="44" rx="8" fill="#1f4e9c"/>
+<text x="263" y="334" font-size="15" fill="#fff" text-anchor="middle">近いエッジ（固定IP）</text>
+<text x="20" y="372" font-size="14" fill="#555">TCP・UDP。キャッシュはしない</text>
+<line x1="263" y1="350" x2="263" y2="386" stroke="#1a1a1a" stroke-width="2"/><polygon points="256,384 270,384 263,392" fill="#1a1a1a"/>
+<rect x="120" y="392" width="240" height="40" rx="8" fill="#6b8fc9"/>
+<text x="240" y="418" font-size="15" fill="#fff" text-anchor="middle">AWSのグローバルネットワーク</text>
+<line x1="190" y1="432" x2="190" y2="456" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,454 197,454 190,462" fill="#1a1a1a"/>
+<line x1="310" y1="432" x2="310" y2="456" stroke="#999" stroke-width="2" stroke-dasharray="5 4"/>
+<rect x="130" y="462" width="120" height="42" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="481" font-size="14" fill="#1f4e9c" text-anchor="middle">リージョンA</text>
+<text x="190" y="498" font-size="14" fill="#1a1a1a" text-anchor="middle">ALB・NLB（正常）</text>
+<rect x="258" y="462" width="104" height="42" rx="8" fill="#fff" stroke="#999" stroke-width="2"/>
+<text x="310" y="481" font-size="14" fill="#555" text-anchor="middle">リージョンB</text>
+<text x="310" y="498" font-size="14" fill="#555" text-anchor="middle">（異常なら外す）</text>
+</svg><figcaption>図7-3 CloudFront と Global Accelerator の通り道（公式の説明をもとにした概念図。リージョンの数は例）</figcaption></figure>
+<p class="tabcap">表7-3 エッジのサービスの選び分け</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>選ばない理由（よくある誤り）</th></tr></thead>
+<tbody>
+<tr><td>画像・動画・HTMLなどを世界の利用者へ速く、オリジンの負荷も下げたい</td><td>Amazon CloudFront</td><td>Global Accelerator はキャッシュしないので、オリジンへのリクエストは減らない</td></tr>
+<tr><td>UDP や HTTP 以外の TCP（音声通話、ゲーム、IoT）を世界から速く</td><td>AWS Global Accelerator</td><td>CloudFront は Web の中身（HTTP）の配信のサービス</td></tr>
+<tr><td>取引先のファイアウォールに許可するため、入口のIPアドレスを固定したい（複数リージョン）</td><td>AWS Global Accelerator（静的IPが2つ）</td><td>1つのリージョンの NLB の固定IPでは、リージョンの切り替えができない</td></tr>
+<tr><td>リージョンの障害で、すばやく別リージョンへ切り替えたい</td><td>AWS Global Accelerator（正常でないエンドポイントを1分未満で外す）</td><td>CloudFront の役目はWebの中身の配信とキャッシュで、TCP/UDPの通信をリージョン間で切り替えるためのものではない（DNSによる切り替えは<a href="ch05.html">第5章</a>）</td></tr>
+</tbody></table></div>
+
+<h2 id="s7-6">7-6 ネットワークを設計する ― サブネットの層・IPアドレス・負荷分散・つなぎ方</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（タスク3.4をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-guide">①いろいろな形（多層、ハイブリッドなど）のネットワークの構成を作る。②将来の必要に合わせて大きくできるネットワークの設定を決める。③要件に合うようにリソースの置き場所を決める。④適切な負荷分散（ロードバランシング）の作戦を選ぶ。</span>知識としては、サブネットの層・ルーティング・IPアドレス、ALBなどの負荷分散、VPN・Direct Connect・PrivateLink などのつなぎ方が挙がっています。</p></div>
+<h3>サブネットの層と置き場所</h3>
+<p>多層（マルチティア）アーキテクチャは、受付（Web）・処理（アプリ）・データ（DB）を別々の層に分ける形です（<a href="ch04.html">第4章</a>）。ネットワークでは、層ごとにサブネットを分けます。<span data-src="aws-vpc-subnets">サブネットは1つのAZの中に完全に収まる必要があり、複数のAZにまたがれません。インターネットゲートウェイへの直接の経路があるのがパブリックサブネット、ないのがプライベートサブネットです。別々のAZでリソースを起動すると、1つのAZの障害からアプリを守れます</span>。だから、同じ層のサブネットを2つ以上のAZに1つずつ作ります。</p>
+<p>ロードバランサーの置き方も層で決めます。<span data-src="aws-elb-how">インターネット向けのロードバランサーのノードはパブリックIPアドレスを持ち、内部のロードバランサーのノードはプライベートIPアドレスだけを持ちます。どちらもターゲットとはプライベートIPで通信するので、ターゲットにパブリックIPは要りません。多層の構成では、Web層の前をインターネット向けに、アプリ層の前を内部向けにする例が挙げられています。すべてのロードバランサーで複数のAZを有効にすることが勧められ、ALB では2つ以上のAZを有効にする必要があります</span>。守り（セキュリティグループ・NACL・NATの置き方）は<a href="ch02.html">第2章</a>で扱いました。</p>
+<figure id="fig7-4"><svg viewBox="0 0 380 590" role="img" aria-label="多層のVPCの例。VPC 10.0.0.0/16の中に2つのAZがあり、それぞれにパブリックサブネット、アプリ用プライベートサブネット、DB用プライベートサブネットがある。インターネット向けALBと内部ALBが層の間に入る。下に拠点がVPNまたはDirect Connectでつながる" style="max-width:100%;height:auto">
+<rect x="150" y="4" width="80" height="30" rx="6" fill="#fff" stroke="#1a1a1a"/>
+<text x="190" y="25" font-size="14" fill="#1a1a1a" text-anchor="middle">利用者</text>
+<line x1="190" y1="34" x2="190" y2="52" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,50 197,50 190,58" fill="#1a1a1a"/>
+<rect x="5" y="58" width="370" height="430" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="16" y="80" font-size="15" fill="#1f4e9c" font-weight="bold">VPC 10.0.0.0/16（例）</text>
+<rect x="16" y="90" width="170" height="388" rx="8" fill="none" stroke="#6b8fc9" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="101" y="108" font-size="14" fill="#3d6bb3" text-anchor="middle">AZ-a</text>
+<rect x="194" y="90" width="170" height="388" rx="8" fill="none" stroke="#6b8fc9" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="279" y="108" font-size="14" fill="#3d6bb3" text-anchor="middle">AZ-b</text>
+<rect x="24" y="116" width="154" height="66" rx="6" fill="#a9c0e4"/>
+<text x="101" y="138" font-size="14" fill="#1a1a1a" text-anchor="middle">パブリック</text>
+<text x="101" y="156" font-size="14" fill="#1a1a1a" text-anchor="middle">10.0.0.0/24</text>
+<text x="101" y="174" font-size="14" fill="#1a1a1a" text-anchor="middle">ALBのノード</text>
+<rect x="202" y="116" width="154" height="66" rx="6" fill="#a9c0e4"/>
+<text x="279" y="138" font-size="14" fill="#1a1a1a" text-anchor="middle">パブリック</text>
+<text x="279" y="156" font-size="14" fill="#1a1a1a" text-anchor="middle">10.0.1.0/24</text>
+<text x="279" y="174" font-size="14" fill="#1a1a1a" text-anchor="middle">ALBのノード</text>
+<rect x="60" y="190" width="260" height="30" rx="6" fill="#1f4e9c"/>
+<text x="190" y="211" font-size="14" fill="#fff" text-anchor="middle">インターネット向けALB（2つのAZ）</text>
+<line x1="101" y1="220" x2="101" y2="238" stroke="#1a1a1a" stroke-width="2"/><polygon points="94,236 108,236 101,244" fill="#1a1a1a"/>
+<line x1="279" y1="220" x2="279" y2="238" stroke="#1a1a1a" stroke-width="2"/><polygon points="272,236 286,236 279,244" fill="#1a1a1a"/>
+<rect x="24" y="244" width="154" height="66" rx="6" fill="#6b8fc9"/>
+<text x="101" y="266" font-size="14" fill="#fff" text-anchor="middle">アプリ（プライベート）</text>
+<text x="101" y="284" font-size="14" fill="#fff" text-anchor="middle">10.0.10.0/24</text>
+<text x="101" y="302" font-size="14" fill="#fff" text-anchor="middle">EC2・コンテナ</text>
+<rect x="202" y="244" width="154" height="66" rx="6" fill="#6b8fc9"/>
+<text x="279" y="266" font-size="14" fill="#fff" text-anchor="middle">アプリ（プライベート）</text>
+<text x="279" y="284" font-size="14" fill="#fff" text-anchor="middle">10.0.11.0/24</text>
+<text x="279" y="302" font-size="14" fill="#fff" text-anchor="middle">EC2・コンテナ</text>
+<line x1="101" y1="310" x2="101" y2="370" stroke="#1a1a1a" stroke-width="2"/><polygon points="94,368 108,368 101,376" fill="#1a1a1a"/>
+<line x1="279" y1="310" x2="279" y2="370" stroke="#1a1a1a" stroke-width="2"/><polygon points="272,368 286,368 279,376" fill="#1a1a1a"/>
+<text x="190" y="336" font-size="14" fill="#1a1a1a" text-anchor="middle">読み書き</text>
+<text x="190" y="356" font-size="14" fill="#555" text-anchor="middle">（ElastiCacheもこの層の近くに）</text>
+<rect x="24" y="376" width="154" height="92" rx="6" fill="#3d6bb3"/>
+<text x="101" y="398" font-size="14" fill="#fff" text-anchor="middle">DB（プライベート）</text>
+<text x="101" y="416" font-size="14" fill="#fff" text-anchor="middle">10.0.20.0/24</text>
+<text x="101" y="440" font-size="15" fill="#fff" text-anchor="middle">Aurora ライター</text>
+<rect x="202" y="376" width="154" height="92" rx="6" fill="#3d6bb3"/>
+<text x="279" y="398" font-size="14" fill="#fff" text-anchor="middle">DB（プライベート）</text>
+<text x="279" y="416" font-size="14" fill="#fff" text-anchor="middle">10.0.21.0/24</text>
+<text x="279" y="440" font-size="15" fill="#fff" text-anchor="middle">Aurora リーダー</text>
+<line x1="190" y1="488" x2="190" y2="524" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,490 197,490 190,482" fill="#1a1a1a"/>
+<text x="200" y="510" font-size="14" fill="#1a1a1a">VPN または Direct Connect</text>
+<rect x="40" y="524" width="300" height="56" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="548" font-size="15" fill="#1f4e9c" text-anchor="middle">拠点の社内LAN</text>
+<text x="190" y="570" font-size="14" fill="#1a1a1a" text-anchor="middle">192.168.0.0/16（例。VPCと重ねない）</text>
+</svg><figcaption>図7-4 多層のVPCを2つのAZに分けた例（アドレスと構成は説明のための架空の例。NATゲートウェイなど守りの部品は第2章）</figcaption></figure>
+<h3>IPアドレスを決める ― 将来の伸びに備える</h3>
+<p>CIDR（サイダー、Classless Inter-Domain Routing）ブロックは、「10.0.0.0/16」のように、IPアドレスの範囲を「先頭のアドレス／前から何ビットがネットワーク部か」で表す書き方です（<a href="../vol1/ch05.html">第1巻第5章</a>）。/ の後ろの数が小さいほど、範囲は広くなります。</p>
+<p>VPC のアドレス設計で押さえる事実は次のとおりです。<span data-src="aws-vpc-cidr">IPv4 の VPC の CIDR ブロックの大きさは、/16（65,536個のアドレス）から /28（16個のアドレス）の間です。RFC 1918 で決められたプライベートの範囲（10.0.0.0/8、172.16.0.0/12、192.168.0.0/16）から選ぶことが勧められています。既存の CIDR ブロックの大きさは増やしたり減らしたりできません。セカンダリ（追加）の CIDR ブロックを VPC に関連付けることはでき、その数にはクォータ（上限）があります。追加するブロックは、VPC の既存のブロックと重なってはいけません</span>。<span data-src="aws-vpc-subnet-cidr">サブネットの CIDR ブロックも /28 から /16 の間で、各サブネットの最初の4つと最後の1つのアドレスは予約されていて、EC2 インスタンスなどに割り当てられません</span>（2026年12月12日確認）。たとえば /24（256個）のサブネットで使えるのは251個です。</p>
+<p>ここから、将来の伸びに備える設計の考え方が出てきます。</p>
+<ul>
+<li><strong>最初から余裕のある大きさにする</strong>：既存のブロックの大きさは変えられないので、台数やコンテナが増える見込みがあるなら、小さすぎる範囲で始めない。</li>
+<li><strong>社内や他のVPCと重ねない</strong>：あとで拠点とVPNやDirect Connectでつないだり、VPCどうしをつないだりするとき、範囲が重なっているとつなぎにくい。<span data-src="aws-vpc-cidr">Direct Connect ゲートウェイに関連付けた VPC の間でも、重なる CIDR ブロックは許されません</span>。社内LANの範囲を確かめてから決める。</li>
+<li><strong>層とAZの分だけ、サブネット用の区画を先に割り振る</strong>：図7-4のように、層×AZの数だけサブネットを用意し、将来のAZや層の追加の分も空けておく。</li>
+</ul>
+<h3>負荷分散の作戦 ― ALB・NLB・GWLB</h3>
+<p>ロードバランサーの選び分けは、OSI参照モデル（通信の働きを7つの層に分けたもの）のどの層で振り分けるかで考えます。</p>
+<p><span data-src="aws-alb-ja">Application Load Balancer（ALB）は、第7層（アプリケーション層）で働きます。リクエストの中身を読めるので、URLのパスにもとづく転送（例：/api/ への要求をAPIのサービスへ）や、ホスト名にもとづく転送（1つのロードバランサーで複数のドメインを振り分ける）ができます。ターゲットには EC2 インスタンス、コンテナ、IPアドレス、Lambda 関数を登録できます</span>。</p>
+<p><span data-src="aws-nlb-ja">Network Load Balancer（NLB）は、第4層で働き、1秒あたり数百万のリクエストを処理できます。有効にした各AZのノードは静的なIPアドレスを持ち、インターネット向けならサブネットごとに1つの Elastic IP アドレスを関連付けることもできます。TCP、UDP、TLS などのプロトコルを扱います</span>。<span data-src="aws-elb-features">ELB の機能の比較のページは、極めて高い性能と静的IPがアプリに必要なら NLB を勧めています。Gateway Load Balancer（GWLB）は、ルートテーブルの設定でトラフィックを、他社製のファイアウォールなどの仮想アプライアンス（専用の機器をソフトにしたもの）へ送るためのもの</span>です。</p>
+<p>クロスゾーン負荷分散（AZをまたいで全ターゲットに均等に振り分けること）は、<span data-src="aws-elb-how">ALB では常に有効、NLB と GWLB では既定で無効です。無効のときはAZごとのターゲットの数がそろっていないと、ターゲットごとの負荷がかたよります</span>。各AZに同じ数のターゲットを置くのが置き方の工夫です。</p>
+<h3>拠点とのつなぎ方と、サービスへのプライベートな入口</h3>
+<p>VPN と Direct Connect が「何をつなぐか」は<a href="../vol12/ch05.html#s5-5">第12巻5-5</a>で、「安全につなぐ」面は<a href="ch02.html">第2章</a>で学びました。ここでは帯域（通信の太さ）と安定性の面から選びます。</p>
+<p><span data-src="aws-s2svpn-quota">Site-to-Site VPN の1本のトンネルの最大帯域は、標準のトンネルで最大1.25Gbps、広帯域幅のトンネルで最大5Gbps です。Transit Gateway につないだ Site-to-Site VPN では、ECMP（等コストマルチパス：同じ距離の複数の経路に通信を分けて流すこと）を使って複数のトンネルを束ね、より大きな帯域を得られます。ECMP を使うには、VPN を動的ルーティング（BGP）で設定する必要があります。また、帯域はパケットの大きさや途中のインターネットの状況など多くの要因で変わります</span>（2026年12月12日確認）。</p>
+<p><span data-src="aws-dx-options">Direct Connect の専用接続の速さは 1Gbps・10Gbps・100Gbps・400Gbps、パートナーが用意するホスト接続は 50Mbps から 25Gbps までの段階があります</span>（2026年12月12日確認）。<span data-src="aws-dx-faq">Direct Connect の FAQ は、インターネットを使う接続に比べて、専用のプライベートな接続は費用を下げ、帯域を増やし、より一貫したネットワークの体験を出せると説明しています。バックアップとして IPsec の VPN を用意しておくと、VPC への通信は自動で VPN に切り替わります</span>。<span data-src="aws-dx-conn">Direct Connect は、自分で申し込む物理のイーサネット接続（専用接続）か、パートナーがお客様に代わって用意する物理のイーサネット接続（ホスト接続）を使います</span>。インターネットの上に作る VPN とは違い、物理の接続を用意してから使う形です。「すぐに」「手軽に」なら VPN、「大きな録音ファイルを毎日安定して送る」「一貫した性能」なら Direct Connect（＋予備のVPN）と考えます。</p>
+<p>PrivateLink は、ある VPC にあるサービスを、別の VPC やアカウントから、インターネットを通らずに使わせる仕組みです（<a href="../vol12/ch05.html#s5-5">第12巻5-5</a>）。<span data-src="aws-privatelink-share">サービスを出す側は、自分の VPC に Network Load Balancer をサービスの入口として作り、それを選んで VPC エンドポイントサービスを作ります。使う側は、自分の VPC のサブネットにインターフェイス VPC エンドポイントを作ります</span>。<span data-src="aws-privatelink-ja">インターネットゲートウェイ、NAT デバイス、パブリックIPアドレスを使わずに、VPC の中にあるかのようにプライベートにつなげます</span>。VPC 全体をつなぐのではなく、1つのサービスだけを公開する形です。</p>
+<p class="tabcap">表7-4 ロードバランサーとつなぎ方の選び分け</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>選ばない理由（よくある誤り）</th></tr></thead>
+<tbody>
+<tr><td>URLのパスやホスト名で、別々のサービス（コンテナ）へ振り分けたい</td><td>ALB</td><td>NLB は第4層で、URLの中身を見て振り分けない</td></tr>
+<tr><td>固定IP、TCP/UDP、1秒に数百万のリクエスト、極めて高い性能</td><td>NLB</td><td>ALB は HTTP・HTTPS など第7層の振り分けのためのもの</td></tr>
+<tr><td>他社製のファイアウォールなどの仮想アプライアンスに通信を通したい</td><td>GWLB</td><td>ALB・NLB は、アプリのサーバーへ振り分けるためのもの</td></tr>
+<tr><td>拠点とAWSを、すぐに・手軽に、暗号化してつなぐ</td><td>Site-to-Site VPN</td><td>Direct Connect は物理の接続を申し込んで用意してから使う</td></tr>
+<tr><td>大量のデータを、安定した性能で毎日送る</td><td>Direct Connect（予備に VPN）</td><td>インターネット上の VPN は、途中の状況で性能が変わる</td></tr>
+<tr><td>別の VPC・アカウントの1つのサービスだけを、インターネットを通さずに使う</td><td>PrivateLink（インターフェイスエンドポイント）</td><td>VPC 全体をつなぐと、必要のない範囲まで行き来できてしまい、アドレスの重なりにも気を配る必要がある</td></tr>
+</tbody></table></div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> CIDRブロック CIDR block</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：「10.0.0.0/16」のように、IPアドレスの範囲を先頭のアドレスとネットワーク部のビット数で表したもの。VPCとサブネットの大きさを決める</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：住宅地の番地の区画。最初に町の広さ（VPC）を決め、その中を丁目（サブネット）に分ける。町の境界は後から広げにくい</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Classless Inter-Domain Routing の頭文字。昔の「クラス」による固定の区切りをやめ、好きな長さで区切れるようにした方式</dd>
+<dt>② 仕組み</dt><dd>/ の後ろの数がネットワーク部のビット数。/16なら65,536個、/24なら256個。<span data-src="aws-vpc-subnet-cidr">AWSのサブネットでは、最初の4つと最後の1つが予約される</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>クラスの区切りでは、必要より大きすぎる・小さすぎる範囲しか割り当てられず、アドレスが無駄になったため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-vpc-cidr">AWSは、VPCの範囲を RFC 1918 のプライベートの範囲から選ぶことを勧め、大きさは /16〜/28 としている</span></dd>
+<dt>⑤ 会社では</dt><dd>拠点の社内LANがどの範囲を使っているかを先に調べ、AWS側と重ならない範囲を選ぶ。社内の範囲の一覧があるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>サブネットマスク（255.255.255.0など）は同じ情報を別の書き方で表したもの。/24 と 255.255.255.0 は同じ大きさ</dd>
+<dt>⑦ よくある誤解</dt><dd>「小さく作って、足りなくなったら広げればよい」は誤解。<span data-src="aws-vpc-cidr">既存のブロックの大きさは変えられない</span>。追加のブロックで補えるが、重ならない範囲が要る</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> ネットワークの住所のはんいを、短く書きあらわす書き方</li><li><strong>中学生</strong> 「10.0.0.0/16」のように、使えるIPアドレスの広さを表す</li><li><strong>高校生</strong> 先頭アドレスとプレフィックス長でアドレス範囲を表す記法</li><li><strong>IT未経験の社会人</strong> VPCやサブネットの大きさ。後で広げにくいので最初に余裕を持つ</li><li><strong>専門家</strong> 可変長プレフィックスによるアドレス集約・割り当ての表記</li></ol></div>
+<p class="drift">たとえのずれ：町の番地は住人が増えても足りなくならないが、CIDRの数は決まっていて、使い切ると新しい機器を置けない</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> レイヤー7とレイヤー4の負荷分散 layer 7 / layer 4 load balancing</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：リクエストの中身（URLやホスト名）を見て振り分けるのがレイヤー7（ALB）、IPアドレスとポートで振り分けるのがレイヤー4（NLB）</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：会社の受付。レイヤー7は用件を聞いて「経理はこちら」と案内する。レイヤー4は封筒の宛名の部屋番号だけ見て、中身を開けずに速く配る</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>OSI参照モデルの第7層（アプリケーション層）と第4層（トランスポート層：TCP・UDP）。どの層の情報で振り分けるかを表す</dd>
+<dt>② 仕組み</dt><dd><span data-src="aws-alb-ja">ALBはパスやホストの条件でターゲットグループを選ぶ</span>。<span data-src="aws-nlb-ja">NLBは第4層で働き、1秒に数百万のリクエストを処理でき、AZごとに静的IPを持つ</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>1つの入口で複数のサービスを出し分けたい要求（レイヤー7）と、HTTP以外の通信を固定の入口で大量に速くさばきたい要求（レイヤー4）があるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-elb-features">AWSは、極めて高い性能と静的IPが必要ならNLBを勧めている</span>。SAA-C03 の試験ガイドは負荷分散の作戦の選択を技能に挙げている</dd>
+<dt>⑤ 会社では</dt><dd>CRMの画面（HTTPS）でURLごとに振り分けるならALB、CTIや音声のTCP/UDPを固定IPで受けるならNLB、と考えられる。実際の構成は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>GWLBは、アプリへ振り分けるのではなく、ファイアウォールなどの仮想アプライアンスへ通信を通すためのもの</dd>
+<dt>⑦ よくある誤解</dt><dd>「NLBのほうが速いから、いつもNLB」は誤解。<span data-src="aws-elb-features">URLやヘッダーで振り分ける、利用者を認証する、などはALBの機能</span>。要件で選ぶ</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 用件を聞いて案内するか、部屋番号だけ見て配るか、のちがい</li><li><strong>中学生</strong> URLを見て振り分けるALBと、IPとポートで振り分けるNLB</li><li><strong>高校生</strong> HTTPの内容で分配するL7と、TCP/UDPの情報で分配するL4</li><li><strong>IT未経験の社会人</strong> 画面のURLごとに分けるならALB、固定IPで通信をさばくならNLB</li><li><strong>専門家</strong> アプリ層の内容ベース分散と、トランスポート層の接続ベース分散</li></ol></div>
+<p class="drift">たとえのずれ：受付の人は1人だが、ALBもNLBも複数のAZにノードを持ち、1つのAZが止まっても受け続ける</p>
+</div>
+</div>
+
+<div class="tip"><p><strong>要件の言葉から答えを選ぶコツ（データベースとネットワークの性能）</strong></p>
+<ul>
+<li>「読み取りが多い」「レポートで本番が重い」→ リードレプリカに読み取りを向ける。スタンバイは読めないので「マルチAZにする」だけでは解決しない（7-2）。</li>
+<li>「同じデータを何度も読む」「DBの負荷を下げる」「マイクロ秒」→ ElastiCache。DynamoDB の読み取りなら DAX。ただし「必ず最新（強い整合性）」が要るなら DAX は外す（7-3）。</li>
+<li>「キーで引くだけ」「急な増減」「サーバー管理なし」→ DynamoDB（増減が読めないならオンデマンド）。「表の結合」「今のアプリは PostgreSQL」→ Aurora・RDS の同じエンジン（7-1、7-4）。</li>
+<li>「使う量が読めない」「夜はほとんど使わない」→ Aurora Serverless v2。「一貫したI/O性能」→ プロビジョンド IOPS（io2 Block Express）。「接続が多すぎる」→ RDS Proxy（7-4）。</li>
+<li>「画像・動画・静的なファイルを世界へ」→ CloudFront。「UDP」「固定IP」「速いリージョンの切り替え」→ Global Accelerator（7-5）。</li>
+<li>「URLのパスで振り分け」→ ALB。「固定IP」「TCP/UDP」「極めて高い性能」→ NLB。「仮想アプライアンス」→ GWLB（7-6）。</li>
+<li>「すぐに」「手軽に」→ VPN。「一貫した性能」「大きな帯域」→ Direct Connect（＋予備のVPN）。「1つのサービスだけをプライベートに」→ PrivateLink（7-6）。</li>
+<li>「将来の拡張」→ VPC の範囲を大きめに、社内と重ねずに最初から決める。大きさは後から変えられない（7-6）。</li>
+</ul>
+</div>
+
+<div class="tip"><p><strong>会社の場面：もしCRMをAWSで動かすなら、性能の面で確認すること</strong></p>
+<ul>
+<li>CRMのデータベースで、読み取り（画面表示・検索）と書き込み（応対記録）のどちらが多いか。朝の受付開始や繁忙期に、どのくらい増えるか（7-1、7-4）。</li>
+<li>月末の集計や管理者の分析画面が、オペレーターの画面を遅くしていないか。読み取りを写し（リードレプリカ）や分析用の仕組みに分けられるか（7-2）。</li>
+<li>通話録音のような大きなファイルを、拠点からどのくらいの量、毎日送っているか。VPNで足りるか、専用の線が要るか（7-6）。</li>
+<li>拠点の社内LANが使っているIPアドレスの範囲と、委託先とつなぐときの範囲。AWS側の範囲と重ならないか（7-6）。</li>
+<li>今の会社がAWSを使っているか、どこまで使っているかは会社によって違います。すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s7-q">7-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。本試験は択一選択と複数選択（5つ以上から正解2つ以上）ですが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-saa.html">試験の地図：AWS SAA-C03</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　架空のコールセンターで、通話中の「受付の状態」（通話ID、担当者、経過時間など）を保存する仕組みを作る。データは通話IDで1件ずつ読み書きするだけで、表どうしの結合は使わない。通話の量は時間帯で大きく変わり、サーバーの管理はしたくない。最も適切なデータベースはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon RDS for MySQL を1台作り、ピークに合わせた大きなインスタンスクラスを選ぶ</li><li data-k="イ">イ EC2 インスタンスに PostgreSQL を入れ、負荷が上がったら手作業でインスタンスを大きくする</li><li data-k="ウ">ウ Amazon DynamoDB のテーブルをオンデマンドモードで作る</li><li data-k="エ">エ Amazon ElastiCache（Memcached）だけに保存し、データベースは置かない</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　Amazon RDS for PostgreSQL で動くCRMで、毎月末に管理者が重い集計レポートを実行すると、オペレーターの画面が遅くなる。レポートは数秒前までのデータで足りる。アプリの変更を少なくして、画面の遅さを解消する方法として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア リードレプリカを作り、レポートの接続先をリードレプリカのエンドポイントに変える</li><li data-k="イ">イ マルチAZ配置を有効にし、レポートはスタンバイから読む</li><li data-k="ウ">ウ ストレージをプロビジョンド IOPS に変え、レポートは今までどおり本体で実行する</li><li data-k="エ">エ レポートを実行する時間だけ、本体のインスタンスクラスを小さくする</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　Aurora MySQL に置いた「受付時間・休業日の設定」を、多数のオペレーター画面が何度も読む。そこで Amazon ElastiCache をキャッシュとして置く。設定は変更されたら、できるだけすぐ画面に反映したい。変更は1日に数回で、変更時の多少の遅れは許せる。最も適切なキャッシュ戦略はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 遅延読み込みだけを使い、TTL（有効期限）は付けない</li><li data-k="イ">イ キャッシュは使わず、すべての読み取りを Aurora のライターに向ける</li><li data-k="ウ">ウ DynamoDB Accelerator（DAX）を Aurora の前に置くことで、同じ設定の読み取りを高速にする</li><li data-k="エ">エ 書き込みスルーでデータベースの更新と同時にキャッシュも更新し、遅延読み込みとTTLを組み合わせる</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　DynamoDB のプロビジョンドモードのテーブルで、1件6KBの項目を、強い整合性の読み込みで1秒に100回読む。必要な読み込みキャパシティユニット（RCU）はいくつか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 100 RCU</li><li data-k="イ">イ 200 RCU</li><li data-k="ウ">ウ 150 RCU</li><li data-k="エ">エ 600 RCU</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ア">
+<p class="qz-stem"><strong>問5</strong>　海外の利用者向けに、UDP を使う音声通話のアプリを2つのリージョンで動かす。利用者の会社のファイアウォールに許可してもらうため、入口のIPアドレスは固定にしたい。1つのリージョンに障害が起きたら、すばやくもう1つのリージョンへ切り替えたい。最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS Global Accelerator を置き、2つのリージョンの Network Load Balancer をエンドポイントにする</li><li data-k="イ">イ Amazon CloudFront のディストリビューションを作り、2つのリージョンをオリジンにする</li><li data-k="ウ">ウ 1つのリージョンの Network Load Balancer に Elastic IP アドレスを付け、そのIPを知らせることで、許可の設定を1回で済ませる</li><li data-k="エ">エ 各リージョンの Application Load Balancer の DNS 名を、利用者にそれぞれ知らせる</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　新しくVPCを作る。拠点の社内LANは 192.168.0.0/16 を使っていて、来年 Direct Connect でVPCとつなぐ予定がある。VPCに置くサーバーやコンテナは、今後大きく増える見込みである。VPCのIPv4のCIDRブロックの決め方として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 社内と同じ使い方にそろえるため、192.168.0.0/16 にする</li><li data-k="イ">イ 費用を抑えるため 10.0.0.0/28 で作り、足りなくなったらそのブロックの大きさを広げる</li><li data-k="ウ">ウ 使えるアドレスを多くするため、インターネットで使われているパブリックのアドレス範囲を使う</li><li data-k="エ">エ 社内と重ならない RFC 1918 の範囲から、余裕のある 10.0.0.0/16 を選ぶ</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ウ">
+<p class="qz-stem"><strong>問7</strong>　CTI（電話とコンピューターを連携させる仕組み）の連携サーバーをAWSで動かす。通信は独自の TCP の決まりで、取引先は入口のIPアドレスを固定で許可する。ピーク時には非常に多くの接続を、低い負担でさばきたい。1つのリージョンの複数のAZで動かす。最も適切なロードバランサーはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Application Load Balancer を置き、URLのパスで振り分ける</li><li data-k="イ">イ Gateway Load Balancer を置き、連携サーバーをアプライアンスとして登録する</li><li data-k="ウ">ウ Network Load Balancer を置き、各AZのノードの静的IP（必要なら Elastic IP）を取引先に知らせる</li><li data-k="エ">エ ロードバランサーは使わず、1台の EC2 インスタンスに Elastic IP アドレスを付ける</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　架空のコールセンターのCRMは、AWS上で Aurora MySQL（ライター1台）を使っている。朝の受付開始の時間に、数百人のオペレーターが一斉に顧客情報の画面を開き、ライターのCPUが高くなって画面が遅くなる。書き込みは少なく、読み取りがほとんどで、画面に出る情報は100ミリ秒程度の遅れなら問題ない。AZの障害にも備えたい。運用の手間が最も少ない対策はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア ライターのインスタンスクラスを最大の大きさに上げ、それ以外は変えない</li><li data-k="イ">イ 別のAZに Aurora レプリカを追加し、画面の読み取りの接続先をリーダーエンドポイントに変える</li><li data-k="ウ">ウ EC2 インスタンスに MySQL を入れて、Aurora から自分で複製する仕組みを作り、読み取りをそちらへ向ける</li><li data-k="エ">エ CRMのデータをすべて DynamoDB に移し、画面のプログラムを作り直す</li></ol>
+</div>
+
+<h2 id="s7-c">7-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>アクセスパターン（データの形、読む・書くの比率、量の増減、求める速さ）から、リレーショナル・キーと値・インメモリのどれを選ぶか。</li>
+<li>MySQL と PostgreSQL の選び方は、今のアプリが何に頼っているかで決まること。同種移行と異種移行の違い。</li>
+<li>リードレプリカとマルチAZのスタンバイの違い（非同期か同期か、読めるか読めないか、目的）。</li>
+<li>Aurora レプリカが共有のクラスターボリュームを読むこと、リーダーエンドポイントの役目。Aurora Global Database と DynamoDB グローバルテーブルの使い分け。</li>
+<li>遅延読み込み・書き込みスルー・TTLの利点と弱点。DAX が向く場面と向かない場面。</li>
+<li>DynamoDB のオンデマンドとプロビジョンドの違い、RCU・WCUの数え方。プロビジョンド IOPS、Aurora Serverless v2、RDS Proxy を使う場面。</li>
+<li>CloudFront と Global Accelerator の違い（キャッシュするか、HTTPか TCP/UDP か、固定IP、切り替えの速さ）。キャッシュヒット率の上げ方。</li>
+<li>サブネットの層と複数AZへの置き方、VPC の CIDR を将来に備えて決める理由。</li>
+<li>ALB・NLB・GWLB の選び分け、クロスゾーン負荷分散。VPN・Direct Connect・PrivateLink を、帯域・安定性・範囲から選ぶ方法。</li>
+<li>もしCRMをAWSで動かすなら、性能の面で職場の誰に何を確認すればよいか。</li>
+</ul>
+
+<h2 id="s7-r">出典</h2>
+<ul>
+<li>Amazon Web Services「AWS Certified Solutions Architect - Associate (SAA-C03)」試験ガイド（ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Content Domain 3: Design High-Performing Architectures」と日本語版「コンテンツ分野 3: 高パフォーマンスなアーキテクチャの設計」SAA-C03 試験ガイド（ウェブページ。タスク3.3、3.4）。https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain3.html 、https://docs.aws.amazon.com/ja_jp/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain3.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Choosing an AWS database service」AWS Decision Guides（ウェブページ）。https://docs.aws.amazon.com/decision-guides/latest/decision-guides/databases-on-aws-how-to-choose.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Database Migration Service とは」AWS DMS ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/dms/latest/userguide/Welcome.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「DB インスタンスのリードレプリカの操作」「Working with MySQL read replicas」「Amazon RDS DB インスタンスストレージ」「Amazon RDS Proxy」Amazon RDS ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AmazonRDS/latest/UserGuide/USER_ReadRepl.html 、https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_MySQL.Replication.ReadReplicas.html 、https://docs.aws.amazon.com/ja_jp/AmazonRDS/latest/UserGuide/CHAP_Storage.html 、https://docs.aws.amazon.com/ja_jp/AmazonRDS/latest/UserGuide/rds-proxy.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon Aurora でのレプリケーション」「Amazon Aurora Global Database の使用」「Aurora serverlessの使用」Amazon Aurora ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AmazonRDS/latest/AuroraUserGuide/Aurora.Replication.html 、https://docs.aws.amazon.com/ja_jp/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html 、https://docs.aws.amazon.com/ja_jp/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「DynamoDB のスループットキャパシティ」「グローバルテーブル - マルチアクティブ、マルチリージョンレプリケーション」「DynamoDB Accelerator (DAX) とインメモリアクセラレーション」Amazon DynamoDB デベロッパーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/amazondynamodb/latest/developerguide/capacity-mode.html 、https://docs.aws.amazon.com/ja_jp/amazondynamodb/latest/developerguide/GlobalTables.html 、https://docs.aws.amazon.com/ja_jp/amazondynamodb/latest/developerguide/DAX.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「DynamoDB provisioned capacity mode」「DynamoDB read and write operations」Amazon DynamoDB Developer Guide（ウェブページ）。https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/ProvisionedThroughput.html 、https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/read-write-operations.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Memcached のキャッシュ戦略」Amazon ElastiCache ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AmazonElastiCache/latest/dg/Strategies.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon CloudFront とは」Amazon CloudFront デベロッパーガイド、「Increase the proportion of requests that are served directly from the CloudFront caches (cache hit ratio)」「Use Amazon CloudFront Origin Shield」Amazon CloudFront Developer Guide（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AmazonCloudFront/latest/DeveloperGuide/Introduction.html 、https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cache-hit-ratio.html 、https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Global Accelerator とは」AWS Global Accelerator デベロッパーガイド、「AWS Global Accelerator FAQs」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/global-accelerator/latest/dg/what-is-global-accelerator.html 、https://aws.amazon.com/global-accelerator/faqs/（2026年12月12日確認）</li>
+<li>Amazon Web Services「Elastic Load Balancing features」（製品ページ）、「Elastic Load Balancing の仕組み」「Application Load Balancer とは」「Network Load Balancer とは」Elastic Load Balancing のユーザーガイド（ウェブページ）。https://aws.amazon.com/elasticloadbalancing/features/ 、https://docs.aws.amazon.com/ja_jp/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html 、https://docs.aws.amazon.com/ja_jp/elasticloadbalancing/latest/application/introduction.html 、https://docs.aws.amazon.com/ja_jp/elasticloadbalancing/latest/network/introduction.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「VPC のサブネット」「VPC CIDR ブロック」「サブネット CIDR ブロック」Amazon VPC ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/configure-subnets.html 、https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/vpc-cidr-blocks.html 、https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/subnet-sizing.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Site-to-Site VPN のクォータ」AWS Site-to-Site VPN ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/vpn/latest/s2svpn/vpn-limits.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Direct Connect 専用接続とホスト接続」AWS Direct Connect ユーザーガイド、「Direct Connect connection options」AWS Direct Connect User Guide、「AWS Direct Connect FAQs」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/directconnect/latest/UserGuide/WorkingWithConnections.html 、https://docs.aws.amazon.com/directconnect/latest/UserGuide/connection_options.html 、https://aws.amazon.com/directconnect/faqs/（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS PrivateLink とは」AWS PrivateLink ガイド、「Share your services through AWS PrivateLink」AWS PrivateLink Guide（ウェブページ）。https://docs.aws.amazon.com/ja_jp/vpc/latest/privatelink/what-is-privatelink.html 、https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-share-your-services.html（2026年12月12日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch07" data-qid="問1"><p>問1 正解 <strong>ウ</strong>　キーで1件を読み書きするだけで結合が要らず、量の増減が大きく、サーバー管理をしたくない、という要件は DynamoDB のオンデマンドモードに合う（7-1、7-4、表7-1）。アはピークに合わせた大きさを人が選び、空いている時間も同じ大きさのまま。イはサーバーの管理が要り、手作業で大きくするのは運用の手間が大きい。エのキャッシュはデータの写しを手前に置くための使い方で、正しい値の置き場（データベース）を別に持たない設計は、キャッシュとしての使い方に合わない。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch07" data-qid="問2"><p>問2 正解 <strong>ア</strong>　レポートの問い合わせを本番ではなくリードレプリカで実行するのは、AWSの文書が挙げる使い方。数秒の遅れを許せるので、非同期の写しでよい（7-2、表7-2）。イのマルチAZのスタンバイは読み取りのトラフィックを処理できない。ウはI/Oの安定には役立つが、レポートと画面が同じ本体を使うままで、負荷は分かれない。エは本体の能力を下げるので、かえって遅くなる。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch07" data-qid="問3"><p>問3 正解 <strong>エ</strong>　書き込みスルーはDBへの書き込みと同時にキャッシュを更新するので古くなりにくく、更新時の多少の遅れは許せる。新しいノードで欠けるデータは遅延読み込みで補い、TTLで無駄と古さを抑える（7-3）。アは、DBを変えてもキャッシュが自動で更新されず、期限もないので古い設定が残り続ける。イは多数の画面の読み取りがすべてライターに集まり、負荷が下がらない。ウのDAXは DynamoDB と互換性のあるキャッシュで、Aurora の前には置けない。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch07" data-qid="問4"><p>問4 正解 <strong>イ</strong>　読み込みでは項目の大きさが4KBの倍数に切り上げられるので、6KBは8KB扱いで1回2 RCU（強い整合性）。100回で200 RCU（7-4）。アは切り上げを忘れて1回1 RCU と数えている（または結果整合性で数えている）。ウは6÷4＝1.5 をそのまま使い、切り上げていない。エは1KBごとに1単位と、書き込みの数え方を使っている。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch07" data-qid="問5"><p>問5 正解 <strong>ア</strong>　Global Accelerator は静的IPを2つ用意し、TCP・UDPの通信を最適なリージョンへ運び、正常でないエンドポイントを1分未満で外せる。UDP・固定IP・速いリージョンの切り替えの要件にすべて合う（7-5、表7-3）。イの CloudFront は Web の中身（HTTP）を配信・キャッシュするサービスで、UDPの音声通話には向かない。ウは固定IPにはなるが1つのリージョンだけなので、リージョンの障害で切り替えられない。エは入口が固定のIPにならず、切り替えも利用者任せになる。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch07" data-qid="問6"><p>問6 正解 <strong>エ</strong>　AWSは VPC の範囲を RFC 1918 のプライベートの範囲から選ぶことを勧めている。既存のブロックの大きさは変えられず、Direct Connect ゲートウェイに関連付けた VPC の間では重なる範囲が許されないので、社内と重ならず余裕のある範囲を最初に選ぶ（7-6）。アは社内LANと重なり、つないだときに経路が決められない。イは既存のブロックを広げることができず、/28 は16個しかない。ウはインターネット上の他者のアドレスと重なり、そのアドレスへ通信できなくなるおそれがある。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch07" data-qid="問7"><p>問7 正解 <strong>ウ</strong>　NLB は第4層で働き、1秒に数百万のリクエストを処理でき、AZごとのノードが静的IPを持つ（Elastic IP も付けられる）。独自の TCP、固定IP、高い性能の要件に合う（7-6、表7-4）。アの ALB は HTTP・HTTPS など第7層の振り分けのためで、独自の TCP の決まりは扱えない。イの GWLB はファイアウォールなどの仮想アプライアンスに通信を通すためのもの。エは1台が止まると全体が止まり、複数のAZで動かすという要件にも合わない。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch07" data-qid="ボス"><p>まとめ問題 正解 <strong>イ</strong>　Aurora レプリカは本体と同じクラスターボリュームを読み、遅れは通常100ミリ秒未満。リーダーエンドポイントにつなぐと読み取りがレプリカに分かれ、ライターが止まったときはレプリカが昇格するので、AZの障害への備えにもなる。変えるのは読み取りの接続先だけで、運用の手間も少ない（7-2、図7-1）。アは読み取りを分けられず、AZの障害への備えにもならない。上げられる大きさにも限りがある。ウは複製の仕組みとEC2の管理を自分で抱えることになり、運用の手間が最も大きい。エは結合を使うCRMをキーと値のデータベースに作り直すことになり、手間と危険が大きすぎる。</p></div></template>
+
+<div class="pager"><span><a href="ch06.html">← 第6章 ストレージとコンピューティングの性能</a></span><span><a href="ch08.html">第8章 データの取り込みと変換 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

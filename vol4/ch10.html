@@ -1,0 +1,340 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 第10章　再帰と分割統治 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 第10章　再帰と分割統治。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch10.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="cur" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第10章　再帰と分割統治 -->
+<h1>第10章　再帰と分割統治</h1>
+<p>― 自分を呼ぶ関数</p>
+<p><strong>関数が、自分自身を呼ぶ。大きな問題を「同じ形の小さな問題」に分けて解く考え方を身につける。</strong></p>
+<h3>この章でできるようになること</h3>
+<ul>
+<li>再帰関数の終了条件と、自分を呼ぶ部分を見分けられる</li>
+<li>再帰の呼出しが積み重なって戻る様子を、図とトレースで追える</li>
+<li>分割統治の「分ける・解く・合わせる」を、例で説明できる</li>
+</ul>
+<table>
+<tr><th><strong>目安日数（1日30分の場合）</strong><strong>3日</strong><br>1日目 10-1〜10-2、2日目 10-3〜10-4、3日目 10-5〜確認問題</th><th><strong>試験での重要度</strong><strong>★★★</strong><br>出題数・配点は公式資料に記載なし。科目Bに「再帰処理の動作を追跡し」と明記されている</th></tr>
+</table>
+<div class="point">
+<p><strong>■ この章のポイント</strong></p>
+<ul>
+<li><strong>再帰</strong>は、関数が自分自身を呼び出すこと。「同じ形の、少し小さい問題」に置きかえて解く。</li>
+<li>再帰には必ず<strong>終了条件</strong>（それ以上自分を呼ばずに答えを返す場合）が要る。ないと、呼出しが永遠に続き、エラーで止まる。</li>
+<li>呼び出すたびに、途中の状態が<strong>スタック</strong>（第8章）に積まれ、終了条件に着いたら、答えを持って逆順に戻ってくる。</li>
+<li><strong>分割統治</strong>は、問題を小さく<strong>分け</strong>、それぞれを<strong>解き</strong>、答えを<strong>合わせる</strong>考え方。マージソートやクイックソート（第11章）の土台。</li>
+</ul>
+</div>
+<h2>10-1 再帰 ― 自分で自分を呼ぶ</h2>
+<p><strong>再帰</strong>（recursion）は、関数の中で、その関数自身を呼び出すことです。recur は「再び起こる・くり返す」という意味です。</p>
+<p>たとえば、<strong>階乗</strong>（かいじょう）は、1からnまでを全部掛けた数です。4の階乗（4!）は 4×3×2×1＝24 です。これは、次のように言いかえられます。</p>
+<ul>
+<li>4! ＝ 4 × 3!（4の階乗は、4 と「3の階乗」の積）</li>
+<li>3! ＝ 3 × 2!</li>
+<li>2! ＝ 2 × 1!</li>
+<li>1! ＝ 1（これ以上は分けない）</li>
+</ul>
+<p>「nの階乗」を「n × (n−1)の階乗」という<strong>同じ形の、1つ小さい問題</strong>に置きかえています。これをそのままコードにします。</p>
+<p><strong>コード10-1 階乗を再帰で求める</strong> <small>（Python）</small></p>
+<pre><code>def fact(n):
+    if n == 1:
+        return 1
+    return n * fact(n - 1)
+
+print(fact(4))
+print(fact(10))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>24
+3628800</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>n の階乗を返す関数 fact を定義する</td><td></td></tr>
+<tr><td><strong>2</strong></td><td>n が 1 なら</td><td><strong>終了条件</strong>（基底）。ここでは自分を呼ばない</td></tr>
+<tr><td><strong>3</strong></td><td>1 を返す</td><td>1! ＝ 1。いちばん小さい問題は、答えを直接知っている</td></tr>
+<tr><td><strong>4</strong></td><td>n × (n−1の階乗) を返す</td><td><strong>自分自身を呼ぶ</strong>部分。n−1 と1つ小さくして呼ぶので、いつか1にたどり着く</td></tr>
+<tr><td><strong>5</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>6</strong></td><td>4! を表示する</td><td>24</td></tr>
+<tr><td><strong>7</strong></td><td>10! を表示する</td><td>3628800。Pythonの整数は大きな数でも正確に計算できる</td></tr>
+</table>
+<p>再帰の関数を読むときは、まず<strong>2つの部分を見分けます</strong>。</p>
+<ol>
+<li><strong>終了条件</strong>：自分を呼ばずに、すぐ答えを返す所（2〜3行目）。</li>
+<li><strong>再帰呼出し</strong>：問題を小さくして、自分を呼ぶ所（4行目）。小さくなっていく方向が、終了条件に向かっているか確かめる。</li>
+</ol>
+<div class="tc">
+<h3 class="term tc-name">再帰<small>　recursion</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>関数が、自分自身を呼び出して問題を解くこと</p>
+<p class="tc-ana"><strong>たとえ：</strong>合わせ鏡。鏡の中に鏡があり、その中にまた鏡がある。ただし、再帰はいつか一番奥（終了条件）に着く</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>recursion＝再び走ること（re＋currere＝走る）。数学の「漸化式」（前の項から次の項を決める式）と同じ考え</dd>
+<dt><strong>② 仕組み</strong></dt><dd>自分を呼ぶたびに引数を小さくし、終了条件に着いたら答えを返す。呼び出した側は、その答えを使って自分の答えを作り、さらに上へ返す</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>木構造（第9章）やフォルダの階層のように、「中に同じ形が入っている」データは、くり返し（for・while）より再帰の方が素直に書ける</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>PCのフォルダを、中のフォルダまで全部たどって容量を数える処理、Webページの入れ子の部品の表示、将棋やチェスのAIの先読み</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>「部署の下の部署の下の…全員」のような階層のあるデータを数える処理。AIが書いたコードで、関数が自分の名前を呼んでいたら再帰</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>再帰</strong>は自分を呼ぶ。<strong>繰返し</strong>（第4章）は同じブロックを回す。どちらでも書ける問題が多く、再帰は短く書けるが、メモリを多く使う</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「再帰は特別な文法」は誤解。ふつうの関数の呼出しで、たまたま呼ぶ相手が自分なだけ</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　じぶんで、じぶんをよぶこと</li>
+<li><strong>中学生</strong>　関数が自分を呼び出して、問題を少しずつ小さくして解くこと</li>
+<li><strong>高校生</strong>　関数が自身を呼び出す定義。基底条件と再帰呼出しからなる</li>
+<li><strong>IT未経験の社会人</strong>　大きな仕事を「同じ種類の小さな仕事」に分けて、自分で順に片づける方法</li>
+<li><strong>専門家</strong>　自己参照による定義・計算。停止性は基底への単調な縮小で保証する</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：合わせ鏡は無限に続くが、正しい再帰は必ず一番奥（終了条件）で止まる。止まらない再帰はバグ</p>
+</div>
+</div>
+</div>
+<h2>10-2 呼出しの積み重なり</h2>
+<p>fact(4) を呼ぶと、fact(4) の計算は「4 × fact(3)」の途中で止まり、fact(3) の答えを待ちます。fact(3) も途中でfact(2) を待ち…と、<strong>途中で止まった呼出しが、積み重なっていきます</strong>。</p>
+<div class="anim" data-anim="fact"></div>
+<details class="mo-alt"><summary>図10-1（同じ内容の、動かない図）を見る</summary><figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 532 856 243" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図10-1 fact(4) の呼出し。左へ下りながら呼出しが積み重なり、fact" style="--mw:702px"><defs><marker id="v4f10_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker><marker id="v4f10_1a1e8a7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e8a7a"/></marker></defs><rect x="48" y="540" width="252" height="38" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="174" y="564" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">fact(4) ＝ 4 × fact(3)</text><path d="M140,578 L155,590" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f10_1a1c2f5e)"/><rect x="91" y="588" width="252" height="38" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="217" y="612" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">fact(3) ＝ 3 × fact(2)</text><path d="M183,626 L198,638" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f10_1a1c2f5e)"/><rect x="134" y="636" width="252" height="38" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="260" y="660" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">fact(2) ＝ 2 × fact(1)</text><path d="M226,674 L241,686" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f10_1a1c2f5e)"/><rect x="177" y="684" width="253" height="38" rx="4" fill="#1c2f5e"/><text x="303" y="708" font-size="15.1" fill="#fff" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">fact(1) ＝ 1（終了条件）</text><text x="505" y="564" font-size="15.1" fill="#1e8a7a" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">fact(4) は 24 を返す</text><text x="505" y="612" font-size="15.1" fill="#1e8a7a" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">fact(3) は 6 を返す</text><text x="505" y="660" font-size="15.1" fill="#1e8a7a" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">fact(2) は 2 を返す</text><text x="505" y="708" font-size="15.1" fill="#1e8a7a" font-weight="700" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">fact(1) は 1 を返す</text><path d="M588,594 L588,572" fill="none" stroke="#1e8a7a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f10_1a1e8a7a)"/><path d="M588,642 L588,620" fill="none" stroke="#1e8a7a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f10_1a1e8a7a)"/><path d="M588,690 L588,668" fill="none" stroke="#1e8a7a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f10_1a1e8a7a)"/><text x="177" y="754" font-size="15.1" fill="#1c2f5e" font-weight="700" text-anchor="middle">↓ 呼び出して積み重なる（スタックに積む）</text><text x="585" y="754" font-size="15.1" fill="#1e8a7a" font-weight="700" text-anchor="middle">↑ 答えを持って戻る（スタックから降ろす）</text></svg></div><figcaption>図10-1 fact(4) の呼出し。左へ下りながら呼出しが積み重なり、fact(1) で終了条件に着くと、右側を下から上へ、答えを持って戻る</figcaption></figure></details>
+
+<p>途中で止まった呼出しの情報（引数 n の値、どこまで計算したか、戻る場所）は、<strong>スタック</strong>（第8章）に積まれます。このスタックを<strong>コールスタック</strong>（呼出しスタック）と呼びます。後から呼ばれたものから先に終わる（LIFO）ので、スタックがぴったり合うのです。</p>
+<table>
+<tr><th><strong>手順</strong></th><th><strong>動き</strong></th><th><strong>積まれている呼出し</strong></th><th><strong>メモ</strong></th></tr>
+<tr><td>1</td><td>fact(4) を呼ぶ</td><td>4</td><td>4×fact(3) の途中で待つ</td></tr>
+<tr><td>2</td><td>fact(3) を呼ぶ</td><td>4, 3</td><td>3×fact(2) の途中で待つ</td></tr>
+<tr><td>3</td><td>fact(2) を呼ぶ</td><td>4, 3, 2</td><td>2×fact(1) の途中で待つ</td></tr>
+<tr><td>4</td><td>fact(1) を呼ぶ</td><td>4, 3, 2, 1</td><td>終了条件。1 を返す</td></tr>
+<tr><td>5</td><td>fact(2) に戻る</td><td>4, 3, 2</td><td>2×1＝2 を返す</td></tr>
+<tr><td>6</td><td>fact(3) に戻る</td><td>4, 3</td><td>3×2＝6 を返す</td></tr>
+<tr><td>7</td><td>fact(4) に戻る</td><td>4</td><td>4×6＝24 を返す</td></tr>
+<tr><td>8</td><td>終わり</td><td>（空）</td><td>print が 24 を表示</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">コールスタック<small>　call stack</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>呼び出し中で、まだ終わっていない関数の情報を積んでおくスタック</p>
+<p class="tc-ana"><strong>たとえ：</strong>仕事の「中断メモ」の山。新しい仕事を頼まれたら、今の仕事のメモを山に置き、終わったら上のメモから再開する</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd> call（呼出し）＋stack（積み重ね）。積む1件分を「スタックフレーム」（フレーム＝枠）と呼ぶ</dd>
+<dt><strong>② 仕組み</strong></dt><dd>関数を呼ぶと、引数・ローカル変数・戻る場所を1件として積む。関数が終わると、その1件を降ろして、戻る場所から続きを実行する</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>関数が関数を呼ぶ（入れ子の呼出し）と、どこへ戻ればよいかを順番に覚えておく必要があった。LIFOのスタックがちょうど合った</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>どの言語のどのプログラムにもある。アプリが落ちたときの「スタックトレース」は、落ちた瞬間のコールスタックの中身の表示</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>Pythonのエラーの「Traceback」は、コールスタックを古い順に並べたもの。下ほど新しい呼出しで、最後の行が実際にエラーが起きた所（第17章）</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>コールスタック</strong>は関数の呼出しの記録。<strong>データ構造のスタック</strong>（第8章）は、その仕組みそのもの。<strong>ヒープ領域</strong>は、関数と関係なく使うメモリの置き場所</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「スタックは無限に積める」は誤解。大きさに上限があり、あふれると止まる（スタックオーバーフロー。10-3）</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　とちゅうでやめた仕事を、じゅんばんにつんでおく山</li>
+<li><strong>中学生</strong>　呼び出し中の関数の情報を、呼んだ順に積んでおく場所</li>
+<li><strong>高校生</strong>　関数呼出しごとにフレームを積み、復帰時に降ろす実行時のスタック</li>
+<li><strong>IT未経験の社会人</strong>　割り込まれた仕事の中断メモを、新しい順に重ねた山</li>
+<li><strong>専門家</strong>　活性化レコードのLIFO列。再入可能性・再帰を支える実行時構造</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：中断メモは人が見て選べるが、コールスタックは必ず一番上からしか再開できない</p>
+</div>
+</div>
+</div>
+<h2>10-3 終了条件がないと</h2>
+<p>終了条件がなかったり、問題が小さくならなかったりすると、再帰は永遠に続きます。コールスタックには上限があるので、ある深さで止まります。Pythonでは、呼出しの深さの上限を超えると <strong>RecursionError</strong> になります。上限の初期値は1000です（下のコードの実行結果で確認）。</p>
+<p><strong>コード10-2 終了条件のない再帰は、上限で止まる</strong> <small>（Python）</small></p>
+<pre><code>import sys
+
+def countdown(n):
+    return countdown(n - 1)
+
+print(sys.getrecursionlimit())
+countdown(3)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で実行。わざとエラーを出しています）</strong></p>
+<pre><code>1000
+Traceback (most recent call last):
+  File "main.py", line 7, in &lt;module&gt;
+    countdown(3)
+    ~~~~~~~~~^^^
+  File "main.py", line 4, in countdown
+    return countdown(n - 1)
+  File "main.py", line 4, in countdown
+    return countdown(n - 1)
+  File "main.py", line 4, in countdown
+    return countdown(n - 1)
+  [Previous line repeated 996 more times]
+RecursionError: maximum recursion depth exceeded</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>sys（システムの情報）の部品を取り込む</td><td>上限の値を見るため</td></tr>
+<tr><td><strong>2</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>3</strong></td><td>countdown を定義する</td><td></td></tr>
+<tr><td><strong>4</strong></td><td>n−1 で自分を呼ぶだけ</td><td>わざと間違えている。終了条件がないので、3, 2, 1, 0, −1, −2…と永遠に小さくなる</td></tr>
+<tr><td><strong>5</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>6</strong></td><td>再帰の深さの上限を表示する</td><td>1000</td></tr>
+<tr><td><strong>7</strong></td><td>countdown(3) を呼ぶ</td><td>約1000回呼んだところで RecursionError で止まる</td></tr>
+</table>
+<p>エラーの最後の行「maximum recursion depth exceeded」は「再帰の深さの上限を超えた」という意味です。途中の「[Previous line repeated 996 more times]」は「同じ行が、さらに996回くり返された」という意味で、同じ呼出しが何度も積まれたことが分かります。</p>
+<h2>10-4 再帰の例 ― 遅い再帰と、速くする工夫</h2>
+<p><strong>フィボナッチ数列</strong>は、「前の2つの数を足して次の数を作る」数列です（1, 1, 2, 3, 5, 8, 13…）。そのまま再帰で書けますが、とても遅くなります。</p>
+<p><strong>コード10-3 フィボナッチ数を再帰で求め、呼出しの回数を数える</strong> <small>（Python）</small></p>
+<pre><code>calls = 0
+
+def fib(n):
+    global calls
+    calls = calls + 1
+    if n &lt;= 2:
+        return 1
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(20), calls)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>6765 13529</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>呼出しの回数を数える calls を0にする</td><td>遅さを数で確かめるため</td></tr>
+<tr><td><strong>2</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>3</strong></td><td>n番目のフィボナッチ数を返す関数</td><td></td></tr>
+<tr><td><strong>4</strong></td><td>関数の中で、外の calls を書きかえると宣言する</td><td><code>global</code> がないと、<ins class="fix" title="修正 4-021: globalなしで calls = calls + 1 と書くとUnboundLocalErrorになる">calls = calls ＋ 1 の行でエラー（UnboundLocalError）になる</ins>（第5章5-3）。ふだんは避ける書き方</td></tr>
+<tr><td><strong>5</strong></td><td>呼ばれるたびに1増やす</td><td></td></tr>
+<tr><td><strong>6〜7</strong></td><td>1番目と2番目は1</td><td>終了条件</td></tr>
+<tr><td><strong>8</strong></td><td>1つ前と2つ前を、それぞれ再帰で求めて足す</td><td>1回の呼出しで、自分を<strong>2回</strong>呼ぶ。ここが遅さの原因</td></tr>
+<tr><td><strong>9</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>10</strong></td><td>fib(20) と、呼出しの回数を表示する</td><td>6765 を求めるのに、13529回も呼んでいる</td></tr>
+</table>
+<p>fib(20) は fib(19) と fib(18) を呼び、fib(19) はまた fib(18) と fib(17) を呼びます。<strong>同じ計算（fib(18) など）を何度もやり直している</strong>のです。一度求めた答えを辞書などに覚えておき、2回目からはそれを使う工夫を<strong>メモ化</strong>（memoization）と呼びます。Pythonでは <code>functools.cache</code> という標準ライブラリで、関数にメモ化をつけられます。</p>
+<h2>10-5 分割統治 ― 分けて、解いて、合わせる</h2>
+<p><strong>分割統治</strong>（divide and conquer）は、大きな問題を、</p>
+<ol>
+<li><strong>分割</strong>：同じ形の小さな問題に分け、</li>
+<li><strong>統治</strong>：小さな問題を（再帰で）解き、</li>
+<li><strong>統合</strong>：小さな答えを合わせて、元の答えにする</li>
+</ol>
+<p>という考え方です。シラバスでは、再帰とならんで「アルゴリズムの種類」に挙がっています。もともとは「分割して統治せよ」という、相手を小さく分けて支配する政治の言葉です。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 799 856 365" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図10-2 分割統治で、8つの数の最大値を求める。半分に分け続け、2つずつになっ" style="--mw:702px"><text x="49" y="830" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="start">問題</text><text x="49" y="894" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="start">分割</text><text x="49" y="959" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="start">分割</text><text x="49" y="1029" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="start">統治</text><text x="49" y="1084" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="start">統合</text><text x="49" y="1137" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="start">答え</text><rect x="274.0" y="807" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="293.2" y="830" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">3</text><rect x="312.4" y="807" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="331.59999999999997" y="830" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">8</text><rect x="350.8" y="807" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="370.0" y="830" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">2</text><rect x="389.2" y="807" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="408.4" y="830" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">9</text><rect x="427.6" y="807" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="446.8" y="830" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">4</text><rect x="466.0" y="807" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="485.2" y="830" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">7</text><rect x="504.4" y="807" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="523.6" y="830" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">1</text><rect x="542.8" y="807" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="562.0" y="830" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">6</text><rect x="259.0" y="871" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="278.2" y="894" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">3</text><rect x="297.4" y="871" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="316.59999999999997" y="894" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">8</text><rect x="335.8" y="871" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="355.0" y="894" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">2</text><rect x="374.2" y="871" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="393.4" y="894" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">9</text><rect x="443.0" y="871" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="462.2" y="894" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">4</text><rect x="481.4" y="871" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="500.59999999999997" y="894" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">7</text><rect x="519.8" y="871" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="539.0" y="894" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">1</text><rect x="558.2" y="871" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="577.4000000000001" y="894" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">6</text><rect x="228.0" y="936" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="247.2" y="959" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">3</text><rect x="266.4" y="936" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="285.59999999999997" y="959" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">8</text><rect x="335.0" y="936" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="354.2" y="959" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">2</text><rect x="373.4" y="936" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="392.59999999999997" y="959" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">9</text><rect x="443.0" y="936" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="462.2" y="959" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">4</text><rect x="481.4" y="936" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="500.59999999999997" y="959" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">7</text><rect x="551.0" y="936" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="570.2" y="959" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">1</text><rect x="589.4" y="936" width="38.4" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="608.6" y="959" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">6</text><rect x="204" y="1006" width="72" height="34" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="240.0" y="1028.2" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">8</text><rect x="329" y="1006" width="72" height="34" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="365.0" y="1028.2" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">9</text><rect x="454" y="1006" width="72" height="34" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="490.0" y="1028.2" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">7</text><rect x="578" y="1006" width="72" height="34" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="614.0" y="1028.2" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">6</text><rect x="330" y="1061" width="72" height="34" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="366.0" y="1083.2" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">9</text><rect x="455" y="1061" width="72" height="34" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="491.0" y="1083.2" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">7</text><rect x="392" y="1113" width="72" height="34" rx="4" fill="#1c2f5e"/><text x="428" y="1136" font-size="15.7" fill="#fff" font-weight="700" text-anchor="middle">9</text><text x="642" y="1137" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">小さく分けて解き、答えを合わせる</text></svg></div><figcaption>図10-2 分割統治で、8つの数の最大値を求める。半分に分け続け、2つずつになったら大きい方を選び、答えを合わせていく</figcaption></figure>
+<p><strong>コード10-4 分割統治で最大値を求める</strong> <small>（Python）</small></p>
+<pre><code>def max_dc(a, lo, hi):
+    if lo == hi:
+        return a[lo]
+    mid = (lo + hi) // 2
+    left = max_dc(a, lo, mid)
+    right = max_dc(a, mid + 1, hi)
+    return left if left &gt; right else right
+
+data = [3, 8, 2, 9, 4, 7, 1, 6]
+print(max_dc(data, 0, len(data) - 1))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>9</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>a の lo 番から hi 番までの最大値を返す関数</td><td>「どこからどこまで」を引数で渡すと、リストを切り分けずに済む</td></tr>
+<tr><td><strong>2〜3</strong></td><td>範囲が1つだけなら、その値が最大値</td><td>終了条件。これ以上分けられない</td></tr>
+<tr><td><strong>4</strong></td><td>範囲の真ん中の番号を求める</td><td>整数除算（第3章）で、端数を切り捨てる</td></tr>
+<tr><td><strong>5</strong></td><td>左半分の最大値を、再帰で求める</td><td>分割＋統治</td></tr>
+<tr><td><strong>6</strong></td><td>右半分の最大値を、再帰で求める</td><td></td></tr>
+<tr><td><strong>7</strong></td><td>大きい方を返す</td><td>統合。条件式（第9章）で書いている</td></tr>
+<tr><td><strong>8</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>9〜10</strong></td><td>8つの数の最大値を求めて表示する</td><td>9</td></tr>
+</table>
+<p>最大値なら、端から順に比べる方法（第6章の maxOf）でも十分です。分割統治が本領を発揮するのは、<strong>並べ替え</strong>（マージソート・クイックソート。第11章）や、2分探索（第11章）のように、分けることで全体の仕事が大きく減る問題です（第12章の計算量）。</p>
+<div class="tc">
+<h3 class="term tc-name">分割統治<small>　divide and conquer</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>大きな問題を小さく分けて解き、その答えを合わせて全体を解く考え方</p>
+<p class="tc-ana"><strong>たとえ：</strong>大掃除を部屋ごとに分担して、最後に「全部きれい」とまとめる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>divide（分ける）and conquer（征服する）。ラテン語の「分割して統治せよ」（divide et impera）という政治の格言から</dd>
+<dt><strong>② 仕組み</strong></dt><dd>①分割：同じ形の小さな問題に分ける ②統治：小さな問題を解く（ふつうは再帰）③統合：答えを合わせる。小さくなりきったら直接解く（終了条件）</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>大きな問題を一度に解くと時間がかかりすぎる。半分ずつに分けると、全体の手間が大きく減る問題が多いことが分かった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>マージソート・クイックソート（第11章）、2分探索、大きな数の掛け算、地図の経路の計算、たくさんのPCで分担する大規模な計算</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>「全拠点の請求額を合計する」を、拠点ごとに集計してから合わせるのも、分割統治の考え方（仕事の分担）</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>分割統治</strong>は分けて解いて合わせる。<strong>再帰</strong>は自分を呼ぶ書き方で、分割統治を書く道具。<strong>動的計画法</strong>は小さな答えを表に覚えて使い回す（メモ化と近い）</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「分ければ必ず速くなる」は誤解。合わせる手間が大きい問題や、同じ小問題を何度も解く問題（フィボナッチ）では、そのままでは速くならない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　大きなもんだいを小さく分けて、こたえをあわせること</li>
+<li><strong>中学生</strong>　大きな問題を小分けにして解き、答えをまとめて全体を解く方法</li>
+<li><strong>高校生</strong>　問題を部分問題に分割し再帰的に解いて統合するアルゴリズム設計法</li>
+<li><strong>IT未経験の社会人</strong>　大きな仕事をチームで分担し、最後に結果をまとめるやり方</li>
+<li><strong>専門家</strong>　分割・統治・統合の設計パラダイム。漸化式で計算量を解析する</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：掃除は分担した人が同時に進めるが、ふつうの再帰は1つずつ順番に解いていて、同時に進むわけではない</p>
+</div>
+</div>
+</div>
+<h2>10-6 擬似言語の再帰を読む</h2>
+<p>科目Bでは、再帰する関数の戻り値を問う問題が出ます。次の関数 f(5) の値を、トレース表を書いて求めてみます。</p>
+<p><strong>コード10-5 擬似言語の再帰と、同じ意味のPython</strong> <small>（同じ意味の行を横にそろえて並べています）</small></p>
+<table>
+<tr><th>擬似言語</th><th>Python</th></tr>
+<tr><td><code style="white-space:pre">○ 整数型: f(整数型: n)</code></td><td><code style="white-space:pre">def f(n):</code></td></tr>
+<tr><td><code style="white-space:pre"> if (n ≦  0)</code></td><td><code style="white-space:pre">    if n &lt;= 0:</code></td></tr>
+<tr><td><code style="white-space:pre">   return 0</code></td><td><code style="white-space:pre">        return 0</code></td></tr>
+<tr><td><code style="white-space:pre"> endif</code></td><td><code style="white-space:pre"></code></td></tr>
+<tr><td><code style="white-space:pre"> return n ＋ f(n − 2)</code></td><td><code style="white-space:pre">    return n + f(n - 2)</code></td></tr>
+<tr><td><code style="white-space:pre">（f(5) を表示する）</code></td><td><code style="white-space:pre">print(f(5))</code></td></tr>
+</table>
+<p><strong>▶ Python列の実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>9</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td>2〜3</td><td>n が0以下なら0を返す</td><td>終了条件。「≦」なので、n が負になっても止まる（−1でも止まる）</td></tr>
+<tr><td>5</td><td>n と f(n−2) の和を返す</td><td>2ずつ小さくして自分を呼ぶ。5, 3, 1, −1 と進む</td></tr>
+</table>
+<table>
+<tr><th><strong>呼出し</strong></th><th><strong>計算</strong></th><th><strong>戻り値</strong></th></tr>
+<tr><td>f(5)</td><td>5 ＋ f(3)</td><td>5 ＋ 4 ＝ 9</td></tr>
+<tr><td>f(3)</td><td>3 ＋ f(1)</td><td>3 ＋ 1 ＝ 4</td></tr>
+<tr><td>f(1)</td><td>1 ＋ f(−1)</td><td>1 ＋ 0 ＝ 1</td></tr>
+<tr><td>f(−1)</td><td>終了条件（−1 ≦ 0）</td><td>0</td></tr>
+</table>
+<p>再帰のトレースは、<strong>呼出しを上から下へ書き、戻り値を下から上へ埋める</strong>と、間違えにくくなります。</p>
+<div class="tip">
+<p><strong>● 今の会社では：階層のあるデータを数える</strong></p>
+<ul>
+<li>会社の部署（本部→部→課）や、クラウドストレージのフォルダの階層は、木構造（第9章）です。「この部署の下の全員」「このフォルダの下の全ファイルの容量」は、再帰で数えるのが自然です。</li>
+<li>実際にどのシステムで階層をどう持っているかは<strong>職場で確認</strong>。</li>
+</ul>
+</div>
+<p><strong>★ 試験ではこう出る</strong></p>
+<ul>
+<li>科目Bでは「再帰関数を呼んだときの戻り値」や「呼ばれる回数」を問う問題が出る。10-6のように、呼出しを書き下してから、戻り値を下から埋める。</li>
+</ul>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+
+<pre><code>def g(n):
+    if n == 0:
+        return 1
+    return 2 * g(n - 1)
+
+print(g(4))</code></pre>
+<div class="qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong> 次の関数で、 <code>g(4)</code> の値はどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 8</li><li data-k="イ"><strong>イ</strong> 16</li><li data-k="ウ"><strong>ウ</strong> 32</li><li data-k="エ"><strong>エ</strong> 4</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong> 再帰関数に終了条件がない場合に起きることとして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 1回だけ実行されて終わる</li><li data-k="イ"><strong>イ</strong> 繰返し（while）に自動で書きかえられる</li><li data-k="ウ"><strong>ウ</strong> 自動で終了条件が補われる</li><li data-k="エ"><strong>エ</strong> 呼出しが積み重なり続け、スタックの上限を超えてエラーで止まる</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong> 分割統治の手順として、正しい順番はどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 分割 → 統治 → 統合</li><li data-k="イ"><strong>イ</strong> 統治 → 統合 → 分割</li><li data-k="ウ"><strong>ウ</strong> 統合 → 分割 → 統治</li><li data-k="エ"><strong>エ</strong> 分割 → 統合 → 統治</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ウ">
+<p class="qz-stem"><strong>問4</strong> 10-4のフィボナッチの再帰が遅い理由として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 終了条件がないから</li><li data-k="イ"><strong>イ</strong> 足し算が遅いから</li><li data-k="ウ"><strong>ウ</strong> 同じ引数の計算を、何度もくり返しているから</li><li data-k="エ"><strong>エ</strong> Pythonの整数が大きすぎるから</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong> 次の関数 h について、 <code>h(3)</code> を呼んだとき、h が呼ばれる回数（最初の h(3) も含む）と戻り値の組合せとして正しいものはどれか。</p>
+
+<pre><code>def h(n):
+    if n &lt;= 1:
+        return n
+    return h(n - 1) + h(n - 2)</code></pre>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 3回、2</li><li data-k="イ"><strong>イ</strong> 5回、2</li><li data-k="ウ"><strong>ウ</strong> 5回、3</li><li data-k="エ"><strong>エ</strong> 4回、1</li></ol>
+</div>
+<div class="pager"><span><a href="ch09.html">← 第9章　データ構造（2）</a></span><span><a href="ch11.html">第11章　整列と探索 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch10" data-qid="問1">
+<p><strong>問1 答え イ</strong> g(0)＝1、g(1)＝2、g(2)＝4、g(3)＝8、g(4)＝16（2の4乗）（10-1）。検算：Python 3.14で実行し 16 を確認。アは g(3) の値。ウは1回多く掛けた値（g(5)）。エは掛け算を足し算と考えた誤りなど。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch10" data-qid="問2">
+<p><strong>問2 答え エ</strong>終了条件がないと呼出しが止まらず、コールスタックがあふれる。Pythonでは RecursionError（10-3）。アは呼出しは続くので誤り。ウとイのような自動の補いはない。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch10" data-qid="問3">
+<p><strong>問3 答え ア</strong>小さく分け（分割）、それぞれを解き（統治）、答えを合わせる（統合）（10-5）。ほかの選択肢は、まだ解いていない答えを合わせたり、分ける前に解いたりしていて成り立たない。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch10" data-qid="問4">
+<p><strong>問4 答え ウ</strong> fib(n−1) と fib(n−2) の中で、同じ fib(18) などを何度も計算し直している（10-4）。メモ化で速くなる。アは終了条件（n ≦ 2）はある。イとエは遅さの主な原因ではない。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch10" data-qid="ボス">
+<p><strong>まとめ問題 答え イ</strong> h(3) が h(2) と h(1) を呼び、h(2) が h(1) と h(0) を呼ぶ。呼出しは h(3), h(2), h(1), h(0), h(1) の5回。戻り値はh(1)＝1、h(0)＝0 から、h(2)＝1、h(3)＝1＋1＝2（10-2・10-4）。検算：呼出しの回数を数える変数をつけてPython 3.14で実行し、5回と2を確認。アは回数を少なく数えた誤り。ウは戻り値をフィボナッチの4番目（3）と取り違えた誤り。エは h(2) だけを数えたような誤り。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol4.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../motion.js"></script><script src="../app.js" defer></script></body></html>

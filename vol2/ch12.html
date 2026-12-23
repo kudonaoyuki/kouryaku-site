@@ -1,0 +1,79 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第2巻 第12章 ターミナルとコマンド入門 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第2巻 第12章 ターミナルとコマンド入門。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol2/ch12.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第2巻 コンピューターとOSの基礎</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 コンピューターの全体像</a><a class="" href="ch02.html">第2章 データの表し方</a><a class="" href="ch03.html">第3章 CPU</a><a class="" href="ch04.html">第4章 メモリ</a><a class="" href="ch05.html">第5章 ストレージとファイルシステム</a><a class="" href="ch06.html">第6章 バスと入出力</a><a class="" href="ch07.html">第7章 OSの役割</a><a class="" href="ch08.html">第8章 プロセスとタスク管理</a><a class="" href="ch09.html">第9章 メモリ管理と仮想記憶</a><a class="" href="ch10.html">第10章 Windowsを分解する</a><a class="" href="ch11.html">第11章 ソフトウェアの導入と管理</a><a class="cur" href="ch12.html">第12章 ターミナルとコマンド入門</a><a class="" href="ch13.html">第13章 システム構成と信頼性・仮想化</a><a class="" href="ch14.html">第14章 PCのスペック表を読む</a><a class="" href="ch15.html">第15章 「PCが重い・動かない」を切り分ける</a><a class="" href="ch16.html">第16章 職場で確認すること</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録 解答・解説／シラバス対応表／用語集／出典</a></nav><main><!-- title: 第12章 ターミナルとコマンド入門 -->
+<h1>第12章　ターミナルとコマンド入門</h1>
+<p><em>― 文字で命令する</em></p>
+<p>マウスの代わりに、文字で直接コンピューターに頼む。</p>
+<div class="box"><h3>この章でできるようになること</h3><ul><li>コマンドプロンプト・PowerShell・シェルを区別できる</li><li>フォルダの移動とファイル操作ができる</li><li>systeminfoなどでPCの情報を調べられる</li></ul><p>目安日数（1日30分の場合）：3日　／　試験での重要度：★☆☆（出題数・配点は公式資料に記載なし。シラバス案の用語の多さと計算問題の有無から判断）</p></div>
+<div class="point"><h3>この章のポイント</h3><ul><li>文字で命令する画面がCUI、その命令を受け取って実行するプログラムがシェル。WindowsではコマンドプロンプトとPowerShell、Linuxではbashなど。</li><li>コマンドは「コマンド名 ＋ オプション ＋ 対象」の形。今いる場所（カレントディレクトリ）を常に意識する。</li><li>systeminfo・tasklist・ipconfigで、画面を開かなくてもPCの情報を集められる。</li></ul></div>
+<h2>12-1 CUIとGUI、ターミナルとシェル</h2>
+<p>マウスでアイコンを押す画面をGUI（Graphical User Interface）、文字を打って命令する画面をCUI（Character User Interface。CLI＝Command Line Interface とも）と呼びます。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 945 129" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図12-1" style="--mw:775px"><defs><marker id="v2f12_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><rect x="8" y="8" width="165" height="83" rx="6" fill="#fff" stroke="#888" stroke-width="1.6" stroke-dasharray="6 4"/><text x="90" y="42.1" font-size="18.4" fill="#1c2f5e" font-weight="700" text-anchor="middle">自分</text><text x="90" y="69.8" font-size="17.3" fill="#222" font-weight="400" text-anchor="middle">文字を打つ</text><rect x="233" y="8" width="195" height="83" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="2"/><text x="330" y="42.1" font-size="18.4" fill="#1c2f5e" font-weight="700" text-anchor="middle">ターミナル</text><text x="330" y="69.8" font-size="17.3" fill="#222" font-weight="400" text-anchor="middle">文字の入出力の窓</text><rect x="488" y="8" width="209" height="83" rx="6" fill="#1c2f5e"/><text x="592" y="42.1" font-size="18.4" fill="#fff" font-weight="700" text-anchor="middle">シェル</text><text x="592" y="69.8" font-size="17.3" fill="#fff" font-weight="400" text-anchor="middle">命令を解釈して実行</text><rect x="757" y="8" width="180" height="83" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="847" y="42.1" font-size="18.4" fill="#1c2f5e" font-weight="700" text-anchor="middle">OS（カーネル）</text><text x="847" y="69.8" font-size="17.3" fill="#222" font-weight="400" text-anchor="middle">実際の処理</text><path d="M173,50 L229,50" fill="none" stroke="#1c2f5e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v2f12_1a1c2f5e)"/><path d="M428,50 L484,50" fill="none" stroke="#1c2f5e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v2f12_1a1c2f5e)"/><path d="M697,50 L753,50" fill="none" stroke="#1c2f5e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v2f12_1a1c2f5e)"/><text x="587" y="121" font-size="18.4" fill="#444" font-weight="400" text-anchor="middle">cmd.exe（コマンドプロンプト）、PowerShell、bash（Linux）</text></svg></div><figcaption>図12-1　ターミナルは「窓」、シェルは「通訳して実行する係」（自分が文字を打つ → ターミナル＝文字の入出力の窓 → シェル＝命令を解釈して実行 → OS（カーネル）＝実際の処理。cmd.exe（コマンドプロンプト）、PowerShell、bash（Linux））</figcaption></figure>
+<div class="tc">
+<h3 class="tc-name">重要用語　シェル　shell＝貝殻（カーネルを包む殻）</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>① 一言で</strong>打ち込んだ命令を解釈して、OSに実行させるプログラム</p>
+<p class="tc-ana"><strong>② たとえ</strong>銀行の窓口係。客（あなた）の依頼書を読んで、奥の金庫（カーネル）に正しく取り次ぐ</p>
+<dl class="tc-seven"><dt>③ 仕組み</dt><dd>1行の文字を、コマンド名・オプション・対象に分けて解釈し、該当のプログラムを起動して結果を表示する</dd><dt>④ なぜ必要か</dt><dd>画面を操作しなくても、正確に・速く・くり返し・遠隔で命令できるようにするため</dd><dt>⑤ 現場では</dt><dd>コマンドプロンプト、PowerShell、サーバーのLinuxのbash。手順書の「以下を実行」</dd><dt>⑥ 関連用語</dt><dd>ターミナル、CUI、コマンドプロンプト、PowerShell、bash、スクリプト</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong>文字でお願いすると、パソコンにやってもらえるように取りついでくれる係</li><li><strong>中学生</strong>打った命令を読み取って、OSに実行させるプログラム</li><li><strong>高校生</strong>コマンドを解釈しプロセスを起動する、OSと利用者の間の対話層</li><li><strong>IT未経験の社会人</strong>黒い画面で命令を受け付けるソフト。手順を正確にくり返せる</li><li><strong>専門家</strong>コマンドインタプリタ。パイプ・リダイレクト・スクリプトで処理を組み合わせる</li></ol></div>
+<h4>たとえの「ずれ」</h4>
+<p>窓口係は依頼があいまいでも聞き返してくれるが、シェルは書いたとおりに実行する。間違った命令もそのまま実行される</p>
+</div>
+</div>
+<table><tr><th>シェル</th><th>特徴</th></tr><tr><td>コマンドプロンプト</td><td>Windowsの昔からのシェル（cmd.exe）。dir、cd、ipconfig など</td></tr><tr><td>PowerShell</td><td>Windowsの新しいシェル。「動詞-名詞」の形のコマンド（例：Get-ChildItem）。結果を文字ではなくデータのまとまり（オブジェクト）として扱える</td></tr><tr><td><ins class="fix" title="修正 2-014: macOSの標準シェルはzsh">bash・zshなど</ins></td><td><ins class="fix" title="修正 2-014: macOSの標準はzsh">Linux（主にbash）・macOS（標準はzsh）のシェル</ins>。サーバー（柱2）で毎日使う</td></tr></table>
+<p class="memo"><strong>言葉メモ</strong>　スクリプト：コマンドを順番に書いておき、まとめて自動で実行するファイル</p>
+<h2>12-2 コマンドの読み方とファイル操作</h2>
+<p>画面の C:\Users\sato&gt; の部分をプロンプトと呼び、「今いる場所（カレントディレクトリ）」を表しています。その右にコマンドを打ってEnterで実行します。場所は<a href="ch05.html">第5章</a>のパスで書き、. は今いるフォルダ、.. は1つ上のフォルダを表します。</p>
+<table><tr><th>やりたいこと</th><th>コマンドプロンプト</th><th>PowerShell</th><th>Linux（bash）</th></tr><tr><td>中身の一覧を見る</td><td>dir</td><td>Get-ChildItem（dir・ls でも可）</td><td>ls</td></tr><tr><td>今いる場所を表示</td><td>cd</td><td>Get-Location（pwd）</td><td>pwd</td></tr><tr><td>場所を移動する</td><td>cd フォルダ名</td><td>Set-Location（cd）</td><td>cd</td></tr><tr><td>フォルダを作る</td><td>mkdir</td><td>mkdir</td><td>mkdir</td></tr><tr><td>コピーする</td><td>copy</td><td>Copy-Item（copy・cp）</td><td>cp</td></tr><tr><td>移動・名前の変更</td><td>move ／ ren</td><td>Move-Item（move・mv）</td><td>mv</td></tr><tr><td>中身を表示</td><td>type</td><td>Get-Content（cat）</td><td>cat</td></tr><tr><td>削除する</td><td>del</td><td>Remove-Item（del・rm）</td><td>rm</td></tr><tr><td>使い方を見る</td><td>コマンド /?</td><td>Get-Help コマンド</td><td>man コマンド</td></tr></table>
+<p>（　）内はPowerShellの別名（エイリアス）。</p>
+<p>1行ずつ意味を確かめながら、コマンドプロンプトで練習用のフォルダを作ってみます。</p>
+<pre><code>C:\Users\sato&gt; cd Documents
+C:\Users\sato\Documents&gt; mkdir practice
+C:\Users\sato\Documents&gt; cd practice
+C:\Users\sato\Documents\practice&gt; echo hello &gt; memo.txt
+C:\Users\sato\Documents\practice&gt; dir
+C:\Users\sato\Documents\practice&gt; type memo.txt
+C:\Users\sato\Documents\practice&gt; cd ..</code></pre>
+<ol><li><code>cd Documents</code>：cd（change directory＝場所を変える）で、今いる場所の中の「Documents」フォルダに移動する。プロンプトの表示が変わる。</li><li><code>mkdir practice</code>：mkdir（make directory）で「practice」というフォルダを作る。</li><li><code>cd practice</code>：作ったフォルダに入る。</li><li><code>echo hello &gt; memo.txt</code>：echo は文字をそのまま出すコマンド。&gt; はリダイレクト（画面に出す代わりにファイルに書き込む）。結果、「hello」と書かれた memo.txt ができる。</li><li><code>dir</code>：今いるフォルダの中身を一覧表示する。memo.txt が見える。</li><li><code>type memo.txt</code>：ファイルの中身（hello）を画面に表示する。</li><li><code>cd ..</code>：1つ上のフォルダ（Documents）に戻る。</li></ol>
+<div class="warn"><p><strong>▲ 注意：削除はごみ箱に入らない</strong></p><p>del や rm で消したファイルは、ごみ箱を通らずに消えることが多いです。また、ネットで見つけた意味の分からないコマンドを、管理者の権限で実行しないこと。練習は自分の練習用フォルダの中だけで行います。</p></div>
+<h2>12-3 PCの情報を見るコマンド</h2>
+<table><tr><th>コマンド</th><th>分かること</th></tr><tr><td>hostname</td><td>コンピューター名（資産台帳と照合する）</td></tr><tr><td>whoami</td><td>今ログインしているアカウント名</td></tr><tr><td>systeminfo</td><td>OS・ハードウェア・更新プログラムなどの構成情報の一覧</td></tr><tr><td>ipconfig /all</td><td>IPアドレスなどネットワークの設定（<a href="../vol1/ch14.html">第1巻 第14章</a>）</td></tr><tr><td>tasklist</td><td>実行中のプロセスの一覧（<a href="ch08.html">第8章</a>）</td></tr><tr><td>uname -a ／ df -h ／ free -h</td><td>Linuxで、OSの情報／ディスクの空き／メモリの使用量（単位を読みやすく表示）</td></tr></table>
+<p>systeminfo の結果には、たとえば次のような行が並びます（項目名は表示言語や版で変わることがあります）。</p>
+<table><tr><th>行</th><th>意味（どの章の話か）</th></tr><tr><td>ホスト名</td><td>コンピューター名</td></tr><tr><td>OS 名 ／ OS バージョン</td><td>Windowsの種類（Pro など）と版の番号（<a href="ch10.html">第10章</a>）</td></tr><tr><td>システム製造元 ／ システム モデル</td><td>PCのメーカーと機種（台帳・見積書と照合。<a href="ch14.html">第14章</a>）</td></tr><tr><td>プロセッサ</td><td>CPUの種類（<a href="ch03.html">第3章</a>）</td></tr><tr><td>BIOS バージョン</td><td>ファームウェア（UEFI）の版（<a href="ch07.html">第7章</a>）</td></tr><tr><td>物理メモリの合計 ／ 利用できる物理メモリ</td><td>実記憶の容量と空き（<a href="ch04.html">第4章</a>・<a href="ch09.html">第9章</a>）</td></tr><tr><td>ホットフィックス</td><td>適用済みの更新プログラム（<a href="ch10.html">第10章</a>）</td></tr></table>
+<pre><code>C:\&gt; systeminfo &gt; %USERPROFILE%\Desktop\pcinfo.txt</code></pre>
+<p>1行の意味：systeminfo の結果を、画面ではなく（&gt; リダイレクト）、自分のデスクトップ（%USERPROFILE% は自分のユーザーフォルダを表す環境変数＝OSが覚えている設定値）の pcinfo.txt に保存する。巻末のワークシート2に書き写すときに使えます。</p>
+<div class="tip"><p><strong>● 今の会社では：ヘルプデスクで使える調べ方</strong></p><ul><li>問い合わせを受けたら、hostname と whoami で「どのPCの、誰か」を確定させる（台帳と照合）。</li><li>画面が重くて設定画面を開けないときも、コマンドなら情報を取れることがある。結果はテキストに保存して記録に残す。</li><li>会社でPowerShellやコマンドの実行を制限しているか、管理用のスクリプトがあるかは職場で確認。</li></ul></div>
+<div class="box"><p><strong>★ 試験ではこう出る</strong></p><ul><li>個々のコマンド名はシラバスの用語例にはありません。ただし、絶対パス・相対パス（<a href="ch05.html">第5章</a>）や、Linuxを扱う問題の読み取りの土台になります。開発（柱1）・サーバー（柱2）では毎日使う技術です。</li></ul></div>
+<h3>確認問題</h3><p>答えを選ぶと、その場で正解と解説が出ます。</p>
+<div class="q qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong>　コマンドプロンプトで cd .. を実行したときの動作はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 1つ上のフォルダに移動する</li><li data-k="イ">イ 今いるフォルダの中身を一覧表示する</li><li data-k="ウ">ウ 今いるフォルダを削除する</li><li data-k="エ">エ ドライブの一番上（ルート）に移動する</li></ol>
+</div>
+<div class="q qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　Windowsで、実行中のプロセスの一覧をコマンドで表示したい。適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア type</li><li data-k="イ">イ mkdir</li><li data-k="ウ">ウ hostname</li><li data-k="エ">エ tasklist</li></ol>
+</div>
+<div class="q qz" data-qid="問3" data-ans="イ">
+<p class="qz-stem"><strong>問3</strong>　今いる場所が C:\Users\sato のとき、Documents\memo.txt という書き方は何と呼ばれるか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 絶対パス</li><li data-k="イ">イ 相対パス</li><li data-k="ウ">ウ シンボリックリンク</li><li data-k="エ">エ 環境変数</li></ol>
+</div>
+<div class="q qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　コマンドの &gt; の働きとして適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 1つ上のフォルダに移動する</li><li data-k="イ">イ コマンドの結果を、画面の代わりにファイルへ書き込む</li><li data-k="ウ">ウ 管理者の権限で実行する</li><li data-k="エ">エ コマンドの使い方を表示する</li></ol>
+</div>
+<div class="q qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem">電話で「PCが重い」と連絡があり、遠隔で本人に操作してもらって情報を集める。目的と最初に打ってもらうコマンドの組合せとして最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア どのPCか確定する：hostname ／ メモリの容量を見る：ipconfig /all</li><li data-k="イ">イ どのPCか確定する：del ／ <ins class="fix" title="修正 2-015: イと表現をそろえた">メモリを多く使うプロセスを探す</ins>：mkdir</li><li data-k="ウ">ウ どのPCか確定する：hostname ／ <ins class="fix" title="修正 2-015: tasklistの標準表示にはCPU使用率がない">メモリを多く使うプロセスを探す</ins>：tasklist ／ 構成をファイルに残す：systeminfo &gt;ファイル名</li><li data-k="エ">エ 構成を見る：type ／ 誰がログインしているか：cd ..</li></ol>
+</div>
+<div class="pager"><span><a href="ch11.html">← 第11章 ソフトウェアの導入と管理</a></span><span><a href="ch13.html">第13章 システム構成と信頼性・仮想化 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch12" data-qid="問1">
+<p><strong>問1</strong>　答え：ア　.. は1つ上のフォルダ。イは dir、ウは rmdir などの削除コマンド、エは cd \。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch12" data-qid="問2">
+<p><strong>問2</strong>　答え：エ　tasklist はプロセスの一覧を表示する 。イはフォルダ作成、ウはコンピューター名、アはファイルの中身の表示。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch12" data-qid="問3">
+<p><strong>問3</strong>　答え：イ　今いる場所を起点にした書き方なので相対パス。アはドライブ名から書く</p>
+<p>C:\Users\sato\Documents\memo.txt。ウ・エは別の仕組み。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch12" data-qid="問4">
+<p><strong>問4</strong>　答え：イ　&gt; はリダイレクト。アは cd ..、ウは管理者として実行の操作、エは /? や Get-Help。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch12" data-qid="ボス">
+<p><strong>まとめ問題</strong>　答え：ウ　hostname でPCを特定し、tasklist でプロセスを確認し（メモリ使用量が分かる。<ins class="fix" title="修正 2-015: tasklistではCPU使用率は分からない">CPU使用率はタスクマネージャーで確認する</ins>）、systeminfo の結果をファイルに残す。アはipconfig ではメモリは分からない（ネットワークの設定）。イの del は削除なので危険で、mkdir はフォルダ作成。エのtype はファイルの表示、cd .. は移動で、どちらも目的に合わない。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol2.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

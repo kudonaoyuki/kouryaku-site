@@ -1,0 +1,441 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 第7章　配列と文字列 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 第7章　配列と文字列。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch07.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="cur" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第7章　配列と文字列 -->
+<h1>第7章　配列と文字列</h1>
+<p>― データを並べる</p>
+<p><strong>たくさんの値を1つの名前で並べて扱う。表と文字の処理は、CRMの仕事そのもの。</strong></p>
+<h3>この章でできるようになること</h3>
+<ul>
+<li>1次元・2次元の配列を、要素番号で読み書きできる</li>
+<li>文字列の探索・比較・置換・連結・分割を、コードで読める</li>
+<li>文字列照合の手順と、辞書（連想配列）の使いどころを説明できる</li>
+</ul>
+<table>
+<tr><th><strong>目安日数（1日30分の場合）</strong><strong>4日</strong><br>1日目 7-1〜7-2、2日目 7-3、3日目 7-4〜7-5、4日目 7-6〜確認問題</th><th><strong>試験での重要度</strong><strong>★★★</strong><br>出題数・配点は公式資料に記載なし。配列は科目Bでいちばんよく使うデータ構造。文字列処理もシラバスに明記されている</th></tr>
+</table>
+<div class="point">
+<p><strong>■ この章のポイント</strong></p>
+<ul>
+<li><strong>配列</strong>は、同じ種類の値を順番に並べ、番号（要素番号）で読み書きするデータ構造。表のように縦横に並べたものが<strong>多次元配列</strong>（2次元配列）。</li>
+<li>Pythonでは<strong>リスト</strong>（<strong>[1, 2, 3]</strong>）、TypeScriptでは配列（<strong>number[]</strong>）を使う。どちらも、あとから要素を増やせる。</li>
+<li>文字列処理の基本は5つ：<strong>探索</strong>（どこにあるか）・<strong>比較</strong>・<strong>置換</strong>・<strong>連結</strong>・<strong>分割</strong>。</li>
+<li><strong>文字列照合</strong>は、長い文の中から、ある文字の並びを探すアルゴリズム。いちばん素朴な方法は「1文字ずつずらして比べる」。</li>
+<li><strong>辞書</strong>（連想配列）は、番号ではなく<strong>名前（キー）</strong>で値を取り出すデータ構造。TypeScriptでは<strong>オブジェクト</strong>で表すことが多い。</li>
+</ul>
+</div>
+<h2>7-1 配列 ― 値を並べて番号で呼ぶ</h2>
+<p>5人のオペレーターの応対件数を覚えておくのに、 <code>calls1</code> 、 <code>calls2</code> …と5つの変数を作るのは大変です。100人なら100個です。そこで、<strong>同じ種類の値を順番に並べて、1つの名前と番号で扱う</strong>のが<strong>配列</strong>（array＝整列したもの）です。シラバスの「データ構造」の最初に挙がっています。</p>
+<p><strong>コード7-1 配列（リスト）で、5人分の件数を扱う</strong> <small>（Python）</small></p>
+<pre><code>calls = [12, 9, 15, 7, 11]
+print(calls[0], calls[4])
+calls[1] = calls[1] + 1
+print(calls)
+print(len(calls), sum(calls))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>12 11
+[12, 10, 15, 7, 11]
+5 55</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>5人分の件数を、リストにして calls に入れる</td><td><code>[ ]</code> で囲み、 <code>,</code> で区切ると、Pythonのリスト（配列）になる</td></tr>
+<tr><td><strong>2</strong></td><td>先頭（0番）と最後（4番）の要素を表示する</td><td>Pythonは0から数える（第6章6-4）。5個なら最後は4番</td></tr>
+<tr><td><strong>3</strong></td><td>1番（2人目）の件数を1増やす</td><td><code>calls[1]</code> は、読むこともできるし、 <code>=</code> の左に書いて書きかえることもできる</td></tr>
+<tr><td><strong>4</strong></td><td>リスト全体を表示する</td><td>9 が 10 になっている</td></tr>
+<tr><td><strong>5</strong></td><td>要素の数と、合計を表示する</td><td><code>len()</code> は要素数、 <code>sum()</code> は合計を求める組込み関数</td></tr>
+</table>
+<h3>■ 多次元配列 ― 表を配列で表す</h3>
+<p>曜日ごと・時間帯ごとの件数のように、<strong>縦と横がある表</strong>は、配列の中に配列を入れた<strong>2次元配列</strong>で表します。シラバスには「多次元配列」として挙がっています。</p>
+<p><strong>コード7-2 2次元配列で、表を扱う</strong> <small>（Python）</small></p>
+<pre><code>table = [
+    [5, 8, 3],
+    [6, 9, 4],
+]
+print(table[1][0])
+print(len(table), len(table[0]))
+for row in table:
+    print(row, sum(row))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>6
+2 3
+[5, 8, 3] 16
+[6, 9, 4] 19</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>2次元配列の始まり</td><td>外側の <code>[ ]</code> が表全体。読みやすいように、1行ずつ改行して書いている</td></tr>
+<tr><td><strong>2</strong></td><td>1行目（月曜）の、午前・昼・午後の件数</td><td>内側の <code>[ ]</code> が表の1行</td></tr>
+<tr><td><strong>3</strong></td><td>2行目（火曜）</td><td></td></tr>
+<tr><td><strong>4</strong></td><td>表全体の終わり</td><td></td></tr>
+<tr><td><strong>5</strong></td><td>2行目の1列目（0から数えて [1][0]）を表示する</td><td><code>table[行][列]</code> の順。まず行を選び、その中の列を選ぶ</td></tr>
+<tr><td><strong>6</strong></td><td>行の数と、1行目の列の数を表示する</td><td>2行3列の表であることを確かめる</td></tr>
+<tr><td><strong>7</strong></td><td>1行ずつ取り出して row に入れ、くり返す</td><td><code>for 変数 in リスト:</code> は、要素を先頭から順に取り出す書き方</td></tr>
+<tr><td><strong>8</strong></td><td>その行と、行の合計を表示する</td><td>曜日ごとの合計件数になる</td></tr>
+</table>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 399 856 161" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図7-1 2次元配列 table。外側の番号が行、内側の番号が列。table[1" style="--mw:702px"><text x="188" y="423" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">列 →</text><rect x="216" y="406" width="84" height="26" rx="0" fill="#f1f3f6" stroke="#8a94a6" stroke-width="1.2"/><text x="258" y="424" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">[0]</text><rect x="300" y="406" width="84" height="26" rx="0" fill="#f1f3f6" stroke="#8a94a6" stroke-width="1.2"/><text x="342" y="424" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">[1]</text><rect x="384" y="406" width="84" height="26" rx="0" fill="#f1f3f6" stroke="#8a94a6" stroke-width="1.2"/><text x="426" y="424" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">[2]</text><text x="169" y="460" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">[0]</text><rect x="216" y="438" width="84" height="38" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.8"/><text x="258" y="463" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">5</text><rect x="300" y="438" width="84" height="38" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.8"/><text x="342" y="463" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">8</text><rect x="384" y="438" width="84" height="38" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.8"/><text x="426" y="463" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">3</text><text x="169" y="503" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">[1]</text><rect x="216" y="481" width="84" height="38" rx="0" fill="#fdf6e0" stroke="#d4a017" stroke-width="1.8"/><text x="258" y="506" font-size="15.1" fill="#222" font-weight="700" text-anchor="middle">6</text><rect x="300" y="481" width="84" height="38" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.8"/><text x="342" y="506" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">9</text><rect x="384" y="481" width="84" height="38" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.8"/><text x="426" y="506" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">4</text><text x="146" y="541" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">行 ↓</text><text x="504" y="464" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="start">擬似言語では table[2, 1]（1から・「,」区切り）</text><text x="504" y="504" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="start">← table[1][0] は 6</text></svg></div><figcaption>図7-1 2次元配列 table。外側の番号が行、内側の番号が列。table[1][0] は「<ins class="fix" title="修正 4-023: 本文(2行目の1列目)と数え方をそろえた">0から数えて1行目の0列目（ふつうの数え方では2行目の1列目）</ins>」</figcaption></figure>
+<p>擬似言語では、2次元配列の要素番号を「行番号, 列番号」の順に <code>,</code> で区切って書き（ <code>table[2, 1]</code> ）、配列の中身は<code>{{5, 8, 3}, {6, 9, 4}}</code> のように書きます。</p>
+<div class="tc">
+<h3 class="term tc-name">配列<small>　array</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>同じ種類の値を順番に並べ、番号で読み書きするデータの入れ物</p>
+<p class="tc-ana"><strong>たとえ：</strong>番号つきの下駄箱。1つの棚（名前）に、番号で区切られた箱が並んでいる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>array＝整列・配列（隊列を組ませる、という意味の古いフランス語から）。日本語の「配列」は「配置して並べる」</dd>
+<dt><strong>② 仕組み</strong></dt><dd>メモリ上に要素を<strong>連続して</strong>並べるので、先頭の番地＋番号×1個の大きさで、何番目でもすぐに読める（ランダムアクセス）。途中に入れたり消したりすると、後ろを全部ずらす必要がある</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>大量の同じ種類のデータを、1つの名前とくり返し（第4章）でまとめて処理するために生まれた。最古の言語の1つFORTRANにもある</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>画像（画素の2次元配列）、表計算ソフトの表、音楽データ（音の大きさの並び）</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>顧客一覧、1日の応対件数の時間帯ごとの並び、CSV（第18章）を読み込んだ行の並び</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>配列</strong>は番号で連続して並べる。<strong>リスト</strong>（第8章の連結リスト）はつなぎ目でつなぐ。Pythonの「リスト」は中身が配列に近い作り</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「Pythonのリストは連結リスト」は誤解。番号でどこでもすぐ読めるのは、配列のように連続して並べているから</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　同じしゅるいのものを、番号をつけてならべた入れもの</li>
+<li><strong>中学生</strong>　値を順番に並べて、番号で取り出せるようにしたデータの形</li>
+<li><strong>高校生</strong>　連続領域に同型の要素を並べ、添字で定数時間にアクセスする構造</li>
+<li><strong>IT未経験の社会人</strong>　番号つきの名簿。番号を言えば、その人の情報がすぐ出る</li>
+<li><strong>専門家</strong>　連続記憶域上の同型要素の列。添字参照はO(1)、挿入・削除はO(n)</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：下駄箱は箱の数が決まっているが、Pythonのリストは足りなくなると自動で大きな場所に引っ越して、箱を増やす</p>
+</div>
+</div>
+</div>
+<div class="tc">
+<h3 class="term tc-name">多次元配列<small>　multidimensional array</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>配列の中に配列を入れて、表（縦×横）などを表した配列</p>
+<p class="tc-ana"><strong>たとえ：</strong>映画館の座席。「何列目の何番」の2つの番号で、1つの席が決まる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>multi（多くの）＋dimension（次元）。2つの番号で指すものを2次元、3つなら3次元</dd>
+<dt><strong>② 仕組み</strong></dt><dd><code>a[行][列]</code> （Python）や <code>a[行, 列]</code> （擬似言語）のように、番号を2つ指定する。行ごとにくり返し、その中で列ごとにくり返す（二重ループ。第4章）</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>表や画像や行列（第15章）のように、もともと縦横の構造を持つデータを、自然に扱うために使われる</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>表計算ソフトのシート、デジタル写真（縦×横×色の3次元）、カレンダー（週×曜日）</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>曜日×時間帯の応対件数表、拠点×月の請求金額表のような、集計表をプログラムで扱うとき</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>2次元配列</strong>は表。<strong>行列</strong>（第15章）は計算の規則がついた数の表。<strong>テンソル</strong>（第15章）は3次元以上に広げたもの</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「どの言語でも [行][列] の順」と決めつけてはいけない。<ins class="fix" title="修正 4-024: 「誤解」の欄に「誤解ではない」と書かれていたので、誤解の中身が分かる文に直した">表の二次元配列では [行][列] の順が多いが、画像では</ins> [縦][横] か [横][縦] かがライブラリで違うことがあり、取り違えやすい</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　たてと横に、番号でならべたもの</li>
+<li><strong>中学生</strong>　行と列の2つの番号で、値を取り出せる配列</li>
+<li><strong>高校生</strong>　複数の添字で要素を指定する配列。行列や表の表現に使う</li>
+<li><strong>IT未経験の社会人</strong>　縦横の集計表を、そのままプログラムで扱える形にしたもの</li>
+<li><strong>専門家</strong>　複数添字の配列。行優先・列優先のメモリ配置がある</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：座席は全部の列の席の数が同じだが、Pythonの2次元リストは行ごとに長さが違ってもよく、そろっている保証はない</p>
+</div>
+</div>
+</div>
+<h2>7-2 リストの操作 ― Pythonのリストと、TypeScriptの配列</h2>
+<p><strong>コード7-3 配列の基本操作を3つの書き方で（要素番号は擬似言語のみ1から）</strong> <small>（同じ意味の行を横にそろえて並べています）</small></p>
+<table>
+<tr><th>擬似言語</th><th>Python</th><th>TypeScript</th></tr>
+<tr><td><code style="white-space:pre">整数型の配列: a ←  {12, 9, 15}</code></td><td><code style="white-space:pre">a = [12, 9, 15]</code></td><td><code style="white-space:pre"> const a: number[] = [12, 9, 15];</code></td></tr>
+<tr><td><code style="white-space:pre">a[1] ←  20</code></td><td><code style="white-space:pre">a[0] = 20</code></td><td><code style="white-space:pre"> a[0] = 20;</code></td></tr>
+<tr><td><code style="white-space:pre">aの末尾に 7 の値を追加する</code></td><td><code style="white-space:pre">a.append(7)</code></td><td><code style="white-space:pre"> a.push(7);</code></td></tr>
+<tr><td><code style="white-space:pre">（aの要素数を表示する）</code></td><td><code style="white-space:pre">print(len(a))</code></td><td><code style="white-space:pre"> console.log(a.length);</code></td></tr>
+<tr><td><code style="white-space:pre">（a[aの要素数] を表示する）</code></td><td><code style="white-space:pre">print(a[len(a) - 1])</code></td><td><code style="white-space:pre"> console.log(a[a.length - 1]);</code></td></tr>
+<tr><td><code style="white-space:pre">（a を表示する）</code></td><td><code style="white-space:pre">print(a)</code></td><td><code style="white-space:pre"> console.log(a);</code></td></tr>
+</table>
+<p><strong>▶ Python列の実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>4
+7
+[20, 9, 15, 7]</code></pre>
+<p><strong>▶ TypeScript列の実行結果（TypeScript 7.0＋Node.jsで動作確認済み）</strong></p>
+<pre><code>4
+7
+[ 20, 9, 15, 7 ]</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>3つの違い</strong></th></tr>
+<tr><td><strong>1</strong></td><td>TypeScriptの <code>number[]</code> は「数の配列」という型注釈。<code>const</code> でも、配列の<strong>中身</strong>は変えられる（入れ直しができないだけ）</td></tr>
+<tr><td><strong>3</strong></td><td>末尾に追加：Python <code>append</code>（付け加える）、TypeScript <code>push</code>（押し込む）。擬似言語では、問題文の中で日本語で書かれることが多い</td></tr>
+<tr><td><strong>4</strong></td><td>要素数：Python <code>len(a)</code>（関数）、TypeScript <code>a.length</code>（配列の性質＝プロパティ）</td></tr>
+<tr><td><strong>6</strong></td><td>全体の表示の形が少し違う（Pythonは <code>[20, 9, 15, 7]</code>、Node.jsは <code>[ 20, 9, 15, 7 ]</code>）</td></tr>
+</table>
+<p>Pythonでは、リストの一部を取り出す<strong>スライス</strong>（slice＝薄切り）もよく使います。<code>a[1:3]</code> は「1番から、3番の<strong>手前</strong>まで」です（range と同じく、終わりを含みません）。</p>
+<p><strong>コード7-4 スライスで一部を取り出す</strong> <small>（Python）</small></p>
+<pre><code>names = ["山田", "佐藤", "鈴木", "田中", "高橋"]
+print(names[1:3])
+print(names[:2])
+print(names[-1])</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>['佐藤', '鈴木']
+['山田', '佐藤']
+高橋</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>5人の名前のリストを作る</td><td></td></tr>
+<tr><td><strong>2</strong></td><td>1番から3番の手前（1番・2番）を取り出す</td><td>結果は ['佐藤', '鈴木']。始まりは含み、終わりは含まない</td></tr>
+<tr><td><strong>3</strong></td><td>先頭から2番の手前まで（0番・1番）</td><td>始まりを省くと「先頭から」</td></tr>
+<tr><td><strong>4</strong></td><td>最後の要素</td><td>マイナスの番号は「後ろから数える」。-1 が最後。<code>names[len(names) - 1]</code> と同じ</td></tr>
+</table>
+<h2>7-3 文字列処理 ― 探す・比べる・置き換える・つなぐ・分ける</h2>
+<p>シラバス案の科目Bには、「文字列の探索、比較、置換、連結、分割を扱う処理を実装する」とあります。Pythonの文字列は、文字の配列のように番号で1文字ずつ読めます（ <code>s[0]</code> ）。ただし、<strong>一部だけを書きかえることはできません</strong>（変更不可＝immutable）。変えるときは、新しい文字列を作ります。</p>
+<p><strong>コード7-5 文字列処理の5つの基本</strong> <small>（Python）</small></p>
+<pre><code>s = "山田 太郎,090-1234-5678"
+print(s.find("090"), "090" in s)
+print("あ" &lt; "い", "ABC" == "abc")
+print(s.replace("-", ""))
+print("様" + "、" + s[:5] + "様")
+print(s.split(","))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>6 True
+True False
+山田 太郎,09012345678
+様、山田 太郎様
+['山田 太郎', '090-1234-5678']</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>名前と電話番号をカンマでつないだ文字列を s に入れる</td><td>CSVの1行（第18章）のような形</td></tr>
+<tr><td><strong>2</strong></td><td><strong>探索</strong>："090" が何文字目から始まるかと、含まれているか</td><td><code>find</code> は見<code>つ</code>かった位置（0から数えて6）を返す。なければ −1。 <code>in</code> は True／False</td></tr>
+<tr><td><strong>3</strong></td><td><strong>比較</strong>：文字の順番と、大文字・小文字の区別</td><td>文字列は文字コード（第2巻（コンピューターとOS）2- 6）の順で比べる。"ABC" と "abc" は別の文字列なのでFalse</td></tr>
+<tr><td><strong>4</strong></td><td><strong>置換</strong>："-" を "" に置き換える</td><td>元の s は変わらず、新しい文字列ができる</td></tr>
+<tr><td><strong>5</strong></td><td><strong>連結</strong>： <code>+</code> で文字列をつなぐ</td><td><code>s[:5]</code> は先頭から5文字「山田太郎」（空白も1文字）。"様、山田太郎様" になる</td></tr>
+<tr><td><strong>6</strong></td><td><strong>分割</strong>： <code>,</code> で区切ってリストにする</td><td>結果は2つの文字列のリスト。CSVの1行を列に分けるときの基本</td></tr>
+</table>
+<div class="warn">
+<p><strong>▲ 注意：大文字・小文字や、全角・半角の違い</strong></p>
+<p>"ABC" と "abc"、"１２３"（全角）と "123"（半角）は、人には同じに見えても、コンピューターには別の文字です（文字コードが違う）。CRMで顧客を検索して見つからないときは、全角・半角、空白の有無、ハイフンの違いを疑います。比べる前に形をそろえる処理を<strong>正規化</strong>（normalization）と呼びます。</p>
+</div>
+<h2>7-4 文字列照合のアルゴリズム</h2>
+<p>長い文（<strong>本文</strong>、テキスト）の中から、ある文字の並び（<strong>パターン</strong>）がどこにあるかを探すことを、<strong>文字列照合</strong>（string matching）と呼びます。シラバスでは、アルゴリズムの種類として挙がっています。</p>
+<p>いちばん素朴な方法（<strong>力まかせ法</strong>、brute force）は、次の手順です。</p>
+<ol>
+<li>パターンを、本文の先頭にそろえて置く。</li>
+<li>先頭から1文字ずつ比べる。全部一致したら「見つかった」。</li>
+<li>途中で1文字でも違ったら、パターンを<strong>1文字右へずらして</strong>、2へ戻る。</li>
+</ol>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 584 856 250" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図7-2 本文「ABCABD」からパターン「ABD」を探す。紺は一致、赤は不一致" style="--mw:702px"><text x="139" y="613" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">本文</text><rect x="168" y="592" width="36" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="186" y="614" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">A</text><text x="186" y="642" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">1</text><rect x="204" y="592" width="36" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="222" y="614" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">B</text><text x="222" y="642" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">2</text><rect x="240" y="592" width="36" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="258" y="614" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">C</text><text x="258" y="642" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">3</text><rect x="276" y="592" width="36" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="294" y="614" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">A</text><text x="294" y="642" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">4</text><rect x="312" y="592" width="36" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="330" y="614" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">B</text><text x="330" y="642" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">5</text><rect x="348" y="592" width="36" height="34" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="366" y="614" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">D</text><text x="366" y="642" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">6</text><text x="135" y="671" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">1回目</text><rect x="168" y="650" width="36" height="32" rx="0" fill="#1c2f5e"/><text x="186" y="672" font-size="15.1" fill="#fff" font-weight="700" text-anchor="middle">A</text><rect x="204" y="650" width="36" height="32" rx="0" fill="#1c2f5e"/><text x="222" y="672" font-size="15.1" fill="#fff" font-weight="700" text-anchor="middle">B</text><rect x="240" y="650" width="36" height="32" rx="0" fill="#fbecee" stroke="#b8323f" stroke-width="1.6"/><text x="258" y="672" font-size="15.1" fill="#b8323f" font-weight="700" text-anchor="middle">D</text><text x="288" y="671" font-size="15.7" fill="#b8323f" font-weight="700" text-anchor="start">3文字目で不一致→1つ右へ</text><text x="135" y="717" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">2回目</text><rect x="204" y="696" width="36" height="32" rx="0" fill="#fbecee" stroke="#b8323f" stroke-width="1.6"/><text x="222" y="718" font-size="15.1" fill="#b8323f" font-weight="700" text-anchor="middle">A</text><rect x="240" y="696" width="36" height="32" rx="0" fill="#f1f3f6" stroke="#8a94a6" stroke-width="1.6"/><text x="258" y="718" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">B</text><rect x="276" y="696" width="36" height="32" rx="0" fill="#f1f3f6" stroke="#8a94a6" stroke-width="1.6"/><text x="294" y="718" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">D</text><text x="324" y="717" font-size="15.7" fill="#b8323f" font-weight="700" text-anchor="start">1文字目で不一致→1つ右へ</text><text x="135" y="762" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">3回目</text><rect x="240" y="741" width="36" height="32" rx="0" fill="#fbecee" stroke="#b8323f" stroke-width="1.6"/><text x="258" y="763" font-size="15.1" fill="#b8323f" font-weight="700" text-anchor="middle">A</text><rect x="276" y="741" width="36" height="32" rx="0" fill="#f1f3f6" stroke="#8a94a6" stroke-width="1.6"/><text x="294" y="763" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">B</text><rect x="312" y="741" width="36" height="32" rx="0" fill="#f1f3f6" stroke="#8a94a6" stroke-width="1.6"/><text x="330" y="763" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">D</text><text x="360" y="762" font-size="15.7" fill="#b8323f" font-weight="700" text-anchor="start">1文字目で不一致→1つ右へ</text><text x="135" y="808" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">4回目</text><rect x="276" y="787" width="36" height="32" rx="0" fill="#1c2f5e"/><text x="294" y="809" font-size="15.1" fill="#fff" font-weight="700" text-anchor="middle">A</text><rect x="312" y="787" width="36" height="32" rx="0" fill="#1c2f5e"/><text x="330" y="809" font-size="15.1" fill="#fff" font-weight="700" text-anchor="middle">B</text><rect x="348" y="787" width="36" height="32" rx="0" fill="#1c2f5e"/><text x="366" y="809" font-size="15.1" fill="#fff" font-weight="700" text-anchor="middle">D</text><text x="396" y="808" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="start">一致！（4文字目から）</text></svg></div><figcaption>図7-2 本文「ABCABD」からパターン「ABD」を探す。紺は一致、赤は不一致、灰色は比べずに済んだ文字</figcaption></figure>
+<p><strong>コード7-6 力まかせ法で、パターンの位置を探す</strong> <small>（Python）</small></p>
+<pre><code>def find_pattern(text, pat):
+    n, m = len(text), len(pat)
+    for s in range(n - m + 1):
+        j = 0
+        while j &lt; m and text[s + j] == pat[j]:
+            j = j + 1
+        if j == m:
+            return s
+    return -1
+
+print(find_pattern("ABCABD", "ABD"), find_pattern("ABC", "X"))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>3 -1</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>本文 text の中から pat を探す関数を定義する</td><td>見つかった<code>位置</code>（0から）を返し、なければ −1 を返す約束にする（ <code>find</code> と同じ）</td></tr>
+<tr><td><strong>2</strong></td><td>本文の長さ n と、パターンの長さ m を求める</td><td><code>a, b = x, y</code> は2つの変数に一度に代入する書き方</td></tr>
+<tr><td><strong>3</strong></td><td>ずらす量 s を、0 から n−m まで変えてくり返す</td><td>パターンが本文からはみ出さない範囲だけ。6−3＝3 なので s は 0〜3</td></tr>
+<tr><td><strong>4</strong></td><td>何文字目まで一致したかを数える j を 0 にする</td><td>ずらすたびに、先頭から比べ直す</td></tr>
+<tr><td><strong>5</strong></td><td>まだ全部比べ終わっていなくて、しかも一致している間、くり返す</td><td><code>and</code> の短絡評価（第3章）で、j が m になったら右の比較をしない</td></tr>
+<tr><td><strong>6</strong></td><td>一致した数を1増やす</td><td></td></tr>
+<tr><td><strong>7</strong></td><td>全部（m文字）一致したかを調べる</td><td>途中で不一致なら j は m より小さい</td></tr>
+<tr><td><strong>8</strong></td><td>一致した位置 s を返す</td><td>図の4回目、s＝3（0から数えて）</td></tr>
+<tr><td><strong>9</strong></td><td>全部ずらしても見つからなければ −1 を返す</td><td>for が最後まで回り切ったとき</td></tr>
+<tr><td><strong>10</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>11</strong></td><td>2つの例を試して表示する</td><td>3 と −1 になる</td></tr>
+</table>
+<p>力まかせ法は、本文の長さを n、パターンの長さを m とすると、最悪でおよそ n×m 回の比較をします（計算量。第12章）。もっと速い方法として、パターンの性質を使ってずらす量を大きくする<strong>BM法</strong>（Boyer-Moore法）や<strong>KMP法</strong>（Knuth-Morris-Pratt法）が知られています。基本情報では、まず力まかせ法を確実に追えることが大事です。</p>
+<div class="tc">
+<h3 class="term tc-name">文字列照合<small>　string matching</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>長い文字列（本文）の中から、決まった文字の並び（パターン）の位置を探すこと</p>
+<p class="tc-ana"><strong>たとえ：</strong>新聞の中から、ある名前を探す。1文字目が合ったら、続きも合うかを確かめる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>string（文字列）＋matching（照らし合わせ）。文字列探索（string searching）とも呼ぶ。本文をテキスト、探すものをパターンと呼ぶ</dd>
+<dt><strong>② 仕組み</strong></dt><dd>力まかせ法は、パターンを1文字ずつずらしながら先頭から比べる。BM法・KMP法は、不一致の情報を使ってずらす量を増やし、比較を減らす</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>文書から語を探す、データから特定の並びを探す、という需要は計算機の初期からあり、大量の文書を速く探すために改良が重ねられた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>ブラウザやWordの「検索」（Ctrl＋F）、ウイルス対策ソフトのパターン照合（第3巻（セキュリティ））、遺伝子の配列の解析</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>CRMで「応対メモに『解約』を含む記録」を探す。電話番号の一部から顧客を探す</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>文字列照合</strong>は完全一致の並びを探す。<strong>あいまい検索</strong>は似た文字列も探す。<strong>正規表現</strong>（第14章のオートマトン）は「数字が3つ続く」のような<strong>型</strong>で探す</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「 <code>in</code> や <code>find</code> を使えば一瞬」は半分正しい。中では照合のアルゴリズムが動いていて、データが大きいと時間がかかる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　ながい文のなかから、さがしている言葉を見つけること</li>
+<li><strong>中学生</strong>　長い文字の中から、探したい文字の並びがある場所を見つけること</li>
+<li><strong>高校生</strong>　テキスト中のパターン出現位置を求める問題。素朴法はO(nm)</li>
+<li><strong>IT未経験の社会人</strong>　大量の文書から、指定の言葉が出てくる場所を探す処理</li>
+<li><strong>専門家</strong>　文字列探索問題。KMPはO(n+m)、BMは実用上さらに高速</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：人は目で全体を見て一度に見つけるが、プログラムは1文字ずつ比べるので、データが多いほど時間がかかる</p>
+</div>
+</div>
+</div>
+<h2>7-5 自然言語処理のアルゴリズムの入口</h2>
+<p><strong>自然言語</strong>とは、日本語や英語のように人がふだん使う言葉のことです（プログラム言語は「人工言語」）。<strong>自然言語処理</strong>（NLP：Natural Language Processing）は、人の言葉をコンピューターで扱う技術で、シラバス案では「アルゴリズムの種類」に挙がっています。ここでは、入口の考え方だけを見ます。</p>
+<table>
+<tr><th><strong>処理</strong></th><th><strong>意味</strong></th></tr>
+<tr><td><strong>分かち書き・形態素解析</strong></td><td>文を、意味を持つ最小の単位（形態素）に分けること。英語は空白で単語が分かれているが、日本語は分かれていないので、辞書を使って区切る（「電話が／つながら／ない」）</td></tr>
+<tr><td><strong>単語の出現回数</strong></td><td>どの単語が何回出たかを数える。よく出る単語から、文書の話題が分かる</td></tr>
+<tr><td><strong>n-gram（エヌグラム）</strong></td><td>文字（または単語）を n 個ずつ、ずらしながら切り出す方法。「電話番号」の2-gramは「電話」「話番」「番号」。辞書がなくても検索に使える</td></tr>
+<tr><td><strong>ベクトル化</strong></td><td>単語や文を、数の並び（ベクトル。第15章）に変えて、計算で「意味の近さ」を比べられるようにする。生成AIの土台の考え</td></tr>
+</table>
+<p><strong>コード7-7 2-gramを作り、出現回数を数える</strong> <small>（Python）</small></p>
+<pre><code>text = "電話番号の電話"
+grams = [text[i:i + 2] for i in range(len(text) - 1)]
+print(grams)
+counts = {}
+for g in grams:
+    counts[g] = counts.get(g, 0) + 1
+print(counts["電話"], len(counts))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>['電話', '話番', '番号', '号の', 'の電', '電話']
+2 5</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>調べる文を text に入れる</td><td>「電話」が2回出てくる文</td></tr>
+<tr><td><strong>2</strong></td><td>先頭から1文字ずつずらして、2文字ずつ切り出したリストを作る</td><td><code>[式 for i in …] は「くり返</code>しで作ったリスト」（リスト内包表記）。 <code>text[i:i + 2]</code> は i 番から2文字</td></tr>
+<tr><td><strong>3</strong></td><td>切り出した2-gramを表示する</td><td>6個の2-gramができる（7文字−1）</td></tr>
+<tr><td><strong>4</strong></td><td>回数を数えるための空の辞書を作る</td><td>辞書は7-6。 <code>{}</code> は空の辞書</td></tr>
+<tr><td><strong>5</strong></td><td>2-gramを1つずつ g に取り出してくり返す</td><td></td></tr>
+<tr><td><strong>6</strong></td><td>g の回数を1増やす</td><td><code>get(g, 0)</code> は「g がまだなければ 0」として読む。初めて出た語でもエラーにならない</td></tr>
+<tr><td><strong>7</strong></td><td>「電話」の回数と、種類の数を表示する</td><td>「電話」は2回、種類は5つ</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">形態素解析<small>　morphological analysis</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>文を、意味を持つ最小の単位（形態素）に区切り、品詞などを調べること</p>
+<p class="tc-ana"><strong>たとえ：</strong>続けて書かれた日本語の文に、鉛筆で「／」を入れて単語に分ける作業</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>morpho（形）＋logy（学）＝形態論。言葉の「形の単位」を扱う。形態素は、それ以上分けると意味がなくなる単位</dd>
+<dt><strong>② 仕組み</strong></dt><dd>辞書と文法の規則をもとに、ありうる区切り方の候補を作り、いちばん自然なもの（つながりやすさの点数が高いもの）を選ぶ</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>日本語・中国語のように単語の間に空白がない言語では、まず単語に分けないと、検索も集計もできなかった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>検索エンジン、かな漢字変換、迷惑メールの判定、文章の要約や翻訳の前処理</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>応対メモから「解約」「料金」「つながらない」などの語を数えて、問い合わせの傾向をつかむ（テキストマイニング）</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>形態素解析</strong>は単語に分ける。<strong>n-gram</strong>は辞書を使わず機械的に n 文字ずつ切る。<strong>構文解析</strong>は文の組み立て（主語・述語）を調べる</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「区切り方は1つに決まる」は誤解。「にわにはにわにわとりがいる」のように、何通りにも区切れる文がある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　文を、ことばのまとまりごとに分けること</li>
+<li><strong>中学生</strong>　文を単語に区切って、それぞれの品詞を調べること</li>
+<li><strong>高校生</strong>　辞書と文法に基づき、文を形態素に分割し品詞を付与する処理</li>
+<li><strong>IT未経験の社会人</strong>　文章を単語ごとに切り分けて、集計できる形にする前処理</li>
+<li><strong>専門家</strong>　形態素への分割と品詞付与。ラティス上の最小コスト経路探索で解く</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：人は意味を考えて区切るが、形態素解析は辞書と統計で区切るので、新しい言葉や社内の言葉は間違えることがある</p>
+</div>
+</div>
+</div>
+<h2>7-6 辞書（連想配列）とオブジェクト</h2>
+<p>配列は「番号」で値を取り出しました。<strong>辞書</strong>（dictionary）は、「<strong>名前（キー）</strong>」で値を取り出すデータ構造です。一般的な呼び名は<strong>連想配列</strong>（associative array）。キーから値を「連想する」という意味です。</p>
+<p><strong>コード7-8 顧客の情報を、名前つきの項目でまとめる</strong> <small>（同じ意味の行を横にそろえて並べています）</small></p>
+<table>
+<tr><th>擬似言語</th><th>Python</th><th>TypeScript</th></tr>
+<tr><td><code style="white-space:pre">（擬似言語では、クラス（第16章）で表す）</code></td><td><code style="white-space:pre">c = {</code></td><td><code style="white-space:pre"> const c = {</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">    "name": "山田",</code></td><td><code style="white-space:pre">   name: "山田",</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">    "phone": "0761234567",</code></td><td><code style="white-space:pre">   phone: "0761234567",</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">    "calls": 3,</code></td><td><code style="white-space:pre">   calls: 3,</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">}</code></td><td><code style="white-space:pre"> };</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">c["calls"] = c["calls"] + 1</code></td><td><code style="white-space:pre"> c.calls = c.calls + 1;</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">print(c["name"], c["calls"])</code></td><td><code style="white-space:pre"> console.log(c.name, c.calls);</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">print("email" in c)</code></td><td><code style="white-space:pre"> console.log("email" in c);</code></td></tr>
+</table>
+<p><strong>▶ Python列の実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>山田 4
+False</code></pre>
+<p><strong>▶ TypeScript列の実行結果（TypeScript 7.0＋Node.jsで動作確認済み）</strong></p>
+<pre><code>山田 4
+false</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>読み方</strong></th></tr>
+<tr><td>2〜4</td><td>「キー: 値」の組を並べる。Pythonはキーを文字列 <code>"name"</code> で書き、TypeScriptのオブジェクトは <code>name</code> のように名前で書く</td></tr>
+<tr><td>6</td><td>値の読み書き。Pythonは <code>c["calls"]</code> 、TypeScriptは <code>c.calls</code> （ <code>.</code> は「〜の」）</td></tr>
+<tr><td>8</td><td>そのキーがあるかを調べる。"email" はないので、どちらも False（TypeScriptは false）</td></tr>
+</table>
+<p>8行目の表示は、Pythonが <code>False</code> 、TypeScriptが <code>false</code> になります。それ以外は、2つの言語で同じ結果です。</p>
+<p>辞書は、データベースの1行（第5巻（データベースとCRM））や、JSON（第18章）と、ほぼ同じ形をしています。Web APIから届くデータも、プログラムの中ではたいてい辞書（オブジェクト）として扱います。</p>
+<div class="tc">
+<h3 class="term tc-name">連想配列（辞書）<small>　associative array / dictionary</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>番号ではなく、名前（キー）で値を取り出せるデータの入れ物</p>
+<p class="tc-ana"><strong>たとえ：</strong>国語辞典。言葉（キー）を引くと、意味（値）が見つかる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>associative＝連想の（associate＝結びつける）。Pythonでは dict（dictionary＝辞書）、JavaScriptではオブジェクトやMap</dd>
+<dt><strong>② 仕組み</strong></dt><dd>「キー: 値」の組を覚える。キーから値の置き場所を、ハッシュ関数（第9章）で計算するので、データが多くても速く見つかる</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>「顧客IDから顧客を探す」のように、番号ではなく意味のある名前で引きたい場面が多かった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>電話帳アプリ（名前→番号）、通販サイトの商品コード→商品情報、Webの設定ファイル（第18章のJSON）</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>CRMの1件の顧客データ、「オペレーターID→名前」の対応表、APIから届くJSON</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>配列</strong>は番号（0, 1, 2…）で引く。<strong>連想配列</strong>は名前で引く。<strong>オブジェクト</strong>（TypeScript）は、名前つきの項目の集まりで、連想配列としても使える</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「同じキーを2つ持てる」は誤解。同じキーに代入すると、前の値は上書きされる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　なまえで、あたいをとりだせる入れもの</li>
+<li><strong>中学生</strong>　「名前→中身」の組を覚えておき、名前で中身を取り出せる入れ物</li>
+<li><strong>高校生</strong>　キーと値の対応を保持し、キーで値を検索する抽象データ型</li>
+<li><strong>IT未経験の社会人</strong>　「社員番号→氏名」のような対応表。キーを言えばすぐ引ける</li>
+<li><strong>専門家</strong>　キーから値への写像を実装する構造。ハッシュ表や平衡木で実現する</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：辞典は五十音順に並ぶが、辞書型はハッシュで置き場所を決めるので、並び順は意味を持たない（Pythonは入れた順を覚えている）</p>
+</div>
+</div>
+</div>
+<div class="tip">
+<p><strong>● 今の会社では：CSVの1行を、文字列処理で読む</strong></p>
+<ul>
+<li>電話システムやSaaSから出力したCSV（第18章）の1行は、 <code>split(",")</code> で列に分けられます。ただし、項目の中に <code>,</code> が入っていると正しく分けられないので、実際には <code>csv</code> という標準ライブラリを使います。</li>
+<li>電話番号の「全角・ハイフンあり・空白あり」を、比べる前にそろえる（正規化）処理は、CRMで顧客を重複登録しないために大事です。実際のCRMにこの処理があるかは<strong>職場で確認</strong>。</li>
+</ul>
+</div>
+<div class="box">
+<p><strong>★ 試験ではこう出る</strong></p>
+<ul>
+<li>科目Bでは、配列の要素を入れかえる・ずらす・数える処理や、文字列を1文字ずつ調べる処理を、トレースして答える問題が出る。2次元配列は「行番号, 列番号」の順を確かめる。</li>
+</ul>
+</div>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong> Pythonで <code>a = [4, 7, 1, 9, 3]</code> のとき、 <code>a[1:4]</code> の値はどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> [7, 1, 9]</li><li data-k="イ"><strong>イ</strong> [4, 7, 1, 9]</li><li data-k="ウ"><strong>ウ</strong> [7, 1, 9, 3]</li><li data-k="エ"><strong>エ</strong> [1, 9, 3]</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong> 本文「AABAAB」からパターン「AAB」を力まかせ法で探すとき、最初に一致が見つかるのは、0から数えて何文字目からか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 0</li><li data-k="イ"><strong>イ</strong> 1</li><li data-k="ウ"><strong>ウ</strong> 2</li><li data-k="エ"><strong>エ</strong> 3</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="イ">
+<p class="qz-stem"><strong>問3</strong> 次のコードで、表示されるものはどれか。</p>
+<div class="box">
+
+<pre><code>s = "090-1111-2222"
+parts = s.split("-")
+print(len(parts), parts[1])</code></pre>
+</div>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 3 090</li><li data-k="イ"><strong>イ</strong> 3 1111</li><li data-k="ウ"><strong>ウ</strong> 2 1111</li><li data-k="エ"><strong>エ</strong> 13 0</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong> 連想配列（辞書）の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 値を番号の順に並べ、番号で取り出す</li><li data-k="イ"><strong>イ</strong> キーと値の組を持ち、キーで値を取り出す</li><li data-k="ウ"><strong>ウ</strong> 最後に入れた値を、最初に取り出す</li><li data-k="エ"><strong>エ</strong> 同じキーに複数の値を、別々に持てるデータ構造</li></ol>
+</div>
+<div class="box">
+<div class="qz" data-qid="ボス" data-ans="ア">
+<p class="qz-stem"><strong>まとめ問題</strong> 2次元配列 <code>t = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]</code> について、次のコードが表示する値はどれか。</p>
+<div class="box">
+
+<pre><code>total = 0
+for i in range(3):
+    total = total + t[i][2 - i]
+print(total)</code></pre>
+</div>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 15</li><li data-k="イ"><strong>イ</strong> 18</li><li data-k="ウ"><strong>ウ</strong> 6</li><li data-k="エ"><strong>エ</strong> 24</li></ol>
+</div>
+</div>
+<div class="pager"><span><a href="ch06.html">← 第6章　擬似言語とトレース</a></span><span><a href="ch08.html">第8章　データ構造（1） →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch07" data-qid="問1">
+<p><strong>問1 答え ア</strong>スライスは「1番から、4番の手前まで」なので、1・2・3番の 7, 1, 9（7-2）。検算：Python 3.14で実行し [7, 1, 9] を確認。イは1から数えた誤り。ウは4番も含めた誤り。エは番号を2から始めた誤り。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch07" data-qid="問2">
+<p><strong>問2 答え ア</strong>先頭にそろえて比べると、A＝A、A＝A、B＝B と全部一致するので、ずらす前の0文字目で見つかる（7-4）。検算： <code>"AABAAB".find("AAB")</code> と、本文の関数 find_pattern がどちらも 0 を返すことを確認。エは2回目の出現の位置。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch07" data-qid="問3">
+<p><strong>問3 答え イ</strong> "-" で分割すると ["090", "1111", "2222"] の3つになり、1番（0から数えて2つ目）は "1111"（7-3）。検算：Python 3.14で実行し「3 1111」を確認。アは0から数えることを忘れた誤り。ウは区切りの数（2）と要素数を取り違えた誤り。エは文字列全体の長さと先頭の文字。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch07" data-qid="問4">
+<p><strong>問4 答え イ</strong>連想配列はキーで値を引くデータ構造（7-6）。アは配列。ウはスタック（第8章）。エは同じキーに代入すると上書きされるので誤り。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch07" data-qid="ボス">
+<p><strong>まとめ問題 答え ア</strong> i＝0, 1, 2 で、t[0][2]＝3、t[1][1]＝5、t[2][0]＝7 を足す（右上から左下への斜め）。3＋5＋7＝15（7-1の2次元配列）。検算：Python 3.14で実行し 15 を確認。イは列番号を2のまま固定して、3列目（3＋6＋9）を足した誤り。ウは1行目の合計。エは3行目の合計。左上から右下の斜め（1＋5＋9）も15になるので、どちらの斜めかをトレースで確かめることが大事。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol4.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

@@ -1,0 +1,496 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第14巻 第2章 安全なネットワークとアプリを設計する | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第14巻 第2章 安全なネットワークとアプリを設計する。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol14/ch02.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第14巻 AWSで設計する（SAA-C03）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 安全なアクセスを設計する</a><a class="cur" href="ch02.html">第2章 安全なネットワークとアプリを設計する</a><a class="" href="ch03.html">第3章 データを守る設計</a><a class="" href="ch04.html">第4章 スケールする疎結合の設計</a><a class="" href="ch05.html">第5章 止まらない設計と災害対策</a><a class="" href="ch06.html">第6章 ストレージとコンピューティングの性能</a><a class="" href="ch07.html">第7章 データベースとネットワークの性能</a><a class="" href="ch08.html">第8章 データの取り込みと変換</a><a class="" href="ch09.html">第9章 コストを最適化する設計</a></nav><main>
+<h1>第2章 安全なネットワークとアプリを設計する</h1>
+<p class="subtitle">― VPC・守りのサービス・外との接続</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 2</p>
+<p>第1章では「誰が、何をしてよいか」を決めました。この章では「どこから、どの通り道で届いてよいか」を設計します。VPCをサブネットで層に分け、通信を必要なものだけに絞り、アプリの入口に守りのサービスを並べ、会社の拠点や在宅の人とAWSを安全につなぐまでを、要件の言葉から選び分けられるようにします。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>4日　1日目 2-1〜2-2、2日目 2-3〜2-4、3日目 2-5、4日目 2-6〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★（この本の目安） <span data-src="aws-saa-c03-guide">分野1（採点される問題の30%）</span>のタスク1.2。タスクごとの割合は試験ガイドに書かれていない。サブネットの種類とルートテーブルの経路、セキュリティグループ（許可だけ・ステートフル・インスタンス単位）とネットワークACL（許可と拒否・ステートレス・サブネット単位）、ゲートウェイエンドポイントとインターフェイスエンドポイント、守りのサービスと止める脅威（WAF＝SQLインジェクションなど、Shield＝DDoS、GuardDuty＝見つける、Macie＝S3の機密データ）、VPN・Direct Connect の暗号化の有無を結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>サブネットの種類は「ルートテーブルにどんな経路があるか」で決まる。外に見せる部品（ロードバランサー・NATゲートウェイ）だけをパブリックサブネットに置き、アプリとデータベースはプライベートサブネットに置く。</li>
+<li>セキュリティグループが主役、ネットワークACLは追加の柵。送信元に別のセキュリティグループを書けば、IPアドレスが変わっても許可が崩れない。</li>
+<li>VPCエンドポイントを使うと、インターネットゲートウェイやNATを通さずにAWSのサービスへつなげる。S3とDynamoDBにはゲートウェイエンドポイントがある。エンドポイントポリシーやバケットポリシーで「この道からだけ」に絞れる。</li>
+<li>アプリの入口は、SQLインジェクションなどのWebの攻撃は AWS WAF、DDoS攻撃は AWS Shield。脅威を見つけるのは GuardDuty、S3の機密データを見つけるのは Macie。</li>
+<li>アプリの利用者のログインは Amazon Cognito、社員のAWSアカウントや業務アプリへのサインインは IAM アイデンティティセンター。パスワードやAPIキーはコードに書かず AWS Secrets Manager に置き、自動でローテーションする。</li>
+<li>外との接続：拠点とVPCは Site-to-Site VPN（IPsecで暗号化、トンネル2本）か Direct Connect（専用線。既定では暗号化されない）。1人ずつつなぐなら Client VPN。</li>
+</ul>
+</div>
+<p>範囲は、AWS『AWS Certified Solutions Architect - Associate (SAA-C03) 試験ガイド』版1.1（2026年10月29日）の、コンテンツ分野1「セキュアなアーキテクチャの設計」のタスク1.2「<span data-src="aws-saa-c03-d1">セキュアなワークロードとアプリケーションを設計する。</span>」です。<span data-src="aws-saa-c03-guide">試験ガイドは、試験に出る内容をすべて並べた一覧ではない、と書いています。</span>VPCの部品の基本は<a href="../vol12/ch05.html">第12巻第5章</a>、守りのサービスが何をするかは<a href="../vol12/ch03.html">第12巻第3章</a>、ファイアウォールと多層防御は<a href="../vol3/ch11.html">第3巻第11章（ネットワークの守り）</a>、SQLインジェクションなどの攻撃は<a href="../vol3/ch06.html">第3巻第6章（Webアプリを狙う攻撃）</a>、VPNと専用線は<a href="../vol1/ch12.html">第1巻第12章（回線と拠点をつなぐ）</a>で学びました。この章はその上に「なぜその設計にするか」「似たものからどれを選ぶか」を積みます。</p>
+
+<h2 id="s2-1">2-1 VPCを層に分ける ― サブネットとルートテーブル</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（1.2の一部をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d1">ネットワークをどう区切るか（ネットワークセグメンテーション）を決める。たとえばパブリックサブネットとプライベートサブネットを使い分ける。ルートテーブルやNATゲートウェイなどの部品を組み合わせてVPCを設計する</span>。どの部品を、どの区画に置くかを、理由と一緒に決められる力です。</p></div>
+<h3>思い出す：VPCとサブネット</h3>
+<p>VPC（Virtual Private Cloud：AWSの中に作る自分専用の仮想ネットワーク）は、サブネット（VPCをさらに小分けにした区画）に分けて使います。<span data-src="vpc-subnets">サブネットは1つのアベイラビリティーゾーン（AZ：同じリージョンの中で、電源や建物を分けたデータセンターのまとまり）の中に完全に収まる必要があり、AZをまたげません。</span>基本は<a href="../vol12/ch05.html">第12巻第5章</a>の5-3で確かめてください。</p>
+<h3>サブネットの種類は「経路」で決まる</h3>
+<p>パブリックかプライベートかは、サブネットに付けた名前ではなく、そのサブネットのルートテーブル（通信の行き先ごとに「次はどこへ送るか」を書いた表）で決まります。<span data-src="vpc-rt">ルートテーブルは、サブネットやゲートウェイからの通信をどこへ向けるかを決める「経路（ルート）」の集まりです。どのルートテーブルにも、VPCの中どうしで通信するための既定の経路（ローカルルート）があります。</span><span data-src="vpc-rt">VPCを作ると「メインルートテーブル」が自動で付き、ほかのルートテーブルを明示的に関連付けていないサブネットは、すべてこのメインルートテーブルに従います。</span></p>
+<p class="tabcap">表2-1 サブネットの4つの種類（AWSの説明をやさしく言い直したもの）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>種類</th><th>ルートテーブルの経路</th><th>置くもの（設計の例）</th></tr></thead>
+<tbody>
+<tr><td>パブリックサブネット</td><td><span data-src="vpc-subnets">インターネットゲートウェイへの直接の経路がある。中のリソースはインターネットにつながれる</span></td><td>ロードバランサー、NATゲートウェイなど、外と直接やりとりする部品だけ</td></tr>
+<tr><td>プライベートサブネット</td><td><span data-src="vpc-subnets">インターネットゲートウェイへの直接の経路がない。インターネットへ出るにはNATデバイスが要る</span></td><td>アプリのサーバー、データベース</td></tr>
+<tr><td>VPN専用サブネット</td><td><span data-src="vpc-subnets">仮想プライベートゲートウェイを通る Site-to-Site VPN への経路があり、インターネットゲートウェイへの経路はない</span></td><td>社内の拠点からだけ使うサーバー</td></tr>
+<tr><td>孤立したサブネット</td><td><span data-src="vpc-subnets">VPCの外への経路がない。同じVPCの中のリソースとしか通信できない</span></td><td>外に一切出る必要のないデータの処理</td></tr>
+</tbody></table></div>
+<p>ここで大切なのは、「プライベートサブネットに置く」ことが、それだけで1つの守りになる点です。インターネットからそのサーバーへ向かう経路がそもそも無いので、セキュリティグループの設定を1つ間違えても、すぐに外からつながるわけではありません。</p>
+
+<h3>3層に分けて、外に見せる部品を減らす</h3>
+<p>AWSのVPCユーザーガイドには、本番用のサーバーを置くVPCの例が載っています。<span data-src="vpc-example">止まりにくくするため、サーバーをAuto ScalingグループとApplication Load Balancer（ALB）を使って2つのAZに置きます。安全性を高めるため、サーバーはプライベートサブネットに置き、ロードバランサー経由でだけリクエストを受けます。サーバーはNATゲートウェイを使ってインターネットへつなげ、NATゲートウェイも両方のAZに置きます。S3へはゲートウェイVPCエンドポイントでつなぎます。</span>図2-1は、これにデータベースの層を足した形です。</p>
+<figure id="fig2-1"><svg viewBox="0 0 380 560" role="img" aria-label="2つのAZにまたがるVPC。各AZにパブリックサブネット（ALBとNAT）、アプリ用のプライベートサブネット（EC2）、データベース用のプライベートサブネット（RDS）がある。インターネットゲートウェイだけが外とつながる" style="max-width:100%;height:auto">
+<rect x="120" y="5" width="140" height="34" rx="6" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="28" font-size="15" fill="#1a1a1a" text-anchor="middle">インターネット</text>
+<line x1="190" y1="39" x2="190" y2="58" stroke="#1a1a1a" stroke-width="2"/><polygon points="184,56 196,56 190,64" fill="#1a1a1a"/>
+<rect x="105" y="64" width="170" height="30" rx="6" fill="#1f4e9c"/>
+<text x="190" y="85" font-size="14" fill="#fff" text-anchor="middle">インターネットゲートウェイ</text>
+<rect x="5" y="102" width="370" height="350" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="15" y="122" font-size="15" fill="#1f4e9c" font-weight="bold">VPC</text>
+<rect x="15" y="128" width="170" height="316" rx="8" fill="none" stroke="#6b8fc9" stroke-width="1.5" stroke-dasharray="5,4"/>
+<rect x="195" y="128" width="170" height="316" rx="8" fill="none" stroke="#6b8fc9" stroke-width="1.5" stroke-dasharray="5,4"/>
+<text x="100" y="146" font-size="14" fill="#1f4e9c" text-anchor="middle">AZ-a</text>
+<text x="280" y="146" font-size="14" fill="#1f4e9c" text-anchor="middle">AZ-b</text>
+<rect x="25" y="152" width="150" height="88" rx="6" fill="#a9c0e4"/>
+<text x="100" y="171" font-size="14" fill="#1a1a1a" text-anchor="middle">パブリック</text>
+<rect x="33" y="182" width="64" height="44" rx="5" fill="#1f4e9c"/><text x="65" y="209" font-size="14" fill="#fff" text-anchor="middle">ALB</text>
+<rect x="103" y="182" width="64" height="44" rx="5" fill="#1f4e9c"/><text x="135" y="209" font-size="14" fill="#fff" text-anchor="middle">NAT</text>
+<rect x="205" y="152" width="150" height="88" rx="6" fill="#a9c0e4"/>
+<text x="280" y="171" font-size="14" fill="#1a1a1a" text-anchor="middle">パブリック</text>
+<rect x="213" y="182" width="64" height="44" rx="5" fill="#1f4e9c"/><text x="245" y="209" font-size="14" fill="#fff" text-anchor="middle">ALB</text>
+<rect x="283" y="182" width="64" height="44" rx="5" fill="#1f4e9c"/><text x="315" y="209" font-size="14" fill="#fff" text-anchor="middle">NAT</text>
+<rect x="25" y="250" width="150" height="88" rx="6" fill="#6b8fc9"/>
+<text x="100" y="270" font-size="14" fill="#fff" text-anchor="middle">プライベート（アプリ）</text>
+<rect x="70" y="282" width="60" height="42" rx="5" fill="#fff"/><text x="100" y="308" font-size="14" fill="#1a1a1a" text-anchor="middle">EC2</text>
+<rect x="205" y="250" width="150" height="88" rx="6" fill="#6b8fc9"/>
+<text x="280" y="270" font-size="14" fill="#fff" text-anchor="middle">プライベート（アプリ）</text>
+<rect x="250" y="282" width="60" height="42" rx="5" fill="#fff"/><text x="280" y="308" font-size="14" fill="#1a1a1a" text-anchor="middle">EC2</text>
+<rect x="25" y="348" width="150" height="88" rx="6" fill="#3d6bb3"/>
+<text x="100" y="368" font-size="14" fill="#fff" text-anchor="middle">プライベート（DB）</text>
+<rect x="70" y="380" width="60" height="42" rx="5" fill="#fff"/><text x="100" y="406" font-size="14" fill="#1a1a1a" text-anchor="middle">RDS</text>
+<rect x="205" y="348" width="150" height="88" rx="6" fill="#3d6bb3"/>
+<text x="280" y="368" font-size="14" fill="#fff" text-anchor="middle">プライベート（DB）</text>
+<rect x="250" y="380" width="60" height="42" rx="5" fill="#fff"/><text x="280" y="406" font-size="14" fill="#1a1a1a" text-anchor="middle">RDS</text>
+<text x="10" y="478" font-size="14" fill="#1a1a1a">・パブリック：IGWへの経路がある</text>
+<text x="10" y="500" font-size="14" fill="#1a1a1a">・アプリ：ALBからだけ受け、外へはNAT経由</text>
+<text x="10" y="522" font-size="14" fill="#1a1a1a">・DB：アプリからだけ受ける。外へ出ない</text>
+<text x="10" y="548" font-size="14" fill="#555">IGW＝インターネットゲートウェイ</text>
+</svg><figcaption>図2-1 外に見せる部品だけをパブリックサブネットに置く3層の構成（AWSのVPCの例にデータベースの層を足した、この章のための架空の例）</figcaption></figure>
+
+<h3>NATゲートウェイ ― 中から外へだけ</h3>
+<p>プライベートサブネットのサーバーでも、OSの更新ファイルを取りに行くなど、外へ出たいことがあります。そのときに使うのがNATゲートウェイ（NAT：Network Address Translation＝アドレス変換。中のアドレスを自分のアドレスに置き換えて外へ出す）です。<span data-src="vpc-nat">NATゲートウェイを使うと、プライベートサブネットのインスタンスはVPCの外のサービスへつなげますが、外のサービスからそのインスタンスへ接続を始めることはできません。接続は、いつもNATゲートウェイのあるVPCの中から始まる必要があります。</span></p>
+<p><span data-src="vpc-nat">パブリックNATゲートウェイはパブリックサブネットに作り、作るときにElastic IPアドレス（固定のパブリックIPアドレス）を関連付けます。</span>設計では、「外へ出る必要がある」なら NAT、「AWSのサービスにだけ届けばよい」なら NAT への経路を付けず、2-3のVPCエンドポイントを使う、と分けます。費用と置き方（共有か、AZごとか）は<a href="ch09.html">第9章</a>で扱います。</p>
+
+<h2 id="s2-2">2-2 通信を絞る ― セキュリティグループとネットワークACL</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（1.2の一部をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d1">セキュリティグループやネットワークACLを使ってVPCを設計する。AWSで使うポート・プロトコル・通信の流れを制御する</span>。どの層で、何を、どこからだけ許すかを決められる力です。</p></div>
+<h3>思い出す：2つの柵の違い</h3>
+<p>セキュリティグループとネットワークACL（Access Control List：通してよい通信・止める通信の一覧）の違いは<a href="../vol12/ch05.html">第12巻第5章</a>の5-4で学びました。公式ドキュメントの比較をもう一度並べます。<span data-src="vpc-sg-nacl">セキュリティグループはインスタンスの単位で働き、許可のルールだけを持ち、すべてのルールを見てから通すかを決め、戻りの通信は自動で許可されます（ステートフル）。ネットワークACLはサブネットの単位で働き、許可と拒否のルールを持ち、番号の小さいルールから順に見て、最初に当てはまったものを使い、戻りの通信は明示的に許可する必要があります（ステートレス）。</span></p>
+<p>ステートフルは「行きを覚えていて返事を自動で通す」、ステートレスは「覚えていないので返事にも許可が要る」という意味です。<span data-src="vpc-nacl">ネットワークACLで入る通信を許可しても、その返事は自動では許可されません。</span>細かく書くほど、返事の許可漏れでつながらない失敗が起きやすくなります。</p>
+
+<h3>主役はセキュリティグループ、ネットワークACLは追加の柵</h3>
+<p>どちらを主に使うかは、AWS自身が書いています。<span data-src="vpc-sg-nacl">VPCへのネットワークアクセスを制御する主な仕組みとしてセキュリティグループを使い、必要なときに、ステートレスで粗い制御としてネットワークACLを使う。ネットワークACLは、特定の通信をまとめて拒否するなどの補助の制御や、サブネット全体の大まかな柵（ガードレール）として役に立つ。サブネット全体にかかるので、正しいセキュリティグループを付け忘れたインスタンスが起動されたときの多層防御にもなる。</span></p>
+<p><span data-src="vpc-sg-rules">セキュリティグループは作った直後はインバウンド（入ってくる通信）を何も通さず、拒否のルールは書けません。</span><span data-src="vpc-nacl-default">既定のネットワークACLは、すべての通信を通す設定です。</span></p>
+
+<h3>送信元に「セキュリティグループ」を書く</h3>
+<p>3層の構成で効くのが、送信元にIPアドレスではなく、別のセキュリティグループを書く方法です。<span data-src="vpc-sg-rules">セキュリティグループを送信元や宛先に指定すると、そのセキュリティグループに関連付けられたすべてのインスタンスが対象になります。参照された側のルールがコピーされるわけではありません。</span></p>
+<p>Auto Scaling（負荷に合わせてサーバーの台数を自動で増減する仕組み）でサーバーが入れ替わると、IPアドレスも変わります。「アプリのセキュリティグループが付いているもの」と書いておけば、台数が変わっても許可はそのままです。<span data-src="vpc-example">AWSのVPCの例でも、サーバーのセキュリティグループは、ロードバランサーのセキュリティグループを送信元にして通信を許可しています。</span></p>
+<figure id="fig2-2"><svg viewBox="0 0 380 450" role="img" aria-label="セキュリティグループの連鎖。利用者からALBのセキュリティグループはHTTPSを許可、アプリのセキュリティグループは送信元をALBのセキュリティグループに、DBのセキュリティグループは送信元をアプリのセキュリティグループにする。外側にサブネット単位のネットワークACL" style="max-width:100%;height:auto">
+<rect x="110" y="5" width="160" height="34" rx="6" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="28" font-size="15" fill="#1a1a1a" text-anchor="middle">利用者（インターネット）</text>
+<line x1="190" y1="39" x2="190" y2="58" stroke="#1a1a1a" stroke-width="2"/><polygon points="184,56 196,56 190,64" fill="#1a1a1a"/>
+<rect x="20" y="64" width="340" height="80" rx="8" fill="#a9c0e4"/>
+<text x="36" y="90" font-size="16" fill="#1a1a1a" font-weight="bold">ALBのセキュリティグループ</text>
+<text x="36" y="114" font-size="14" fill="#1a1a1a">入る：HTTPS（443）を</text>
+<text x="36" y="134" font-size="14" fill="#1a1a1a">　　　インターネットから許可</text>
+<line x1="190" y1="144" x2="190" y2="166" stroke="#1a1a1a" stroke-width="2"/><polygon points="184,164 196,164 190,172" fill="#1a1a1a"/>
+<rect x="20" y="172" width="340" height="80" rx="8" fill="#6b8fc9"/>
+<text x="36" y="198" font-size="16" fill="#fff" font-weight="bold">アプリのセキュリティグループ</text>
+<text x="36" y="222" font-size="14" fill="#fff">入る：送信元＝ALBのセキュリティ</text>
+<text x="36" y="242" font-size="14" fill="#fff">　　　グループ（IPは書かない）</text>
+<line x1="190" y1="252" x2="190" y2="274" stroke="#1a1a1a" stroke-width="2"/><polygon points="184,272 196,272 190,280" fill="#1a1a1a"/>
+<rect x="20" y="280" width="340" height="80" rx="8" fill="#1f4e9c"/>
+<text x="36" y="306" font-size="16" fill="#fff" font-weight="bold">DBのセキュリティグループ</text>
+<text x="36" y="330" font-size="14" fill="#fff">入る：DBのポートだけ、送信元＝</text>
+<text x="36" y="350" font-size="14" fill="#fff">　　　アプリのセキュリティグループ</text>
+<rect x="5" y="376" width="370" height="68" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2" stroke-dasharray="6,4"/>
+<text x="18" y="400" font-size="14" fill="#1f4e9c" font-weight="bold">ネットワークACL（サブネットごと・追加の柵）</text>
+<text x="18" y="424" font-size="14" fill="#1a1a1a">特定のアドレスをまとめて拒否する、など</text>
+</svg><figcaption>図2-2 送信元にセキュリティグループを書いてつなぐ「許可の鎖」。台数やIPアドレスが変わっても許可が崩れない（ポートの番号は一般的な例）</figcaption></figure>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> セキュリティグループ security group</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：EC2やRDSなどに付ける、許可だけを書くステートフルな仮想ファイアウォール。送信元に別のセキュリティグループも書ける</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：部屋ごとの入室名簿。「営業部の社員証を持つ人は入ってよい」と書けば、新しく配属された人も名簿を書き直さずに入れる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>security（守り）＋group（まとまり）。同じ守りのルールを、複数のリソースにまとめて付ける</dd>
+<dt>② 仕組み</dt><dd><span data-src="vpc-sg">関連付けたリソースに出入りできる通信を決める。行きを通せば返事は自動で通る（ステートフル）</span>。<span data-src="vpc-sg-rules">許可だけを書き、作った直後はインバウンドが何も入れない</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>サーバーが増えたり入れ替わったりしても、「役割のまとまり」で許可を書けるようにするため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="vpc-sg-nacl">AWSは、VPCへのネットワークアクセスを制御する主な仕組みとしてセキュリティグループを使うよう勧めている</span></dd>
+<dt>⑤ 会社では</dt><dd>社内のファイアウォールで開けている通信の一覧があるか、と同じ問い。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ネットワークACLはサブネット単位・許可と拒否・ステートレス。AWS WAFはHTTP(S)のリクエストの中身を見る（2-4）</dd>
+<dt>⑦ よくある誤解</dt><dd>「特定のIPを拒否したいのでセキュリティグループに拒否ルールを書く」は誤解。拒否は書けない。まとめて拒否するならネットワークACL</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 部屋ごとに「この人なら入っていい」と決めた名前のリストだよ</li><li><strong>中学生</strong> サーバーごとに、通してよい通信だけを書いておく見張り役</li><li><strong>高校生</strong> 許可のみを書き、返事の通信は自動で通す仮想ファイアウォール</li><li><strong>IT未経験の社会人</strong> ALBからだけ、アプリからだけ、と通信の相手を役割で絞る設定</li><li><strong>専門家</strong> リソースに付くステートフルな許可リスト。SG参照で動的な送信元を表す</li></ol></div>
+<p class="drift">たとえのずれ：入室名簿は人を見るが、セキュリティグループが見るのは通信の送信元・プロトコル・ポートで、中身や利用者は見ない</p>
+</div>
+</div>
+
+<p>通信を絞った後の調べものには、<span data-src="vpc-flowlogs">VPCのネットワークインターフェイスに出入りするIP通信の情報を記録する VPCフローログが使え、きびしすぎるセキュリティグループのルールの原因調べにも役立ちます。記録は通信の通り道の外で集めるので、速さや遅れに影響しません。</span></p>
+
+<h3>管理のための入口を開けない ― Session Manager</h3>
+<p>サーバーを操作するためにSSH（遠隔ログインの方式）のポート22をインターネットに開けたり、踏み台サーバー（外から最初に入る、操作の中継用のサーバー）を置いたりすると、そこが攻撃の入口になります。<span data-src="ssm-session">AWS Systems Manager の Session Manager は、インバウンドのポートを開けず、踏み台サーバーを保守せず、SSHの鍵を管理せずに、サーバーを安全に管理できるフルマネージドの機能です。誰がどのサーバーにセッションを始められるかは、IAMポリシーだけで制御できます。</span>「管理用のポートを開けずに」「踏み台を減らしたい」という要件の言葉が出たら、まずこれを思い出します。</p>
+<p class="tabcap">表2-2 通信を絞る仕組みの選び分け（要件の言葉 → 選ぶもの → 選ばない理由）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>ほかを選ばない理由</th></tr></thead>
+<tbody>
+<tr><td>台数が増減するアプリサーバーからだけ、DBへの接続を許したい</td><td>DBのセキュリティグループで、送信元にアプリのセキュリティグループを指定</td><td>IPアドレスで書くと、入れ替わるたびに書き直しが要る。VPC全体のアドレス範囲を許すと広すぎる</td></tr>
+<tr><td>特定のアドレス範囲からの通信を、サブネット全体でまとめて止めたい</td><td>ネットワークACLに拒否ルール（評価の早い、小さい番号で）</td><td>セキュリティグループには拒否ルールが書けない。経路を消すと必要な通信まで止まる</td></tr>
+<tr><td>セキュリティグループの付け忘れに備え、サブネットにも柵を置きたい</td><td>ネットワークACLを追加の層として使う</td><td>セキュリティグループだけでは、付け忘れた1台が無防備になる</td></tr>
+<tr><td>管理用のポートを開けずにサーバーを操作したい</td><td>Session Manager</td><td>踏み台サーバーやSSHの鍵は、保守と漏えいの心配が残る</td></tr>
+</tbody></table></div>
+
+<h2 id="s2-3">2-3 AWSのサービスへ内側の道でつなぐ ― VPCエンドポイント</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（1.2の一部をやさしく言い直すと）</strong></p>
+<p>知識の項目に<span data-src="aws-saa-c03-d1">「AWS サービスエンドポイント」</span>があります。エンドポイント（サービスの受付窓口のアドレス）にどの道でつなぐかを選び、VPCの設計に組み込む力です。この章では「インターネットを通さない」という守りの面を扱い、費用の面は<a href="ch09.html">第9章</a>で扱います。</p></div>
+<h3>なぜ「内側の道」が要るのか</h3>
+<p>S3などのAWSのサービスはVPCの外にあります。プライベートサブネットからNATゲートウェイ経由で行くと、サーバーに「インターネットへ出る道」を与えることになります。VPCエンドポイントは、この道を使わずにAWSのサービスへ届く入口です。</p>
+<p class="tabcap">表2-3 VPCエンドポイントの2つの種類</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>ゲートウェイエンドポイント</th><th>インターフェイスエンドポイント</th></tr></thead>
+<tbody>
+<tr><td>使えるサービス</td><td><span data-src="pl-gw">Amazon S3 と DynamoDB だけ（この2つはインターフェイスエンドポイントにも対応）</span></td><td>多くのAWSのサービス、ほかのアカウントのサービスなど</td></tr>
+<tr><td>しくみ</td><td><span data-src="pl-gw">選んだルートテーブルに、宛先が「サービスのプレフィックスリスト（AWSが管理するアドレスの一覧）」、行き先がゲートウェイエンドポイントの経路が自動で入る。AWS PrivateLink は使わない</span></td><td><span data-src="pl-concepts">指定したサブネットごとに、エンドポイントのネットワークインターフェイスが作られ、通信の入口になる</span>。<span data-src="pl-what">AWS PrivateLink の技術を使う</span></td></tr>
+<tr><td>追加料金</td><td><span data-src="pl-gw">追加料金はかからない</span></td><td>第9章で扱う</td></tr>
+<tr><td>注意</td><td><span data-src="pl-gw">プレフィックスリストはリージョンごとなので、別のリージョンのS3・DynamoDBへはインターネットゲートウェイへ向かう</span></td><td>名前の解決（DNS）で宛先がエンドポイントになる</td></tr>
+</tbody></table></div>
+<p><span data-src="pl-what">AWS PrivateLink は、VPCを、サービスやリソースがまるでVPCの中にあるかのように、プライベートにつなぐ技術です。プライベートサブネットからの通信に、インターネットゲートウェイ、NATデバイス、パブリックIPアドレス、Direct Connect、Site-to-Site VPN は要りません。</span></p>
+<figure id="fig2-3"><svg viewBox="0 0 380 420" role="img" aria-label="プライベートサブネットのEC2から、ルートテーブルの経路でゲートウェイエンドポイントを通ってS3へ。サブネット内のエンドポイントのネットワークインターフェイスを通ってSecrets Managerへ。インターネットゲートウェイとNATは通らない" style="max-width:100%;height:auto">
+<rect x="5" y="5" width="250" height="300" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="15" y="26" font-size="15" fill="#1f4e9c" font-weight="bold">VPC</text>
+<rect x="15" y="36" width="230" height="170" rx="8" fill="#6b8fc9"/>
+<text x="25" y="58" font-size="14" fill="#fff">プライベートサブネット</text>
+<rect x="25" y="70" width="70" height="44" rx="5" fill="#fff"/><text x="60" y="97" font-size="15" fill="#1a1a1a" text-anchor="middle">EC2</text>
+<rect x="115" y="142" width="122" height="52" rx="5" fill="#fff"/>
+<text x="176" y="164" font-size="14" fill="#1a1a1a" text-anchor="middle">エンドポイントの</text>
+<text x="176" y="184" font-size="14" fill="#1a1a1a" text-anchor="middle">インターフェイス</text>
+<rect x="15" y="218" width="230" height="78" rx="8" fill="#a9c0e4"/>
+<text x="25" y="240" font-size="14" fill="#1a1a1a" font-weight="bold">ルートテーブル</text>
+<text x="25" y="262" font-size="14" fill="#1a1a1a">S3のアドレス一覧</text>
+<text x="25" y="284" font-size="14" fill="#1a1a1a">→ ゲートウェイエンドポイント</text>
+<line x1="60" y1="114" x2="60" y2="212" stroke="#1a1a1a" stroke-width="2"/><polygon points="54,210 66,210 60,218" fill="#1a1a1a"/>
+<line x1="95" y1="100" x2="140" y2="138" stroke="#1a1a1a" stroke-width="2"/><polygon points="134,140 144,132 146,144" fill="#1a1a1a"/>
+<rect x="275" y="200" width="100" height="56" rx="8" fill="#1f4e9c"/>
+<text x="325" y="234" font-size="16" fill="#fff" text-anchor="middle">Amazon S3</text>
+<line x1="245" y1="258" x2="268" y2="236" stroke="#1a1a1a" stroke-width="2"/><polygon points="264,232 274,230 270,240" fill="#1a1a1a"/>
+<rect x="275" y="110" width="100" height="70" rx="8" fill="#3d6bb3"/>
+<text x="325" y="140" font-size="14" fill="#fff" text-anchor="middle">Secrets</text>
+<text x="325" y="162" font-size="14" fill="#fff" text-anchor="middle">Manager</text>
+<line x1="237" y1="165" x2="268" y2="152" stroke="#1a1a1a" stroke-width="2"/><polygon points="264,147 275,149 268,157" fill="#1a1a1a"/>
+<text x="10" y="336" font-size="14" fill="#1a1a1a">・どちらもIGW・NATを通らない</text>
+<text x="10" y="360" font-size="14" fill="#1a1a1a">・S3・DynamoDB：ゲートウェイ型が使える</text>
+<text x="10" y="384" font-size="14" fill="#1a1a1a">・ほかの多くのサービス：インターフェイス型</text>
+<text x="10" y="408" font-size="14" fill="#555">ポリシーで「この道から・この相手だけ」に絞る</text>
+</svg><figcaption>図2-3 2種類のVPCエンドポイント。ゲートウェイ型はルートテーブルの経路で、インターフェイス型はサブネットに置いた入口で、AWSのサービスへ届く</figcaption></figure>
+
+<h3>「この道からだけ」に絞る ― 2つのポリシー</h3>
+<p>エンドポイントを作るだけでは、道が増えただけです。守りにするには、だれが・どこへ行けるかを絞ります。</p>
+<ul>
+<li><strong>エンドポイントポリシー（道の側）</strong>：<span data-src="pl-policy">VPCエンドポイントに付けるリソースベースのポリシーで、どのプリンシパル（操作する主体）がそのエンドポイントでサービスにアクセスできるかを決めます。既定ではフルアクセスです。IDベースやリソースベースのポリシーを上書きしたり置き換えたりはしません。</span></li>
+<li><strong>バケットポリシー（行き先の側）</strong>：<span data-src="s3-vpce">条件キー aws:SourceVpce で特定のVPCエンドポイントからだけ、aws:SourceVpc で特定のVPCからだけに限れます。こうしたポリシーはマネジメントコンソール（ブラウザの管理画面）からのアクセスも止め、AWSは意図せずすべてのアクセスを止めてしまうことがあると注意しています。</span></li>
+</ul>
+<p>つまり、「道の側で行き先を絞る」と「行き先の側で道を絞る」を組み合わせられます。録音ファイルのバケットなら、「このVPCのエンドポイントから以外は読めない」ようにしておけば、アクセスキーが外へ漏れても、社外の端末からは読めません。S3の暗号化やバケットポリシーのほかの使い方は<a href="ch03.html">第3章</a>で扱います。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> VPCエンドポイント VPC endpoint</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：VPCの中から、インターネットゲートウェイやNATを通さずに、AWSのサービスなどへプライベートに届くための入口</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：ビルの中の社内便の窓口。外の郵便局（インターネット）へ出なくても、同じグループの会社へ書類を届けられる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>endpoint は「通信の端・受付窓口」。VPCの中に置くサービスの窓口、という意味</dd>
+<dt>② 仕組み</dt><dd><span data-src="pl-gw">ゲートウェイ型はルートテーブルの経路で S3・DynamoDB へ</span>。<span data-src="pl-concepts">インターフェイス型はサブネットごとに作るネットワークインターフェイスが入口</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>プライベートサブネットからAWSのサービスを使うだけのために、インターネットへ出る道を開けたくないため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="vpc-example">AWSのVPCの例では、プライベートサブネットのサーバーがゲートウェイVPCエンドポイントでS3へつながる</span></dd>
+<dt>⑤ 会社では</dt><dd>もしAWSで録音をS3に置くなら、インターネットを通さずに届く設計か。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>NATゲートウェイはインターネットへの出口。VPCエンドポイントはAWSのサービスなどへの内側の入口で、インターネットへは出られない</dd>
+<dt>⑦ よくある誤解</dt><dd>「作れば自動で安全になる」は誤解。<span data-src="pl-policy">既定のエンドポイントポリシーはフルアクセス</span>なので、ポリシーで絞って初めて守りになる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 外の道を通らずに、となりの建物へ行ける秘密のろうかだよ</li><li><strong>中学生</strong> インターネットに出ないで、AWSのサービスへ行ける入口</li><li><strong>高校生</strong> IGWやNATを使わず、VPCからAWSのサービスへ届く経路</li><li><strong>IT未経験の社会人</strong> 中のサーバーがS3などを使うための、外へ出ない専用の窓口</li><li><strong>専門家</strong> ゲートウェイ型は経路、インターフェイス型はENIでサービスへ私的に接続</li></ol></div>
+<p class="drift">たとえのずれ：社内便は誰でも使えることが多いが、VPCエンドポイントは、ポリシーで使える人と行き先を細かく絞れる</p>
+</div>
+</div>
+
+<h2 id="s2-4">2-4 アプリの入口を守る ― AWS WAF と AWS Shield</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（1.2の一部をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d1">AWSの外からの脅威（DDoS、SQLインジェクションなど）を知り、AWS Shield や AWS WAF などのサービスを組み合わせてアプリを守る</span>。脅威の種類から、止める場所とサービスを選べる力です。</p></div>
+<h3>脅威によって、止める層が違う</h3>
+<p>DDoS攻撃（Distributed Denial of Service：たくさんの場所から大量の通信を送りつけて、サービスを止める攻撃）と、SQLインジェクション（入力欄などにデータベースへの命令を紛れ込ませて、不正にデータを読んだり書き換えたりする攻撃。<a href="../vol3/ch06.html">第3巻第6章</a>）は、どちらも「外からの脅威」ですが、性質が違います。前者は量で押しつぶし、後者は中身でだまします。そのため、止めるサービスも違います。</p>
+<ul>
+<li><strong>AWS WAF（Web Application Firewall：Webアプリへのリクエストの中身を見て止めるファイアウォール）</strong>：<span data-src="waf">保護するWebアプリのリソースへ転送される HTTP(S) のリクエストを監視できます。リクエストの送信元のIPアドレスやクエリ文字列（URLの後ろに付く値）などの条件にもとづいて、要求された内容を返すか、HTTP 403（禁止）を返すか、独自の応答を返します。</span></li>
+<li><strong>AWS Shield</strong>：<span data-src="shield-std">AWS Shield は、アプリの外周を守るマネージドの脅威保護サービスです。すべてのAWSのお客様は、追加料金なしで Shield Standard の自動の保護を受けられ、Shield Standard はWebサイトやアプリをねらう、もっともよくあるネットワーク層とトランスポート層のDDoS攻撃を防ぎます。</span></li>
+</ul>
+
+<h3>AWS WAF をどこに付けるか</h3>
+<p>WAFは単独で立つ箱ではなく、入口になるリソースに関連付けて使います。<span data-src="waf">保護できるリソースには、Amazon CloudFront のディストリビューション、Amazon API Gateway の REST API、Application Load Balancer、AWS AppSync の GraphQL API、Amazon Cognito のユーザープール、AWS App Runner のサービス、AWS Verified Access のインスタンス、AWS Amplify Hosting のアプリなどがあります。</span>EC2のインスタンスそのものは、この一覧にありません。EC2で動くWebアプリを守るなら、前にALBやCloudFrontを置き、そこにWAFを付ける設計になります。</p>
+<p>ルールを一から書かなくても、AWSが用意したマネージドルールグループ（よくある攻撃を止めるルールのまとまり）を使えます。</p>
+<ul>
+<li><span data-src="waf-sqli">SQLデータベース用のルールグループ（AWSManagedRulesSQLiRuleSet）は、SQLインジェクション攻撃のような、SQLデータベースを悪用するリクエストのパターンを止めるルールを含みます。アプリがSQLデータベースとつながっているなら、使うことを検討します。</span></li>
+<li><span data-src="waf-crs">コアルールセット（AWSManagedRulesCommonRuleSet）は、OWASP Top 10 などで挙げられる弱点を含む、幅広い弱点の悪用から守ります。AWSは、どのWAFの使い方でも利用の検討を勧めています。</span></li>
+<li><span data-src="waf-rate">レートベースのルールは、入ってくるリクエストを数え、速すぎる勢いで来るリクエストを制限します。IPアドレスやヘッダーの値などの「集計のキー」ごとにまとめて数えます。</span>ログイン画面へのくり返しの試行や、1か所からの大量のアクセスを抑えたいときに使います。</li>
+</ul>
+
+<h3>Shield Standard と Shield Advanced</h3>
+<p>Shield Standard は何もしなくても付いています。<span data-src="shield-std">Shield Standard はすべてのお客様を守りますが、Amazon Route 53 のホストゾーン、Amazon CloudFront のディストリビューション、AWS Global Accelerator の標準アクセラレーターでは、知られているすべてのネットワーク層とトランスポート層の攻撃に対して、特に手厚い保護を受けられます。</span>「DDoSに強くしたいので、入口を CloudFront にする」という設計の理由の1つがこれです。</p>
+<p>もっと強い守りが要るときは、有料の Shield Advanced を申し込みます。<span data-src="shield-adv">アプリケーション層のDDoS攻撃を自動で和らげる機能を有効にすると、WAFのウェブACLにルールグループが追加されます。契約には、保護しているリソースでの標準的な AWS WAF の機能の費用も含まれます。</span><span data-src="shield-res">守れるのは CloudFront、Route 53 のホストゾーン、Global Accelerator、EC2 の Elastic IP アドレス、ALB などで、明示的に指定したリソースだけを守ります。</span></p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> AWS WAF Web Application Firewall</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：ALBやCloudFrontなどの入口に付け、Webアプリへのリクエストの中身を見て、SQLインジェクションなどを止めるサービス</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：会社の受付で、届いた荷物を開けて中を確かめる係。建物の前の交通整理（DDoS対策）とは別の仕事</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Web Application Firewall の頭文字。Webアプリのための防火壁</dd>
+<dt>② 仕組み</dt><dd><span data-src="waf">HTTP(S)のリクエストを監視し、条件に合えば内容を返す、403を返す、独自の応答を返す</span>。ルールはウェブACLにまとめ、入口のリソースに関連付ける</dd>
+<dt>③ なぜ生まれたか</dt><dd>ポートやIPアドレスを見るファイアウォールでは、正しいポート（443）でやってくる悪い中身を止められないため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="waf-sqli">AWSのマネージドルールグループに、SQLインジェクションなどを止めるSQLデータベース用のグループがある</span></dd>
+<dt>⑤ 会社では</dt><dd>お客様向けのフォームを公開しているなら、その入口に同じ役目の守りがあるか。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Shieldは量で押しつぶすDDoSを和らげる。セキュリティグループはポートと送信元だけを見る。GuardDutyは見つけて知らせる</dd>
+<dt>⑦ よくある誤解</dt><dd>「WAFを入れればアプリの弱点を直さなくてよい」は誤解。WAFは入口の追加の層で、アプリ側の正しい作り（第3巻第6章）は必要</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> お店の入口で、あやしい注文書をはじく係の人だよ</li><li><strong>中学生</strong> Webに届く「お願い」の中身を見て、悪いものを止める仕組み</li><li><strong>高校生</strong> HTTPリクエストを規則で検査し、攻撃のパターンを遮断する壁</li><li><strong>IT未経験の社会人</strong> 公開しているWeb画面への、ずるい入力や大量アクセスを止める仕組み</li><li><strong>専門家</strong> L7のリクエストをウェブACLで評価し、許可・遮断・独自応答を返す</li></ol></div>
+<p class="drift">たとえのずれ：受付係は1つずつ人が判断するが、WAFは決めたルールで機械的に判断する。ルールに無い攻撃は通ることがある</p>
+</div>
+</div>
+
+<h2 id="s2-5">2-5 利用者と秘密を守る ― Cognito・IAM アイデンティティセンター・Secrets Manager・GuardDuty・Macie</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（1.2の一部をやさしく言い直すと）</strong></p>
+<p>知識の項目は、<span data-src="aws-saa-c03-d1">アプリの設定と認証情報の安全、アプリへの安全なアクセス、使いどころに合った守りのサービス（Amazon Cognito、Amazon GuardDuty、Amazon Macie など）</span>。技能の項目は、<span data-src="aws-saa-c03-d1">IAM アイデンティティセンターや AWS Secrets Manager を組み合わせてアプリを守ること</span>です。</p></div>
+<h3>アプリの利用者か、社員か ― ログインの入口を分ける</h3>
+<p>「ログインさせたい」という要件でも、誰をログインさせるかで選ぶサービスが変わります。</p>
+<ul>
+<li><strong>Amazon Cognito（アプリの利用者向け）</strong>：<span data-src="cognito">Webやスマホのアプリのための、IDの基盤です。ユーザープールは、アプリやAPIの利用者を認証・認可するための利用者の名簿で、Google や Apple などのソーシャルの事業者や、企業の SAML・OIDC の事業者経由のサインインと、TOTP（時間で変わる使い捨てのパスワード）やSMSの多要素認証に対応します。アイデンティティプールは、利用者に期限付きで権限を絞ったAWSの認証情報を渡します。</span></li>
+<li><strong>IAM アイデンティティセンター（社員向け）</strong>：<span data-src="idc">社員などの利用者を、AWSのマネージドアプリケーションやAWSのリソースにつなぐための仕組みです。今ある ID プロバイダー（IDを管理する仕組み）をつないで利用者とグループを同期するか、アイデンティティセンターの中で直接作って管理します。AWS アクセスポータルから、割り当てられたアプリやAWSアカウントに入れます。</span>アカウントへのアクセスの設計そのものは<a href="ch01.html">第1章</a>で扱いました。</li>
+</ul>
+<p>見分け方は「その人は会社の人か、会社のお客様か」です。お客様向けの会員サイトやスマホアプリのログインは Cognito、社員が業務で使うAWSアカウントや業務アプリへのサインインは IAM アイデンティティセンター、と覚えます。</p>
+
+<h3>認証情報をコードに書かない ― Secrets Manager と Parameter Store</h3>
+<p>パスワードやAPIキー（サービスを使うための合言葉の文字列）をソースコードや設定ファイルに書くと、コードを見られただけで漏れます。<span data-src="secrets">AWS Secrets Manager は、データベースの認証情報、OAuth のトークン、APIキーなどの秘密を管理し、取り出し、ローテーション（定期的に新しい値に替えること）するのを助けます。コードの認証情報を、必要なときに取り出す呼び出しに置き換え、自動のローテーションの予定を設定できます。認証情報がアプリと一緒に置かれていないので、替えるたびにアプリを直して配り直す必要がありません。</span></p>
+<p>似たものに AWS Systems Manager の Parameter Store があります。<span data-src="ssm-ps">設定データの置き場所で、暗号化が要る値は SecureString にすると AWS KMS で暗号化されます。ただし比較の表では、認証情報のローテーションは Parameter Store が「なし」、Secrets Manager が「自動」で、AWSは秘密には Secrets Manager を勧めています。</span></p>
+<p>なお、EC2やLambdaからAWSのサービスを使うだけなら、アクセスキーを置かずにIAMロール（第1章）を使うのが最初の判断です。<span data-src="secrets">Secrets Manager の説明も、AWSの認証情報には IAM を勧めています。</span></p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> AWS Secrets Manager</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：DBのパスワードやAPIキーなどの秘密を預かり、アプリには必要なときに渡し、自動で新しい値に替えるサービス</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：鍵の管理室。社員は合鍵を持ち歩かず、使うときだけ管理室で借りる。管理室は定期的に錠前ごと新しくする</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>secret（秘密）＋manager（管理するもの）。秘密の値の管理係</dd>
+<dt>② 仕組み</dt><dd><span data-src="secrets">コードの認証情報を、実行時に取り出す呼び出しに置き換える。自動ローテーションの予定を設定できる</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>コードや設定ファイルに書いたパスワードは、コードの共有や流出でそのまま漏れ、替えるにはアプリの修正と配布が要ったため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="ssm-ps">Parameter Store の説明でも、秘密にはローテーションなどを備えた Secrets Manager を勧めている</span></dd>
+<dt>⑤ 会社では</dt><dd>CRMとCTI（電話とコンピュータの連携）のつなぎ目のAPIキーやDBのパスワードが、どこに置かれ、いつ替えているか。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Parameter Store は設定値の置き場所で自動ローテーションは無い。KMSは暗号化の鍵を管理する（第3章）。IAMロールはAWSへの権限そのもの</dd>
+<dt>⑦ よくある誤解</dt><dd>「暗号化してコードに置けば安全」は誤解。替えるたびにアプリの修正が要り、復号の鍵の扱いという別の問題も残る</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 大事なあいことばを金庫にしまって、ときどき変えてくれる係</li><li><strong>中学生</strong> パスワードを預かり、アプリには使うときだけ渡すサービス</li><li><strong>高校生</strong> 認証情報を一元管理し、実行時の取得と自動更新を行う仕組み</li><li><strong>IT未経験の社会人</strong> DBのパスワードをプログラムに書かず、預けて自動で替える場所</li><li><strong>専門家</strong> KMSで暗号化した秘密をAPIで配布し、ローテーションを自動化する</li></ol></div>
+<p class="drift">たとえのずれ：管理室の鍵は人が借りに来るが、Secrets Manager から取り出すのはプログラムで、その取り出す権限はIAMで決める</p>
+</div>
+</div>
+
+<h3>見つける守り ― GuardDuty と Macie</h3>
+<p>WAFやセキュリティグループは「止める」守りです。それをすり抜けたものや、内側の設定の間違いは「見つける」守りで拾います。</p>
+<ul>
+<li><strong>Amazon GuardDuty（脅威を見つける）</strong>：<span data-src="guardduty">AWSの環境のデータやログを続けて監視・分析する脅威の検出サービスです。有効にすると、CloudTrail の管理イベント、VPCフローログ、DNSのログを自動で取り込み始め、ほかに何かを有効にする必要はありません。結果が変わると EventBridge にイベントが作られ、通知や対応につなげられます。</span></li>
+<li><strong>Amazon Macie（S3の機密データを見つける）</strong>：<span data-src="macie">機械学習とパターンの照合で、個人を特定できる情報（PII）、金融の情報、認証情報などの機密データを見つけます。S3の汎用バケットのセキュリティとアクセス制御も自動で評価・監視し、バケットが公開されたなどの問題を見つけると結果を出します。</span></li>
+</ul>
+<p class="tabcap">表2-4 守りのサービスの選び分け（要件の言葉 → 選ぶもの → 選ばない理由）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>ほかを選ばない理由</th></tr></thead>
+<tbody>
+<tr><td>公開Webアプリへの SQLインジェクションを入口で止めたい</td><td>AWS WAF（ALBやCloudFrontに付け、SQLデータベース用のマネージドルール）</td><td>Shield は DDoS が相手。セキュリティグループは中身を見ない。GuardDuty は見つけるだけで止めない</td></tr>
+<tr><td>大量の通信によるDDoS攻撃から、追加費用なしで守りたい</td><td>Shield Standard（自動で付いている）。入口を CloudFront や Route 53 にする</td><td>Shield Advanced は有料の契約。WAFだけでは大量の通信そのものは受け止めきれない</td></tr>
+<tr><td>お客様向けアプリに会員登録とログインを付けたい</td><td>Amazon Cognito（ユーザープール）</td><td>IAM アイデンティティセンターは社員向け。IAMユーザーをお客様ごとに作るのは用途が違う</td></tr>
+<tr><td>社員が1回のサインインで、複数のAWSアカウントと業務アプリに入りたい</td><td>IAM アイデンティティセンター</td><td>Cognito はアプリの利用者向け</td></tr>
+<tr><td>DBのパスワードをコードから外し、自動で定期的に替えたい</td><td>AWS Secrets Manager</td><td>Parameter Store は自動ローテーションが無い</td></tr>
+<tr><td>不審なAPIの呼び出しや通信に気づきたい（ログの設定は増やしたくない）</td><td>Amazon GuardDuty</td><td>Macie はS3の中身の機密データが相手。WAFは入口で止めるが、アカウント内の動きは見ない</td></tr>
+<tr><td>S3に個人情報が置かれていないか、公開されたバケットはないかを知りたい</td><td>Amazon Macie</td><td>GuardDuty は脅威の兆しを見つけるサービスで、データの中身の分類はしない</td></tr>
+</tbody></table></div>
+
+<h2 id="s2-6">2-6 外との接続を守る ― VPN と Direct Connect</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（1.2の一部をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d1">AWSクラウドと外のネットワークとの接続（VPN、AWS Direct Connect など）を安全にする</span>。拠点や在宅の人とVPCを、どの方式で、どう暗号化してつなぐかを決められる力です。帯域や費用の比べ方は<a href="ch07.html">第7章</a>と<a href="ch09.html">第9章</a>で扱います。</p></div>
+<h3>3つのつなぎ方</h3>
+<ul>
+<li><strong>AWS Site-to-Site VPN（拠点とVPCをつなぐ）</strong>：<span data-src="s2svpn">社内ネットワークとVPCの間の、IPsec（通信を暗号化してインターネット上に専用の通り道を作る決まり）のVPN接続です。AWS側の終点は、1つのVPCに付ける仮想プライベートゲートウェイか、複数のVPCと社内ネットワークをつなぐトランジットゲートウェイ。社内側にはカスタマーゲートウェイデバイスを置きます。1つの接続に2本のトンネルがあり、高可用性のために同時に使えます。</span></li>
+<li><strong>AWS Client VPN（1人ずつつなぐ）</strong>：<span data-src="clientvpn">利用者の端末からAWSと社内のリソースへ安全にアクセスするための、マネージドのVPNです。OpenVPN を使うクライアントで、どこからでもつなげます。認証には Active Directory との連携、フェデレーションの認証、証明書による認証などが使えます。</span></li>
+<li><strong>AWS Direct Connect（専用の線でつなぐ）</strong>：<span data-src="dx">社内ネットワークを光ファイバーのケーブルで Direct Connect ロケーション（AWSとつなぐ接続拠点）につなぎ、インターネットサービスプロバイダーを経路に挟まずに、VPCや公開のAWSのサービスへの仮想インターフェイスを作ります。</span></li>
+</ul>
+
+<h3>専用線は「暗号化されている」とは限らない</h3>
+<p>ここがつまずきやすいところです。<span data-src="dx-enc">AWS Direct Connect は、既定では通信を暗号化しません。暗号化する方法の1つは Site-to-Site VPN との組み合わせで、IPsecで暗号化したプライベートな接続になり、インターネット経由のVPNより帯域が増え、安定した通信になります。もう1つは MACsec（データの秘密・改ざんされていないこと・送り元の正しさを守るIEEEの標準）に対応した接続を使い、社内のデータセンターから Direct Connect ロケーションまでを暗号化する方法です。</span></p>
+<p>「専用線だから他人に見られない」と考えがちですが、要件に「通信の暗号化が必須」とあれば、Direct Connect だけでは足りません。逆に、「暗号化」と「安定した帯域」の両方が要るなら、Direct Connect の上に VPN を重ねるのが答えの形です。</p>
+<figure id="fig2-4"><svg viewBox="0 0 380 440" role="img" aria-label="外との3つのつなぎ方。拠点とVPCをインターネット上のSite-to-Site VPNでつなぐ（IPsec、トンネル2本）。拠点とVPCをDirect Connectの専用線でつなぐ（既定は暗号化なし、VPNかMACsecを重ねる）。在宅のPCとVPCをClient VPNで1台ずつつなぐ" style="max-width:100%;height:auto">
+<text x="10" y="22" font-size="16" fill="#1f4e9c" font-weight="bold">① Site-to-Site VPN</text>
+<rect x="10" y="34" width="90" height="44" rx="6" fill="#a9c0e4"/><text x="55" y="61" font-size="15" fill="#1a1a1a" text-anchor="middle">拠点</text>
+<rect x="280" y="34" width="90" height="44" rx="6" fill="#1f4e9c"/><text x="325" y="61" font-size="15" fill="#fff" text-anchor="middle">VPC</text>
+<line x1="100" y1="50" x2="280" y2="50" stroke="#3d6bb3" stroke-width="3"/>
+<line x1="100" y1="64" x2="280" y2="64" stroke="#3d6bb3" stroke-width="3"/>
+<text x="190" y="45" font-size="14" fill="#1a1a1a" text-anchor="middle">トンネル2本</text>
+<text x="10" y="102" font-size="14" fill="#1a1a1a">インターネット上・IPsecで暗号化</text>
+<line x1="5" y1="120" x2="375" y2="120" stroke="#a9c0e4" stroke-width="1"/>
+<text x="10" y="148" font-size="16" fill="#1f4e9c" font-weight="bold">② Direct Connect</text>
+<rect x="10" y="160" width="90" height="44" rx="6" fill="#a9c0e4"/><text x="55" y="187" font-size="15" fill="#1a1a1a" text-anchor="middle">拠点</text>
+<rect x="280" y="160" width="90" height="44" rx="6" fill="#1f4e9c"/><text x="325" y="187" font-size="15" fill="#fff" text-anchor="middle">VPC</text>
+<line x1="100" y1="182" x2="280" y2="182" stroke="#1f4e9c" stroke-width="6"/>
+<text x="190" y="174" font-size="14" fill="#1a1a1a" text-anchor="middle">専用線</text>
+<text x="10" y="228" font-size="14" fill="#1a1a1a">ISPを通らない。既定では暗号化なし</text>
+<text x="10" y="250" font-size="14" fill="#1a1a1a">→ 暗号化が要件ならVPNかMACsecを重ねる</text>
+<line x1="5" y1="268" x2="375" y2="268" stroke="#a9c0e4" stroke-width="1"/>
+<text x="10" y="296" font-size="16" fill="#1f4e9c" font-weight="bold">③ Client VPN</text>
+<rect x="10" y="308" width="90" height="44" rx="6" fill="#fff" stroke="#3d6bb3" stroke-width="2"/><text x="55" y="335" font-size="15" fill="#1a1a1a" text-anchor="middle">在宅のPC</text>
+<rect x="280" y="308" width="90" height="44" rx="6" fill="#1f4e9c"/><text x="325" y="335" font-size="15" fill="#fff" text-anchor="middle">VPC</text>
+<line x1="100" y1="330" x2="280" y2="330" stroke="#6b8fc9" stroke-width="3" stroke-dasharray="8,5"/>
+<text x="190" y="322" font-size="14" fill="#1a1a1a" text-anchor="middle">1台ずつ</text>
+<text x="10" y="376" font-size="14" fill="#1a1a1a">各PCにOpenVPNのクライアントを入れる</text>
+<text x="10" y="398" font-size="14" fill="#1a1a1a">AD連携・証明書などで利用者を確かめる</text>
+<text x="10" y="428" font-size="14" fill="#555">ISP＝インターネットサービスプロバイダー</text>
+</svg><figcaption>図2-4 外とVPCをつなぐ3つの方法と、暗号化の有無</figcaption></figure>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> AWS Direct Connect</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：社内ネットワークとAWSを、インターネットを通らない専用の線でつなぐサービス。既定では通信を暗号化しない</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：自社とお得意先の間に引いた専用の道路。一般道の渋滞はないが、道を走るトラックの荷台に鍵が付いているかは別の話</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>direct（直接）＋connect（つなぐ）。インターネットを挟まずに直接つなぐ</dd>
+<dt>② 仕組み</dt><dd><span data-src="dx">光ファイバーで Direct Connect ロケーションにつなぎ、VPC用のプライベート、公開サービス用のパブリック、トランジットゲートウェイ用のトランジットの仮想インターフェイスを作る</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>インターネット経由では、混み具合で速さが変わる。大きなデータや安定が要る業務のために、決まった通り道を用意するため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="dx-enc">AWSは、Direct Connect と Site-to-Site VPN の組み合わせで、IPsecで暗号化したプライベートな接続にできると書いている</span></dd>
+<dt>⑤ 会社では</dt><dd>拠点の接続は専用線かインターネットVPNか。専用線なら暗号化しているか。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Site-to-Site VPN はインターネット上でIPsecの暗号化。Client VPN は利用者の端末1台ずつ。PrivateLink はAWSの中でサービスへつなぐ</dd>
+<dt>⑦ よくある誤解</dt><dd>「専用線だから暗号化されている」は誤解。<span data-src="dx-enc">既定では暗号化しない</span>ので、要件によってVPNかMACsecを重ねる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 会社とAWSの間に引いた、ほかの人が通らない専用の道だよ</li><li><strong>中学生</strong> インターネットを通らずに、会社とAWSを線で直接つなぐこと</li><li><strong>高校生</strong> 専用回線でAWSに接続する方式。標準では暗号化は付かない</li><li><strong>IT未経験の社会人</strong> 拠点とAWSを安定してつなぐ専用線。暗号化は別に足す必要がある</li><li><strong>専門家</strong> 物理専用接続上のVIFで到達。機密性はIPsec VPNかMACsecで補う</li></ol></div>
+<p class="drift">たとえのずれ：トラックの荷台の鍵は車ごとに付いているが、Direct Connect の暗号化は、VPNやMACsecという別の仕組みを上に重ねて初めて付く</p>
+</div>
+</div>
+<p>まとめると、早く・今の回線で・暗号化してつなぐなら Site-to-Site VPN、1人ずつなら Client VPN、安定した帯域と暗号化の両方が要るなら Direct Connect ＋ VPN です。拠点の接続を1本の故障で止めないためには、<span data-src="s2svpn">2本のトンネル</span>を両方使えるようにしておきます。</p>
+
+<div class="tip"><p><strong>要件の言葉から答えを選ぶコツ（この章の範囲）</strong></p>
+<ul>
+<li>「インターネットから直接届かないように」→ プライベートサブネットに置き、外に見せるのはALBなど入口の部品だけ。<span data-src="vpc-subnets">プライベートサブネットにはインターネットゲートウェイへの直接の経路が無い</span>から。</li>
+<li>「中から外へは出たいが、外からは入れたくない」→ NATゲートウェイ。<span data-src="vpc-nat">外から接続を始められない</span>から。</li>
+<li>「インターネットを通らずに S3 へ」→ ゲートウェイエンドポイント（＋バケットポリシーで aws:SourceVpce）。<span data-src="pl-gw">IGWもNATも要らず、追加料金がかからない</span>から。</li>
+<li>「IPアドレスが変わるサーバー群からだけ許可」→ 送信元にセキュリティグループを指定。「まとめて拒否」→ ネットワークACL。セキュリティグループに拒否は書けないから。</li>
+<li>「SQLインジェクション」「Webアプリの弱点をねらうリクエスト」「レート制限」→ AWS WAF。「DDoS」→ Shield（追加費用なしなら Standard、手厚い保護と対応が要るなら Advanced）。</li>
+<li>「お客様のログイン」→ Cognito、「社員のシングルサインオン」→ IAM アイデンティティセンター、「パスワードの自動ローテーション」→ Secrets Manager。</li>
+<li>「見つけて知らせる」→ GuardDuty（脅威）・Macie（S3の機密データ）。止める守りではない。</li>
+<li>「専用線」＋「暗号化必須」→ Direct Connect の上に VPN（またはMACsec）。<span data-src="dx-enc">Direct Connect は既定で暗号化しない</span>から。</li>
+</ul>
+</div>
+
+<div class="tip"><p><strong>会社の場面：もしCRMとオペレーター画面をAWSで作るなら</strong></p>
+<p>次は、コールセンターの仕組みをこの章の部品に置き換えた架空の例です。会社が実際にAWSを使っているか、どの部分をどこで動かしているかは、職場で確認します。</p>
+<ul>
+<li><strong>オペレーター画面とCRM</strong>：画面の入口はALB（パブリックサブネット）。アプリとデータベースはプライベートサブネット。セキュリティグループは「ALB → アプリ → DB」の鎖にする（2-1、2-2）。</li>
+<li><strong>拠点からの利用</strong>：顧客情報を扱う画面は、拠点からだけ使えればよいなら、Site-to-Site VPN でつなぎ、インターネットには公開しない、という選び方もある。拠点ごとのVPN機器と回線の担当は職場で確認（2-6）。</li>
+<li><strong>通話録音の保存</strong>：録音を置くS3へは、ゲートウェイエンドポイント経由だけで書き込み・読み出しができるよう、バケットポリシーで絞る。個人情報が入った録音の書き起こしなどが、ほかのバケットに紛れていないかを Macie で調べる（2-3、2-5）。</li>
+<li><strong>CTI連携やSMS送信のAPIキー</strong>：コードに書かず Secrets Manager に置き、ローテーションの予定を決める（2-5）。</li>
+<li><strong>委託先の作業</strong>：委託先がサーバーを操作するときは、SSHのポートを開けずに Session Manager を使い、誰が入れるかをIAMポリシーで決める（2-2）。委託の契約で何を許しているかは職場で確認。</li>
+</ul>
+</div>
+
+<h2 id="s2-q">2-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。本試験は択一選択と複数選択（5つ以上から正解2つ以上）ですが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-saa.html">試験の地図：AWS SAA-C03</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　3層のWebアプリで、データベースのサーバーは、インターネットゲートウェイへの直接の経路を持たない場所に置くことになっている。一方で、データベースのサーバーはOSの更新ファイルをインターネット上のサイトから取得する必要がある。最も適切な設計はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア データベースのサーバーをパブリックサブネットに置き、セキュリティグループのインバウンドルールをすべて削除する</li><li data-k="イ">イ データベースのサーバーをプライベートサブネットに置き、そのサブネットのルートテーブルに、インターネットゲートウェイへの経路を追加することで、外へ出られるようにする</li><li data-k="ウ">ウ データベースのサーバーをプライベートサブネットに置き、パブリックサブネットのNATゲートウェイへの経路を、そのサブネットのルートテーブルに追加する</li><li data-k="エ">エ データベースのサーバーを、VPCの外への経路を持たない孤立したサブネットに置く</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　アプリのサーバーは Auto Scaling で1日に何度も台数が変わり、そのたびにIPアドレスも変わる。RDSのデータベースへの接続を、アプリのサーバーからだけ許可したい。最も運用の手間が少ない方法はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア データベースのセキュリティグループのインバウンドルールで、送信元にアプリのサーバーのセキュリティグループを指定する</li><li data-k="イ">イ データベースのサブネットのネットワークACLに、アプリのサーバーのIPアドレスを1つずつ許可するルールを、台数が変わるたびに追加する</li><li data-k="ウ">ウ データベースのセキュリティグループのインバウンドルールで、送信元にVPC全体のアドレス範囲を指定する</li><li data-k="エ">エ データベースのサブネットのルートテーブルから、アプリのサブネット以外への経路を削除する</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　あるアドレス範囲から不審な通信が続いている。そのアドレス範囲からの通信を、あるサブネットにあるすべてのインスタンスについて、まとめて拒否したい。最も適切な方法はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 各インスタンスのセキュリティグループに、そのアドレス範囲を拒否するルールを追加する</li><li data-k="イ">イ サブネットのルートテーブルから、インターネットゲートウェイへの経路を削除する</li><li data-k="ウ">ウ 各EC2インスタンスに、AWS WAF のウェブACLを直接関連付ける</li><li data-k="エ">エ サブネットに関連付けたネットワークACLに、そのアドレス範囲を拒否するルールを、許可のルールより小さい番号で追加する</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　プライベートサブネットのEC2インスタンスから、同じリージョンのS3バケットへ録音ファイルを書き込む。インターネットゲートウェイやNATを通さず、追加料金もかからない道を使い、さらにそのバケットには、その道を通ったアクセスしかできないようにしたい。最も適切な設計はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア NATゲートウェイ経由でS3へ書き込み、バケットポリシーでNATゲートウェイのElastic IPアドレスからのアクセスだけを許可する</li><li data-k="イ">イ S3のゲートウェイエンドポイントを作ってプライベートサブネットのルートテーブルに関連付け、バケットポリシーで aws:SourceVpce を使ってそのエンドポイント以外からのアクセスを拒否する</li><li data-k="ウ">ウ EC2インスタンスをパブリックサブネットへ移し、インターネットゲートウェイ経由でS3へ書き込む</li><li data-k="エ">エ 別のVPCとVPCピアリング接続を作り、そのVPC経由でS3へ書き込む</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ア">
+<p class="qz-stem"><strong>問5</strong>　お客様向けのWebアプリが、ALBの後ろのEC2インスタンスで動いている。入力欄を使ったSQLインジェクションを入口で止めたい。ルールを一から書く手間はできるだけ減らしたい。最も適切な方法はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア ALBに AWS WAF のウェブACLを関連付け、AWSのSQLデータベース用のマネージドルールグループを使う</li><li data-k="イ">イ AWS Shield Advanced を契約し、EC2インスタンスのElastic IPアドレスを保護の対象に加える</li><li data-k="ウ">ウ Amazon GuardDuty を有効にし、検出結果をメールで受け取る</li><li data-k="エ">エ EC2インスタンスのサブネットのネットワークACLで、ポート443以外の通信をすべて拒否する</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="ウ">
+<p class="qz-stem"><strong>問6</strong>　アプリがデータベースにつなぐためのパスワードが、ソースコードの中に書かれている。コードから外し、パスワードを定期的に自動で新しい値に替えられるようにしたい。最も適切なサービスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS Systems Manager Parameter Store の SecureString</li><li data-k="イ">イ IAMユーザーのアクセスキーを作り、アプリの環境変数に入れる</li><li data-k="ウ">ウ AWS Secrets Manager の自動ローテーション</li><li data-k="エ">エ パスワードを暗号化した文字列にして、ソースコードに書き直す</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="エ">
+<p class="qz-stem"><strong>問7</strong>　会社のAWSアカウントには多数のS3バケットがある。顧客の個人情報を含むファイルがどのバケットにあるか、公開状態になっているバケットはないかを、続けて把握したい。最も適切なサービスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon GuardDuty</li><li data-k="イ">イ Amazon Cognito</li><li data-k="ウ">ウ AWS Shield Standard</li><li data-k="エ">エ Amazon Macie</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　あるコールセンターの会社が、拠点の社内ネットワークとAWSのVPCをつなぐ。顧客の個人情報が流れるため、社内の規程で「拠点の外を通る通信はすべて暗号化する」と決まっている。また、通話の多い時間帯でもCRMの画面が安定して動くよう、インターネットの混み具合に左右されにくい接続にしたい。オペレーターの各PCには新しいソフトを入れたくない。要件をすべて満たす設計はどれか（場面は架空）。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS Direct Connect で拠点とVPCをつなぐ。専用線なので追加の暗号化はしない</li><li data-k="イ">イ AWS Direct Connect で拠点とVPCをつなぎ、その上で Site-to-Site VPN を使ってIPsecで暗号化する</li><li data-k="ウ">ウ 拠点のインターネット回線で Site-to-Site VPN を張り、2本のトンネルを両方使えるようにする</li><li data-k="エ">エ オペレーターの各PCに AWS Client VPN のクライアントを入れ、1台ずつVPCにつなぐ</li></ol>
+</div>
+
+<h2 id="s2-c">2-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>パブリック・プライベート・VPN専用・孤立したサブネットの違いを、ルートテーブルの経路で説明できる。</li>
+<li>3層の構成で、どの部品をどのサブネットに置くか、その理由を言える。</li>
+<li>NATゲートウェイが「中から外へだけ」になる理由と、VPCエンドポイントとの使い分け。</li>
+<li>セキュリティグループとネットワークACLの違い（単位・許可と拒否・評価の順番・ステートフルとステートレス）と、どちらを主に使うか。</li>
+<li>送信元にセキュリティグループを書くと、台数やIPアドレスが変わっても許可が崩れない理由。</li>
+<li>ゲートウェイエンドポイントとインターフェイスエンドポイントの違いと、エンドポイントポリシー・バケットポリシー（aws:SourceVpce）で絞る方法。</li>
+<li>AWS WAF・Shield Standard・Shield Advanced が、それぞれどの脅威をどこで止めるか。</li>
+<li>Cognito と IAM アイデンティティセンター、Secrets Manager と Parameter Store、GuardDuty と Macie の選び分け。</li>
+<li>Site-to-Site VPN・Client VPN・Direct Connect の違いと、Direct Connect で暗号化が要るときの答え。</li>
+<li>今の会社で、拠点の接続方式、公開している画面の入口の守り、APIキーの置き場所を、誰に何を確認すればよいか。</li>
+</ul>
+
+<h2 id="s2-r">出典</h2>
+<ul>
+<li>Amazon Web Services「AWS Certified Solutions Architect - Associate (SAA-C03)」（ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html（2026年12月12日確認）。版1.1（2026年10月29日）。</li>
+<li>Amazon Web Services「Content Domain 1: Design Secure Architectures」（ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain1.html（2026年12月12日確認）。日本語版「コンテンツ分野 1: セキュアなアーキテクチャの設計」https://docs.aws.amazon.com/ja_jp/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain1.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon VPC User Guide：Infrastructure security in Amazon VPC」（ウェブページ）。https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon VPC User Guide：Subnets for your VPC（Subnet types）」（ウェブページ）。https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon VPC User Guide：Configure route tables」（ウェブページ）。https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html、https://docs.aws.amazon.com/vpc/latest/userguide/RouteTables.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon VPC User Guide：NAT gateways」（ウェブページ）。https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon VPC User Guide：Example: VPC with servers in private subnets and NAT」（ウェブページ）。https://docs.aws.amazon.com/vpc/latest/userguide/vpc-example-private-subnets-nat.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon VPC User Guide：Control traffic to your AWS resources using security groups」（ウェブページ）。https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon VPC User Guide：Security group rules」（ウェブページ）。https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon VPC User Guide：Control subnet traffic with network access control lists」（ウェブページ）。https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon VPC User Guide：Default network ACL for a VPC」（ウェブページ）。https://docs.aws.amazon.com/vpc/latest/userguide/default-network-acl.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon VPC User Guide：Logging IP traffic using VPC Flow Logs」（ウェブページ）。https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS PrivateLink：What is AWS PrivateLink?」（ウェブページ）。https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS PrivateLink：AWS PrivateLink concepts」（ウェブページ）。https://docs.aws.amazon.com/vpc/latest/privatelink/concepts.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS PrivateLink：Gateway endpoints」（ウェブページ）。https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html（2026年12月12日確認）。日本語版「ゲートウェイエンドポイント」https://docs.aws.amazon.com/ja_jp/vpc/latest/privatelink/gateway-endpoints.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS PrivateLink：Control access to VPC endpoints using endpoint policies」（ウェブページ）。https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 User Guide：Controlling access from VPC endpoints with bucket policies」（ウェブページ）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/example-bucket-policies-vpc-endpoint.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS WAF Developer Guide：What is AWS WAF?」（ウェブページ）。https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS WAF Developer Guide：Baseline rule groups」（ウェブページ）。https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-baseline.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS WAF Developer Guide：Use-case specific rule groups」（ウェブページ）。https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-use-case.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS WAF Developer Guide：Using rate-based rule statements」（ウェブページ）。https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Shield Standard overview」（ウェブページ）。https://docs.aws.amazon.com/waf/latest/developerguide/ddos-standard-summary.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Shield Advanced overview」（ウェブページ）。https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Resources that Shield Advanced protects」（ウェブページ）。https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary-protected-resources.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon GuardDuty User Guide：What is Amazon GuardDuty?」（ウェブページ）。https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon Macie User Guide：What is Amazon Macie?」（ウェブページ）。https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon Cognito Developer Guide：What is Amazon Cognito?」（ウェブページ）。https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS IAM Identity Center User Guide：What is IAM Identity Center?」（ウェブページ）。https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Secrets Manager User Guide：What is AWS Secrets Manager?」（ウェブページ）。https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Systems Manager User Guide：AWS Systems Manager Parameter Store」（ウェブページ）。https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Systems Manager User Guide：AWS Systems Manager Session Manager」（ウェブページ）。https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Site-to-Site VPN User Guide：What is AWS Site-to-Site VPN?」（ウェブページ）。https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Client VPN Administrator Guide：What is AWS Client VPN?」（ウェブページ）。https://docs.aws.amazon.com/vpn/latest/clientvpn-admin/what-is.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Direct Connect User Guide：What is Direct Connect?」（ウェブページ）。https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Direct Connect User Guide：Encryption in transit in Direct Connect」（ウェブページ）。https://docs.aws.amazon.com/directconnect/latest/UserGuide/encryption-in-transit.html（2026年12月12日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch02" data-qid="問1"><p>問1 正解 <strong>ウ</strong>　プライベートサブネットはインターネットゲートウェイへの直接の経路を持たず、外へ出るにはNATデバイスを使う。NATゲートウェイは、中から外へはつなげるが、外から接続を始めさせない（2-1、表2-1）。アはパブリックサブネットなので条件に反する。イはインターネットゲートウェイへの経路を足した時点で、そのサブネットはパブリックサブネットになる。エの孤立したサブネットはVPCの外へ出られないので、更新ファイルを取得できない。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch02" data-qid="問2"><p>問2 正解 <strong>ア</strong>　送信元にセキュリティグループを指定すると、そのセキュリティグループが付いたインスタンスすべてが対象になり、台数やIPアドレスが変わっても書き直しが要らない（2-2、図2-2）。イは台数が変わるたびに手作業が要り、運用の手間が最も大きい。ウはVPCの中のすべてのリソースからの接続を許してしまい、「アプリのサーバーからだけ」に反する。エは、VPCの中どうしの通信はローカルルートで届くので、特定のサーバーに絞る手段にならない。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch02" data-qid="問3"><p>問3 正解 <strong>エ</strong>　ネットワークACLはサブネット単位で働き、拒否のルールを書け、番号の小さいルールから順に評価して最初に当てはまったものを使う（2-2、表2-2）。アのセキュリティグループには拒否のルールが書けない。イはその範囲だけでなく、インターネットとの必要な通信まで全部止めてしまう。ウの AWS WAF は ALB や CloudFront などに関連付けるもので、EC2インスタンスに直接は関連付けられない（2-4）。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch02" data-qid="問4"><p>問4 正解 <strong>イ</strong>　S3のゲートウェイエンドポイントは、インターネットゲートウェイやNATを使わずにS3へつながり、追加料金がかからない。バケットポリシーの aws:SourceVpce で、そのエンドポイント以外からのアクセスを拒否できる（2-3、表2-3）。アはNATを通るので条件に反する。ウはインターネットゲートウェイを通る。エのVPCピアリングはVPCどうしをつなぐもので、S3へ内側の道でつなぐ手段ではない。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch02" data-qid="問5"><p>問5 正解 <strong>ア</strong>　AWS WAF は ALB に関連付けてHTTP(S)のリクエストの中身を見て止められ、SQLデータベース用のマネージドルールグループはSQLインジェクション攻撃のようなパターンを止めるルールを含む（2-4、表2-4）。イの Shield Advanced はDDoS攻撃への保護を広げるもので、SQLインジェクションを止める答えではない。ウの GuardDuty は脅威を見つけて知らせるサービスで、入口で止めない。エのSQLインジェクションは正しいポート（443）のリクエストの中に入ってくるので、ポートで絞っても止まらない。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch02" data-qid="問6"><p>問6 正解 <strong>ウ</strong>　Secrets Manager はコードの認証情報を実行時の呼び出しに置き換え、自動ローテーションの予定を設定できる（2-5）。アの Parameter Store は、AWSの比較で認証情報のローテーションが「なし」。イは長く使う認証情報が増え、自動で替わらない。エはコードに秘密が残ったままで、替えるたびにアプリの修正と配布が要る。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch02" data-qid="問7"><p>問7 正解 <strong>エ</strong>　Macie は機械学習とパターンの照合で個人を特定できる情報などの機密データを見つけ、S3バケットのセキュリティとアクセス制御を評価・監視して、公開されたバケットなどの結果を出す（2-5、表2-4）。アの GuardDuty はログから脅威を見つけるサービスで、ファイルの中身の分類はしない。イの Cognito はアプリの利用者のログインのための仕組み。ウの Shield Standard はDDoS攻撃を和らげる。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch02" data-qid="ボス"><p>まとめ問題 正解 <strong>イ</strong>　Direct Connect はインターネットサービスプロバイダーを経路に挟まない専用の接続だが、既定では通信を暗号化しない。Site-to-Site VPN と組み合わせると、IPsecで暗号化したプライベートな接続になり、インターネット経由のVPNより安定した通信になる（2-6、図2-4）。アは暗号化の規程を満たさない。ウは暗号化はできるが、インターネットの混み具合に左右されるので、安定の要件を満たしにくい。エは各PCにクライアントを入れることになり、条件に反する。</p></div></template>
+
+<div class="pager"><span><a href="ch01.html">← 第1章 安全なアクセスを設計する</a></span><span><a href="ch03.html">第3章 データを守る設計 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

@@ -1,0 +1,779 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第11巻 第2章 情報デザインとデジタルメディア ― 伝わる形にする | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第11巻 第2章 情報デザインとデジタルメディア ― 伝わる形にする。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css">
+<link rel="stylesheet" href="../tools.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol11/ch02.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第11巻 デザインと情報メディア</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 デザインのアプローチ ― 使う人から考える</a><a class="cur" href="ch02.html">第2章 情報デザインとデジタルメディア ― 伝わる形にする</a></nav><main>
+<h1>第2章 情報デザインとデジタルメディア</h1>
+<p class="subtitle">― 伝わる形にする</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 2</p>
+<p>画面や資料を「だれにでも、迷わず伝わる形」に整える情報デザインの原則と、画像・音声・動画のデータが「どんな形式で、どれだけの大きさになるか」を学ぶ。社内のお知らせ・マニュアル・CRMの画面を、見やすく、軽く作れるようになることが目標です。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>4日　1日目 2-1〜2-3、2日目 2-4〜2-5、3日目 2-6〜2-7、4日目 2-8〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆（この本の目安）　出題数・配点は公式資料に記載なし。GUIの部品の名前と使い道、ユニバーサルデザインの7原則、ファイル形式と「可逆か非可逆か」、RGBとCMYの混色、画像・音声・動画のデータ量の計算を、名前と説明・計算式を結びつけて覚える</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>情報デザインは、相手が正しく理解し、迷わず使えるように、配置・文字・色を整えること。基本原則は近接・整列・反復・対比。</li>
+<li>アクセシビリティは「だれもが使えるか」。Webの指針は W3C の WCAG 2.2、日本の規格は JIS X 8341-3:2016。色だけで区別しない、文字と背景のコントラストをとる。</li>
+<li>ユニバーサルデザインは、最初から多くの人が使える形に作る考え方で、7原則がある。</li>
+<li>画像はラスター（画素の並び）とベクター（座標と式）。形式ごとに、可逆か非可逆か、色数、透明・動きの有無が違う。動画ファイルは入れ物（コンテナ）で、中身の圧縮方式は別。</li>
+<li>データ量の計算：画像は「画素数×1画素のビット数」、音声は「サンプリング周波数×量子化ビット数×チャンネル数×秒数」、動画は「ビットレート×秒数」。バイトにするには8で割る。</li>
+<li>光の3原色RGBは重ねると明るくなる加法混色、色の3原色CMYは重ねると暗くなる減法混色。</li>
+</ul>
+</div>
+<p>この章は「何を、どんな形で見せるか」を扱います。使う人をどう調べ、どう考えるか（UX・人間中心設計・デザイン思考）は<a href="ch01.html">第1章 デザインのアプローチ</a>で学びます。ビット・バイト・2進数、bps と転送時間の計算は<a href="../vol1/ch02.html">第1巻 第2章 数の準備</a>で学んだものをそのまま使います。</p>
+
+<h2 id="s2-1">2-1 情報デザインの概要</h2>
+<p>情報デザインは、伝えたい情報を、相手が正しく理解し、迷わず使えるように、配置・文字・色・図を整えることです。見た目をきれいにするだけではなく、「どこを見ればよいか」「何が大事か」がひと目で分かることが目的です。</p>
+<h3>デザインの基本原則</h3>
+<p>デザインの基本原則として、代表的なものに次の4つがあります。社内のお知らせ1枚でも、この4つを意識するだけで読みやすくなります（図2-1）。</p>
+<p class="tabcap">表2-1　デザインの基本原則（4つ）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>原則</th><th>意味</th><th>お知らせでの例</th></tr></thead>
+<tbody>
+<tr><td>近接</td><td>関係のあるものは近くに、関係のないものは離して置く</td><td>「日時」と「9:00〜12:00」を近くに。問い合わせ先とは間をあける</td></tr>
+<tr><td>整列</td><td>見えない線に沿って、端や中心をそろえる</td><td>項目名と中身の左端をそろえる</td></tr>
+<tr><td>反復</td><td>同じ要素（色・書体・形）を、くり返し使う</td><td>項目名はすべて同じ色・太さにする</td></tr>
+<tr><td>対比（コントラスト）</td><td>違うものは、はっきり違って見せる</td><td>題は大きく太く、本文は普通の大きさ</td></tr>
+</tbody></table></div>
+<figure id="fig2-1"><svg viewBox="0 0 380 500" role="img" aria-label="社内のお知らせを、デザインの基本原則で直す例。直す前は、文字の大きさがすべて同じで、行ごとに左寄せ・中央・右寄せがばらばら。直した後は、題を大きく色の帯にし、項目名と中身を左端でそろえ、まとまりの間をあけている" style="max-width:100%;height:auto">
+<rect x="0" y="0" width="380" height="500" fill="#ffffff"/>
+<text x="10" y="24" font-size="16" fill="#333333" text-anchor="start" font-weight="bold">直す前</text>
+<rect x="10" y="34" width="360" height="172" rx="8" fill="#ffffff" stroke="#888888" stroke-width="2"/>
+<text x="190" y="64" font-size="15" fill="#333333" text-anchor="middle">システム停止のお知らせ</text>
+<text x="30" y="98" font-size="15" fill="#333333" text-anchor="start">日時：○月○日 9:00〜12:00</text>
+<text x="350" y="128" font-size="15" fill="#333333" text-anchor="end">対象：CRMの画面</text>
+<text x="70" y="160" font-size="15" fill="#333333" text-anchor="start">問い合わせ先：</text>
+<text x="350" y="190" font-size="15" fill="#333333" text-anchor="end">情報システム担当</text>
+<line x1="190" y1="214" x2="190" y2="236" stroke="#1f4e9c" stroke-width="3"/><polygon points="181,234 199,234 190,246" fill="#1f4e9c"/>
+<text x="10" y="272" font-size="16" fill="#1f4e9c" text-anchor="start" font-weight="bold">直した後</text>
+<rect x="10" y="282" width="360" height="206" rx="8" fill="#ffffff" stroke="#1f4e9c" stroke-width="2"/>
+<rect x="11" y="283" width="358" height="46" rx="7" fill="#1f4e9c"/>
+<text x="26" y="314" font-size="19" fill="#ffffff" text-anchor="start" font-weight="bold">システム停止のお知らせ</text>
+<text x="26" y="364" font-size="15" fill="#1f4e9c" text-anchor="start" font-weight="bold">日時</text>
+<text x="124" y="364" font-size="15" fill="#1f2a44" text-anchor="start">○月○日 9:00〜12:00</text>
+<text x="26" y="394" font-size="15" fill="#1f4e9c" text-anchor="start" font-weight="bold">対象</text>
+<text x="124" y="394" font-size="15" fill="#1f2a44" text-anchor="start">CRMの画面</text>
+<line x1="26" y1="414" x2="354" y2="414" stroke="#c8d4ea" stroke-width="2"/>
+<text x="26" y="446" font-size="15" fill="#1f4e9c" text-anchor="start" font-weight="bold">問い合わせ</text>
+<text x="124" y="446" font-size="15" fill="#1f2a44" text-anchor="start">情報システム担当</text>
+<text x="26" y="474" font-size="14" fill="#555555" text-anchor="start">（題・項目名・中身の書き方を全体でそろえる）</text>
+</svg><figcaption>図2-1 デザインの基本原則でお知らせを直す。対比（題を大きく、色の帯で目立たせる）、整列（左端をそろえる）、近接（項目名と中身を近くに置き、別のまとまりとの間はあける）、反復（同じ書き方をくり返す）。日時と担当は説明用の架空の例</figcaption></figure>
+<h3>情報を形にする道具</h3>
+<p class="tabcap">表2-2　インフォグラフィック・タイポグラフィ・ムードボード</p>
+<div class="tablewrap"><table>
+<thead><tr><th>用語</th><th>意味</th><th>会社での例（たとえば）</th></tr></thead>
+<tbody>
+<tr><td>インフォグラフィック</td><td>情報やデータを、図・アイコン・グラフを組み合わせて、ひと目で分かるように表したもの</td><td>問い合わせの受付から解決までの流れを、絵と矢印で1枚にまとめる</td></tr>
+<tr><td>タイポグラフィ</td><td>書体・文字の大きさ・行間・字間・行の長さなどを整えて、文字を読みやすく、伝わりやすくすること</td><td>マニュアルの本文と見出しで、書体と大きさの決まりを作る</td></tr>
+<tr><td>ムードボード</td><td>作りたいものの雰囲気や方向性を共有するために、写真・色・書体・素材の見本を1枚に集めたもの</td><td>社内ポータルを作り直す前に、目指す雰囲気の見本を集めて関係者と合わせる</td></tr>
+</tbody></table></div>
+
+<h2 id="s2-2">2-2 ユーザーインタフェース</h2>
+<p>ユーザーインタフェース（UI：User Interface＝利用者と機械の接点）は、人がシステムを操作し、結果を受け取るための画面・部品・入力の方法のことです。UIの良さを測る見方に、ユーザビリティとアクセシビリティがあります。</p>
+<ul>
+<li data-src="jis-z-8521-2020"><strong>ユーザビリティ</strong>（usability＝使いやすさ）：使う人が、目的をどれだけ使いやすく達成できるか。定義と確かめ方は<a href="ch01.html#s1-6">第1章 1-6</a>で学びます。</li>
+<li><strong>アクセシビリティ</strong>（accessibility＝利用できること）：障害のある人や高齢の人も含めて、できるだけ多くの人が、そもそも情報や機能を利用できるか。</li>
+</ul>
+<h3>Webアクセシビリティの指針 ― WCAG と JIS X 8341-3</h3>
+<p data-src="w3c-wcag22 w3c-wai-wcag2-overview iso-iec-40500-2025">Webのアクセシビリティの国際的な指針は、W3C（World Wide Web Consortium＝Webの技術の標準を作る団体）の <strong>WCAG</strong>（Web Content Accessibility Guidelines＝Webコンテンツのアクセシビリティの指針）です。いまの版は WCAG 2.2 で、2023年10月5日に W3C 勧告となり、2024年12月12日に更新版が出ています。WCAG 2.2 は国際規格 ISO/IEC 40500:2025 にもなっています。ISO/IEC 40500:2025 は、2023年10月版の WCAG 2.2 と同じ内容です。</p>
+<p data-src="w3c-wcag22">WCAG は、4つの原則の下に、確かめられる「達成基準」を並べています。達成基準には、A（最も低い）・AA・AAA（最も高い）の3つの適合レベルがあります。</p>
+<p class="tabcap">表2-3　WCAG の4つの原則</p>
+<div class="tablewrap" data-src="w3c-wcag22"><table>
+<thead><tr><th>原則（英語）</th><th>意味</th><th>達成基準の例</th></tr></thead>
+<tbody>
+<tr><td>知覚可能（Perceivable）</td><td>情報を、目・耳など、利用者が受け取れる形で示す</td><td>画像に代わりの文字をつける（1.1.1、レベルA）。色だけで情報を伝えない（1.4.1、レベルA）。文字と背景のコントラスト比を4.5:1以上にする（大きな文字は3:1以上）（1.4.3、レベルAA）</td></tr>
+<tr><td>操作可能（Operable）</td><td>どの部品も、利用者が操作できる</td><td>マウスがなくても、キーボードで操作できる</td></tr>
+<tr><td>理解可能（Understandable）</td><td>情報と操作のしかたが、理解できる</td><td>入力をまちがえたとき、どこがどう違うかを文字で示す</td></tr>
+<tr><td>堅牢（Robust）</td><td>読み上げソフトなど、いろいろな道具で正しく読み取れる</td><td>部品の名前や役割を、プログラムが読み取れる形で書く</td></tr>
+</tbody></table></div>
+<p data-src="jis-x-8341-3-2016 soumu-minna-kokyo-gl-2024">日本の規格は <strong>JIS X 8341-3:2016</strong>「高齢者・障害者等配慮設計指針―情報通信における機器，ソフトウェア及びサービス―第3部：ウェブコンテンツ」（2016年3月22日改正）です。国際規格 ISO/IEC 40500:2012（WCAG 2.0 と同じ内容）と一致する規格で、61の達成基準からなります。総務省の「みんなの公共サイト運用ガイドライン（2024年版）」は、公的機関のWebサイトに JIS X 8341-3:2016 の適合レベルAAへの準拠を求め、WCAG 2.2 に合わせた JIS の改正に向けた検討が進んでいると書いています。2026年12月10日の確認時点で、日本規格協会の規格情報では JIS X 8341-3:2016 が有効（2025年10月20日に確認の公示）で、改正版は載っていません。</p>
+<figure id="fig2-2" data-src="w3c-wcag22"><svg viewBox="0 0 380 356" role="img" aria-label="色だけで状態を区別した表示と、色に加えて形と文字でも区別した表示の比較。上は緑と赤の丸だけで、色の見え方が違う人や白黒印刷では区別できない。下はチェックの丸と対応済みの文字、三角の注意マークと未対応の文字を添えている" style="max-width:100%;height:auto">
+<rect x="0" y="0" width="380" height="356" fill="#ffffff"/>
+<text x="10" y="24" font-size="16" fill="#b3261e" text-anchor="start" font-weight="bold">×　色だけで区別</text>
+<rect x="10" y="34" width="360" height="100" rx="8" fill="#ffffff" stroke="#888888" stroke-width="2"/>
+<text x="26" y="72" font-size="15" fill="#1f2a44" text-anchor="start">Aさんの問い合わせ</text>
+<circle cx="320" cy="67" r="10" fill="#1e7a3c"/>
+<text x="26" y="114" font-size="15" fill="#1f2a44" text-anchor="start">Bさんの問い合わせ</text>
+<circle cx="320" cy="109" r="10" fill="#b3261e"/>
+<text x="10" y="162" font-size="14" fill="#555555" text-anchor="start">色の見え方が違う人や白黒印刷では、区別できない</text>
+<text x="10" y="202" font-size="16" fill="#1e7a3c" text-anchor="start" font-weight="bold">○　色＋形＋文字で区別</text>
+<rect x="10" y="212" width="360" height="100" rx="8" fill="#ffffff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="26" y="250" font-size="15" fill="#1f2a44" text-anchor="start">Aさんの問い合わせ</text>
+<circle cx="232" cy="245" r="12" fill="#1e7a3c"/><polyline points="226,245 230,250 238,240" fill="none" stroke="#ffffff" stroke-width="3"/>
+<text x="252" y="250" font-size="15" fill="#1e7a3c" text-anchor="start" font-weight="bold">対応済み</text>
+<text x="26" y="292" font-size="15" fill="#1f2a44" text-anchor="start">Bさんの問い合わせ</text>
+<polygon points="232,275 245,298 219,298" fill="#b3261e"/><text x="232" y="295" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">!</text>
+<text x="252" y="292" font-size="15" fill="#b3261e" text-anchor="start" font-weight="bold">未対応</text>
+<text x="10" y="340" font-size="14" fill="#555555" text-anchor="start">色が分からなくても、形と文字で分かる</text>
+</svg><figcaption>図2-2 色だけに頼らない表示。WCAG 2.2 の達成基準 1.4.1「色の使用」（レベルA）は、色だけを情報を伝える唯一の手段にしないことを求めている（2-2）</figcaption></figure>
+<div class="tc termcard" data-src="w3c-wcag22 jis-x-8341-3-2016 soumu-minna-kokyo-gl-2024"><h4 class="term tc-name"><span class="tlabel">重要用語</span> アクセシビリティ accessibility</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：障害のある人や高齢の人も含めて、できるだけ多くの人が、情報や機能を利用できること。また、その度合い</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：建物の入口のスロープ。階段を上れない人も、同じ入口から入れる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>accessible（近づける・利用できる）＋-ity（こと）。「利用できること」</dd>
+<dt>② 仕組み</dt><dd>画像に代わりの文字（代替テキスト）をつける、キーボードだけで操作できるようにする、文字と背景の明るさの差（コントラスト）を十分にとる、色だけで区別しない、など。Webでは WCAG の達成基準で確かめる</dd>
+<dt>③ なぜ生まれたか</dt><dd>画面の読み上げソフトを使う人、マウスを使えない人、色の見え方が違う人などが、Webや機器の情報から取り残されないようにするため</dd>
+<dt>④ 世の中では</dt><dd>国際的な指針は W3C の WCAG 2.2（2023年10月勧告、2024年12月更新）。日本の規格は JIS X 8341-3:2016。総務省の「みんなの公共サイト運用ガイドライン」は、公的機関のWebサイトに適合レベルAAへの準拠を求めている</dd>
+<dt>⑤ 会社では</dt><dd>社内のお知らせ・マニュアル・CRMの画面が、文字の拡大や読み上げ、キーボード操作で使えるか。社内にアクセシビリティの決まりがあるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>アクセシビリティは「使えるか」。ユーザビリティは「使いやすいか」。ユニバーサルデザインは「最初から多くの人が使える形に作る」考え方（表2-7）</dd>
+<dt>⑦ よくある誤解</dt><dd>「障害のある人だけのための特別な対応」は誤解。字幕は音を出せない場所で、十分なコントラストは明るい屋外の画面で、だれにとっても役に立つ</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> だれでも、ホームページや機械を使えるようにすること</li><li><strong>中学生</strong> 目や耳、手が不自由な人も、情報や機能を使えるようにすること</li><li><strong>高校生</strong> 障害の有無や年齢にかかわらず、情報や機能を利用できる度合い</li><li><strong>IT未経験の社会人</strong> 読み上げ、文字の拡大、キーボード操作でも画面を使えるようにすること</li><li><strong>専門家</strong> 多様な利用者・利用状況で情報と機能を利用できる度合い。WCAGで評価</li></ol></div>
+<p class="drift">たとえのずれ：スロープは目に見えるが、Webのアクセシビリティは、代替テキストや見出しの印のような、見た目に出ない作りにも左右される</p>
+</div>
+</div>
+<h3>キーボードとマウス以外の入力</h3>
+<p>画面とキーボード・マウス以外にも、人の自然な動きや言葉で操作するUIが広がっています。認識の仕組み（画像認識モデル・音声処理モデル）は<a href="../vol10/ch01.html#s1-4">第10巻 第1章 1-4</a>で学びます。</p>
+<p class="tabcap">表2-4　いろいろな入力のしかた</p>
+<div class="tablewrap"><table>
+<thead><tr><th>用語</th><th>意味</th><th>例（たとえば）</th></tr></thead>
+<tbody>
+<tr><td>音声認識</td><td>話した声を、文字やコマンドに変える</td><td>通話の文字起こし、声での検索</td></tr>
+<tr><td>画像認識</td><td>画像に何が写っているか、どこにあるかを見分ける</td><td>申込書の文字の読み取り、顔での本人確認</td></tr>
+<tr><td>動画認識</td><td>動画の中の動き・人・できごとを見分ける</td><td>手の動き（ジェスチャー）での操作、防犯カメラの映像の分析</td></tr>
+<tr><td>自然言語インタフェース</td><td>ふだん使う言葉（自然言語）の文で、指示や質問をする</td><td>「先月の解約の問い合わせを数えて」と文で頼む</td></tr>
+<tr><td>NUI（Natural User Interface＝自然なユーザーインタフェース）</td><td>触る・動く・話すなど、人の自然な動作で操作するUIの総称</td><td>スマホのタッチ操作、ジェスチャー操作</td></tr>
+<tr><td>VUI（Voice User Interface＝音声ユーザーインタフェース）</td><td>声で操作し、声で答えを受け取るUI</td><td>スマートスピーカー、電話の自動音声応答</td></tr>
+</tbody></table></div>
+<h3>GUIで使われる部品</h3>
+<p>GUI（Graphical User Interface＝絵や部品で操作する画面）には、決まった部品があります。部品ごとに「選べる数」や「見せ方」が違うので、目的に合った部品を選ぶことが、迷わない画面の第一歩です（図2-3）。</p>
+<figure id="fig2-3"><svg viewBox="0 0 380 580" role="img" aria-label="応対を登録する画面の例で、GUIの部品を示した図。ウィンドウの中に、テキストボックス、1つだけ選ぶラジオボタン、いくつでも選べるチェックボックス、入と切を切り替えるトグルボタン、押すと下に開くプルダウンメニュー、アイコンと、ポインタを重ねると出るツールチップが並ぶ" style="max-width:100%;height:auto">
+<rect x="0" y="0" width="380" height="580" fill="#ffffff"/>
+<rect x="10" y="10" width="360" height="560" rx="8" fill="#ffffff" stroke="#1f4e9c" stroke-width="2"/>
+<rect x="11" y="11" width="358" height="38" rx="7" fill="#1f4e9c"/>
+<text x="24" y="36" font-size="16" fill="#ffffff" text-anchor="start" font-weight="bold">応対の登録</text>
+<text x="356" y="36" font-size="14" fill="#ffffff" text-anchor="end">ウィンドウ</text>
+<text x="24" y="78" font-size="14" fill="#b36b00" text-anchor="start" font-weight="bold">テキストボックス：文字を入れる枠</text>
+<rect x="24" y="88" width="250" height="34" rx="4" fill="#ffffff" stroke="#555555" stroke-width="2"/>
+<text x="34" y="111" font-size="15" fill="#888888" text-anchor="start">お客様の名前</text>
+<text x="24" y="150" font-size="14" fill="#b36b00" text-anchor="start" font-weight="bold">ラジオボタン：1つだけ選ぶ</text>
+<circle cx="34" cy="174" r="8" fill="#ffffff" stroke="#555555" stroke-width="2"/>
+<text x="48" y="179" font-size="15" fill="#1f2a44" text-anchor="start">解決</text>
+<circle cx="114" cy="174" r="8" fill="#ffffff" stroke="#1f4e9c" stroke-width="2"/><circle cx="114" cy="174" r="4" fill="#1f4e9c"/>
+<text x="128" y="179" font-size="15" fill="#1f2a44" text-anchor="start">保留</text>
+<circle cx="194" cy="174" r="8" fill="#ffffff" stroke="#555555" stroke-width="2"/>
+<text x="208" y="179" font-size="15" fill="#1f2a44" text-anchor="start">転送</text>
+<text x="24" y="214" font-size="14" fill="#b36b00" text-anchor="start" font-weight="bold">チェックボックス：いくつでも選べる</text>
+<rect x="26" y="230" width="16" height="16" fill="#1f4e9c"/><polyline points="29,238 33,243 40,233" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+<text x="48" y="244" font-size="15" fill="#1f2a44" text-anchor="start">電話</text>
+<rect x="106" y="230" width="16" height="16" fill="#ffffff" stroke="#555555" stroke-width="2"/>
+<text x="128" y="244" font-size="15" fill="#1f2a44" text-anchor="start">メール</text>
+<rect x="202" y="230" width="16" height="16" fill="#1f4e9c"/><polyline points="205,238 209,243 216,233" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+<text x="224" y="244" font-size="15" fill="#1f2a44" text-anchor="start">SMS</text>
+<text x="24" y="280" font-size="14" fill="#b36b00" text-anchor="start" font-weight="bold">トグルボタン：押すたびに入・切</text>
+<rect x="24" y="292" width="52" height="28" rx="14" fill="#1f4e9c"/><circle cx="62" cy="306" r="11" fill="#ffffff"/>
+<text x="88" y="312" font-size="15" fill="#1f2a44" text-anchor="start">通知 入</text>
+<text x="24" y="348" font-size="14" fill="#b36b00" text-anchor="start" font-weight="bold">プルダウンメニュー：押すと下に開く</text>
+<rect x="24" y="358" width="200" height="34" rx="4" fill="#ffffff" stroke="#555555" stroke-width="2"/>
+<text x="34" y="381" font-size="15" fill="#1f2a44" text-anchor="start">請求</text>
+<polygon points="200,370 214,370 207,380" fill="#1f2a44"/>
+<rect x="24" y="392" width="200" height="72" fill="#f2f5fb" stroke="#555555" stroke-width="1.5"/>
+<text x="34" y="414" font-size="15" fill="#1f2a44" text-anchor="start">契約</text>
+<text x="34" y="436" font-size="15" fill="#1f2a44" text-anchor="start" font-weight="bold">請求</text>
+<text x="34" y="458" font-size="15" fill="#1f2a44" text-anchor="start">解約</text>
+<text x="24" y="494" font-size="14" fill="#b36b00" text-anchor="start" font-weight="bold">アイコン と ツールチップ</text>
+<circle cx="38" cy="526" r="13" fill="#ffffff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="38" y="532" font-size="16" fill="#1f4e9c" text-anchor="middle" font-weight="bold">?</text>
+<polygon points="56,526 66,518 66,534" fill="#333333"/>
+<rect x="66" y="510" width="220" height="32" rx="4" fill="#333333"/>
+<text x="78" y="531" font-size="14" fill="#ffffff" text-anchor="start">ポインタを重ねると出る説明</text>
+<text x="24" y="560" font-size="14" fill="#555555" text-anchor="start">（重ねると表示が変わること＝ホバー）</text>
+</svg><figcaption>図2-3 GUI（Graphical User Interface＝絵や部品で操作する画面）の主な部品。架空の「応対の登録」画面に並べた例</figcaption></figure>
+<p class="tabcap">表2-5　GUIの部品と使い分け</p>
+<div class="tablewrap"><table>
+<thead><tr><th>部品</th><th>何をするものか</th><th>使い分けのめやす</th></tr></thead>
+<tbody>
+<tr><td>ウィンドウ</td><td>画面の中で、枠で区切られた作業の領域</td><td>1つの作業を1つのウィンドウにまとめる</td></tr>
+<tr><td>アイコン</td><td>機能やファイルを表す小さな絵</td><td>絵だけで意味が伝わりにくいときは、文字を添える</td></tr>
+<tr><td>ラジオボタン（ラジオボックス）</td><td>いくつかの選択肢から、1つだけ選ぶ</td><td>選択肢が少なく、全部見せたいとき。1つ選ぶと、ほかは外れる</td></tr>
+<tr><td>チェックボックス</td><td>選択肢を、いくつでも選べる（1つも選ばなくてもよい）</td><td>「当てはまるものをすべて」選ぶとき</td></tr>
+<tr><td>トグルボタン</td><td>押すたびに、入と切が切り替わる</td><td>設定をすぐに入・切するとき</td></tr>
+<tr><td>リストボックス</td><td>選択肢の一覧を枠の中に表示し、そこから選ぶ</td><td>選択肢が多く、いくつかを見せておきたいとき</td></tr>
+<tr><td>プルダウンメニュー</td><td>押すと下に選択肢が開き、そこから選ぶ</td><td>選択肢が多く、画面の場所を節約したいとき</td></tr>
+<tr><td>ポップアップメニュー</td><td>右クリックなどで、その場に浮かび上がって出るメニュー</td><td>選んだものに対してできる操作を出すとき</td></tr>
+<tr><td>アコーディオン</td><td>見出しを押すと、中身が開いたり閉じたりする</td><td>よくある質問のように、見出しを先に一覧させたいとき</td></tr>
+<tr><td>ホバー（ロールオーバー）</td><td>マウスポインタを重ねると、表示が変わる</td><td>押せる所であることを知らせる。タッチ操作では重ねる動作がないので、ホバーだけに大事な情報を置かない</td></tr>
+<tr><td>ツールチップ</td><td>ポインタを重ねたときに出る、小さな説明</td><td>アイコンの意味や入力のしかたの補足</td></tr>
+<tr><td>テキストボックス</td><td>文字を入力する枠</td><td>名前や問い合わせの内容など、自由に書く項目</td></tr>
+</tbody></table></div>
+<div class="tip"><p><strong>今の会社では：CRMの画面とお知らせの見やすさで確認すること（たとえば）</strong></p>
+<ul><li>応対の状態（対応済み・未対応など）を、色だけで区別していないか。形や文字も添えているか（図2-2）。</li>
+<li>文字の大きさと、文字と背景のコントラストは十分か。ブラウザで文字を拡大しても崩れないか。</li>
+<li>「1つだけ選ぶ」項目にチェックボックスを使うなど、部品の選び方がずれていないか（表2-5）。</li>
+<li>CRMの画面を、社内で変えてよいのか、製品の設定でしか変えられないのか。社内にアクセシビリティや画面の決まりがあるか。</li>
+<li>すべて職場で確認します。</li></ul>
+</div>
+
+<h2 id="s2-3">2-3 ユニバーサルデザイン</h2>
+<p data-src="ncsu-cud-principles-ud-2">ユニバーサルデザインは、年齢・能力・状況にかかわらず、できるだけ多くの人が、後から作り変えなくても使えるように、最初から設計する考え方です。米国ノースカロライナ州立大学のユニバーサルデザインセンター（The Center for Universal Design）で、研究者たちが7つの原則にまとめました（版2.0、1997年4月1日）。下の表の日本語は、この本で意味をとって訳したものです。</p>
+<p class="tabcap">表2-6　ユニバーサルデザインの7原則</p>
+<div class="tablewrap" data-src="ncsu-cud-principles-ud-2"><table>
+<thead><tr><th>原則（英語）</th><th>意味</th><th>画面・資料での例（たとえば）</th></tr></thead>
+<tbody>
+<tr><td>1 公平に使える（Equitable Use）</td><td>だれにとっても同じように使え、特定の人を分けたり不利にしたりしない</td><td>読み上げソフトを使う人も、同じ画面から同じ情報を得られる</td></tr>
+<tr><td>2 使い方を選べる（Flexibility in Use）</td><td>好みや能力に合わせて、使い方を選べる</td><td>マウスでもキーボードでも操作できる</td></tr>
+<tr><td>3 簡単で直感的に使える（Simple and Intuitive Use）</td><td>経験・知識・言葉の力にかかわらず、使い方がすぐ分かる</td><td>操作の手順が少なく、ボタンの名前が分かりやすい</td></tr>
+<tr><td>4 情報が伝わる（Perceptible Information）</td><td>周りの状況や感覚の能力にかかわらず、必要な情報が伝わる</td><td>色だけでなく、文字や形でも状態を示す</td></tr>
+<tr><td>5 まちがえても大丈夫（Tolerance for Error）</td><td>うっかりした操作による危険や、困った結果を少なくする</td><td>削除の前に確認を出す。取り消せるようにする</td></tr>
+<tr><td>6 体への負担が少ない（Low Physical Effort）</td><td>無理のない姿勢で、少ない力で、疲れずに使える</td><td>押すボタンが小さすぎず、何度も押さなくてよい</td></tr>
+<tr><td>7 近づいて使える大きさと空間（Size and Space for Approach and Use）</td><td>体の大きさ・姿勢・動きにかかわらず、近づいて使える大きさと空間がある</td><td>受付の端末に、車いすでも近づけて、手が届く</td></tr>
+</tbody></table></div>
+<h3>インクルーシブデザイン・ピクトグラム・ユニバーサルデザインフォント</h3>
+<ul>
+<li><strong>インクルーシブデザイン</strong>（inclusive＝包み込む）：障害のある人、高齢の人、外国の人など、取り残されがちな人を、初めの段階から設計に加える考え方です（定義は資料により幅があります）。</li>
+<li><strong>ピクトグラム</strong>：非常口やトイレの案内のように、言葉を使わず、単純な絵で意味を伝える図記号です。読む言葉が分からない人にも伝わります。</li>
+<li><strong>ユニバーサルデザインフォント</strong>（UDフォント）：形の似た文字を見分けやすくする、文字の中のすき間を広くとる、など、多くの人が読みやすいように配慮して作られた書体です。</li>
+</ul>
+<div class="tc termcard" data-src="ncsu-cud-principles-ud-2"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ユニバーサルデザイン universal design</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：年齢・能力・状況にかかわらず、できるだけ多くの人が、後から作り変えなくても使えるように、最初から設計すること</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：段差のない出入口の自動ドア。車いすの人も、大きな荷物を持った人も、子どもも、同じように通れる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>universal（すべての人に共通の）＋design（設計）</dd>
+<dt>② 仕組み</dt><dd>7原則（表2-6）に照らして、使う人の幅を広くとって設計する。後から特別な対応を足すのではなく、初めから組み込む</dd>
+<dt>③ なぜ生まれたか</dt><dd>後から別の設備や別の手順を足すやり方では、使う人を分けてしまうため。米国ノースカロライナ州立大学のユニバーサルデザインセンターで、研究者たちが7原則をまとめた（版2.0、1997年）</dd>
+<dt>④ 世の中では</dt><dd>段差のない床、言葉を使わず絵で伝える案内表示（ピクトグラム）、読みやすさに配慮した書体（UDフォント）など</dd>
+<dt>⑤ 会社では</dt><dd>社内マニュアルの書体・文字の大きさ・図記号の使い方。社内に決まったテンプレートや書体があるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ユニバーサルデザインは「最初から多くの人に」という設計の考え方。アクセシビリティは「使える状態か」。インクルーシブデザインは「取り残されがちな人を初めから設計に加える」考え方（表2-7）</dd>
+<dt>⑦ よくある誤解</dt><dd>「平均的な人に合わせて作る」は誤解。平均ではなく、使いにくい立場の人まで含めた幅の広い人を考える</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> はじめから、だれでも使いやすいように作ること</li><li><strong>中学生</strong> 年れいや体の状態にかかわらず、みんなが使える形を最初から考えること</li><li><strong>高校生</strong> 作り変えや特別な設計なしに、多くの人が使える製品や環境の設計</li><li><strong>IT未経験の社会人</strong> 後から付け足さず、最初から誰でも使える形に作る考え方。7原則がある</li><li><strong>専門家</strong> 適応や特殊設計なしに最大限多様な人が使える製品・環境の設計。7原則</li></ol></div>
+<p class="drift">たとえのずれ：自動ドアは1つの設備だが、ユニバーサルデザインは、文字・色・操作・手順まで含めた設計全体の考え方</p>
+</div>
+</div>
+<p class="tabcap">表2-7　似た言葉の違い</p>
+<div class="tablewrap"><table>
+<thead><tr><th>言葉</th><th>何を問うか</th><th>性格</th><th>例</th></tr></thead>
+<tbody>
+<tr data-src="jis-z-8521-2020"><td>ユーザビリティ</td><td>使う人が、目的をどれだけ使いやすく果たせるか（第1章 1-6）</td><td>使いやすさの度合い</td><td>登録が3回のクリックで終わる</td></tr>
+<tr data-src="w3c-wcag22"><td>アクセシビリティ</td><td>障害や年齢にかかわらず、そもそも利用できるか</td><td>利用できる度合い</td><td>読み上げソフトで登録できる</td></tr>
+<tr data-src="ncsu-cud-principles-ud-2"><td>ユニバーサルデザイン</td><td>最初から、できるだけ多くの人が使える形になっているか</td><td>設計の考え方（7原則）</td><td>登録画面を、初めから文字の拡大・キーボード操作に対応させて作る</td></tr>
+<tr><td>インクルーシブデザイン</td><td>取り残されがちな人を、初めの段階から設計に加えているか</td><td>設計の考え方（定義は資料により幅がある）</td><td>読み上げソフトを使う社員に試してもらいながら直す</td></tr>
+</tbody></table></div>
+
+<h2 id="s2-4">2-4 デジタルメディアとデジタルコンテンツ</h2>
+<p>デジタルメディアは、文字・画像・音声・動画などの情報を、0と1のデジタルデータとして表し、伝えるものです。その中身として作られた作品や情報を、デジタルコンテンツといいます。</p>
+<ul>
+<li><strong>Webコンテンツ</strong>：Webページとして提供される情報です。文章や構造を HTML で、見た目を CSS で書き、画像・音声・動画を組み合わせます。ブラウザがページを受け取る仕組みは<a href="../vol1/ch10.html">第1巻 第10章 Webの仕組み</a>で学びました。</li>
+<li><strong>インタラクティブコンテンツ</strong>（interactive＝やりとりのある）：利用者の操作に応じて、表示や結果が変わるコンテンツです。この本の練習問題のように、選ぶと正解・不正解が出るものもその1つです。</li>
+<li data-src="iso-iec-14496-14-2020"><strong>コンテナフォーマット</strong>：映像・音声・管理の情報を、1つのファイルにまとめて入れる「入れ物」の形式です（図2-4）。例として、MPEG-4 のデータを入れるファイル形式 MP4（MPEG-4 Part 14、ISO/IEC 14496-14）があります。入れ物の形式と、中身の圧縮方式（コーデック：coder/decoder＝符号化と復号をするもの）は別のものです。</li>
+<li><strong>ストリーミング</strong>：音声や動画を、受け取りながら同時に再生する配信のしかたです（表2-8）。</li>
+</ul>
+<figure id="fig2-4" data-src="iso-iec-14496-14-2020"><svg viewBox="0 0 380 340" role="img" aria-label="コンテナフォーマットの図。MP4などの動画ファイルは入れ物で、中に、H.264などで圧縮した映像のデータ、AACなどで圧縮した音声のデータ、再生時間などの管理の情報が入っている。入れ物の形式と中身の圧縮方式は別のもの" style="max-width:100%;height:auto">
+<rect x="0" y="0" width="380" height="340" fill="#ffffff"/>
+<rect x="10" y="10" width="360" height="262" rx="10" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="40" font-size="18" fill="#1f2a44" text-anchor="middle" font-weight="bold">動画ファイル（例：MP4）</text>
+<text x="190" y="62" font-size="15" fill="#1f2a44" text-anchor="middle">＝入れ物（コンテナ）</text>
+<rect x="30" y="78" width="320" height="54" rx="8" fill="#ffffff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="46" y="102" font-size="16" fill="#1f2a44" text-anchor="start" font-weight="bold">映像のデータ</text>
+<text x="46" y="124" font-size="15" fill="#1f2a44" text-anchor="start">H.264 などで圧縮したもの</text>
+<rect x="30" y="142" width="320" height="54" rx="8" fill="#ffffff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="46" y="166" font-size="16" fill="#1f2a44" text-anchor="start" font-weight="bold">音声のデータ</text>
+<text x="46" y="188" font-size="15" fill="#1f2a44" text-anchor="start">AAC などで圧縮したもの</text>
+<rect x="30" y="206" width="320" height="54" rx="8" fill="#ffffff" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="46" y="230" font-size="16" fill="#1f2a44" text-anchor="start" font-weight="bold">管理の情報</text>
+<text x="46" y="252" font-size="15" fill="#1f2a44" text-anchor="start">再生時間、映像と音声の合わせ方 など</text>
+<text x="190" y="302" font-size="15" fill="#333333" text-anchor="middle">入れ物の形式（コンテナ）と</text>
+<text x="190" y="324" font-size="15" fill="#333333" text-anchor="middle">中身の圧縮方式（コーデック）は別のもの</text>
+</svg><figcaption>図2-4 コンテナフォーマット（入れ物の形式）。拡張子が同じ .mp4 でも、中の映像・音声の圧縮方式は同じとは限らない</figcaption></figure>
+<p class="tabcap">表2-8　ストリーミングとダウンロード</p>
+<div class="tablewrap"><table>
+<thead><tr><th>比べる点</th><th>ストリーミング</th><th>ダウンロード</th></tr></thead>
+<tbody>
+<tr><td>再生を始められる時</td><td>受け取りながら、すぐに始められる</td><td>ふつうは、全部受け取ってから</td></tr>
+<tr><td>手元に残るか</td><td>再生のために受け取った分を使う（保存しない使い方ができる）</td><td>ファイルとして残る</td></tr>
+<tr><td>回線への影響</td><td>見ている間、ずっと回線を使う。回線が遅いと止まったり画質が下がったりする</td><td>受け取る間だけ回線を使う。受け取った後は回線がなくても再生できる</td></tr>
+<tr><td>例（たとえば）</td><td>動画配信、Web会議、ライブ配信</td><td>研修動画のファイルを配って、手元で見る</td></tr>
+</tbody></table></div>
+
+<h2 id="s2-5">2-5 メディアデータの種類と特徴</h2>
+<h3>画像のデータ ― ラスターとベクター</h3>
+<p>画像の記録のしかたには、大きく2つあります。<strong>ラスターデータ</strong>（ビットマップデータ）は、画像を細かい点（画素）に分けて、点ごとの色を記録します。<strong>ベクターデータ</strong>は、線や図形を、座標・太さ・色などの情報と計算式で記録します（図2-5）。<span data-src="w3c-svg11-2e">この章の図も、ベクター形式の SVG（Scalable Vector Graphics＝拡大縮小できるベクター画像。W3C の規格）で描いています。</span></p>
+<figure id="fig2-5"><svg viewBox="0 0 380 620" role="img" aria-label="ラスターデータとベクターデータの比較。上のラスターは、斜めの線を方眼のマス目（画素）を塗って表すので、拡大するとふちが階段状のギザギザに見える。下のベクターは、線の始点と終点の座標、太さ、色を記録し、拡大しても計算し直すのでなめらか" style="max-width:100%;height:auto">
+<rect x="0" y="0" width="380" height="620" fill="#ffffff"/>
+<text x="10" y="26" font-size="16" fill="#1f4e9c" text-anchor="start" font-weight="bold">ラスター（画素の並び）</text>
+<rect x="80" y="40" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="102" y="40" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="124" y="40" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="146" y="40" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="168" y="40" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="190" y="40" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="212" y="40" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="234" y="40" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="256" y="40" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="278" y="40" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="80" y="62" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="102" y="62" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="124" y="62" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="146" y="62" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="168" y="62" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="190" y="62" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="212" y="62" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="234" y="62" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="256" y="62" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="278" y="62" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="80" y="84" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="102" y="84" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="124" y="84" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="146" y="84" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="168" y="84" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="190" y="84" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="212" y="84" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="234" y="84" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="256" y="84" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="278" y="84" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="80" y="106" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="102" y="106" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="124" y="106" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="146" y="106" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="168" y="106" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="190" y="106" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="212" y="106" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="234" y="106" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="256" y="106" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="278" y="106" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="80" y="128" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="102" y="128" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="124" y="128" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="146" y="128" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="168" y="128" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="190" y="128" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="212" y="128" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="234" y="128" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="256" y="128" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="278" y="128" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="80" y="150" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="102" y="150" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="124" y="150" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="146" y="150" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="168" y="150" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="190" y="150" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="212" y="150" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="234" y="150" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="256" y="150" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="278" y="150" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="80" y="172" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="102" y="172" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="124" y="172" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="146" y="172" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="168" y="172" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="190" y="172" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="212" y="172" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="234" y="172" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="256" y="172" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="278" y="172" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="80" y="194" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="102" y="194" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="124" y="194" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="146" y="194" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="168" y="194" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="190" y="194" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="212" y="194" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="234" y="194" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="256" y="194" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="278" y="194" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="80" y="216" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="102" y="216" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="124" y="216" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="146" y="216" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="168" y="216" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="190" y="216" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="212" y="216" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="234" y="216" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="256" y="216" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="278" y="216" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="80" y="238" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="102" y="238" width="22" height="22" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="124" y="238" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="146" y="238" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="168" y="238" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="190" y="238" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="212" y="238" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="234" y="238" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="256" y="238" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<rect x="278" y="238" width="22" height="22" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<text x="190" y="284" font-size="14" fill="#333333" text-anchor="middle">拡大すると、ふちが階段のようにギザギザ</text>
+<text x="10" y="326" font-size="16" fill="#1f4e9c" text-anchor="start" font-weight="bold">ベクター（座標と式）</text>
+<rect x="80" y="340" width="220" height="220" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<line x1="96" y1="544" x2="284" y2="356" stroke="#1f2a44" stroke-width="6" stroke-linecap="round"/>
+<circle cx="96" cy="544" r="7" fill="#b36b00"/><circle cx="284" cy="356" r="7" fill="#b36b00"/>
+<text x="112" y="557" font-size="14" fill="#b36b00" text-anchor="start" font-weight="bold">始点</text>
+<text x="272" y="356" font-size="14" fill="#b36b00" text-anchor="end" font-weight="bold">終点</text>
+<text x="190" y="586" font-size="14" fill="#333333" text-anchor="middle">「始点・終点・太さ・色」を記録。</text>
+<text x="190" y="608" font-size="14" fill="#333333" text-anchor="middle">拡大しても計算し直すので、なめらか</text>
+</svg><figcaption>図2-5 ラスターデータ（ビットマップデータ）とベクターデータ。同じ斜めの線を、上は画素の並び、下は座標と式で記録している</figcaption></figure>
+<div class="tool" data-tool="media"></div><div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ラスターデータ raster data（ビットマップデータ）</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：画像を、細かい点（画素）の並びとして、点ごとの色の値で記録したデータ</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：方眼紙のマス目を1つずつ塗って描いた絵</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>ビットマップは bit（ビット）＋map（地図）。画素の値を地図のように並べたもの</dd>
+<dt>② 仕組み</dt><dd>縦×横に並んだ画素のそれぞれに、色の値（例：RGB各8ビット＝24ビット）を持つ。圧縮しないときのデータ量は、画素数×1画素のビット数（2-7）</dd>
+<dt>③ なぜ生まれたか</dt><dd>カメラやスキャナーは光を点の並びとして取り込み、ディスプレイも画素の並びで表示するため、点の並びのまま扱うのが自然だった</dd>
+<dt>④ 世の中では</dt><dd>写真（JPEG・PNG・AVIF・RAW）や画面のスクリーンショット。ペイント系ソフトやフォトレタッチで扱う（2-8）</dd>
+<dt>⑤ 会社では</dt><dd>マニュアルに貼るCRM画面のスクリーンショット。画素数が多いほどファイルが重くなる。社内のファイル容量の決まりは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ラスターは点の並びで、拡大するとギザギザ。ベクターは図形を座標と式で記録し、拡大してもなめらか（図2-5）</dd>
+<dt>⑦ よくある誤解</dt><dd>「拡大すれば細かいところが見える」は誤解。記録した画素より細かい情報は、拡大しても増えない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 小さな色の点をたくさん並べて作った絵のデータ</li><li><strong>中学生</strong> 画像を細かいマス目に分け、マスごとの色を記録したデータ</li><li><strong>高校生</strong> 画像を画素の2次元配列で表し、各画素の色の値を持つ形式</li><li><strong>IT未経験の社会人</strong> 写真やスクショのように点の集まりで表す画像。拡大すると粗くなる</li><li><strong>専門家</strong> 画素格子上の標本値で画像を表す形式。解像度に依存し拡大に弱い</li></ol></div>
+<p class="drift">たとえのずれ：方眼紙は人が1マスずつ塗るが、ラスターデータは、カメラなどがたくさんの画素を一度に記録する</p>
+</div>
+</div>
+<p class="tabcap">表2-9　画像の形式</p>
+<div class="tablewrap"><table>
+<thead><tr><th>形式</th><th>圧縮</th><th>色・機能</th><th>向いているもの（たとえば）</th></tr></thead>
+<tbody>
+<tr data-src="jpeg-committee-jpeg1 itu-t-t81"><td>JPEG（Joint Photographic Experts Group）</td><td>基本の方式は非可逆（可逆の方式も規格にある）</td><td>フルカラー</td><td>写真</td></tr>
+<tr data-src="compuserve-gif89a"><td>GIF（Graphics Interchange Format）</td><td>可逆（LZW という方式）</td><td>1つの画像で使える色は最大256色。透明色を1つ指定できる。複数の画像を順に表示する簡単な動き（アニメーション）ができる</td><td>色の少ない図、簡単な動き</td></tr>
+<tr data-src="w3c-png-3"><td>PNG（Portable Network Graphics）</td><td>可逆</td><td>フルカラー（R・G・B 各8ビットまたは各16ビット）、256色までのパレット形式、透明度（アルファ）。動き（APNG）も規格に入っている</td><td>画面のスクリーンショット、文字の多い図、ロゴ</td></tr>
+<tr data-src="aom-avif-1.2.0"><td>AVIF（AV1 Image File Format）</td><td>非可逆と可逆の両方に対応</td><td>動画の圧縮方式 AV1 の技術を使う。透明、動き、HDR（High Dynamic Range＝明暗の幅が広い表示）に対応</td><td>Webの画像を小さくしたいとき</td></tr>
+<tr><td>RAW（raw＝生の）</td><td>カメラによる</td><td>カメラの撮像素子が受けた光のデータを、ほとんど加工せずに記録した形式。会社ごとに独自の形式がある</td><td>後から明るさや色を細かく調整したい写真</td></tr>
+</tbody></table></div>
+<p data-src="compuserve-gif89a">GIF の圧縮そのものは可逆ですが、使える色が最大256色なので、フルカラーの写真を GIF にすると、色を減らす段階で元の色が失われます。</p>
+<h3>音声のデータ</h3>
+<p class="tabcap">表2-10　音声の形式</p>
+<div class="tablewrap"><table>
+<thead><tr><th>形式</th><th>特徴</th></tr></thead>
+<tbody>
+<tr data-src="ms-learn-riff"><td>WAV（WAVE）</td><td>RIFF というファイルの形式に、音声のデータを入れたもの。圧縮しない PCM（Pulse Code Modulation＝パルス符号変調。波を測った値をそのまま数の並びにしたもの）を入れられる。圧縮した形式を入れることもできる</td></tr>
+<tr data-src="iso-iec-11172-3-1993"><td>MP3（MPEG-1 Audio Layer III）</td><td>MPEG-1 の音声の規格（ISO/IEC 11172-3）の第3層（Layer III）。人の耳に聞こえにくい音を減らす非可逆圧縮</td></tr>
+<tr data-src="iso-iec-13818-7-2006 iso-iec-14496-3-2019"><td>AAC（Advanced Audio Coding）</td><td>MPEG-2 の規格（ISO/IEC 13818-7）と、MPEG-4 の音声の規格（ISO/IEC 14496-3）で定められた音声の圧縮方式。ふつうは非可逆圧縮として使う</td></tr>
+</tbody></table></div>
+<h3>動画のデータ</h3>
+<p>動画は、少しずつ違う静止画を、パラパラ漫画のように次々に表示したものです。その1枚1枚を<strong>フレーム</strong>、1秒あたりに表示するフレームの数を<strong>フレームレート</strong>（単位 fps：frames per second＝フレーム毎秒）といいます。フレームレートが高いほど動きがなめらかですが、データ量は増えます。</p>
+<p class="tabcap">表2-11　動画の規格・圧縮方式</p>
+<div class="tablewrap"><table>
+<thead><tr><th>名前</th><th>特徴</th></tr></thead>
+<tbody>
+<tr data-src="iso-iec-11172-3-1993 iso-iec-13818-7-2006 iso-iec-14496-3-2019"><td>MPEG（Moving Picture Experts Group）</td><td>動画と音声の圧縮の規格を作る国際的な専門家の集まりと、その規格の名前。MPEG-1、MPEG-2、MPEG-4 などがある</td></tr>
+<tr data-src="itu-t-h264"><td>H.264</td><td>ITU-T（国際電気通信連合の電気通信標準化部門）の勧告。題名は「Advanced video coding」（高度な動画符号化）。ITU-T のページに載っている最も古い版は2003年で、2026年にも新しい版が出ている</td></tr>
+<tr data-src="itu-t-h265"><td>H.265</td><td>ITU-T の勧告。題名は「High efficiency video coding（高効率の動画符号化）」。題名のとおり、効率の高い圧縮を目指した方式で、H.264 より後に作られた（最初の版は2013年）</td></tr>
+</tbody></table></div>
+
+<h2 id="s2-6">2-6 データの圧縮・符号化</h2>
+<p>データを決まった規則で別の形の符号に変えることを<strong>エンコード</strong>（符号化）、元の形に戻すことを<strong>デコード</strong>（復号）といいます。圧縮は、エンコードでデータを小さくすることです。</p>
+<h3>圧縮率と、可逆・非可逆</h3>
+<p>圧縮率は、圧縮でどれだけ小さくなったかを表す数です。この章では「圧縮率＝圧縮後のデータ量÷圧縮前のデータ量」とします（値が小さいほど、よく縮んでいる）。逆の向きで定義する資料もあるので、問題文に定義があれば、それに従います。</p>
+<p class="tabcap">表2-12　可逆圧縮と非可逆圧縮</p>
+<div class="tablewrap" data-src="w3c-png-3 compuserve-gif89a jpeg-committee-jpeg1 itu-t-t81 iso-iec-11172-3-1993 itu-t-h264 itu-t-h265"><table>
+<thead><tr><th>比べる点</th><th>可逆圧縮</th><th>非可逆圧縮</th></tr></thead>
+<tbody>
+<tr><td>元に戻せるか</td><td>1ビットも違わず元に戻せる</td><td>完全には戻せない（近いものに戻る）</td></tr>
+<tr><td>縮み方</td><td>データの性質しだい。縮みにくいデータもある</td><td>捨てる量を増やせば、より小さくできる</td></tr>
+<tr><td>形式・方式の例</td><td>PNG、GIF、ランレングス、ハフマン符号</td><td>JPEG（通常の使い方）、MP3、AAC、H.264・H.265（通常の使い方。規格には可逆のモードもある）</td></tr>
+<tr><td>向いているもの</td><td>文書、プログラム、文字の多い画面の画像</td><td>写真、音声、動画</td></tr>
+</tbody></table></div>
+<div class="tc termcard" data-src="jpeg-committee-jpeg1 itu-t-t81 iso-iec-11172-3-1993 itu-t-h264 itu-t-h265"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 非可逆圧縮 lossy compression</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：人が気づきにくい情報を捨てて、データを小さくする圧縮。元のデータに完全には戻せない</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：長い議事録を要約する。短くなるが、要約からは元の一言一句には戻せない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>非（〜でない）＋可逆（元に戻せる）＋圧縮。英語の lossy は「失うものがある」</dd>
+<dt>② 仕組み</dt><dd>人の目や耳が気づきにくい細かい変化を減らしてから、残りを符号化する。強く圧縮するほど小さくなるが、画質や音質は落ちる</dd>
+<dt>③ なぜ生まれたか</dt><dd>写真・音声・動画は、可逆圧縮だけでは大きいままで、通信や保存の量を大きく減らす必要があったため</dd>
+<dt>④ 世の中では</dt><dd>JPEG（通常の使い方）、MP3・AAC（音声）、H.264・H.265（動画。通常の使い方。規格には可逆のモードもある）。動画配信も非可逆圧縮したデータを送っている</dd>
+<dt>⑤ 会社では</dt><dd>マニュアルの画像を、写真ならJPEG、文字の多い画面ならPNG、と使い分ける。通話録音がどの形式で保存されているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>可逆圧縮は完全に元に戻せる（PNG、GIF）。非可逆圧縮は戻せないが、より小さくしやすい（表2-12）</dd>
+<dt>⑦ よくある誤解</dt><dd>「何度保存し直しても画質は同じ」は誤解。非可逆圧縮で保存し直すと、そのたびに劣化が重なることがある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 少し情報をすてて、データを小さくするやり方。元にはもどせない</li><li><strong>中学生</strong> 気づきにくい部分を捨てて小さくする圧縮。完全には元に戻らない</li><li><strong>高校生</strong> 知覚しにくい情報を削って圧縮率を高める方式。復元は近似になる</li><li><strong>IT未経験の社会人</strong> JPEGやMP3のように、少し劣化するかわりに軽くする保存のしかた</li><li><strong>専門家</strong> 知覚特性に基づき情報を削減する符号化。復号結果は原データと一致しない</li></ol></div>
+<p class="drift">たとえのずれ：要約は人が大事な所を選ぶが、非可逆圧縮は、人の目や耳の性質をもとに、決まった計算で捨てる所を選ぶ</p>
+</div>
+</div>
+<h3>ランレングス</h3>
+<p>ランレングス（run-length＝連続の長さ）圧縮は、同じ値が続く所を「値と、続く回数」に置き換える可逆圧縮です。</p>
+<p>例：AAAAAABBBCCCCCCCCCDD（20文字）→ A6B3C9D2（8文字）。圧縮率は 8÷20＝0.4 です。ただし、ABCD のように同じ値が続かないデータでは A1B1C1D1（8文字）となり、元の4文字より大きくなります。白黒の図のように、同じ色が長く続くデータに向いています。</p>
+<h3>ハフマン符号</h3>
+<p>ハフマン符号は、よく出る文字に短い符号を、まれな文字に長い符号を割り当てて、全体を短くする可逆圧縮です。どの符号も、ほかの符号の頭の部分と一致しないように作るので、区切りの印がなくても、先頭から1通りに読み戻せます。</p>
+<figure id="fig2-6"><svg viewBox="0 0 380 376" role="img" aria-label="ハフマン符号の木。出現回数の少ないCの15とDの10をまとめて25、それとBの25をまとめて50、それとAの50をまとめて全体100にする。左に0、右に1をつけて上からたどると、Aは0、Bは10、Cは110、Dは111になる" style="max-width:100%;height:auto">
+<rect x="0" y="0" width="380" height="376" fill="#ffffff"/>
+<line x1="190" y1="58" x2="80" y2="102" stroke="#555555" stroke-width="2"/><text x="121.0" y="86.0" font-size="16" fill="#b36b00" text-anchor="middle" font-weight="bold">0</text>
+<line x1="190" y1="58" x2="260" y2="102" stroke="#555555" stroke-width="2"/><text x="235.0" y="86.0" font-size="16" fill="#b36b00" text-anchor="middle" font-weight="bold">1</text>
+<line x1="260" y1="138" x2="170" y2="182" stroke="#555555" stroke-width="2"/><text x="201.0" y="166.0" font-size="16" fill="#b36b00" text-anchor="middle" font-weight="bold">0</text>
+<line x1="260" y1="138" x2="320" y2="182" stroke="#555555" stroke-width="2"/><text x="300.0" y="166.0" font-size="16" fill="#b36b00" text-anchor="middle" font-weight="bold">1</text>
+<line x1="320" y1="218" x2="240" y2="262" stroke="#555555" stroke-width="2"/><text x="266.0" y="246.0" font-size="16" fill="#b36b00" text-anchor="middle" font-weight="bold">0</text>
+<line x1="320" y1="218" x2="330" y2="262" stroke="#555555" stroke-width="2"/><text x="335.0" y="246.0" font-size="16" fill="#b36b00" text-anchor="middle" font-weight="bold">1</text>
+<rect x="152" y="22" width="76" height="36" rx="8" fill="#ffffff" stroke="#1f4e9c" stroke-width="2"/><text x="190" y="46" font-size="15" fill="#1f2a44" text-anchor="middle">全体 100</text>
+<rect x="42" y="102" width="76" height="36" rx="8" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/><text x="80" y="126" font-size="15" fill="#1f2a44" text-anchor="middle" font-weight="bold">A 50</text>
+<rect x="222" y="102" width="76" height="36" rx="8" fill="#ffffff" stroke="#1f4e9c" stroke-width="2"/><text x="260" y="126" font-size="15" fill="#1f2a44" text-anchor="middle">50</text>
+<rect x="132" y="182" width="76" height="36" rx="8" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/><text x="170" y="206" font-size="15" fill="#1f2a44" text-anchor="middle" font-weight="bold">B 25</text>
+<rect x="282" y="182" width="76" height="36" rx="8" fill="#ffffff" stroke="#1f4e9c" stroke-width="2"/><text x="320" y="206" font-size="15" fill="#1f2a44" text-anchor="middle">25</text>
+<rect x="202" y="262" width="76" height="36" rx="8" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/><text x="240" y="286" font-size="15" fill="#1f2a44" text-anchor="middle" font-weight="bold">C 15</text>
+<rect x="292" y="262" width="76" height="36" rx="8" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/><text x="330" y="286" font-size="15" fill="#1f2a44" text-anchor="middle" font-weight="bold">D 10</text>
+<text x="10" y="334" font-size="16" fill="#1f2a44" text-anchor="start" font-weight="bold">A＝0　B＝10　C＝110　D＝111</text>
+<text x="10" y="360" font-size="15" fill="#333333" text-anchor="start">よく出る文字ほど、短い符号になる</text>
+</svg><figcaption>図2-6 ハフマン符号の作り方。出現回数の少ない2つを順にまとめて木を作り、分かれ道に0と1をつける。出現回数は説明用の例</figcaption></figure>
+<p class="tabcap">表2-13　ハフマン符号で縮む量（100文字の例）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>文字</th><th>出る回数</th><th>固定長の符号（2ビット）</th><th>ハフマン符号</th><th>ハフマン符号のビット数</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>50</td><td>00</td><td>0</td><td>50×1＝50</td></tr>
+<tr><td>B</td><td>25</td><td>01</td><td>10</td><td>25×2＝50</td></tr>
+<tr><td>C</td><td>15</td><td>10</td><td>110</td><td>15×3＝45</td></tr>
+<tr><td>D</td><td>10</td><td>11</td><td>111</td><td>10×3＝30</td></tr>
+<tr><td>合計</td><td>100</td><td>100×2＝200ビット</td><td></td><td>175ビット</td></tr>
+</tbody></table></div>
+<p>1文字あたりの平均は 175÷100＝1.75ビットで、固定長の2ビットより短くなります。圧縮率は 175÷200＝0.875 です（Python で計算して確かめた値）。</p>
+<h3>サンプリングと、音声のデータ量</h3>
+<p>マイクが受ける音は、なめらかに変わる波（アナログ）です。これをデジタルにするには、決まった時間の間隔で波の高さを測り（<strong>サンプリング</strong>＝標本化）、測った値を決まった段階のどれかに丸めて（量子化）、数の並びにします（図2-7）。1秒に測る回数をサンプリング周波数（単位 Hz：ヘルツ）、1回の値を表すビット数を量子化ビット数といいます。</p>
+<figure id="fig2-7"><svg viewBox="0 0 380 366" role="img" aria-label="音の波をデジタルにする図。青い波を、縦の点線の決まった時刻ごとに測り（サンプリング）、測った値を横の線で示す決まった段階のどれかに丸めて（量子化）、オレンジの点の値として記録する" style="max-width:100%;height:auto">
+<rect x="0" y="0" width="380" height="366" fill="#ffffff"/>
+<text x="10" y="26" font-size="15" fill="#1f2a44" text-anchor="start" font-weight="bold">音の波（アナログ）を、決まった間隔で測る</text>
+<line x1="40" y1="60" x2="360" y2="60" stroke="#c8d4ea" stroke-width="1.5"/><line x1="40" y1="95" x2="360" y2="95" stroke="#c8d4ea" stroke-width="1.5"/><line x1="40" y1="130" x2="360" y2="130" stroke="#c8d4ea" stroke-width="1.5"/><line x1="40" y1="165" x2="360" y2="165" stroke="#c8d4ea" stroke-width="1.5"/><line x1="40" y1="200" x2="360" y2="200" stroke="#c8d4ea" stroke-width="1.5"/>
+<polyline points="40,130.0 44,124.5 48,119.0 52,113.7 56,108.4 60,103.2 64,98.2 68,93.4 72,88.9 76,84.5 80,80.5 84,76.8 88,73.4 92,70.3 96,67.6 100,65.3 104,63.4 108,61.9 112,60.9 116,60.2 120,60.0 124,60.2 128,60.9 132,61.9 136,63.4 140,65.3 144,67.6 148,70.3 152,73.4 156,76.8 160,80.5 164,84.5 168,88.9 172,93.4 176,98.2 180,103.2 184,108.4 188,113.7 192,119.0 196,124.5 200,130.0 204,135.5 208,141.0 212,146.3 216,151.6 220,156.8 224,161.8 228,166.6 232,171.1 236,175.5 240,179.5 244,183.2 248,186.6 252,189.7 256,192.4 260,194.7 264,196.6 268,198.1 272,199.1 276,199.8 280,200.0 284,199.8 288,199.1 292,198.1 296,196.6 300,194.7 304,192.4 308,189.7 312,186.6 316,183.2 320,179.5 324,175.5 328,171.1 332,166.6 336,161.8 340,156.8 344,151.6 348,146.3 352,141.0 356,135.5 360,130.0" fill="none" stroke="#1f4e9c" stroke-width="3"/>
+<line x1="40" y1="40" x2="40" y2="222" stroke="#888888" stroke-width="1" stroke-dasharray="4 4"/><circle cx="40" cy="130" r="6" fill="#b36b00"/>
+<line x1="80" y1="40" x2="80" y2="222" stroke="#888888" stroke-width="1" stroke-dasharray="4 4"/><circle cx="80" cy="95" r="6" fill="#b36b00"/>
+<line x1="120" y1="40" x2="120" y2="222" stroke="#888888" stroke-width="1" stroke-dasharray="4 4"/><circle cx="120" cy="60" r="6" fill="#b36b00"/>
+<line x1="160" y1="40" x2="160" y2="222" stroke="#888888" stroke-width="1" stroke-dasharray="4 4"/><circle cx="160" cy="95" r="6" fill="#b36b00"/>
+<line x1="200" y1="40" x2="200" y2="222" stroke="#888888" stroke-width="1" stroke-dasharray="4 4"/><circle cx="200" cy="130" r="6" fill="#b36b00"/>
+<line x1="240" y1="40" x2="240" y2="222" stroke="#888888" stroke-width="1" stroke-dasharray="4 4"/><circle cx="240" cy="165" r="6" fill="#b36b00"/>
+<line x1="280" y1="40" x2="280" y2="222" stroke="#888888" stroke-width="1" stroke-dasharray="4 4"/><circle cx="280" cy="200" r="6" fill="#b36b00"/>
+<line x1="320" y1="40" x2="320" y2="222" stroke="#888888" stroke-width="1" stroke-dasharray="4 4"/><circle cx="320" cy="165" r="6" fill="#b36b00"/>
+<line x1="360" y1="40" x2="360" y2="222" stroke="#888888" stroke-width="1" stroke-dasharray="4 4"/><circle cx="360" cy="130" r="6" fill="#b36b00"/>
+<text x="190" y="250" font-size="14" fill="#333333" text-anchor="middle">縦の点線＝測る時刻（サンプリング）</text>
+<text x="190" y="274" font-size="14" fill="#333333" text-anchor="middle">横の線＝記録できる値の段階（量子化）</text>
+<text x="190" y="298" font-size="14" fill="#b36b00" text-anchor="middle">オレンジの点＝記録される値（数の並び）</text>
+<text x="190" y="330" font-size="15" fill="#1f2a44" text-anchor="middle" font-weight="bold">間隔を細かく、段階を多くするほど</text>
+<text x="190" y="352" font-size="15" fill="#1f2a44" text-anchor="middle" font-weight="bold">元の波に近いが、データ量は増える</text>
+</svg><figcaption>図2-7 サンプリング（標本化）と量子化。説明用に段階を5つにした模式図で、実際の音声ではずっと多くの段階を使う（例：16ビットなら65,536段階）</figcaption></figure>
+<p>圧縮しない音声のデータ量は、次の式で求めます。</p>
+<p><strong>データ量（ビット）＝サンプリング周波数×量子化ビット数×チャンネル数×秒数</strong></p>
+<p>この章では、第1巻 第2章と同じく 1MB＝1,000,000バイト（10<sup>6</sup>バイト）で計算します。</p>
+<p class="tabcap">表2-14　音声のデータ量の計算（圧縮しない場合）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>例</th><th>計算</th><th>1分のデータ量</th></tr></thead>
+<tbody>
+<tr data-src="itu-t-g711"><td>電話の音声の符号化の規格 ITU-T G.711（1秒に8,000回測り、1回を8ビットで表す）、1チャンネル</td><td>8,000×8×1＝64,000ビット/秒。×60秒＝3,840,000ビット。÷8＝480,000バイト</td><td>約0.48MB</td></tr>
+<tr><td>説明用の例：1秒に44,100回測り、1回を16ビット、2チャンネル（左右）</td><td>44,100×16×2＝1,411,200ビット/秒。×60秒＝84,672,000ビット。÷8＝10,584,000バイト</td><td>約10.6MB</td></tr>
+</tbody></table></div>
+<p>サンプリング周波数を半分にすればデータ量も半分になりますが、細かい音の変化を記録できなくなります。</p>
+<p>なお、量子化という言葉は、<a href="../vol10/ch01.html#s1-5">第10巻 第1章</a>ではAIのモデルを軽くする技術の名前として出てきます。細かい値を、少ないビット数の段階に丸めるという考え方は同じです。</p>
+<h3>ビットレートと、動画のデータ量</h3>
+<p>圧縮した音声や動画では、1秒分のデータ量を<strong>ビットレート</strong>で表します。データ量は「ビットレート×秒数」で求められます。</p>
+<p class="tabcap">表2-15　動画のデータ量の計算</p>
+<div class="tablewrap"><table>
+<thead><tr><th>例</th><th>計算</th><th>結果</th></tr></thead>
+<tbody>
+<tr><td>説明用の例：1920×1080画素・30fps の10分（600秒）の研修動画を、ビットレート5Mbps で圧縮した場合</td><td>5,000,000×600＝3,000,000,000ビット。÷8＝375,000,000バイト</td><td>375MB</td></tr>
+<tr><td>同じ動画を圧縮しない場合：1920×1080画素、1画素24ビット、30fps</td><td>2,073,600×24×30＝1,492,992,000ビット/秒</td><td>約1.49Gbps。5Mbps の約300分の1（1,492,992,000÷5,000,000≒298.6）まで縮めていることになる</td></tr>
+</tbody></table></div>
+<p>動画は、圧縮しないと1秒で約1.49Gビットにもなります。前後のフレームで変わらない部分を記録し直さない、などの工夫で、ここまで小さくしています。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ビットレート bit rate</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：音声や動画の1秒分を表すのに使うデータの量。単位は bps（bits per second＝ビット毎秒）</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：蛇口から1秒に流れる水の量。多いほど豊か（高画質・高音質）だが、水（データ）をたくさん使う</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>bit（ビット）＋rate（割合・速さ）。「1秒あたりのビット数」</dd>
+<dt>② 仕組み</dt><dd>データ量（ビット）＝ビットレート（bps）×時間（秒）。バイトにするには8で割る。圧縮しない音声なら、ビットレート＝サンプリング周波数×量子化ビット数×チャンネル数</dd>
+<dt>③ なぜ生まれたか</dt><dd>音声や動画を、回線の速さや保存の容量に合わせて送ったりためたりするため、どれだけのデータを使うかを表す共通の物差しが必要だった</dd>
+<dt>④ 世の中では</dt><dd>動画配信には、回線の混み具合に合わせて、ビットレートの違う映像に切り替えながら送る仕組みがある</dd>
+<dt>⑤ 会社では</dt><dd>研修動画や通話録音のビットレートと保存期間から、必要な保存容量を見積もる。実際の設定と保存期間は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ビットレートは「データの1秒あたりの量」。通信速度（第1巻第2章のbps）は「回線が1秒に送れる量」。単位は同じだが、指すものが違う</dd>
+<dt>⑦ よくある誤解</dt><dd>「ビットレートが同じなら画質も同じ」は誤解。圧縮方式（H.264とH.265など）が違えば、同じビットレートでも画質は変わる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 1びょうの音や動画に、どれだけデータを使うかの量</li><li><strong>中学生</strong> 1秒分の音声や動画のデータ量。大きいほど高品質で重くなる</li><li><strong>高校生</strong> 単位時間あたりの符号化データ量。データ量はビットレート×時間</li><li><strong>IT未経験の社会人</strong> 動画1秒分のデータ量。×秒数÷8で、ファイルの大きさが分かる</li><li><strong>専門家</strong> 単位時間あたりの符号量。固定・可変ビットレートや適応配信の基礎</li></ol></div>
+<p class="drift">たとえのずれ：蛇口の水は同じ量で流し続けられるが、動画のビットレートは、場面の動きの多さに合わせて変える方式もある</p>
+</div>
+</div>
+<div class="tip"><p><strong>今の会社では：画像・録音・動画の容量で確認すること（たとえば）</strong></p>
+<ul><li>社内のお知らせやマニュアルに貼る画像の形式（写真はJPEG、画面のスクリーンショットはPNG、など）と、1ファイルの大きさの決まり。</li>
+<li>通話録音の形式（どの方式で圧縮しているか、何ビット/秒か）と、保存期間。そこから、保存に必要な容量を見積もれるか。</li>
+<li>研修動画を、ストリーミングで見せるか、ファイルで配るか。拠点の回線で同時に何人が見ても止まらないか。</li>
+<li>すべて職場で確認します。</li></ul>
+</div>
+
+<h2 id="s2-7">2-7 色と画素 ― 視覚的な表現</h2>
+<h3>色の3つの性質</h3>
+<p class="tabcap">表2-16　色の3つの性質と、コントラスト</p>
+<div class="tablewrap"><table>
+<thead><tr><th>用語</th><th>意味</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>色相</td><td>赤・黄・緑・青のような、色みの違い</td><td>赤と青は色相が違う</td></tr>
+<tr><td>明度</td><td>色の明るさ</td><td>水色は紺色より明度が高い</td></tr>
+<tr><td>彩度</td><td>色の鮮やかさ。低いほど灰色に近い</td><td>真っ赤は、くすんだ赤より彩度が高い</td></tr>
+<tr><td>コントラスト</td><td>明るさや色の差。差が大きいほど、はっきり見分けられる</td><td>白い背景に黒い文字はコントラストが大きい</td></tr>
+</tbody></table></div>
+<p data-src="w3c-wcag22">文字を読みやすくするには、特に明るさの差が大事です。WCAG 2.2 のレベルAAの達成基準1.4.3では、ふつうの文字で4.5:1以上のコントラスト比を求めています（2-2）。</p>
+<h3>光の3原色と色の3原色</h3>
+<p>ディスプレイは、赤（Red）・緑（Green）・青（Blue）の光を重ねて色を作ります。これが光の3原色 <strong>RGB</strong> で、光を重ねるほど明るくなり、3色を重ねると白になります。この混ぜ方を<strong>加法混色</strong>といいます。ディスプレイの種類は<a href="../vol2/ch06.html">第2巻 第6章</a>で学びました。</p>
+<p>印刷は、シアン（Cyan）・マゼンタ（Magenta）・イエロー（Yellow）のインクを重ねて色を作ります。これが色の3原色 <strong>CMY</strong> で、インクは光の一部を吸収するので、重ねるほど暗くなります。この混ぜ方を<strong>減法混色</strong>といいます。3色を重ねると黒に近づきますが、印刷では、黒をはっきり出すために黒（K）のインクを加えた <strong>CMYK</strong> の4色を使います。</p>
+<figure id="fig2-8"><svg viewBox="0 0 380 620" role="img" aria-label="加法混色と減法混色の図。上は黒い背景で、赤・緑・青の光の円が重なり、3つが重なる中央が白になる。下は白い背景で、シアン・マゼンタ・イエローのインクの円が重なり、3つが重なる中央が黒に近い色になる" style="max-width:100%;height:auto">
+<rect x="0" y="0" width="380" height="620" fill="#ffffff"/>
+<text x="10" y="24" font-size="16" fill="#1f2a44" text-anchor="start" font-weight="bold">光の3原色 RGB（加法混色）</text>
+<rect x="10" y="34" width="360" height="236" rx="8" fill="#000000"/>
+<g style="isolation:isolate"><circle cx="190" cy="118" r="62" fill="#ff0000" style="mix-blend-mode:screen"/><circle cx="150" cy="182" r="62" fill="#00ff00" style="mix-blend-mode:screen"/><circle cx="230" cy="182" r="62" fill="#0000ff" style="mix-blend-mode:screen"/></g>
+<text x="190" y="84" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">R 赤</text>
+<text x="110" y="214" font-size="15" fill="#000000" text-anchor="middle" font-weight="bold">G 緑</text>
+<text x="272" y="214" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="bold">B 青</text>
+<text x="190" y="166" font-size="16" fill="#000000" text-anchor="middle" font-weight="bold">白</text>
+<text x="190" y="296" font-size="14" fill="#333333" text-anchor="middle">光を重ねるほど明るくなり、3色で白</text>
+<text x="10" y="334" font-size="16" fill="#1f2a44" text-anchor="start" font-weight="bold">色の3原色 CMY（減法混色）</text>
+<rect x="10" y="344" width="360" height="236" rx="8" fill="#ffffff" stroke="#888888" stroke-width="2"/>
+<g style="isolation:isolate"><circle cx="190" cy="428" r="62" fill="#00ffff" style="mix-blend-mode:multiply"/><circle cx="150" cy="492" r="62" fill="#ff00ff" style="mix-blend-mode:multiply"/><circle cx="230" cy="492" r="62" fill="#ffff00" style="mix-blend-mode:multiply"/></g>
+<text x="190" y="394" font-size="15" fill="#000000" text-anchor="middle" font-weight="bold">C シアン</text>
+<text x="104" y="524" font-size="15" fill="#000000" text-anchor="middle" font-weight="bold">M</text>
+<text x="104" y="544" font-size="14" fill="#000000" text-anchor="middle" font-weight="bold">マゼンタ</text>
+<text x="276" y="524" font-size="15" fill="#000000" text-anchor="middle" font-weight="bold">Y</text>
+<text x="276" y="544" font-size="14" fill="#000000" text-anchor="middle" font-weight="bold">イエロー</text>
+<text x="190" y="476" font-size="16" fill="#ffffff" text-anchor="middle" font-weight="bold">黒</text>
+<text x="190" y="606" font-size="14" fill="#333333" text-anchor="middle">インクを重ねるほど暗くなり、3色で黒に近づく</text>
+</svg><figcaption>図2-8 加法混色（画面の光）と減法混色（印刷のインク）。2色が重なる所は、上では R＋G＝黄、G＋B＝シアン、R＋B＝マゼンタ、下では C＋M＝青、M＋Y＝赤、C＋Y＝緑</figcaption></figure>
+<p class="tabcap">表2-17　加法混色と減法混色</p>
+<div class="tablewrap"><table>
+<thead><tr><th>比べる点</th><th>加法混色</th><th>減法混色</th></tr></thead>
+<tbody>
+<tr><td>3原色</td><td>R・G・B（光の3原色）</td><td>C・M・Y（色の3原色）</td></tr>
+<tr><td>重ねると</td><td>明るくなる。3色で白</td><td>暗くなる。3色で黒に近い色</td></tr>
+<tr><td>何も重ねないと</td><td>黒（光がない）</td><td>白（紙の色）</td></tr>
+<tr><td>使う所</td><td>ディスプレイ、プロジェクター</td><td>印刷（実際は黒を加えた CMYK）</td></tr>
+</tbody></table></div>
+<p>画面で作った資料を印刷すると、色の作り方が違うので、画面と同じ色にならないことがあります。</p>
+<h3>画素と、画像のデータ量</h3>
+<p><strong>画素</strong>（ピクセル：pixel）は、画像をつくる最小の点です。ディスプレイも、縦横に並んだ画素で表示しています。1つの画素の色を何ビットで表すかを、色深度（1画素あたりのビット数）といいます。RGB を各8ビット（256段階）で表すと、1画素は24ビットで、2<sup>24</sup>＝16,777,216色を表せます。8ビットなら 2<sup>8</sup>＝256色です。</p>
+<p>圧縮しない画像のデータ量は、次の式で求めます。</p>
+<p><strong>データ量（ビット）＝横の画素数×縦の画素数×1画素のビット数</strong></p>
+<p class="tabcap">表2-18　画像のデータ量の計算（圧縮しない場合、Python で計算して確かめた値）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>例</th><th>計算</th><th>データ量</th></tr></thead>
+<tbody>
+<tr><td>1920×1080画素、1画素24ビット（フルカラー）</td><td>1,920×1,080＝2,073,600画素。×24＝49,766,400ビット。÷8＝6,220,800バイト</td><td>約6.2MB</td></tr>
+<tr><td>同じ画素数で、1画素8ビット（256色）</td><td>2,073,600×8＝16,588,800ビット。÷8＝2,073,600バイト</td><td>約2.1MB</td></tr>
+</tbody></table></div>
+<p>画面全体のスクリーンショットは、圧縮しないと1枚で約6.2MBになります。マニュアルに何十枚も貼るときは、必要な部分だけ切り取る、PNG や JPEG で保存する、といった工夫でファイルを軽くします。</p>
+
+<h2 id="s2-8">2-8 画像・映像の処理とデジタルメディアの応用</h2>
+<p class="tabcap">表2-19　画像・映像の処理</p>
+<div class="tablewrap"><table>
+<thead><tr><th>用語</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td>ペイント系ソフトウェア</td><td>画素の1つ1つに色を塗って絵を描くソフト。ラスター形式を扱う。写真の加工に向くが、拡大すると粗くなる</td></tr>
+<tr><td>ドロー系ソフトウェア</td><td>線や図形を、座標と式で描くソフト。ベクター形式を扱う。図やロゴに向き、拡大してもなめらか</td></tr>
+<tr><td>フォトレタッチ</td><td>写真の明るさ・色を直したり、傷や不要な物を消したりする修正</td></tr>
+<tr><td>アンチエイリアシング</td><td>斜めの線や文字のふちのギザギザ（ジャギー）を、ふちに中間の色の画素を置いて目立たなくすること（図2-9）</td></tr>
+<tr><td>ディザリング</td><td>少ない色数で、色の違う点を混ぜて並べ、中間の色や濃淡があるように見せること（図2-9）</td></tr>
+<tr><td>ルックアップテーブル</td><td>入力の値ごとに、出力の値を書いた対応表。色や明るさの変換を、毎回計算する代わりに表を引いて行う</td></tr>
+<tr><td>ガンマ補正</td><td>入力の値と、画面に表示される明るさの関係（曲線）を補正して、明るさの見え方を整えること</td></tr>
+</tbody></table></div>
+<figure id="fig2-9"><svg viewBox="0 0 380 546" role="img" aria-label="画像処理の2つの例。上はアンチエイリアシングなしの斜めの線で、黒と白だけなので階段状。中はアンチエイリアシングありで、ふちに薄い灰色と濃い灰色の画素を置き、ギザギザが目立たない。下はディザリングで、黒と白の画素を交互に並べ、離れて見ると灰色に見える" style="max-width:100%;height:auto">
+<rect x="0" y="0" width="380" height="546" fill="#ffffff"/>
+<text x="10" y="24" font-size="15" fill="#1f2a44" text-anchor="start" font-weight="bold">アンチエイリアシングなし</text>
+<rect x="94" y="34" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="118" y="34" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="142" y="34" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="166" y="34" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="190" y="34" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="214" y="34" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="238" y="34" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="262" y="34" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="94" y="58" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="118" y="58" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="142" y="58" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="166" y="58" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="190" y="58" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="214" y="58" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="238" y="58" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="262" y="58" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="94" y="82" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="118" y="82" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="142" y="82" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="166" y="82" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="190" y="82" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="214" y="82" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="238" y="82" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="262" y="82" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="94" y="106" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="118" y="106" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="142" y="106" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="166" y="106" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="190" y="106" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="214" y="106" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="238" y="106" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="262" y="106" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="94" y="130" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="118" y="130" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="142" y="130" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="166" y="130" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="190" y="130" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="214" y="130" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="238" y="130" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="262" y="130" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<text x="10" y="186" font-size="15" fill="#1f2a44" text-anchor="start" font-weight="bold">アンチエイリアシングあり</text>
+<rect x="94" y="196" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="118" y="196" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="142" y="196" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="166" y="196" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="190" y="196" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="214" y="196" width="24" height="24" fill="#d3d7e0" stroke="#c8d4ea" stroke-width="1"/><rect x="238" y="196" width="24" height="24" fill="#8a93a6" stroke="#c8d4ea" stroke-width="1"/><rect x="262" y="196" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="94" y="220" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="118" y="220" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="142" y="220" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="166" y="220" width="24" height="24" fill="#d3d7e0" stroke="#c8d4ea" stroke-width="1"/><rect x="190" y="220" width="24" height="24" fill="#8a93a6" stroke="#c8d4ea" stroke-width="1"/><rect x="214" y="220" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="238" y="220" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="262" y="220" width="24" height="24" fill="#8a93a6" stroke="#c8d4ea" stroke-width="1"/><rect x="94" y="244" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="118" y="244" width="24" height="24" fill="#d3d7e0" stroke="#c8d4ea" stroke-width="1"/><rect x="142" y="244" width="24" height="24" fill="#8a93a6" stroke="#c8d4ea" stroke-width="1"/><rect x="166" y="244" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="190" y="244" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="214" y="244" width="24" height="24" fill="#8a93a6" stroke="#c8d4ea" stroke-width="1"/><rect x="238" y="244" width="24" height="24" fill="#d3d7e0" stroke="#c8d4ea" stroke-width="1"/><rect x="262" y="244" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="94" y="268" width="24" height="24" fill="#8a93a6" stroke="#c8d4ea" stroke-width="1"/><rect x="118" y="268" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="142" y="268" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="166" y="268" width="24" height="24" fill="#8a93a6" stroke="#c8d4ea" stroke-width="1"/><rect x="190" y="268" width="24" height="24" fill="#d3d7e0" stroke="#c8d4ea" stroke-width="1"/><rect x="214" y="268" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="238" y="268" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="262" y="268" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="94" y="292" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="118" y="292" width="24" height="24" fill="#8a93a6" stroke="#c8d4ea" stroke-width="1"/><rect x="142" y="292" width="24" height="24" fill="#d3d7e0" stroke="#c8d4ea" stroke-width="1"/><rect x="166" y="292" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="190" y="292" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="214" y="292" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="238" y="292" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="262" y="292" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<text x="190" y="338" font-size="14" fill="#333333" text-anchor="middle">ふちに中間の色を置くと、ギザギザが目立たない</text>
+<text x="10" y="378" font-size="15" fill="#1f2a44" text-anchor="start" font-weight="bold">ディザリング（黒と白だけで灰色を見せる）</text>
+<rect x="94" y="388" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="118" y="388" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="142" y="388" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="166" y="388" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="190" y="388" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="214" y="388" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="238" y="388" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="262" y="388" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="94" y="412" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="118" y="412" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="142" y="412" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="166" y="412" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="190" y="412" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="214" y="412" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="238" y="412" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="262" y="412" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="94" y="436" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="118" y="436" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="142" y="436" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="166" y="436" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="190" y="436" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="214" y="436" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="238" y="436" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="262" y="436" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="94" y="460" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="118" y="460" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="142" y="460" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="166" y="460" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="190" y="460" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="214" y="460" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="238" y="460" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="262" y="460" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="94" y="484" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="118" y="484" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="142" y="484" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="166" y="484" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="190" y="484" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="214" y="484" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/><rect x="238" y="484" width="24" height="24" fill="#1f2a44" stroke="#c8d4ea" stroke-width="1"/><rect x="262" y="484" width="24" height="24" fill="#ffffff" stroke="#c8d4ea" stroke-width="1"/>
+<text x="190" y="530" font-size="14" fill="#333333" text-anchor="middle">離れて見ると、点が混ざって灰色に見える</text>
+</svg><figcaption>図2-9 アンチエイリアシングとディザリング（拡大した画素の模式図）</figcaption></figure>
+<p class="tabcap">表2-20　デジタルメディアの応用</p>
+<div class="tablewrap"><table>
+<thead><tr><th>用語</th><th>意味</th><th>例（たとえば）</th></tr></thead>
+<tbody>
+<tr><td>XR（Cross Reality＝クロスリアリティ）</td><td>VR（Virtual Reality＝仮想現実：作られた世界に入り込む）、AR（Augmented Reality＝拡張現実：現実の景色に情報を重ねる）、MR（Mixed Reality＝複合現実：現実と仮想の物を重ねて、やりとりできる）などの総称</td><td>ゴーグルを使った研修、現実の機器に手順を重ねて表示する作業支援</td></tr>
+<tr><td>ホログラム</td><td>光の干渉を使って、物の立体的な像を記録し、再生する技術。また、その像</td><td>紙幣やカードの偽造を防ぐ、見る角度で変わる模様</td></tr>
+<tr><td>イマーシブオーディオ</td><td>前後・左右に加えて上下からも音が聞こえるように感じさせ、その場にいるような没入感を与える立体的な音響</td><td>映画館、ゲーム、VRの音</td></tr>
+</tbody></table></div>
+<p>★ 試験ではこう出る</p>
+<ul><li>GUIの部品（ラジオボタンとチェックボックスの違いなど）、ユニバーサルデザインの7原則、ファイル形式が可逆か非可逆か、加法混色と減法混色、画像・音声・動画のデータ量の計算は、名前と説明、計算式を結びつけて覚えます。</li></ul>
+
+<h2 id="s2-q">2-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。新制度の出題形式は公式資料に記載がないため、形式は本試験と同じとは限りません。範囲は<a href="../shikaku/map-fe.html">試験の地図：基本情報</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　デザインの基本原則のうち、「関係のある情報どうしを近くに置き、関係のない情報とは間をあけて、まとまりを分かりやすくする」ものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 整列</li><li data-k="イ">イ 反復</li><li data-k="ウ">ウ 近接</li><li data-k="エ">エ 対比</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　応対の登録画面で、「対応結果」を「解決・保留・転送」の3つから必ず1つだけ選ばせたい。最も適切なGUIの部品はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア ラジオボタン</li><li data-k="イ">イ チェックボックス</li><li data-k="ウ">ウ テキストボックス</li><li data-k="エ">エ ツールチップ</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　ユニバーサルデザインの7原則に含まれないものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア まちがえても大丈夫なこと（Tolerance for Error）</li><li data-k="イ">イ 体への負担が少ないこと（Low Physical Effort）</li><li data-k="ウ">ウ 使い方を選べること（Flexibility in Use）</li><li data-k="エ">エ 最新の技術を使っていること</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　次の形式のうち、圧縮したデータから元のデータを1ビットも違わずに戻せる（可逆圧縮の）画像の形式はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア JPEG（基本の方式）</li><li data-k="イ">イ PNG</li><li data-k="ウ">ウ MP3</li><li data-k="エ">エ H.264</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ウ">
+<p class="qz-stem"><strong>問5</strong>　横1,000画素×縦800画素、1画素24ビットの画像を、圧縮せずに保存したときのデータ量はどれか。ここで、1MB＝1,000,000バイトとする。</p>
+<ol class="qz-ch"><li data-k="ア">ア 0.8MB</li><li data-k="イ">イ 0.1MB</li><li data-k="ウ">ウ 2.4MB</li><li data-k="エ">エ 19.2MB</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="ア">
+<p class="qz-stem"><strong>問6</strong>　加法混色の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 光の3原色（R・G・B）を重ねるほど明るくなり、3色を重ねると白になる。ディスプレイの色の作り方である</li><li data-k="イ">イ 色の3原色（C・M・Y）を重ねるほど暗くなり、3色を重ねると黒に近づく。印刷の色の作り方である</li><li data-k="ウ">ウ 少ない色の点を混ぜて並べ、中間の色があるように見せる方法である</li><li data-k="エ">エ 色相・明度・彩度の3つを足し合わせて、色の数を求める方法である</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="エ">
+<p class="qz-stem"><strong>問7</strong>　ビットレート2Mbpsの動画を4分間保存したときのデータ量はどれか。ここで、1MB＝1,000,000バイトとし、音声などほかのデータは考えない。</p>
+<ol class="qz-ch"><li data-k="ア">ア 0.25MB</li><li data-k="イ">イ 8MB</li><li data-k="ウ">ウ 480MB</li><li data-k="エ">エ 60MB</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　センター長から「CRMの応対一覧で、対応済みを緑、未対応を赤の文字色に変えるだけで見分けられるようにしてほしい。マニュアルにも、その画面のスクリーンショットを1920×1080のまま何十枚も貼りたい」と頼まれた。社内SEとして最も適切な提案はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 頼まれたとおり文字色だけを変え、スクリーンショットは画質を保つため、圧縮しない形式でそのまま貼る</li><li data-k="イ">イ 色に加えて「対応済み」「未対応」の文字や形の印でも区別し、文字と背景のコントラストを確かめる。スクリーンショットは必要な部分を切り取り、PNGなどで保存して軽くする。画面を変えてよい範囲と社内の決まりは確かめてから進める</li><li data-k="ウ">ウ 色の見え方が違う社員がいるかを一人ずつ聞き、いなければ色だけで区別する</li><li data-k="エ">エ スクリーンショットは軽くするため、すべてGIF（256色）にして、写真も同じ形式にそろえる</li></ol>
+</div>
+
+<h2 id="s2-c">2-c チェックリスト</h2>
+<ul>
+<li>近接・整列・反復・対比の4つの原則で、お知らせの見やすさを説明できる。</li>
+<li>GUIの部品の名前と使い分け（ラジオボタンとチェックボックスの違いなど）を説明できる。</li>
+<li>アクセシビリティとユーザビリティとユニバーサルデザインの違い、WCAG 2.2 と JIS X 8341-3:2016 の関係を説明できる。</li>
+<li>ユニバーサルデザインの7原則を挙げられる。</li>
+<li>ラスターとベクターの違い、JPEG・GIF・PNG・AVIF・RAW、WAV・MP3・AAC、MPEG・H.264・H.265 の特徴を説明できる。</li>
+<li>可逆圧縮と非可逆圧縮の違いと、ランレングス・ハフマン符号の仕組みを説明できる。</li>
+<li>画像（画素数×ビット数）、音声（サンプリング周波数×量子化ビット数×チャンネル数×秒数）、動画（ビットレート×秒数）のデータ量を計算できる。</li>
+<li>加法混色と減法混色の違い、色相・明度・彩度を説明できる。</li>
+</ul>
+
+<h2 id="s2-r">出典</h2>
+<ul>
+<li data-src="ipa-fe-syllabus-0.1">IPA（独立行政法人情報処理推進機構）「基本情報技術者試験 シラバス（案）」Ver.0.1、2026年9月30日掲載、大分類4 中分類19「情報デザイン・情報メディア」。<a href="https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi00000068ss-att/syllabus_fe_ver0_1.pdf">https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi00000068ss-att/syllabus_fe_ver0_1.pdf</a>　IPAは変更の可能性を明記。</li>
+<li data-src="w3c-wcag22">W3C「Web Content Accessibility Guidelines (WCAG) 2.2」W3C Recommendation、2024年12月12日（初版勧告 2023年10月5日。4つの原則、適合レベル、達成基準 1.1.1・1.4.1・1.4.3）。<a href="https://www.w3.org/TR/WCAG22/">https://www.w3.org/TR/WCAG22/</a>（2026年12月10日確認）</li>
+<li data-src="w3c-wai-wcag2-overview">W3C Web Accessibility Initiative「WCAG 2 Overview」（WCAG 2.2 の公開・更新の日付）。<a href="https://www.w3.org/WAI/standards-guidelines/wcag/">https://www.w3.org/WAI/standards-guidelines/wcag/</a>（2026年12月10日確認）</li>
+<li data-src="iso-iec-40500-2025">ISO/IEC 40500:2025「Information technology — W3C Web Content Accessibility Guidelines (WCAG) 2.2」（2023年10月版の WCAG 2.2 と同じ内容）。<a href="https://www.iso.org/standard/91029.html">https://www.iso.org/standard/91029.html</a>（2026年12月10日確認）</li>
+<li data-src="jis-x-8341-3-2016">JIS X 8341-3:2016「高齢者・障害者等配慮設計指針―情報通信における機器，ソフトウェア及びサービス―第3部：ウェブコンテンツ」（ISO/IEC 40500:2012 と一致）、2016年3月22日改正、日本規格協会。規格情報（状態 有効、2025年10月20日に確認の公示）：<a href="https://webdesk.jsa.or.jp/books/W11M0090/index/?bunsyo_id=JIS%20X%208341-3:2016">https://webdesk.jsa.or.jp/books/W11M0090/index/?bunsyo_id=JIS%20X%208341-3:2016</a>（2026年12月10日確認）</li>
+<li data-src="soumu-minna-kokyo-gl-2024">総務省「みんなの公共サイト運用ガイドライン（2024年版）」（JIS X 8341-3:2016 と WCAG 2.0 の関係、61の達成基準、公的機関の適合レベルAA、JIS 改正に向けた動向）。<a href="https://www.soumu.go.jp/info-accessibility-portal/webaccessibility/assets/documents/webaccessibility/guideline/guideline_2024.pdf">https://www.soumu.go.jp/info-accessibility-portal/webaccessibility/assets/documents/webaccessibility/guideline/guideline_2024.pdf</a>（2026年12月10日確認）</li>
+<li data-src="ncsu-cud-principles-ud-2">The Center for Universal Design, NC State University「The Principles of Universal Design」Version 2.0、1997年4月1日。<a href="https://design.ncsu.edu/wp-content/uploads/2022/11/principles-of-universal-design.pdf">https://design.ncsu.edu/wp-content/uploads/2022/11/principles-of-universal-design.pdf</a>（2026年12月10日確認）</li>
+<li data-src="jis-z-8521-2020">JIS Z 8521:2020「人間工学―人とシステムとのインタラクション―ユーザビリティの定義及び概念」日本規格協会。<a href="https://webdesk.jsa.or.jp/books/W11M0090/index/?bunsyo_id=JIS%20Z%208521:2020">https://webdesk.jsa.or.jp/books/W11M0090/index/?bunsyo_id=JIS%20Z%208521:2020</a>（2026年12月10日確認）</li>
+<li data-src="w3c-png-3">W3C「Portable Network Graphics (PNG) Specification (Third Edition)」W3C Recommendation、2025年6月24日。<a href="https://www.w3.org/TR/png-3/">https://www.w3.org/TR/png-3/</a>（2026年12月10日確認）</li>
+<li data-src="compuserve-gif89a">CompuServe「Graphics Interchange Format Version 89a」1990年7月31日（W3C 掲載）。<a href="https://www.w3.org/Graphics/GIF/spec-gif89a.txt">https://www.w3.org/Graphics/GIF/spec-gif89a.txt</a>（2026年12月10日確認）</li>
+<li data-src="jpeg-committee-jpeg1 itu-t-t81">JPEG 委員会（ISO/IEC JTC 1/SC 29/WG 1）「JPEG 1」<a href="https://jpeg.org/jpeg/">https://jpeg.org/jpeg/</a>、ITU-T 勧告 T.81（ISO/IEC 10918-1 と共通、09/1992）<a href="https://www.itu.int/rec/T-REC-T.81">https://www.itu.int/rec/T-REC-T.81</a>（2026年12月10日確認）</li>
+<li data-src="aom-avif-1.2.0">Alliance for Open Media「AV1 Image File Format (AVIF)」v1.2.0、2025年10月16日。<a href="https://aomediacodec.github.io/av1-avif/v1.2.0.html">https://aomediacodec.github.io/av1-avif/v1.2.0.html</a>（2026年12月10日確認）</li>
+<li data-src="w3c-svg11-2e">W3C「Scalable Vector Graphics (SVG) 1.1 (Second Edition)」W3C Recommendation、2011年8月16日。<a href="https://www.w3.org/TR/SVG11/">https://www.w3.org/TR/SVG11/</a>（2026年12月10日確認）</li>
+<li data-src="ms-learn-riff">Microsoft Learn「Resource Interchange File Format (RIFF)」（.wav ファイルの形式。PCM・ADPCM）。<a href="https://learn.microsoft.com/en-us/windows/win32/xaudio2/resource-interchange-file-format--riff-">https://learn.microsoft.com/en-us/windows/win32/xaudio2/resource-interchange-file-format--riff-</a>（2026年12月10日確認）</li>
+<li data-src="iso-iec-11172-3-1993">ISO/IEC 11172-3:1993（MPEG-1 Part 3: Audio）。<a href="https://www.iso.org/standard/22412.html">https://www.iso.org/standard/22412.html</a>（2026年12月10日確認）</li>
+<li data-src="iso-iec-13818-7-2006">ISO/IEC 13818-7:2006（MPEG-2 Part 7: Advanced Audio Coding (AAC)）。<a href="https://www.iso.org/standard/43345.html">https://www.iso.org/standard/43345.html</a>（2026年12月10日確認）</li>
+<li data-src="iso-iec-14496-3-2019">ISO/IEC 14496-3:2019（MPEG-4 Part 3: Audio）。<a href="https://www.iso.org/standard/76383.html">https://www.iso.org/standard/76383.html</a>（2026年12月10日確認）</li>
+<li data-src="iso-iec-14496-14-2020">ISO/IEC 14496-14:2020（MPEG-4 Part 14: MP4 file format）。<a href="https://www.iso.org/standard/79110.html">https://www.iso.org/standard/79110.html</a>（2026年12月10日確認）</li>
+<li data-src="itu-t-h264">ITU-T 勧告 H.264「Advanced video coding for generic audiovisual services」（最新版 06/2026、ページに載る最も古い版 05/2003）。<a href="https://www.itu.int/rec/T-REC-H.264">https://www.itu.int/rec/T-REC-H.264</a>（2026年12月10日確認）</li>
+<li data-src="itu-t-h265">ITU-T 勧告 H.265「High efficiency video coding」（最初の版 04/2013、最新版 01/2026）。<a href="https://www.itu.int/rec/T-REC-H.265">https://www.itu.int/rec/T-REC-H.265</a>（2026年12月10日確認）</li>
+<li data-src="itu-t-g711">ITU-T 勧告 G.711「Pulse code modulation (PCM) of voice frequencies」（11/1988）。案内ページ <a href="https://www.itu.int/rec/T-REC-G.711">https://www.itu.int/rec/T-REC-G.711</a>。毎秒8,000回の標本化（2節）と1標本8ビット（3.1節）は勧告本文PDFで確認：<a href="https://www.itu.int/rec/dologin_pub.asp?lang=e&amp;id=T-REC-G.711-198811-I!!PDF-E&amp;type=items">https://www.itu.int/rec/dologin_pub.asp?lang=e&amp;id=T-REC-G.711-198811-I!!PDF-E&amp;type=items</a>（2026年12月10日確認）</li>
+<li>次の説明は、出典を示さない一般的な意味として書いています：デザインの基本原則（近接・整列・反復・対比）、インフォグラフィック・タイポグラフィ・ムードボード、GUIの部品、インクルーシブデザイン、ピクトグラム、ユニバーサルデザインフォント、ストリーミング、RAW、MP3 などの「人の耳に聞こえにくい音を減らす」という非可逆圧縮の考え方、色の3つの性質（色相・明度・彩度）、画像処理（アンチエイリアシング・ディザリング・ルックアップテーブル・ガンマ補正）、XR・ホログラム・イマーシブオーディオ。表2-13〜2-15・表2-18と練習問題の数字は、この本が Python で計算して確かめたものです（docs/notes/calc/vol11_ch02.py）。</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch02" data-qid="問1">
+<p>問1 正解 <strong>ウ</strong>　関係のあるものを近くに、ないものを離すのが近接（2-1、表2-1）。アの整列は端や中心をそろえること、イの反復は同じ要素をくり返すこと、エの対比は違うものをはっきり違って見せること。</p>
+</div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch02" data-qid="問2">
+<p>問2 正解 <strong>ア</strong>　いくつかの選択肢から1つだけ選ばせるのはラジオボタン（2-2、表2-5）。イのチェックボックスはいくつでも選べてしまう。ウは自由に文字を書く枠で、表記がばらつく。エはポインタを重ねたときに出る説明で、選ぶ部品ではない。</p>
+</div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch02" data-qid="問3">
+<p>問3 正解 <strong>エ</strong>　「最新の技術を使う」は7原則にない（2-3、表2-6）。ア（Tolerance for Error）、イ（Low Physical Effort）、ウ（Flexibility in Use）は、どれも7原則に含まれる。</p>
+</div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch02" data-qid="問4">
+<p>問4 正解 <strong>イ</strong>　PNG は可逆圧縮の画像形式（2-5、表2-9・表2-12）。アの JPEG の基本の方式は非可逆。ウの MP3 は音声、エの H.264 は動画の圧縮方式で、どちらも画像の形式ではない。</p>
+</div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch02" data-qid="問5">
+<p>問5 正解 <strong>ウ</strong>　1,000×800＝800,000画素。×24＝19,200,000ビット。÷8＝2,400,000バイト＝2.4MB（2-7、表2-18と同じ式）。エは8で割り忘れたビットの数（19.2Mビット）。アは1画素8ビット（256色）の場合の値。イは画素数を8で割っただけで、1画素のビット数（24）をかけ忘れた値。</p>
+</div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch02" data-qid="問6">
+<p>問6 正解 <strong>ア</strong>　光の3原色 RGB を重ねると明るくなり、3色で白になるのが加法混色。ディスプレイの色の作り方（2-7、表2-17）。イは減法混色（印刷）。ウはディザリング（2-8）。エのような計算方法はない。</p>
+</div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch02" data-qid="問7">
+<p>問7 正解 <strong>エ</strong>　2,000,000ビット/秒×240秒＝480,000,000ビット。÷8＝60,000,000バイト＝60MB（2-6、表2-15と同じ式）。ウは8で割り忘れたビットの数（480Mビット）。イは「2×4」と、秒に直さずに計算した値。アは1秒分（2,000,000÷8＝250,000バイト）だけの値。</p>
+</div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch02" data-qid="ボス">
+<p>まとめ問題 正解 <strong>イ</strong>　色だけでなく文字や形でも区別し（WCAG 2.2 の 1.4.1、図2-2）、コントラストも確かめる（2-2）。画像は必要な所を切り取って PNG などで軽くする（2-7）。CRMを変えてよい範囲は職場で確認してから進める。アは色だけに頼り、1枚約6.2MBの画像を何十枚も貼ることになる。ウは、見え方の違いを一人ずつ聞き出すことになり、白黒印刷や明るい場所での見えにくさも解決しない。エは写真が256色に減り、色が失われる（表2-9）。</p>
+</div></template>
+<div class="pager"><span><a href="ch01.html">← 第1章 デザインのアプローチ ― 使う人から考える</a></span><span><a href="../index.html">トップ →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../tools.js" defer></script><script src="../app.js" defer></script></body></html>

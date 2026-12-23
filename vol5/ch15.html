@@ -1,0 +1,297 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5巻 第15章 同時実行制御 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第5巻 第15章 同時実行制御。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol5/ch15.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第5巻 データベースとCRM</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データベースとは何か</a><a class="" href="ch02.html">第2章 データモデル</a><a class="" href="ch03.html">第3章 表の基本</a><a class="" href="ch04.html">第4章 データベース設計</a><a class="" href="ch05.html">第5章 正規化</a><a class="" href="ch06.html">第6章 表を計算する</a><a class="" href="ch07.html">第7章 SQL（1）取り出す</a><a class="" href="ch08.html">第8章 SQL（2）まとめる</a><a class="" href="ch09.html">第9章 SQL（3）つなぐ</a><a class="" href="ch10.html">第10章 SQL（4）変える</a><a class="" href="ch11.html">第11章 表を作る・守る</a><a class="" href="ch12.html">第12章 誰が何をできるか</a><a class="" href="ch13.html">第13章 プログラムからSQLを使う</a><a class="" href="ch14.html">第14章 トランザクション</a><a class="cur" href="ch15.html">第15章 同時実行制御</a><a class="" href="ch16.html">第16章 速く探す</a><a class="" href="ch17.html">第17章 壊れても戻す</a><a class="" href="ch18.html">第18章 大きなデータを扱う</a><a class="" href="ch19.html">第19章 データを活かす入口</a><a class="" href="ch20.html">第20章 社内CRMのデータを読む入口</a><a class="" href="ch21.html">第21章 職場で確認すること</a><a class="" href="ch22.html">巻末 解答・解説編</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第15章 同時実行制御 -->
+<h1>第15章 同時実行制御</h1>
+<p class="subtitle">― 排他制御とロック</p>
+<div class="stagehead">
+<p>2人のオペレーターが、同じ顧客の電話番号を同時に直したら？時間の流れを横軸に2人の操作を並べて、何が起き、ロックがどう防ぐのかを見る。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>3日 1日目 15-1〜15-2、2日目 15-3〜15-4、3日目 15-5〜確認 問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★ 出題数・配点は公式資料に記載なし。ロックの種類と両立性、デッドロック、2相コミットメントの手順がよく問われる</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul><li>複数のトランザクションが同時に同じデータを扱うと、更新の消失（ロストアップデート）などの問題が起きる。これを防ぐのが同時実行制御で、代表的な方法が排他制御（ロック）。</li><li>共有ロック（読むためのロック）どうしは同時にかけられる。専有ロック（書くためのロック。排他ロック）は、ほかのどのロックとも同時にかけられない。</li><li>ロックをかける単位の大きさをロック粒度という。粒度が大きい（表ごと）ほど管理は簡単だが待ちが増え、小さい（行ごと）ほど同時に動けるが管理の手間が増える。</li><li>2つのトランザクションが互いの解放を待ち合って動けなくなるのがデッドロック。DBMSが見つけて、片方をロールバックして解く。</li><li>複数のデータベースにまたがる更新を、全部確定か全部取り消しにする手順が2相コミットメント（準備 →確定の2段階）。</li></ul>
+</div>
+<h2 id="s15-1">15-1 同時に使うと何が起きるか</h2>
+<p>コールセンターでは、何十人ものオペレーターが同時にCRMを使います。同じ顧客から、別々の窓口に連絡が来ることもあります。ここで、2人が同じ顧客の電話番号を、ほぼ同時に直した場合を考えます。</p>
+<figure id="fig15-1"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 971 285" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図15-1" style="--mw:796px"><defs><marker id="v5f15_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><line x1="142" y1="43" x2="952" y2="43" stroke="#c9d0dc" stroke-width="1.4" stroke-dasharray="7 5"/><line x1="142" y1="147" x2="952" y2="147" stroke="#c9d0dc" stroke-width="1.4" stroke-dasharray="7 5"/><rect x="13" y="13" width="129" height="60" rx="5" fill="#1c2f5e"/><text x="77.5" y="36.6" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">オペA</text><text x="77.5" y="61.6" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">（青木）</text><rect x="13" y="117" width="129" height="60" rx="5" fill="#1c2f5e"/><text x="77.5" y="140.6" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">オペB</text><text x="77.5" y="165.6" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">（井上）</text><rect x="156" y="13" width="177" height="60" rx="5" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="244.5" y="36.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">①電話番号を</text><text x="244.5" y="61.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">読む（-0001）</text><rect x="528" y="13" width="177" height="60" rx="5" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="616.5" y="36.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">③-1111に</text><text x="616.5" y="61.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">書き換え・確定</text><rect x="343" y="117" width="176" height="60" rx="5" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="431.0" y="140.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">②電話番号を</text><text x="431.0" y="165.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">読む（-0001）</text><rect x="714" y="117" width="177" height="60" rx="5" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="802.5" y="140.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">④-2222に</text><text x="802.5" y="165.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">書き換え・確定</text><path d="M148,201 L953,201" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f15_1a1c2f5e)"/><text x="952" y="224" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="end">時間 →</text><text x="488" y="269" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="middle">Aの変更（-1111）は、Bに上書きされて消えた ＝ 更新の消失（ロストアップデート）</text></svg></div><figcaption>図15-1　更新の消失。2人が同じ値を読み、それぞれ書き換えて確定すると、先に確定したAの変更が消えるAもBも、自分の変更が保存されたと思っています。しかし実際に残ったのはBの値だけで、Aの変更は跡形もなく消えました。これを更新の消失（ロストアップデート）といいます。エラーも出ないので、気づきにくいのが怖いところです。</figcaption></figure>
+<p>同時に動くことで起きる問題には、ほかにも次のようなものがあります。</p>
+<p class="tabcap">表15-1　同時実行で起きる主な問題</p>
+<div class="tablewrap"><table>
+<thead><tr><th>問題</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>更新の消失（ロストアップデート）</td><td>2つの更新が重なり、先の更新が上書きされて消える</td></tr>
+<tr><td>ダーティリード（汚れた読み込み）</td><td>ほかのトランザクションの、まだ確定していない（あとで取り消されるかもしれない）値を読んでしまう</td></tr>
+<tr><td>反復不能読み込み（ノンリピータブルリード）</td><td>同じトランザクションの中で同じ行を2回読むと、間にほかの人が確定した変更のせいで値が違う</td></tr>
+<tr><td>ファントム（幻の行）</td><td>同じ条件で2回数えると、間にほかの人が追加した行のせいで件数が違う</td></tr>
+</tbody></table>
+</div>
+<p>どこまでの問題を防ぐかを、分離レベル（独立性の強さ）として選べる製品が多くあります。SQLiteは既定で最も強い直列化可能（SERIALIZABLE）です。PostgreSQLの既定はREAD COMMITTED、MySQL（InnoDB）の既定はREPEATABLE READ とされています。会社の製品と設定は職場で確認します。</p>
+<p class="memo"><strong>言葉メモ</strong> 同時実行制御（どうじじっこうせいぎょ）：concurrency control。同時に動く処理どうしが、互いに悪い影響を与えないように整理すること ／ 分離レベル：isolation level。第14章のACIDの独立性（Isolation）の強さ</p>
+<h2 id="s15-2">15-2 排他制御とロック</h2>
+<p>排他制御は、ある人がデータを使っている間、ほかの人が同じデータを使うのを、決まりに従って待たせる仕組みです。その道具がロック（lock＝鍵をかける）です。</p>
+<figure id="fig15-2"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 971 285" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図15-2" style="--mw:796px"><defs><marker id="v5f15_2a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker><marker id="v5f15_2a2f7a52" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f7a52"/></marker></defs><line x1="142" y1="43" x2="952" y2="43" stroke="#c9d0dc" stroke-width="1.4" stroke-dasharray="7 5"/><line x1="142" y1="148" x2="952" y2="148" stroke="#c9d0dc" stroke-width="1.4" stroke-dasharray="7 5"/><rect x="13" y="12" width="129" height="60" rx="5" fill="#1c2f5e"/><text x="77.5" y="48.1" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">オペA</text><rect x="13" y="117" width="129" height="60" rx="5" fill="#1c2f5e"/><text x="77.5" y="153.1" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">オペB</text><rect x="156" y="12" width="177" height="60" rx="5" fill="#1c2f5e"/><text x="244.5" y="35.6" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">①専有ロック</text><text x="244.5" y="60.6" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">を取って読む</text><rect x="528" y="12" width="177" height="60" rx="5" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="616.5" y="35.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">③書き換えて</text><text x="616.5" y="60.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">確定・解放</text><rect x="343" y="117" width="176" height="60" rx="5" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="431.0" y="140.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">②ロックを</text><text x="431.0" y="165.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">取ろうとする</text><defs><pattern id="v5h152" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#dde1e8" stroke-width="3"/></pattern></defs><rect x="525" y="129" width="180" height="36" rx="0" fill="url(#v5h152)" stroke="#8a94a6" stroke-width="1.4" stroke-dasharray="5 4"/><text x="615" y="153" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">待たされる</text><rect x="714" y="117" width="177" height="60" rx="5" fill="#1c2f5e"/><text x="802.5" y="140.6" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">④ロックを取り</text><text x="802.5" y="165.6" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">最新を読んで更新</text><path d="M705,73 L760,114" fill="none" stroke="#2f7a52" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f15_2a2f7a52)"/><path d="M148,201 L953,201" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f15_2a1c2f5e)"/><text x="952" y="224" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="end">時間 →</text><text x="492" y="269" font-size="19.8" fill="#2f7a52" font-weight="700" text-anchor="middle">Bは、Aの確定を待ってから最新の値を読むので、Aの変更は消えない</text></svg></div><figcaption>図15-2　ロックによる排他制御。Bは、Aがロックを解放するまで待たされ、Aの確定後の最新の値を読んでから更新するロックには、2つの種類があります。</figcaption></figure>
+<p class="tabcap">表15-2　ロックの種類と、同時にかけられるか（両立性）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>すでにかかっているロック → 新しくかけたいロック</th><th>共有ロック（読む）</th><th>専有ロック（書く）</th></tr></thead>
+<tbody>
+<tr><td>共有ロック（読む）</td><td>○ 同時にかけられる</td><td>× 待つ</td></tr>
+<tr><td>専有ロック（書く）</td><td>× 待つ</td><td>× 待つ</td></tr>
+</tbody></table>
+</div>
+<ul><li>共有ロック（Sロック。shared lock）：読むためのロック。読むだけなら何人で同時に読んでも困らないので、共有ロックどうしは同時にかけられます。</li><li>専有ロック（Xロック。exclusive lock。排他ロックとも）：書くためのロック。書いている途中のデータを、ほかの人が読んだり書いたりすると困るので、ほかのどのロックとも同時にかけられません。</li></ul>
+<p>ロックは、ふつうトランザクションの終わり（COMMIT・ROLLBACK）まで持ち続け、終わるときにまとめて解放します。途中で解放すると、確定していない値をほかの人が読める状態になるからです。</p>
+<h3>SQLiteでロックの待ちを確かめる</h3>
+<p>SQLiteは、データベースのファイル全体にロックをかけます。2つの接続（AとB）で、Aが書き込みのトランザクションを始めている間に、Bが書き込もうとすると、どうなるかを確かめます。</p>
+<div class="codeblock"><div class="codecap">コード 15-1　Aが書いている間、Bの書き込みは待たされる（待ち時間0で確認）</div><pre><code>import sqlite3
+
+a = sqlite3.connect("crm_sample.db", timeout=0, isolation_level=None)
+b = sqlite3.connect("crm_sample.db", timeout=0, isolation_level=None)
+a.execute("BEGIN IMMEDIATE")
+a.execute("UPDATE customers SET phone = '090-0000-1111'"
+ " WHERE customer_id = 101")
+try:
+b.execute("UPDATE customers SET phone = '090-0000-2222'"
+ " WHERE customer_id = 101")
+except sqlite3.OperationalError as e:
+print("B:", e)
+a.execute("COMMIT")
+print("Aの確定後:", a.execute("SELECT phone FROM customers"
+ " WHERE customer_id = 101").fetchone())</code></pre></div>
+<p class="runnote">▶ 実行結果（Python 3.13.18＋SQLite 3.53.1で動作確認済み）</p>
+<pre class="out"><code>B: database is locked
+Aの確定後: ('090-0000-1111',)</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>sqlite3 を使えるようにする</td><td class="blank"></td></tr>
+<tr><td>2</td><td>空行</td><td class="blank"></td></tr>
+<tr><td>3</td><td>接続Aを作る。待ち時間0、トランザクションは自分で書く</td><td>timeout=0：ロックが取れないとき、待たずにすぐエラーにする（確かめるため）。isolation_level=None：BEGIN と COMMIT を書いたとおりに動かす</td></tr>
+<tr><td>4</td><td>接続Bを、同じ設定で作る</td><td>同じファイルに、2人がつないでいる状態</td></tr>
+<tr><td>5</td><td>Aが、書き込みのロックを取ってトランザクションを始める</td><td>BEGIN IMMEDIATE：始めた時点で書き込みのロックを取るSQLiteの書き方</td></tr>
+<tr><td>6〜7</td><td>Aが、顧客101の電話番号を書き換える（まだ確定していない）</td><td class="blank"></td></tr>
+<tr><td>8</td><td>ここからエラーを受け止める</td><td class="blank"></td></tr>
+<tr><td>9〜10</td><td>Bも、同じ顧客の電話番号を書き換えようとする</td><td>Aがロックを持っているので、待たされる。待ち時間0なのですぐエラー</td></tr>
+<tr><td>11〜12</td><td>Bのエラーを表示する</td><td>database is locked（データベースがロックされている）</td></tr>
+<tr><td>13</td><td>Aが確定し、ロックを解放する</td><td class="blank"></td></tr>
+<tr><td>14〜15</td><td>確定後の値を表示する</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>ふつうは timeout を数秒にしておき、Bは「Aが終わるまで待ってから」書き込みます。ただし、ここで注意があります。ロックは同時の書き込みを順番にするだけで、Bが「Aより前に読んだ古い値」を元に画面で入力していたら、Bの書き込みは、やはりAの変更を上書きします（図15-1の問題は残る）。これを防ぐ方法が、15-5の楽観的ロックです。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 排他制御 exclusive control</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：同時に動く処理が同じデータを使うとき、決まりに従って順番に待たせ、データの食い違いを防ぐ仕組み</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：会議室の予約表。使用中の札がかかっている間は、ほかの人は入らずに待つ</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>exclusive（ほかを締め出す）＋control（制御）。ほかを排除して、1つずつ使わせる制御</dd>
+<dt>② 仕組み</dt><dd>主にロックで実現する。データを使う前にロックを取り、トランザクションの終わりに解放する。取れなければ待つ</dd>
+<dt>③ なぜ生まれたか</dt><dd>大勢が同時に同じデータを変えると、更新の消失などの食い違いが起きるため</dd>
+<dt>④ 世の中では</dt><dd>座席予約で同じ席が2人に売れない、在庫が1個のとき2人が同時に買えない</dd>
+<dt>⑤ 会社では</dt><dd>CRMで同じ顧客を2人が同時に編集する場面、夜間の一括処理と日中の入力が重なる場面で関係する</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>排他制御は目的と仕組みの総称。ロックはその道具。同時実行制御はさらに広く、ロック以外の方法（MVCC＝書き込みの途中でも、読む人には確定済みの版を見せて待たせない方法、など）も含む</dd>
+<dt>⑦ よくある誤解</dt><dd>「排他制御をすれば、何でも速くなる」は誤解。待ちが増えて遅くなることもある。安全と速さの釣り合い</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 同じものを、同時に2人で書き換えないようにする仕組み</li><li><strong>中学生</strong> 同じデータを同時に変えないよう、順番に待たせる仕組み</li><li><strong>高校生</strong> ロックなどで同時アクセスを制御し、データの整合性を守る仕組み</li><li><strong>IT未経験の社会人</strong> 2人が同じ顧客を同時に直しても壊れないようにする仕組み</li><li><strong>専門家</strong> ロック等により並行トランザクションの干渉を防ぐ制御方式</li></ol></div>
+<p class="drift">たとえのずれ：会議室の札は人が見て判断するが、DBMSは自動でロックを取り、待たせ、必要ならデッドロックを解く</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 共有ロックと専有ロック shared lock/exclusive lock</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：共有ロックは読むためのロックで同時にかけられる。専有ロックは書くためのロックで、ほかのどのロックとも同時にかけられない</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：図書館の本。何人で一緒にのぞき込んで読んでもよい（共有）が、書き込みをしている間は誰も触れない（専有）</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>shared（共有の）、exclusive（排他的な・専有の）。Sロック・Xロックと略す。専有ロックは「排他ロック」とも</dd>
+<dt>② 仕組み</dt><dd>共有＋共有は○、共有＋専有・専有＋専有は×（待つ）。読む人が多くても待たせず、書く人だけを1人にする</dd>
+<dt>③ なぜ生まれたか</dt><dd>すべてのアクセスを1人ずつにすると遅すぎる。読むだけなら同時でも安全、という性質を生かすため</dd>
+<dt>④ 世の中では</dt><dd>在庫の照会（読む）は大勢が同時に、在庫の引き当て（書く）は1人ずつ</dd>
+<dt>⑤ 会社では</dt><dd>CRMで顧客を「見る」だけの人が多くても互いに待たないのは、読む側のロックが共有できるから（製品の仕組みは職場で確認）</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>共有ロックは読む。専有ロックは書く。ロック粒度はかける範囲の大きさ。デッドロックはロックの待ち合いで止まる状態</dd>
+<dt>⑦ よくある誤解</dt><dd>「共有ロックなら、ほかの人は書ける」は誤解。共有ロックがかかっている間は、専有ロックが取れないので書けない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 読むだけの鍵はみんなで使えて、書く鍵は1人しか使えない</li><li><strong>中学生</strong> 読むための共有ロックは同時OK、書くための専有ロックは1人だけ</li><li><strong>高校生</strong> 共有ロックは相互に両立し、専有ロックは他の全ロックと両立しない</li><li><strong>IT未経験の社会人</strong> 見るだけの人は同時でよく、書く人は1人ずつにする鍵の決まり</li><li><strong>専門家</strong> S/Xロックの両立性行列に基づき、並行アクセスを制御する方式</li></ol></div>
+<p class="drift">たとえのずれ：図書館では読んでいる人がいても隣で書き込めてしまうが、共有ロックがある間は、専有ロックは必ず待たされる</p>
+</div>
+</div>
+<h2 id="s15-3">15-3 ロック粒度 ― どの大きさでロックするか</h2>
+<p>ロックをかける単位の大きさをロック粒度（粒の細かさ）といいます。データベース全体、表、ページ（ブロック）、行、のように、さまざまな大きさがあります。</p>
+<p class="tabcap">表15-3　ロック粒度の大小</p>
+<div class="tablewrap"><table>
+<thead><tr><th>粒度</th><th>良い点</th><th>悪い点</th></tr></thead>
+<tbody>
+<tr><td>大きい（データベース・表）</td><td>ロックの数が少なく、管理が簡単で軽い</td><td>関係ない行を使う人まで待たされ、同時に動ける量が減る</td></tr>
+<tr><td>小さい（行）</td><td>違う行なら同時に動けるので、たくさんの人が同時に使える</td><td>ロックの数が多くなり、管理の手間（メモリ・時間）が増える</td></tr>
+</tbody></table>
+</div>
+<p>SQLiteは、データベースのファイル全体を単位にしてロックします。そのため、書き込む人が1人いると、ほかの人は（読むことはできても）書けません。小さなアプリやスマホの中では十分ですが、大勢が同時に書き込む業務システムには、行の単位でロックできるクライアントサーバー型の製品が向いています。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ロック粒度 lock granularity</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：ロックをかける単位の大きさ。データベース全体・表・ページ・行など</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：ホテルの貸し切りの単位。建物ごと貸し切れば管理は楽だが、1部屋だけ使いたい人も泊まれない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>lock（鍵）＋granularity（粒の細かさ、粒度）。grain（粒）から</dd>
+<dt>② 仕組み</dt><dd>粒度が大きいほどロックの数は少ないが待ちが増え、小さいほど同時に動けるが管理の負担が増える。製品によって選び方や自動の切り替えがある</dd>
+<dt>③ なぜ生まれたか</dt><dd>安全さ（ロックで守る）と、同時に使える量（待たせない）の釣り合いをとるため</dd>
+<dt>④ 世の中では</dt><dd>大勢が同時に使う予約・通販のシステムは、行の単位のロックを使う製品が多い</dd>
+<dt>⑤ 会社では</dt><dd>CRMで大量の一括更新を昼間に流すと、多くの行や表がロックされ、オペレーターの画面が止まることがある。実行の時間帯の決まりは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ロック粒度はロックの範囲。ロックの種類（共有・専有）は読み書きの区別。両方の組合せで待ちが決まる</dd>
+<dt>⑦ よくある誤解</dt><dd>「行ロックなら待ちは起きない」は誤解。同じ行を同時に書けば、行ロックでも待つ</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 鍵をかける範囲の大きさ。家全体か、部屋1つか</li><li><strong>中学生</strong> ロックをかける範囲の大きさ。表全体や1行など</li><li><strong>高校生</strong> ロック対象の単位の大きさ。並行性と管理負荷のトレードオフ</li><li><strong>IT未経験の社会人</strong> ロックを表ごとにかけるか、1件ごとにかけるかの違い</li><li><strong>専門家</strong> ロック単位の粒度。細粒度ほど並行性は高いがオーバーヘッド増</li></ol></div>
+<p class="drift">たとえのずれ：ホテルは前もって貸し切りの単位を決めるが、DBMSは操作の内容に応じて、自動で粒度を変えることもある</p>
+</div>
+</div>
+<h2 id="s15-4">15-4 デッドロック ― 互いに待ち合って動けない</h2>
+<p>トランザクションT1が「顧客101」をロックし、T2が「応対1」をロックしたとします。次にT1が「応対1」を、T2が「顧客101」をロックしようとすると、T1はT2の解放を、T2はT1の解放を待ち、どちらも永遠に進めません。これをデッドロック（deadlock）といいます。</p>
+<div class="anim" data-anim="deadlock"></div>
+<details class="mo-alt"><summary>図15-3（同じ内容の、動かない図）を見る</summary><figure id="fig15-3"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 977 279" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図15-3" style="--mw:801px"><defs><marker id="v5f15_3a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker><marker id="v5f15_3ac0651a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0651a"/></marker></defs><line x1="142" y1="38" x2="618" y2="38" stroke="#c9d0dc" stroke-width="1.4" stroke-dasharray="7 5"/><line x1="142" y1="143" x2="618" y2="143" stroke="#c9d0dc" stroke-width="1.4" stroke-dasharray="7 5"/><rect x="13" y="8" width="129" height="60" rx="5" fill="#1c2f5e"/><text x="77.5" y="44.1" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">T1</text><rect x="13" y="113" width="129" height="60" rx="5" fill="#1c2f5e"/><text x="77.5" y="149.1" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">T2</text><rect x="156" y="8" width="177" height="60" rx="5" fill="#1c2f5e"/><text x="244.5" y="31.6" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">顧客101を</text><text x="244.5" y="56.6" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">ロック</text><rect x="156" y="113" width="177" height="60" rx="5" fill="#1c2f5e"/><text x="244.5" y="136.6" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">応対1を</text><text x="244.5" y="161.6" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">ロック</text><rect x="381" y="8" width="177" height="60" rx="5" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="469.5" y="31.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">応対1を</text><text x="469.5" y="56.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">ロックしたい</text><rect x="381" y="113" width="177" height="60" rx="5" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="469.5" y="136.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">顧客101を</text><text x="469.5" y="161.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">ロックしたい</text><path d="M558,46 L612,46" fill="none" stroke="#c0651a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f15_3ac0651a)"/><path d="M558,151 L612,151" fill="none" stroke="#c0651a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f15_3ac0651a)"/><rect x="618" y="16" width="345" height="169" rx="8" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="790.5" y="69.3" font-size="20.4" fill="#222" font-weight="700" text-anchor="middle">T1はT2の解放を、</text><text x="790.5" y="94.3" font-size="20.4" fill="#222" font-weight="700" text-anchor="middle">T2はT1の解放を待つ</text><text x="790.5" y="119.3" font-size="20.4" fill="#222" font-weight="700" text-anchor="middle">→ 永遠に進まない</text><text x="790.5" y="144.3" font-size="20.4" fill="#222" font-weight="700" text-anchor="middle">＝ デッドロック</text><path d="M148,196 L953,196" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f15_3a1c2f5e)"/><text x="952" y="220" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="end">時間 →</text><text x="452" y="264" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="middle">DBMSが見つけて、どちらかをロールバックして解く。ロックを取る順番をそろえると起きにくい</text></svg></div><figcaption>図15-3　デッドロック。2つのトランザクションが、相手の持つロックの解放を待ち合う</figcaption></figure></details>
+
+<p>DBMSは、待ち合いの輪を見つけると、片方のトランザクションをロールバックして輪を解きます。ロールバックされた側は、エラーを受け取るので、アプリはもう一度やり直す作りにしておきます。デッドロックを起こしにくくするには、どのトランザクションも、ロックを取る順番をそろえる（たとえば、必ず顧客 → 応対の順にする）のが基本です。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> デッドロック deadlock</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：2つ以上のトランザクションが、互いに相手の持つロックの解放を待ち合い、どれも先へ進めなくなる状態</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：狭い一本道で、向かい合った2台の車が、どちらも相手が下がるのを待って動けない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>dead（止まった・行き詰まった）＋lock（錠）。行き詰まりの状態</dd>
+<dt>② 仕組み</dt><dd>待ちの関係が輪（循環）になると起きる。DBMSは輪を見つけて片方をロールバックする（または待ち時間の上限で打ち切る）</dd>
+<dt>③ なぜ生まれたか</dt><dd>ロックで安全を守ると、どうしても起こりうる副作用。見つけて解く仕組みと、起きにくくする作り方が必要になった</dd>
+<dt>④ 世の中では</dt><dd>在庫と注文を別の順番で更新する2つの処理が、同時に動いたとき、など</dd>
+<dt>⑤ 会社では</dt><dd>CRMの一括処理と画面の操作が、表を違う順番で更新していると起きうる。エラーの記録（ログ）に出ていないかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>デッドロックは待ち合いで止まる。ロック待ちは相手が終われば進む。無限ループ（第4巻）はプログラムの誤りで、別物</dd>
+<dt>⑦ よくある誤解</dt><dd>「デッドロックはDBMSの故障」は誤解。仕組み上起こりうる状態で、DBMSが解いたあと、アプリがやり直せばよい</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 2人が「お先にどうぞ」と言い合って、どちらも進めないこと</li><li><strong>中学生</strong> 互いに相手のロックの解放を待ち合い、動けなくなる状態</li><li><strong>高校生</strong> ロック待ちが循環し、関係するトランザクションが進行不能になる状態</li><li><strong>IT未経験の社会人</strong> 2つの処理が互いを待って固まること。DBが片方を取り消して解く</li><li><strong>専門家</strong> 待ちグラフに閉路が生じた状態。検出して犠牲者をロールバックする</li></ol></div>
+<p class="drift">たとえのずれ：車なら片方がバックして譲るが、DBMSでは「譲った」側のトランザクションは取り消され、最初からやり直しになる</p>
+</div>
+</div>
+<h2 id="s15-5">15-5 楽観的ロック ― 会社では：同じ顧客を同時に更新したら</h2>
+<p>15-2で見たように、ロックは「同時の書き込み」を順番にしますが、画面で読んで、しばらくして保存するような操作では、読んでから保存するまでの間ずっとロックを持つわけにはいきません（その間、ほかの人がずっと待たされる）。</p>
+<p>そこでWebアプリでよく使われるのが、楽観的ロック（楽観的排他制御）です。表に版の番号（version）の列を持たせ、「読んだときの版と、今の版が同じときだけ更新する」ようにします。</p>
+<div class="codeblock"><div class="codecap">コード 15-2　楽観的ロック ― 版の番号で、上書きを見つける</div><pre><code>import sqlite3
+
+con = sqlite3.connect("crm_sample.db")
+con.execute("ALTER TABLE customers ADD COLUMN version INTEGER DEFAULT 1")
+sql = ("UPDATE customers SET phone = ?, version = version + 1"
+" WHERE customer_id = ? AND version = ?")
+a_ver = con.execute("SELECT version FROM customers"
+ " WHERE customer_id = 101").fetchone()[0]
+b_ver = a_ver
+cur = con.execute(sql, ("090-0000-1111", 101, a_ver))
+print("Aの更新:", cur.rowcount, "行")
+cur = con.execute(sql, ("090-0000-2222", 101, b_ver))
+print("Bの更新:", cur.rowcount, "行")
+con.commit()
+print(con.execute("SELECT phone, version FROM customers"
+ " WHERE customer_id = 101").fetchone())</code></pre></div>
+<p class="runnote">▶ 実行結果（Python 3.13.18＋SQLite 3.53.1で動作確認済み）</p>
+<pre class="out"><code>Aの更新: 1 行
+Bの更新: 0 行
+('090-0000-1111', 2)</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>sqlite3 を使えるようにする</td><td class="blank"></td></tr>
+<tr><td>2</td><td>空行</td><td class="blank"></td></tr>
+<tr><td>3</td><td>データベースに接続する</td><td class="blank"></td></tr>
+<tr><td>4</td><td>顧客の表に、版の番号の列 version を足す（今ある行は1）</td><td>この例のための準備。実際のCRMでは、表を作るときから持たせる</td></tr>
+<tr><td>5〜6</td><td>「読んだときの版と同じなら、電話番号を変えて版を1つ上げる」UPDATE</td><td>WHERE に version = ? を入れるのが要点。版が変わっていたら、1行も当てはまらない</td></tr>
+<tr><td>7〜8</td><td>Aが顧客101を画面に開いたときの版を読む</td><td>1が返る</td></tr>
+<tr><td>9</td><td>Bも同じときに開いたので、同じ版を持っている</td><td class="blank"></td></tr>
+<tr><td>10</td><td>Aが保存する（版1のとき）</td><td>版が1なので1行更新され、版が2になる</td></tr>
+<tr><td>11</td><td>Aの更新件数を表示する</td><td>rowcount（行の数）は、変わった行の数</td></tr>
+<tr><td>12</td><td>Bが保存する（Bは版1だと思っている）</td><td>今の版は2なので、WHERE に当てはまらず、0行</td></tr>
+<tr><td>13</td><td>Bの更新件数を表示する</td><td>0行なら「ほかの人が先に変えた」と分かる</td></tr>
+<tr><td>14</td><td>確定する</td><td class="blank"></td></tr>
+<tr><td>15〜16</td><td>今の電話番号と版を表示する</td><td>Aの値が残り、版は2</td></tr>
+</tbody></table>
+</div>
+<p>Bの更新が0行だったら、アプリは「ほかの人が先に更新しました。最新の内容を確かめてから、もう一度保存してください」と表示します。更新の消失が、黙って起きずに見つかるようになります。「ふだんはめったにぶつからない」と楽観して、ぶつかったときだけ対処するので、楽観的ロックと呼びます。</p>
+<div class="tip"><p><strong>今の会社では：複数のオペレーターが、同じ顧客を同時に更新したら</strong></p>
+<ul><li>内製CRMで、2人が同じ顧客の画面を開いて保存したとき、どうなる作りか（あとの人が黙って上書きするのか、警告が出るのか）は職場で確認します。テスト環境で、2つの画面で試せるか先輩に相談するのもよい方法です。</li><li>版の列（version、updated_at など）を使った楽観的ロックがあるか、表の定義やコードで確かめられます。</li><li>AIに「顧客の更新の処理を作って」と頼むと、この対策が入っていないコードが出てくることがあります。レビューの観点に入れます（第20章）。</li></ul>
+</div>
+<h2 id="s15-6">15-6 2相コミットメント ― 複数のデータベースをまとめて確定する</h2>
+<p>石川のデータベースと東京のデータベースの両方を、1つのトランザクションとして更新したい場合、それぞれが別々に COMMIT すると、片方だけ確定して、もう片方が失敗する可能性があります。複数のデータベース（第18章の分散データベース）にまたがる更新を、全部確定か全部取り消しにする手順が2相コミットメント（2フェーズコミット）です。</p>
+<figure id="fig15-4"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 927 330" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図15-4" style="--mw:760px"><defs><marker id="v5f15_4a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker><marker id="v5f15_4a2f7a52" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f7a52"/></marker></defs><rect x="328" y="7" width="270" height="60" rx="5" fill="#1c2f5e"/><text x="463.0" y="30.6" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">調整役</text><text x="463.0" y="55.6" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">（コーディネーター）</text><rect x="13" y="187" width="255" height="60" rx="5" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="140.5" y="223.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">DB 1（石川）</text><rect x="658" y="187" width="255" height="60" rx="5" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="785.5" y="223.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">DB 2（東京）</text><path d="M358,70 L165,182" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f15_4a1c2f5e)"/><path d="M223,183 L401,74" fill="none" stroke="#2f7a52" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f15_4a2f7a52)"/><path d="M703,183 L525,74" fill="none" stroke="#2f7a52" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f15_4a2f7a52)"/><path d="M568,70 L761,182" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f15_4a1c2f5e)"/><text x="177" y="131" font-size="19.8" fill="#5f6b7e" font-weight="400" text-anchor="middle">① 準備できた？</text><text x="748" y="131" font-size="19.8" fill="#5f6b7e" font-weight="400" text-anchor="middle">① 準備できた？</text><text x="367" y="149" font-size="19.8" fill="#2f7a52" font-weight="700" text-anchor="middle">OK</text><text x="559" y="149" font-size="19.8" fill="#2f7a52" font-weight="700" text-anchor="middle">OK</text><text x="463" y="284" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">第1相：全員に「確定の準備」をさせ、全員がOKなら → 第2相：全員に「確定（コミット）」を指示</text><text x="463" y="314" font-size="19.2" fill="#c0651a" font-weight="400" text-anchor="middle">1つでもNGなら、全員に「取り消し（ロールバック）」を指示する</text></svg></div><figcaption>図15-4　2相コミットメント。第1相で全員に準備をさせ、全員がOKなら第2相で確定させる</figcaption></figure>
+<ol><li>第1相（準備）：調整役が、すべてのデータベースに「確定できる状態にして、待って」と頼む。各データベースは、確定に必要な記録をすませて「OK」か「NG」を返す。</li><li>第2相（確定）：全員がOKなら、全員に「確定（コミット）」を指示する。1つでもNGなら、全員に「取り消し（ロールバック）」を指示する。</li></ol>
+<p>PostgreSQLには、第1相にあたる PREPARE TRANSACTION という命令があり、公式ドキュメントは、外部のトランザクション管理の仕組みが使うためのもので、アプリが直接使うものではない、と説明しています。SQLiteにはこの仕組みがないため、この節のSQLは実行していません。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 2相コミットメント two-phase commit</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：複数のデータベースにまたがる更新を、準備と確定の2段階で行い、全部確定か全部取り消しにする手順</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：旅行の手配。飛行機とホテルの両方を仮押さえし、両方取れたら本予約、片方でもだめなら両方キャンセル</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>two（2つの）＋phase（段階、相）＋commit（確定）。2PCと略す</dd>
+<dt>② 仕組み</dt><dd>第1相で調整役が全参加者に準備を求め、全員OKなら第2相で全員にコミット、1つでもNGなら全員にロールバックを指示する</dd>
+<dt>③ なぜ生まれたか</dt><dd>それぞれが勝手にコミットすると、片方だけ確定する食い違いが起きるため。分散した環境で原子性を守る</dd>
+<dt>④ 世の中では</dt><dd>銀行間の振込、複数のシステムにまたがる受注処理など</dd>
+<dt>⑤ 会社では</dt><dd>CRMと別のシステム（請求・電話）を同時に更新するような連携があるか、あるならどう整合を取っているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>2相コミットメントは分散したDBの原子性。2相ロック（ロックの取り方の規則。基本情報の範囲外）とは名前が似ているが別のもの</dd>
+<dt>⑦ よくある誤解</dt><dd>「2相コミットメントなら絶対に止まらない」は誤解。第1相のあと調整役が故障すると、参加者が待ち続けることがある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 全部の準備ができたのを確かめてから、一斉に決定する手順</li><li><strong>中学生</strong> まず全員に準備させ、全員OKなら一斉に確定する2段階の手順</li><li><strong>高校生</strong> 準備相と確定相の2段階で、分散トランザクションの原子性を保証する方式</li><li><strong>IT未経験の社会人</strong> 2つのDBの更新を、両方成功か両方取消にそろえる手順</li><li><strong>専門家</strong> コーディネータが参加者の投票に基づき大域的に確定・中止する協定</li></ol></div>
+<p class="drift">たとえのずれ：旅行の仮押さえはいつでも自分で取り消せるが、2相コミットメントの「準備OK」を返した参加者は、調整役の指示が来るまで自分では決められない</p>
+</div>
+</div>
+<p>★ 試験ではこう出る</p>
+<ul><li>共有ロックと専有ロックの両立性（どの組合せなら同時にかけられるか）、デッドロックの説明、2相コミットメントの手順（全員がOKのときだけコミット）が出ます。ロック粒度は「大きいほど同時実行性が下がる」が定番です。</li></ul>
+<h2 id="s15-7">15-7 コードを読む練習</h2>
+<div class="codeblock"><div class="codecap">コード 15-3　Bが最新の版を読み直してから保存すると？</div><pre><code>import sqlite3
+
+con = sqlite3.connect("crm_sample.db")
+con.execute("ALTER TABLE customers ADD COLUMN version INTEGER DEFAULT 1")
+sql = ("UPDATE customers SET phone = ?, version = version + 1"
+" WHERE customer_id = ? AND version = ?")
+get_ver = "SELECT version FROM customers WHERE customer_id = 101"
+a_ver = con.execute(get_ver).fetchone()[0]
+print("A:", con.execute(sql, ("090-0000-1111", 101, a_ver)).rowcount)
+b_ver = con.execute(get_ver).fetchone()[0]
+print("B:", con.execute(sql, ("090-0000-2222", 101, b_ver)).rowcount)
+con.commit()
+print(con.execute("SELECT phone, version FROM customers"
+ " WHERE customer_id = 101").fetchone())</code></pre></div>
+<p class="runnote">▶ 実行結果：自分で予想して書き込む（答えは巻末の解答・解説編）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1〜6</td><td>コード15-2と同じ準備</td><td class="blank"></td></tr>
+<tr><td>7</td><td>版を読むSQLに名前をつける</td><td>同じSQLを2回使うため</td></tr>
+<tr><td>8</td><td>Aが版を読む</td><td class="blank"></td></tr>
+<tr><td>9</td><td>Aが保存し、更新件数を表示する</td><td class="blank"></td></tr>
+<tr><td>10</td><td>Bが、Aの保存のあとに版を読み直す</td><td>ここがコード15-2と違う</td></tr>
+<tr><td>11</td><td>Bが保存し、更新件数を表示する</td><td class="blank"></td></tr>
+<tr><td>12</td><td>確定する</td><td class="blank"></td></tr>
+<tr><td>13〜14</td><td>今の電話番号と版を表示する</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>表示される3行（A、B、最後の電話番号と版）を予想して書いてみてください。</p>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong>　あるトランザクションが共有ロックをかけているデータに対して、別のトランザクションがかけられるロックの組合せとして、適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 共有ロックはかけられるが、専有ロックはかけられない</li><li data-k="イ">イ 専有ロックはかけられるが、共有ロックはかけられない</li><li data-k="ウ">ウ 共有ロックも専有ロックもかけられる</li><li data-k="エ">エ 共有ロックも専有ロックもかけられない</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　デッドロックの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 2つ以上のトランザクションが、互いに相手の持つロックの解放を待ち合い、処理が進まなくなる状態</li><li data-k="イ">イ ロックをかけたまま、トランザクションがコミットされた状態</li><li data-k="ウ">ウ データベースのファイルが壊れて読めなくなった状態</li><li data-k="エ">エ 同じ行を2人が同時に読んだ状態</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ウ">
+<p class="qz-stem"><strong>問3</strong>　ロック粒度の説明として、適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 粒度を小さくすると、ロックの数が減る</li><li data-k="イ">イ 粒度を大きくすると、同時に実行できる処理が増えるので、待たされる利用者はいつも減る</li><li data-k="ウ">ウ 粒度を大きくすると、ロックの管理は簡単になるが、同時に実行できる処理が減る</li><li data-k="エ">エ 粒度は、データの型の大きさのことである</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="エ">
+<p class="qz-stem"><strong>問4</strong>　2相コミットメントの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 各データベースが、準備が終わったものから順に、それぞれコミットする</li><li data-k="イ">イ 2人の利用者が同時にコミットしたときに、後の利用者の変更だけを残すことで、更新の順番を決める仕組みである</li><li data-k="ウ">ウ 1つのトランザクションを2回コミットして、確実に保存する</li><li data-k="エ">エ 調整役が全参加者に準備を求め、全員から準備完了の応答があった場合だけ、全員にコミットを指示する</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ア">
+<p class="qz-stem"><strong>まとめ問題</strong>　現場から「2人で同じお客様の情報を同時に直したら、片方の入力が消えていた」と報告があった。内製CRMの改善案として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 顧客の表に版の番号（または更新日時）を持たせ、保存するときに「読んだときと同じ版のときだけ更新する」ようにし、0件だったら「ほかの人が先に更新しました」と知らせる（楽観的ロック）。今の作りをテスト環境で確かめてから、先輩と相談する</li><li data-k="イ">イ データベースを1台増やせば、消えなくなる</li><li data-k="ウ">ウ 画面を開いた瞬間から閉じるまで、その顧客の行に専有ロックをかけ続ける</li><li data-k="エ">エ 消えたのはオペレーターの操作ミスなので、システムは直さなくてよい</li></ol>
+</div>
+<div class="pager"><span><a href="ch14.html">← 第14章 トランザクション</a></span><span><a href="ch16.html">第16章 速く探す →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch15" data-qid="問1">
+<p>問1 答え ア　共有ロックどうしは両立するので共有ロックはかけられ、専有ロックは共有ロックと両立しないので待たされる（15-2、表15-2）。イ・ウ・エは両立性の取り違え。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch15" data-qid="問2">
+<p>問2 答え ア　互いに相手のロックの解放を待ち合って進めない状態（15-4、図15-3）。イはふつうの終了（コミットでロックは解放される）。ウは障害（第17章）。エは共有ロックどうしで、問題は起きない。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch15" data-qid="問3">
+<p>問3 答え ウ　粒度が大きいとロックの数が少なく管理は簡単だが、関係ない人まで待たされて同時実行性が下がる（15-3、表15-3）。イは逆。アは逆で、粒度を小さくするとロックの数が増える。エは無関係。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch15" data-qid="問4">
+<p>問4 答え エ　全員の準備完了を確かめてから全員にコミットを指示し、1つでもだめなら全員を取り消す（15-6、図15-4）。アは、片方だけ確定する食い違いが起きる。イ・ウは無関係。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch15" data-qid="ボス">
+<p>まとめ問題 答え ア　楽観的ロック（15-5、コード15-2）なら、上書きを黙って起こさず、見つけて知らせられる。イは台数の問題ではない。ウは、画面を開いたまま席を外すと、ほかの人がずっと待たされ、デッドロックの原因にもなる。エは、システムの作りで防げる問題をミスにしている。実際の作りは、まずテスト環境で確かめ、変更は先輩・現場と相談する（第21章）。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol5.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../motion.js"></script><script src="../app.js" defer></script></body></html>

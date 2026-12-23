@@ -1,0 +1,91 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第1巻 第13章 ネットワークの入口を守る ― セキュリティへの橋渡し | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第1巻 第13章 ネットワークの入口を守る ― セキュリティへの橋渡し。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol1/ch13.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第1巻 ネットワークの基礎</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 ネットワークとは何か ― 全体像</a><a class="" href="ch02.html">第2章 数の準備 ― ビット・2進数・通信速度</a><a class="" href="ch03.html">第3章 LANの中身 ― ケーブル・スイッチ・無線LAN</a><a class="" href="ch04.html">第4章 通信の「階層」 ― OSI参照モデルとTCP/IP</a><a class="" href="ch05.html">第5章 IPアドレス ― ネットワークの住所</a><a class="" href="ch06.html">第6章 ルーターと住所の変換 ― 外へ出る道</a><a class="" href="ch07.html">第7章 TCP・UDP・ポート番号 ― 届け方と部屋番号</a><a class="" href="ch08.html">第8章 DHCP ― 設定を自動で配る係</a><a class="" href="ch09.html">第9章 DNS ― 名前を住所に変える</a><a class="" href="ch10.html">第10章 Webの仕組み ― ブラウザで何が起きているか</a><a class="" href="ch11.html">第11章 メールの仕組み ― 先輩が聞かれた質問に答える</a><a class="" href="ch12.html">第12章 回線と拠点をつなぐ ― WAN・インターネット回線・VPN・モバイル</a><a class="cur" href="ch13.html">第13章 ネットワークの入口を守る ― セキュリティへの橋渡し</a><a class="" href="ch14.html">第14章 「ネットが見られない」を切り分ける ― 実践とネットワーク管理</a><a class="" href="ch15.html">第15章 職場で確認すること ― 自分の会社のネットワーク図を描く</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録（シラバス対応表・用語集・出典一覧）</a></nav><main><!-- title: 第13章 ネットワークの入口を守る ― セキュリティへの橋渡し -->
+<h1>第13章　ネットワークの入口を守る ― セキュリティへの橋渡し</h1>
+<p>建物には受付と警備員がいる。ネットワークの入口にも。</p>
+<div class="point">
+<p><strong>この章のポイント</strong></p>
+<p>ファイアウォールは、決めたルールに合う通信だけを通す入口の警備員。基本は「外から中は原則止める、中から外は必要なものを通す」。</p>
+<p>無線LANは電波が壁の外にも届くので、暗号化（WPA3など）が必須。</p>
+<p>ネットワークの代表的な脅威はなりすまし（他人のふり）と盗聴（こっそり見る）。詳しい対策は第3巻（セキュリティ）で学ぶ。</p>
+</div>
+
+<h2>13-1 ファイアウォール</h2>
+<p>ファイアウォール（firewall＝防火壁）は、ネットワークの境目に置き、あらかじめ決めたルールに従って、通信を通すか止めるかを判断する仕組みです。会社の出口のルーターが兼ねていることもあれば、専用の機器のこともあります。PCの中にも「Windows のファイアウォール」のようなものがあります。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 956 387" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図13-1 建物の受付・警備員としてのファイアウォール" style="--mw:784px"><defs><marker id="v1f13_1a1e8a7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e8a7a"/></marker><marker id="v1f13_1ab8323f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b8323f"/></marker></defs><text x="45" y="45" font-size="18.4" fill="#4a5568" font-weight="700" text-anchor="start">外（インターネット）</text><rect x="468" y="8" width="480" height="350" rx="12" fill="#e6f4f1" stroke="#1e8a7a" stroke-width="2.5"/><text x="700" y="45" font-size="18.4" fill="#1e8a7a" font-weight="700" text-anchor="middle">社内（建物の中）</text><rect x="645" y="88" width="110" height="53" rx="6" fill="#fff" stroke="#222" stroke-width="1.3"/><text x="700" y="120" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">PC</text><rect x="790" y="88" width="125" height="53" rx="6" fill="#fff" stroke="#222" stroke-width="1.3"/><text x="852" y="120" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">社内サーバー</text><path d="M415,120 L132,120" fill="none" stroke="#1e8a7a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v1f13_1a1e8a7a)"/><text x="258" y="103" font-size="16.2" fill="#1e8a7a" font-weight="700" text-anchor="middle">○ 中から外へのWeb閲覧（443番）</text><path d="M133,180 L408,180" fill="none" stroke="#1e8a7a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#v1f13_1a1e8a7a)"/><text x="258" y="163" font-size="16.2" fill="#1e8a7a" font-weight="700" text-anchor="middle">○ その返事</text><path d="M8,256 L388,256" fill="none" stroke="#b8323f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v1f13_1ab8323f)"/><text x="40" y="244" font-size="16.2" fill="#b8323f" font-weight="700" text-anchor="start">✕ 外から中へ勝手に入ろうとする通信</text><rect x="415" y="72" width="110" height="238" rx="8" fill="#1c2f5e"/><text x="470" y="111.3" font-size="17.3" fill="#fff" font-weight="700" text-anchor="middle">受付・</text><text x="470" y="136.3" font-size="17.3" fill="#fff" font-weight="700" text-anchor="middle">警備員</text><rect x="421" y="155" width="98" height="133" rx="4" fill="#fff"/><text x="470" y="176" font-size="14.0" fill="#1c2f5e" font-weight="700" text-anchor="middle">ルール表</text><text x="427" y="201" font-size="13.5" fill="#222" font-weight="400" text-anchor="start">中→外 443 ○</text><text x="427" y="224" font-size="13.5" fill="#222" font-weight="400" text-anchor="start">中→外 53 ○</text><text x="427" y="247" font-size="13.5" fill="#222" font-weight="400" text-anchor="start">外→中 返事 ○</text><text x="427" y="270" font-size="13.5" fill="#222" font-weight="400" text-anchor="start">外→中 他 ✕</text><text x="411" y="265" font-size="23.8" fill="#b8323f" font-weight="700" text-anchor="middle">✕</text><text x="453" y="379" font-size="16.2" fill="#555" font-weight="400" text-anchor="middle">通す＝緑の矢印（○）、止める＝赤の矢印（✕）。ルール表は説明用の例</text></svg></div><figcaption>図13-1　建物の受付・警備員としてのファイアウォール（図の中身：外（インターネット）と社内（建物の中：PC・社内サーバー）の間に受付・警備員（ファイアウォール）。○ 中から外へのWeb閲覧（443番）、○ その返事は通す。✕ 外から中へ勝手に入ろうとする通信は止める。ルール表：中→外 443 ○／中→外 53 ○／外→中 返事 ○／外→中 他 ✕。通す＝緑の矢印（○）、止める＝赤の矢印（✕）。ルール表は説明用の例）</figcaption></figure>
+<p>パケットフィルタリング：パケットの宛先・差出人のIPアドレスとポート番号（第5・7章）を見て、ルール表と照らし合わせて通すか決める基本の方式。</p>
+<p>多くのファイアウォールは、中から始めた通信の「返事」は自動で通す（通信の状態を覚えておく：ステートフルインスペクション）。だから社内からWebを見るのは自由で、外から勝手に入ってくる通信だけ止められます。</p>
+<p>許可リスト（アローリスト）：「通してよいもの」だけを並べ、それ以外は止める。拒否リスト（ブロックリスト）：「止めるもの」だけを並べ、それ以外は通す。守りが固いのは許可リスト方式です。シラバス中分類25の用語例。</p>
+<h3>入口を守る仲間たち（名前だけ。詳しくは第3巻）</h3>
+<table>
+<tr><th>名前</th><th>一言で</th></tr>
+<tr><td>IDS（侵入検知システム）</td><td>Intrusion Detection System。怪しい通信を見つけて知らせる（防犯カメラ）</td></tr>
+<tr><td>IPS（侵入防止システム）</td><td>Intrusion Prevention System。怪しい通信を見つけて止める（防犯カメラ＋警備員）</td></tr>
+<tr><td>WAF</td><td>Web Application Firewall。Webアプリへの攻撃（入力欄に悪い命令を混ぜるなど）を中身を見て止める</td></tr>
+<tr><td>DMZ</td><td>DeMilitarized Zone（非武装地帯）。外に公開するサーバーを置く、社内とも外とも分けた中間の区画（シラバス案の用語例にはないが、よく出る）</td></tr>
+<tr><td>検疫ネットワーク</td><td>社内につなごうとするPCを、まず隔離した区画で検査し、更新プログラムやウイルス対策が問題ないものだけ社内に入れる</td></tr>
+<tr><td>MACアドレスフィルタリング</td><td>登録したMACアドレスの機器だけ接続を許す。ただしMACアドレスは偽装できるので、これだけでは不十分</td></tr>
+<tr><td>DDoS対策</td><td>大量の機器から一斉にアクセスしてサービスを止める攻撃（DDoS＝Distributed Denial of Service）への対策</td></tr>
+<tr><td>Bot対策（CAPTCHA）</td><td>「人間かどうか」を確かめる画像や文字の問題で、自動プログラム（Bot）による大量アクセスを防ぐ</td></tr>
+<tr><td>IPsec</td><td>IPのレベルで暗号化・認証をする仕組み。拠点間VPN（第12章）でよく使う</td></tr>
+</table>
+<p>これらはすべてシラバス中分類25の用語例（DMZを除く）です。説明は概要です。</p>
+
+<h2>13-2 無線LANの暗号化（WPA3）</h2>
+<p>有線LANは、ケーブルを挿さなければつながりません。でも無線LANの電波は、壁の外や駐車場まで届くことがあります。だから無線LANでは、通信の暗号化とつないでよい人の確認が欠かせません。</p>
+<table>
+<tr><th>方式</th><th>状況</th></tr>
+<tr><td>WEP</td><td>古い方式。短時間で破られるため使ってはいけない</td></tr>
+<tr><td>WPA2</td><td>長く標準だった方式。今も多く使われている</td></tr>
+<tr><td>WPA3</td><td>WPA2の後継。パスワードを総当たりで推測されにくい仕組みなどを強化。シラバス中分類25の用語例</td></tr>
+</table>
+<p>WPA3には、家庭向けのパーソナル（共通のパスワードを使う）と、会社向けのエンタープライズ（一人ひとりのIDや証明書で認証する）があります。</p>
+
+<h2>13-3 なりすまし・盗聴とは何か（第3巻の予告）</h2>
+<table>
+<tr><th>脅威</th><th>どういうことか</th><th>この巻で出た対策の例</th></tr>
+<tr><td>盗聴</td><td>通信の中身を、途中でこっそり見ること。暗号化していない無線LAN、HTTPのページ、TELNETのパスワードなど</td><td>HTTPS（TLS）、WPA3、VPN、SSH</td></tr>
+<tr><td>改ざん</td><td>途中で中身を書き換えること</td><td>TLS、DKIM、DNSSEC</td></tr>
+<tr><td>なりすまし</td><td>他人や他のサーバーのふりをすること。偽のメール送信者、偽のWebサイト、偽のDHCPサーバー、偽のアクセスポイント</td><td>サーバー証明書、SPF・DKIM、SMTP-AUTH、無線LANの認証</td></tr>
+</table>
+<p>セキュリティは「入口の壁（ファイアウォール）」だけでは守り切れません。人・ルール・技術を組み合わせて守る考え方を、第3巻（セキュリティ）で学びます。</p>
+
+<div class="tc">
+<h3 class="tc-name">重要用語　ファイアウォール　firewall（防火壁。火事が隣に燃え移らないようにする壁）</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>① 一言で</strong>決めたルールに合う通信だけを通し、それ以外を止める仕組み</p>
+<p class="tc-ana"><strong>② たとえ</strong>建物の受付と警備員。入館証のある人・予約のある人だけ通す</p>
+<dl class="tc-seven"><dt>③ 仕組み</dt><dd>IPアドレス・ポート番号・通信の向き・通信の状態などをルール表と照合して許可／拒否する。中から始めた通信の返事は通す（ステートフル）</dd><dt>④ なぜ必要か</dt><dd>外からの不正な侵入や、社内からの不要・危険な通信を防ぐため</dd><dt>⑤ 現場では</dt><dd>「外から社内に入れない」理由、「このサービスだけつながらない」原因候補、PCのファイアウォールの許可確認</dd><dt>⑥ 関連用語</dt><dd>パケットフィルタリング、ポート番号、NAT、IDS・IPS、WAF、DMZ、許可リスト</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong>会社のネットの入口にいる「門番」。悪い人が入ってこないように見張っているよ。</li><li><strong>中学生</strong>学校の正門の先生。生徒が外に出るのはOK、知らない人が勝手に入るのはダメ、とルールで決めている。</li><li><strong>高校生</strong>パケットの宛先・送信元のIPアドレスとポート番号をルールと照らして、通す・止めるを決める。</li><li><strong>IT未経験の社会人</strong>会社のネットワークの関所。新しいサービスを使い始めるときに「ファイアウォールで止まっていないか」を確認することがある。</li><li><strong>専門家</strong>ネットワーク境界でポリシーに基づいて通信を制御する。L3/L4のステートフルなフィルタリングが基本で、次世代型ではアプリケーション識別やIPS機能も統合される。</li></ol></div>
+<h4>たとえの「ずれ」</h4>
+<p>警備員は人の顔や様子で判断できますが、基本的なファイアウォールは住所と部屋番号（IP・ポート）しか見ていません。許可した443番の中にウイルスが入っていても、それだけでは気づけません（だからIPS・WAF・ウイルス対策などを重ねる）。</p>
+</div>
+</div>
+
+<h3>■ 今の会社ではどこで出てくるか</h3>
+<ul>
+<li>社外から社内に入れない理由：ファイアウォールの基本は「外から中は原則止める」（13-1）。会社の入口のファイアウォールがこの設定なら、外から始まる通信は止まる。社外から社内の仕組みを使う方法（VPNなど）があるかは職場で確認。</li>
+<li>来客用Wi-Fiが分かれていることがある理由：来客の機器はウイルス対策の状態が分からないため、社員用とは別のSSID・別のネットワークにして、社内のPCやサーバーに届かないようにしていることが多い。会社のWi-Fiの分け方は職場で確認（第15章）。</li>
+<li>資産管理ソフトで、PCのファイアウォール設定やソフトの更新状況を確認・管理している可能性があります。</li>
+</ul>
+
+<h2>確認問題　第13章</h2>
+<div class="qz" data-qid="問1" data-ans="エ">
+<p class="qz-stem"><strong>問1</strong>　パケットの送信元・宛先のIPアドレスやポート番号をもとに、通信を許可するか拒否するかを判断する仕組みはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　DNS</li><li data-k="イ">イ　ARP</li><li data-k="ウ">ウ　DHCP</li><li data-k="エ">エ　ファイアウォール</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　無線LANの通信を暗号化する規格として、WPA2の後継にあたるものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　WPA3</li><li data-k="イ">イ　WEP</li><li data-k="ウ">ウ　SSID</li><li data-k="エ">エ　IEEE 802.11be</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ウ">
+<p class="qz-stem"><strong>問3</strong>　不正な通信を検知して管理者に通知するが、通信の遮断までは行わないものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　WAF</li><li data-k="イ">イ　IPS</li><li data-k="ウ">ウ　IDS</li><li data-k="エ">エ　VPN</li></ol>
+</div>
+<div class="box ans">
+<h3>答えと解説（第13章）</h3>
+<div class="ans-item" data-qid="問1"><p><strong>問1　エ</strong>　アは名前解決、ウは設定の自動配布、イはIP→MACの変換で、通信の許可・拒否はしません。</p></div>
+<div class="ans-item" data-qid="問2"><p><strong>問2　ア</strong>　イはWPA2より前の古い方式。ウはネットワークの名前、エはWi-Fi 7の通信規格で、暗号化方式の名前ではありません。</p></div>
+<div class="ans-item" data-qid="問3"><p><strong>問3　ウ</strong>　イのIPSは遮断まで行う。アのWAFはWebアプリへの攻撃を遮断する。エは暗号化された通り道を作る技術です。</p></div>
+</div>
+<div class="pager"><span><a href="ch12.html">← 第12章 回線と拠点をつなぐ ― WAN・インターネット回線・VPN・モバイル</a></span><span><a href="ch14.html">第14章 「ネットが見られない」を切り分ける ― 実践とネットワーク管理 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol1.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

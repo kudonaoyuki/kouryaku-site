@@ -1,0 +1,439 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 第1章　プログラムとは何か | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 第1章　プログラムとは何か。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch01.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="cur" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第1章　プログラムとは何か -->
+<h1>第1章　プログラムとは何か</h1>
+<p>― 命令が動くまで</p>
+<p><strong>コードを読む前に、「書いた文字がどうやって動くのか」を一本の流れでつかむ。</strong></p>
+<h3>この章でできるようになること</h3>
+<ul>
+<li>プログラム・ソースコード・実行の関係を、図で説明できる</li>
+<li>PythonとTypeScriptがどう動くかの違いを言える</li>
+<li>ライブラリ・パッケージ・importの関係を説明できる</li>
+</ul>
+<table>
+<tr><th><strong>目安日数（1日30分の場合）</strong><strong>2日</strong><br>1日目 1-1〜1-4、2日目 1-5〜確認問題</th><th><strong>試験での重要度</strong><strong>★★☆</strong><br>出題数・配点は公式資料に記載なし。この章の言葉は、科目Bのすべての問題の前提になる</th></tr>
+</table>
+<div class="point">
+<p><strong>■ この章のポイント</strong></p>
+<ul>
+<li><strong>プログラム</strong>は、コンピューターにさせたい仕事を、順番どおりの<strong>命令の並び</strong>として書いたもの。人が書いた文字の形を<strong>ソースコード</strong>と呼ぶ。</li>
+<li>CPUが分かるのは<strong>機械語</strong>だけ。人が読み書きしやすい<strong>プログラム言語</strong>で書き、言語プロセッサ（第2巻（コンピューターとOS）7-4）が機械語へ橋渡しする。</li>
+<li><strong>Python</strong>は、ソースコードを<strong>バイトコード</strong>に変換してから、Pythonの仮想マシンが1命令ずつ実行する。<strong>TypeScript</strong>は、<strong>型チェック</strong>をしてから<strong>JavaScript</strong>に変換し、JavaScriptとして動く。</li>
+<li>自分で全部書かず、他の人が作った部品（<strong>ライブラリ</strong>）を <strong>import</strong> で呼び出して使うのが、今のプログラミングの基本。</li>
+</ul>
+</div>
+<h2>1-1 プログラムとは何か</h2>
+<p><strong>プログラム</strong>（program）は、もともと「前もって（pro）書かれたもの（gram）」という意味の言葉です。運動会の「プログラム」が、競技の順番を前もって書いた紙であるのと同じで、コンピューターのプログラムは<strong>コンピューターにさせる仕事を、前もって順番どおりに書いた命令の並び</strong>です。</p>
+<p>コンピューターは、自分では何も考えません。「上から順に、書かれた命令を1つずつ、書かれたとおりに実行する」だけです。だからこそ、命令の順番を1つ間違えると、結果がまるごと変わります。</p>
+<p>たとえば「顧客の電話番号から、ハイフンを取り除いて保存する」という仕事は、人間なら一瞬ですが、プログラムにすると次のような手順になります。</p>
+<ol>
+<li>電話番号の文字列を受け取る</li>
+<li>先頭から1文字ずつ見ていく</li>
+<li>その文字が「-」でなければ、新しい文字列の後ろにつなげる</li>
+<li>最後まで見たら、新しい文字列を保存する</li>
+</ol>
+<p>このような「問題を解くための、はっきりした手順」を<strong>アルゴリズム</strong>（algorithm）と呼びます。アルゴリズムは「何をどの順番でするか」という考え方そのもので、それを特定のプログラム言語で書き表したものがプログラムです。同じアルゴリズムを、PythonでもTypeScriptでも書けます。</p>
+<div class="box"><p><strong>言葉メモ</strong>アルゴリズム：問題を解くための、有限で、はっきりした手順。9世紀のペルシャの数学者アル＝フワーリズミーの名前が語源／文字列：文字を並べたデータ。"090-1234-5678" のように、プログラムの中では引用符で囲んで書く（第2章）</p></div>
+<div class="tc">
+<h3 class="term tc-name">プログラム<small>　program</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>コンピューターにさせる仕事を、順番どおりの命令として書いたもの</p>
+<p class="tc-ana"><strong>たとえ：</strong>料理のレシピ。手順が上から順に書いてあり、そのとおりに作る</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>pro（前もって）＋gram（書かれたもの）。運動会の「プログラム（式次第）」と同じ語源</dd>
+<dt><strong>② 仕組み</strong></dt><dd>命令を上から順に1つずつ実行する。条件で分かれたり（第4章）、くり返したり（第4章）、別の場所の命令を呼んだり（第5章）して、流れが変わる</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>昔は、配線を差し替えて計算の内容を変えていた。命令を「データ」としてメモリに置けば、配線を変えずに仕事を変えられる（プログラム内蔵方式）。これが今のコンピューターの始まり</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>スマホのアプリ、レジ、ATM、炊飯器、自動車の制御。電気で動く機械の多くに、プログラムが入っている</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>内製CRM、電話の着信を振り分ける仕組み、資産管理ソフト。すべて誰かが書いたプログラム</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>アルゴリズム</strong>は手順の考え方、<strong>プログラム</strong>はそれを特定の言語で書いたもの。<strong>アプリ（アプリケー</strong><strong>ション）</strong>は、利用者が使う目的のために作られたプログラムのまとまり</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「プログラムは賢い」は誤解。書かれたとおりにしか動かない。思いどおりに動かないときは、たいてい書いた手順のほうが間違っている</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　コンピューターへのお願いを、順番に書いた紙</li>
+<li><strong>中学生</strong>　コンピューターにさせる仕事を、命令の順番として書いたもの</li>
+<li><strong>高校生</strong>　目的の処理を、命令の並びとして記述し、自動で実行させるもの</li>
+<li><strong>IT未経験の社会人</strong>　業務の手順を、機械が実行できる命令の並びに書き直したもの</li>
+<li><strong>専門家</strong>　計算機に実行させる命令とデータの記述。プログラム内蔵方式で動く</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：レシピは人が状況を見て加減するが、プログラムは書かれていないことは一切しない</p>
+</div>
+</div>
+</div>
+<h2>1-2 ソースコードとプログラム言語</h2>
+<p>CPU（第2巻（コンピューターとOS）第3章）が直接理解できるのは、0と1の並びでできた<strong>機械語</strong>だけです。しかし、人が0と1で命令を書くのは大変で、読み返しても意味が分かりません。</p>
+<p>そこで、人が読み書きしやすい言葉で命令を書くための決まりごとが生まれました。これが<strong>プログラム言語</strong>（プログラミング言語とも言う）です。プログラム言語で書いた文字そのものを<strong>ソースコード</strong>（source code）と呼びます。source は「源・みなもと」という意味で、「プログラムの元になる文章」ということです。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 354 856 226" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図1-1 人が書く言葉から、CPUが分かる言葉まで。上に行くほど人に近く、下に行" style="--mw:702px"><defs><marker id="v4f1_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><rect x="71" y="361" width="229" height="52" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="185.5" y="381.7" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">ソースコード</text><text x="185.5" y="402.7" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">（プログラム言語で書く）</text><rect x="71" y="432" width="229" height="53" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="185.5" y="453.2" font-size="15.7" fill="#222" font-weight="400" text-anchor="middle">言語プロセッサ</text><text x="185.5" y="474.2" font-size="15.7" fill="#222" font-weight="400" text-anchor="middle">（翻訳する係）</text><rect x="71" y="505" width="229" height="53" rx="4" fill="#1c2f5e"/><text x="185" y="525.7" font-size="15.7" fill="#fff" font-weight="700" text-anchor="middle">機械語</text><text x="185" y="546.7" font-size="15.7" fill="#fff" font-weight="700" text-anchor="middle">（0と1の並び）</text><path d="M185,413 L185,431" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f1_1a1c2f5e)"/><path d="M185,485 L185,503" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f1_1a1c2f5e)"/><text x="348" y="392" font-size="15.1" fill="#222" font-weight="400" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">print("こんにちは")</text><text x="648" y="392" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="start">人が読める</text><text x="348" y="465" font-size="15.7" fill="#5f6b7e" font-weight="400" text-anchor="start">コンパイラ・インタプリタ（第2巻 7-4）</text><text x="348" y="537" font-size="15.1" fill="#222" font-weight="400" text-anchor="start" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">10110000 01100001 …</text><text x="648" y="537" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="start">CPUが実行できる</text></svg></div><figcaption>図1-1 人が書く言葉から、CPUが分かる言葉まで。上に行くほど人に近く、下に行くほど機械に近い</figcaption></figure>
+<p>人の言葉に近い言語を<strong>高水準言語</strong>（高級言語）、機械語に近い言語を<strong>低水準言語</strong>（低級言語）と呼びます。「高級」は値段が高いという意味ではなく、「人の考え方に近い、高い位置にある」という意味です。この巻で使うPythonとTypeScriptは、どちらも高水準言語です。</p>
+<p>ソースコードを機械語に直す方法には、先にまとめて翻訳する<strong>コンパイラ</strong>と、1命令ずつ解釈しながら実行する<strong>インタプリタ</strong>があることを、第2巻（コンピューターとOS）7-4で学びました。この巻では繰り返さず、PythonとTypeScriptが実際にどう動くかを次の節で見ます。</p>
+<div class="tc">
+<h3 class="term tc-name">ソースコード<small>　source code</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>人がプログラム言語で書いた、プログラムの元になる文章</p>
+<p class="tc-ana"><strong>たとえ：</strong>料理のレシピの原稿。実際に料理（実行）する前の、書かれた手順</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>source＝源・みなもと、code＝符号・規則に沿って書いたもの。「元になる記述」。略して「ソース」「コード」とも言う</dd>
+<dt><strong>② 仕組み</strong></dt><dd>テキストファイルとして保存する。Pythonは <code>.py</code> 、TypeScriptは <code>.ts</code> という拡張子をつける。言語プロセッサが読み取り、実行できる形に変える</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>機械語は人が読み書きできないため、人が読める形で書き、直し、他の人と共有するために生まれた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>スマホアプリもWebサービスも、元はソースコード。誰でも読めるように公開したものを<strong>オープン</strong><strong>ソース</strong>と呼ぶ（Pythonそのものもオープンソース）</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>内製CRMのソースコードは、会社の大事な資産。置き場所・見てよい人・AIに貼ってよいかは<strong>職場</strong><strong>で確認</strong>（第20章）</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>ソースコード</strong>は人が書いた元の文章。<strong>機械語</strong>や<strong>バイトコード</strong>は、それを機械が実行しやすく変換したもの。<strong>実行ファイル</strong>は変換後の、すぐ動かせるファイル</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「ソースコードを見れば何でも分かる」わけではない。設定ファイルやデータベースの中身、外部サービスの動きは、コードの外にある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　コンピューターへの命令を、人が読める字で書いた文</li>
+<li><strong>中学生</strong>　プログラム言語で書いた、プログラムの元の文章</li>
+<li><strong>高校生</strong>　言語の文法に沿って書いた命令文。翻訳されて実行される</li>
+<li><strong>IT未経験の社会人</strong>　システムの設計図兼手順書。会社の資産として管理される</li>
+<li><strong>専門家</strong>　言語処理系の入力となるテキスト。版管理し、レビューの対象にする</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：原稿は書き直すと読む人がすぐ気づくが、コードは一文字の違いで結果が変わり、見た目では気づきにくい</p>
+</div>
+</div>
+</div>
+<h2>1-3 プログラムを実行する ― Pythonの場合</h2>
+<p><strong>実行</strong>（execute・run）とは、プログラムに書かれた命令を、コンピューターに実際にやらせることです。VS Codeの「▷」ボタンを押したり、ターミナル（第2巻（コンピューターとOS）第12章）で <code>python hello.py</code> と打ったりするのが「実行する」操作です。</p>
+<p>まず、いちばん短いPythonのプログラムを読んでみます。この巻のコード例はすべて、①コード（左に行番号）→②実行結果→③1行ずつの説明、の順に並んでいます（読み方の約束は、はじめにの0-4）。</p>
+<p><strong>コード1-1 最初のプログラム</strong> <small>（Python）</small></p>
+<pre><code>print("こんにちは")
+print(1 + 2)
+print("1 + 2")</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>こんにちは
+3
+1 + 2</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>画面に「こんにちは」と表示する</td><td><code>print</code> は「表示せよ」という命令（関数）。表示したいものを <code>( )</code> の中に書く。文字は <code>" "</code> で囲む</td></tr>
+<tr><td><strong>2</strong></td><td><code>1 + 2</code> を計算し、結果の 3 を表示する</td><td>引用符がないので、Pythonは「計算する式」として読む</td></tr>
+<tr><td><strong>3</strong></td><td>「1 + 2」という文字をそのまま表示する</td><td>引用符で囲むと「文字列」になり、計算されない。1行目と2行目の違いを比べるための行</td></tr>
+</table>
+<p>2行目と3行目の違いは、プログラムを読むときの最初の大事な点です。<strong>同じ「1 + 2」でも、引用符で囲むかどうかで、計算する式か、ただの文字かが変わります</strong>。コンピューターは、書き方のわずかな違いで意味を区別します。</p>
+<h3>■ Pythonの中で起きていること</h3>
+<p><code>python hello.py</code> と実行すると、裏では次の3段階が起きています。</p>
+<figure><svg class="redrawn" viewBox="0 0 380 324" role="img" aria-label="図1-2 Pythonの実行の流れ。ソースコードはいったんバイトコードに変わり、" style="max-width:100%;height:auto"><g data-step="1"><rect x="90" y="8" width="200" height="54" rx="8" fill="#eaf0fa" stroke="#2f5ea8" stroke-width="2"/><text x="190.0" y="29.7" font-size="14" fill="#1f4e9c" font-weight="700" text-anchor="middle">ソースコード</text><text x="190.0" y="49.7" font-size="12" fill="#555" text-anchor="middle">（hello.py）</text></g><g data-step="2"><path d="M190,62 L190.0,85.0" fill="none" stroke="#2c3e66" stroke-width="2.5" stroke-linejoin="round"/><polygon points="190,92 185.2,84.0 194.8,84.0" fill="#2c3e66"/><text x="202" y="82" font-size="13" fill="#1e8a7a" font-weight="700">①変換</text><rect x="90" y="92" width="200" height="54" rx="8" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="190.0" y="113.7" font-size="14" fill="#1a1a1a" font-weight="700" text-anchor="middle">バイトコード</text><text x="190.0" y="133.7" font-size="12" fill="#555" text-anchor="middle">（中間の命令）</text></g><g data-step="3"><path d="M190,146 L190.0,169.0" fill="none" stroke="#2c3e66" stroke-width="2.5" stroke-linejoin="round"/><polygon points="190,176 185.2,168.0 194.8,168.0" fill="#2c3e66"/><text x="202" y="166" font-size="13" fill="#1e8a7a" font-weight="700">②読み込み</text><rect x="90" y="176" width="200" height="54" rx="8" fill="#4a5a7a"/><text x="190.0" y="197.7" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">Python仮想マシン</text><text x="190.0" y="217.7" font-size="12" fill="#e5e7eb" text-anchor="middle">（1命令ずつ実行）</text></g><g data-step="4"><path d="M190,230 L190.0,253.0" fill="none" stroke="#2c3e66" stroke-width="2.5" stroke-linejoin="round"/><polygon points="190,260 185.2,252.0 194.8,252.0" fill="#2c3e66"/><text x="202" y="250" font-size="13" fill="#1e8a7a" font-weight="700">③実行</text><rect x="90" y="260" width="200" height="54" rx="8" fill="#e6f5f2" stroke="#1e8a7a" stroke-width="2"/><text x="190.0" y="281.7" font-size="14" fill="#1e8a7a" font-weight="700" text-anchor="middle">結果</text><text x="190.0" y="301.7" font-size="12" fill="#555" text-anchor="middle">（画面に表示）</text></g></svg><figcaption>図1-2 Pythonの実行の流れ。ソースコードはいったんバイトコードに変わり、仮想マシンが1命令ずつ実行する</figcaption></figure>
+<ol>
+<li><strong>変換</strong>：Pythonは、ソースコード全体を読んで文法の誤りがないか確かめ、<strong>バイトコード</strong>（bytecode）という中間の命令に変換します。バイトコードは、機械語ほど機械寄りではないけれど、人の言葉よりは機械に近い「Python専用の命令」です。</li>
+<li><strong>読み込み</strong>：Pythonの<strong>仮想マシン</strong>（PVM：Python Virtual Machine＝ソフトウェアで作ったPython専用の計算機）が、バイトコードを読み込みます。</li>
+<li><strong>実行</strong>：仮想マシンが、バイトコードを1命令ずつ解釈して実行します。</li>
+</ol>
+<p>Pythonの公式ドキュメントは、Pythonを「インタプリタ型の言語」と説明しつつ、「バイトコードへのコンパイラがあるので、区別はあいまい」とも書いています。第2巻（コンピューターとOS）で学んだ「コンパイラかインタプリタか」は、実際の言語では、両方を組み合わせていることが多いのです。</p>
+<p>バイトコードは、実際に見ることもできます。</p>
+<p><strong>コード1-2 バイトコードをのぞく（読めなくてよい）</strong> <small>（Python）</small></p>
+<pre><code>import dis
+
+def add(a, b):
+    return a + b
+
+dis.dis(add)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>3           RESUME                   0
+4           LOAD_FAST_BORROW_LOAD_FAST_BORROW 1 (a, b)
+            BINARY_OP                0 (+)
+            RETURN_VALUE</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td><code>dis</code> という部品（モジュール）を読み込む</td><td>dis＝disassemble（逆アセンブル＝機械寄りの命令を人が読める形で表示する）。Pythonに最初から入っている標準ライブラリ（1-6）</td></tr>
+<tr><td><strong>2</strong></td><td>空行</td><td>部品の読み込みと、自分のプログラムの間を空けて、読みやすくする</td></tr>
+<tr><td><strong>3</strong></td><td><code>add</code> という関数を作る。a と b を受け取る</td><td>関数は第5章。「処理に名前をつけたもの」とだけ覚えておく</td></tr>
+<tr><td><strong>4</strong></td><td>a＋b の結果を返す</td><td>字下げ（4文字分の空白）が「この行は add の中身」という印（第4章）</td></tr>
+<tr><td><strong>5</strong></td><td>空行</td><td>関数の定義と、それを使う部分を分ける</td></tr>
+<tr><td><strong>6</strong></td><td>add のバイトコードを表示する</td><td>「変換後の命令」が本当にあることを確かめるための行</td></tr>
+</table>
+<p>実行結果の左の 3・4 は、ソースコードの行番号です。右の <code>LOAD_FAST_BORROW_LOAD_FAST_BORROW</code> （aとbを取り出す）、<code>BINARY_OP 0 (+)</code> （足し算）、 <code>RETURN_VALUE</code> （結果を返す）が、バイトコードの命令です。命令の名前はPythonのバージョンによって変わります。今は「1行のソースコードが、いくつかの細かい命令に分解されて実行される」ことが分かれば十分です。</p>
+<div class="warn">
+<p><strong>▲ 注意：「Pythonのバージョン」について（2026年11月3日に確認）</strong></p>
+<ul>
+<li>Pythonは毎年10月ごろに新しい版が出ます。最新は3.15（3.15.0が2026年10月9日、3.15.2が10月26日）です。</li>
+</ul>
+<ul>
+<li>この巻のコードは、Python 3.14で動作確認しました。この巻で使う基本の書き方は、3.15でも同じです。会社で使っているPythonのバージョンは<strong>職場で確認</strong>してください。</li>
+</ul>
+</div>
+<h2>1-4 JavaScriptとTypeScriptの関係</h2>
+<h3>■ JavaScript ― Webブラウザの中で動く言語</h3>
+<p><strong>JavaScript</strong>（JS）は、もともとWebブラウザ（Chrome、Edgeなど）の中で動かすために、1995年に作られた言語です。Webページのボタンを押したら画面が変わる、入力欄に間違いがあれば赤く表示する、といった「ブラウザの中の動き」は、ほぼすべてJavaScriptです。今では、サーバーの上で動かす実行環境（<strong>Node.js</strong>）もあり、ブラウザの外でも使われています。</p>
+<p>名前に「Java」とついていますが、<strong>Java</strong>（第18章）とは別の言語です。当時人気だったJavaにあやかって名前がつけられた、と言われています。</p>
+<p>JavaScriptの文法は、<strong>ECMAScript</strong>（エクマスクリプト）という名前の標準規格で決められています。ブラウザを作る会社がばらばらに文法を決めると、同じページがブラウザによって動いたり動かなかったりするので、国際的な標準団体（Ecma International）が共通の規格にまとめたのです。</p>
+<h3>■ TypeScript ― JavaScriptに「型」をつけた言語</h3>
+<p><strong>TypeScript</strong>（TS）は、Microsoftが作った、<strong>JavaScriptに型の決まりを足した言語</strong>です。型（第2章）とは「この値は数か、文字か」というデータの種類のことです。TypeScriptの公式ドキュメントは、次の3点を説明しています。</p>
+<ul>
+<li>TypeScriptはJavaScriptの<strong>スーパーセット</strong>（上位互換）。JavaScriptとして正しいコードは、TypeScriptとしても正しい。</li>
+</ul>
+<ul>
+<li>TypeScriptは、<strong>実行する前に</strong>、値の種類（型）をもとに間違いを探す（<strong>静的な型チェック</strong>）。</li>
+<li>型チェックが終わると、型の情報は<strong>消されて</strong>、ふつうのJavaScriptが出力される。TypeScriptは、JavaScriptの動き方そのものは変えない。</li>
+</ul>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 654 856 179" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図1-3 TypeScriptが動くまで。型チェックで合格したら、型を消してJa" style="--mw:702px"><defs><marker id="v4f1_3a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><rect x="41" y="693" width="144" height="68" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="113.0" y="721.2" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">ソースコード</text><text x="113.0" y="743.2" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">（app.ts）</text><rect x="228" y="681" width="180" height="91" rx="4" fill="#1c2f5e"/><text x="318" y="711.2" font-size="15.7" fill="#fff" font-weight="700" text-anchor="middle">tsc</text><text x="318" y="732.2" font-size="15.7" fill="#fff" font-weight="700" text-anchor="middle">（TypeScriptの</text><text x="318" y="753.2" font-size="15.7" fill="#fff" font-weight="700" text-anchor="middle">コンパイラ）</text><rect x="454" y="693" width="156" height="68" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="532.0" y="712.5" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">JavaScript</text><text x="532.0" y="732.0" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">（app.js）</text><text x="532.0" y="751.5" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">型は消える</text><rect x="653" y="693" width="163" height="68" rx="4" fill="#e6f4f1" stroke="#1e8a7a" stroke-width="1.6"/><text x="734.5" y="712.7" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">ブラウザ</text><text x="734.5" y="732.2" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">またはNode.js</text><text x="734.5" y="751.7" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">で実行</text><path d="M185,727 L225,727" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f1_3a1c2f5e)"/><path d="M408,727 L451,727" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f1_3a1c2f5e)"/><path d="M610,727 L650,727" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f1_3a1c2f5e)"/><text x="430" y="713" font-size="15.1" fill="#1e8a7a" font-weight="700" text-anchor="middle">合格</text><path d="M318,772 L318,797" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f1_3a1c2f5e)"/><rect x="228" y="799" width="180" height="23" rx="4" fill="#fbecee" stroke="#b8323f" stroke-width="1.4"/><text x="318.0" y="815.5" font-size="15.1" fill="#b8323f" font-weight="700" text-anchor="middle">不合格→エラー表示</text></svg></div><figcaption>図1-3 TypeScriptが動くまで。型チェックで合格したら、型を消してJavaScriptに変換し、JavaScriptとして実行する</figcaption></figure>
+<p>TypeScriptのコンパイラは <code>tsc</code> （TypeScript Compiler）という名前のプログラムです。2026年7月8日に出たTypeScript 7.0では、このコンパイラがGoという言語で作り直され、6.0の約10倍速くなったと発表されています。</p>
+<p>同じ処理を、PythonとTypeScriptで並べてみます。同じ意味の行を、横にそろえています。</p>
+<p><strong>コード1-3 あいさつと計算</strong> <small>（同じ意味の行を横にそろえて並べています）</small></p>
+<table>
+<tr><th>Python</th><th>TypeScript</th></tr>
+<tr><td><code style="white-space:pre">print("こんにちは")</code></td><td><code style="white-space:pre">console.log("こんにちは");</code></td></tr>
+<tr><td><code style="white-space:pre">print(1 + 2)</code></td><td><code style="white-space:pre">console.log(1 + 2);</code></td></tr>
+<tr><td><code style="white-space:pre">print("1 + 2")</code></td><td><code style="white-space:pre">console.log("1 + 2");</code></td></tr>
+</table>
+<p><strong>▶ Python列の実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>こんにちは
+3
+1 + 2</code></pre>
+<p><strong>▶ TypeScript列の実行結果（TypeScript 7.0＋Node.jsで動作確認済み）</strong></p>
+<pre><code>こんにちは
+3
+1 + 2</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>違い</strong></th></tr>
+<tr><td>1〜3</td><td>表示する命令が、Pythonは <code>print</code> 、TypeScript（JavaScript）は <code>console.log</code> 。console＝コンピューターの操作画面、log＝記録。「操作画面に記録を書け」という意味</td></tr>
+<tr><td>1〜3</td><td>TypeScriptは行の最後に <code>;</code> （セミコロン）をつける。「ここで1つの文が終わり」という印。Pythonは改行が文の終わりなので、つけない</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">TypeScript<small>　TypeScript</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>JavaScriptに「型」の決まりを足し、実行前に間違いを見つけられるようにした言語</p>
+<p class="tc-ana"><strong>たとえ：</strong>書類を出す前の「記入チェック係」。チェックが終わったら、ふつうの書類（JavaScript）として提出される</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>Type（型）＋Script（台本・スクリプト言語）。「型のあるJavaScript」という意味。Microsoftが2012年に公開</dd>
+<dt><strong>② 仕組み</strong></dt><dd><code>tsc</code> が型をチェックし、型を消してJavaScriptを出力する。実行するのはJavaScript。型は実行時には残らない</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>JavaScriptは、型の間違いが実行してみるまで分からない。大きなシステムを大人数で作ると、間違いが見つけにくかった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>大きなWebサービスやアプリの開発で広く使われている。VS Code自体もTypeScriptで作られている</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>内製CRMがTypeScriptを使っているかは<strong>職場で確認</strong>。Webの画面を持つシステムでは、よく選ばれる言語</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>JavaScript</strong>は実行される言語そのもの。<strong>TypeScript</strong>はJavaScript＋型チェック。<strong>Java</strong>は名前が似ているだけの別の言語</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「TypeScriptはブラウザで直接動く」は誤解。ふつうはJavaScriptに変換してから動かす。また、型チェックに通っても、実行時の間違いがゼロになるわけではない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　まちがいを先に見つけてくれる、JavaScriptのなかま</li>
+<li><strong>中学生</strong>　データの種類を決めて書けるようにしたJavaScript</li>
+<li><strong>高校生</strong>　静的型付けを加えたJavaScriptの上位互換の言語</li>
+<li><strong>IT未経験の社会人</strong>　書類の記入ミスを提出前に止める、チェック係つきの言語</li>
+<li><strong>専門家</strong>　構造的部分型を持つJSのスーパーセット。型は消去されて出力</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：チェック係は書類の内容の正しさまでは見ないように、型チェックも「計算の考え方の間違い」までは見つけない</p>
+</div>
+</div>
+</div>
+<h2>1-5 型チェック ― 間違いを、いつ見つけるか</h2>
+<p>プログラムの間違い（<strong>バグ</strong>）を見つけるタイミングは、大きく2つあります。</p>
+<table>
+<tr><th></th><th><strong>実行する前に見つける</strong></th><th><strong>実行してから見つける</strong></th></tr>
+<tr><td>呼び方</td><td><strong>静的</strong>な型チェック（static）</td><td><strong>動的</strong>な型チェック（dynamic）</td></tr>
+<tr><td>代表</td><td>TypeScript（ <code>tsc</code> ）、Java、C#</td><td>Python、JavaScript（そのまま動かした場合）</td></tr>
+<tr><td>よい点</td><td>間違ったまま動き出さない。お客様の前で止まりにくい</td><td>書く量が少なく、すぐ試せる</td></tr>
+<tr><td>困る点</td><td>型を書く手間がある</td><td>その行を通るまで、間違いに気づかない</td></tr>
+</table>
+<p>static は「止まっている」、dynamic は「動いている」という意味です。「プログラムが止まっている（実行前）ときに調べる」のが静的、「動いている（実行中）ときに調べる」のが動的です。</p>
+<p>まずPythonで、型の間違いを実行してみます。文字の "5" と数の 3 を足そうとしています。</p>
+<p><strong>コード1-4 Pythonは、実行してはじめて型の間違いに気づく</strong> <small>（Python）</small></p>
+<pre><code>print("ここまでは動く")
+total = "5" + 3
+print(total)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で実行。わざとエラーを出しています）</strong></p>
+<pre><code>ここまでは動く
+Traceback (most recent call last):
+  File "main.py", line 2, in &lt;module&gt;
+    total = "5" + 3
+            ~~~~^~~
+TypeError: can only concatenate str (not "int") to str</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>「ここまでは動く」と表示する</td><td>間違いのある行より前は、ふつうに実行されることを確かめるための行</td></tr>
+<tr><td><strong>2</strong></td><td>文字 "5" と数 3 を足して、total という名前に入れようとする</td><td>わざと間違えている。文字と数は、Pythonでは足せない</td></tr>
+<tr><td><strong>3</strong></td><td>total を表示する</td><td>2行目でプログラムが止まるので、この行は実行されない</td></tr>
+</table>
+<p>実行結果では、1行目の「ここまでは動く」が表示されたあと、2行目で <strong>TypeError</strong>（型の誤り）が出て止まっています。エラーメッセージは「str（文字列）には、int（整数）ではなくstrしかつなげられない」という意味です。<strong>Pythonは、その行を実行するときにはじめて型の間違いに気づく</strong>ことが分かります。エラーメッセージの読み方は第17章でくわしく学びます。</p>
+<p>次にTypeScriptです。 <code>count</code> は数（number）を入れる箱だと型で宣言したのに、文字を入れようとしています。</p>
+<p><strong>コード1-5 TypeScriptは、実行する前に型の間違いを止める</strong> <small>（TypeScript）</small></p>
+<pre><code>let count: number = 5;
+count = "五";
+console.log(count);</code></pre>
+<p><strong>▶ 型チェックの結果（TypeScript 7.0のtscで確認。わざとエラーを出しています）</strong></p>
+<pre><code>main.ts(2,1): error TS2322: Type 'string' is not assignable to type 'number'.</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>count という箱を作り、「数（number）しか入れない」と宣言して 5 を入れる</td><td><code>: number</code> が型注釈（第2章）。この箱に入れてよいものを先に決めている</td></tr>
+<tr><td><strong>2</strong></td><td>count に文字 "五" を入れようとする</td><td>わざと間違えている。宣言した型と違う</td></tr>
+<tr><td><strong>3</strong></td><td>count を表示する</td><td><code>tsc</code> が先にエラーを出すので、JavaScriptに変換されず、実行まで進まない</td></tr>
+</table>
+<p><code>tsc</code> は、実行する前に「型 'string' は型 'number' に割り当てられません」（Type 'string' is not assignable to type 'number'）というエラーを出しました（ <code>main.ts(2,1)</code> は「2行目の1文字目」という意味です）。これが静的な型チェックです。</p>
+<div class="warn">
+<p><strong>▲ 注意：型チェックは「何でも見つける係」ではない</strong></p>
+<p>型チェックが見つけるのは「数の箱に文字を入れた」のような、<strong>データの種類の食い違い</strong>です。「税率を0.1ではなく0.01と書いた」のような<strong>計算の考え方の間違い</strong>は、型としては正しいので見つかりません。それを見つけるのはテスト（第17章）の役目です。</p>
+</div>
+<div class="tc">
+<h3 class="term tc-name">型チェック<small>　type checking</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>値の種類（型）が、使い方と食い違っていないかを確かめること</p>
+<p class="tc-ana"><strong>たとえ：</strong>駅の改札。切符の種類（大人・子ども・定期）が合っていないと通れない</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>type＝型・種類、check＝確認。実行前に行うものを静的型チェック、実行中に行うものを動的型チェックと呼ぶ</dd>
+<dt><strong>② 仕組み</strong></dt><dd>変数や関数に「何の型か」の情報を持たせ、代入や計算のたびに型が合うかを照らし合わせる。合わなければエラーにする</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>「数のつもりで文字が入っていた」という間違いは、実行してみるまで気づきにくく、本番で止まる原因になる。早く見つけるために生まれた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>銀行や交通のシステムなど、止まると困る大きなシステムでは、静的な型を持つ言語（Java、C#など）がよく使われる</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>AIが書いたコードも、型チェックに通るかで最初のふるい分けができる。内製CRMの開発で型チェックをしているかは<strong>職場で確認</strong></dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>型チェック</strong>はデータの種類の確認。<strong>テスト</strong>は動きの正しさの確認（第17章）。<strong>文法チェック</strong>は書き方の決まり（かっこの閉じ忘れなど）の確認</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「Pythonには型がない」は誤解。Pythonにも型はあり、実行中に確かめている（動的）。型を書かなくてよいだけ</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　「数のところに文字を入れてない？」と調べること</li>
+<li><strong>中学生</strong>　データの種類が、使い方と合っているかを確かめること</li>
+<li><strong>高校生</strong>　型の不一致を、実行前（静的）か実行中（動的）に検出すること</li>
+<li><strong>IT未経験の社会人</strong>　書類の欄に合わない種類の情報が書かれていないかの点検</li>
+<li><strong>専門家</strong>　型システムに基づく整合性検査。静的検査は実行前に誤りを除く</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：改札は人を止めるが、動的型チェックは、間違った行を実行する瞬間まで止めない</p>
+</div>
+</div>
+</div>
+<h2>1-6 ライブラリとパッケージ ― 部品を借りて作る</h2>
+<p>今のプログラミングでは、すべてを自分で書くことはほとんどありません。日付の計算、ファイルの読み書き、インターネットとの通信など、よく使う処理は、すでに誰かが作って公開しています。この<strong>再利用できるプログラムの部品集</strong>を<strong>ライブラリ</strong>（library＝図書館）と呼びます。図書館で本を借りるように、部品を借りて使うのです。</p>
+<table>
+<tr><th><strong>言葉</strong></th><th><strong>意味</strong></th><th><strong>Pythonでの例</strong></th></tr>
+<tr><td>モジュール</td><td>1つのファイルにまとめた部品</td><td><code>math</code> （数学の計算）</td></tr>
+<tr><td>パッケージ</td><td>いくつかのモジュールを、フォルダのようにまとめたもの</td><td><code>json</code> など</td></tr>
+<tr><td>標準ライブラリ</td><td>言語を入れると最初からついてくる部品集</td><td><code>math</code> ・ <code>statistics</code> ・ <code>datetime</code></td></tr>
+<tr><td>外部ライブラリ</td><td>別に入手して追加する部品集</td><td><code>requests</code> （Webとの通信）など</td></tr>
+<tr><td>パッケージ管理ツール</td><td>外部ライブラリを探して、ダウンロードして、インストールする道具</td><td><code>pip</code> （Python）、 <code>npm</code>（JavaScript）</td></tr>
+</table>
+<p>第2巻（コンピューターとOS）1-3で、「ダウンロード＝手元に持ってくる」「インストール＝使える状態に組み込む」の違いを学びました。 <code>pip install requests</code> は、PyPI（Python Package Index＝Pythonの部品の公開場所）から部品をダウンロードし、Pythonから使えるようにインストールするところまでを1回で行うコマンドです。</p>
+<p>部品を使うには、プログラムの最初で <code>import</code> （輸入する・取り込む）と書きます。</p>
+<p><strong>コード1-6 標準ライブラリを借りて使う</strong> <small>（Python）</small></p>
+<pre><code>import math
+import statistics
+
+print(math.sqrt(2))
+print(statistics.mean([3, 5, 10]))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>1.4142135623730951
+6</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>数学の部品 <code>math</code> を取り込む</td><td>平方根などの計算を自分で書かずにすむ。標準ライブラリなのでインストール不要</td></tr>
+<tr><td><strong>2</strong></td><td>統計の部品 <code>statistics</code> を取り込む</td><td>平均などの計算（第15章）を借りる</td></tr>
+<tr><td><strong>3</strong></td><td>空行</td><td>「部品の読み込み」と「本体」を分けて読みやすくする</td></tr>
+<tr><td><strong>4</strong></td><td>2の平方根（√2）を計算して表示する</td><td><code>math.sqrt</code> は「math の中の sqrt」という意味。 <code>.</code> は「〜の中の」と読む</td></tr>
+<tr><td><strong>5</strong></td><td>3・5・10の平均を計算して表示する</td><td><code>[3, 5, 10]</code> は数を並べたリスト（第7章）。平均は18÷3＝6</td></tr>
+</table>
+<p><code>math.sqrt(2)</code> の結果が <code>1.4142135623730951</code> と長いのは、コンピューターの小数が有限の桁で表されているからです（第2巻（コンピューターとOS）2-2・2-4）。</p>
+<div class="warn">
+<p><strong>▲ 注意：外部ライブラリを入れる前に</strong></p>
+<ul>
+<li>外部ライブラリは、世界中の誰かが作ったプログラムです。名前の似た<strong>偽物の部品</strong>にマルウェアが仕込まれる事件もあります（第3巻（セキュリティ）のサプライチェーン攻撃）。</li>
+<li>会社のPCに <code>pip install</code> や <code>npm install</code> をしてよいか、使ってよい部品の決まりがあるかは<strong>職場で確認</strong>してください。</li>
+</ul>
+</div>
+<div class="tc">
+<h3 class="term tc-name">ライブラリ<small>　library</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>よく使う処理を、他の人も使えるようにまとめた部品集</p>
+<p class="tc-ana"><strong>たとえ：</strong>図書館。必要な本（部品）を借りてきて、自分の仕事に使う</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>library＝図書館・蔵書。プログラムの部品を「本棚」に並べたイメージ。Pythonでは1ファイルの部品をモジュール、まとめたものをパッケージと呼ぶ</dd>
+<dt><strong>② 仕組み</strong></dt><dd><code>import</code> で取り込み、<code>部品名.機能名</code>で呼び出す。外部のものは <code>pip</code> や <code>npm</code> でダウンロード・インストールしてから使う</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>同じ処理を、みんなが一から書くのはむだで、間違いも増える。よくできた部品を共有して、早く安全に作るために生まれた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>Webサービス、データ分析、AIの開発は、ほぼすべてライブラリの組み合わせで作られている。数千の部品に頼るアプリも珍しくない</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>内製CRMがどのライブラリ（フレームワーク）を使っているかは<strong>職場で確認</strong>。部品の更新（脆弱性の修正）も保守の仕事になる</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>ライブラリ</strong>は自分のコードから呼び出す部品。<strong>フレームワーク</strong>は「枠組み」で、決まった流れの中に自分のコードをはめ込む（呼ばれる側になる）</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「有名なライブラリなら安全」とは限らない。古い版に脆弱性が見つかることも、偽物が出回ることもある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　みんなが使えるように作った、プログラムの部品の箱</li>
+<li><strong>中学生</strong>　よく使う処理をまとめた部品。借りてきて自分のプログラムで使う</li>
+<li><strong>高校生</strong>　再利用可能な関数やクラスの集まり。importして呼び出す</li>
+<li><strong>IT未経験の社会人</strong>　業務でよく使う処理の「共通部品」。版と出どころの管理が要る</li>
+<li><strong>専門家</strong>　再利用可能なコードの集合。依存関係とバージョンを管理する</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：図書館の本は返すが、ライブラリは自分のプログラムの一部として組み込まれ、その欠陥も引き受ける</p>
+</div>
+</div>
+</div>
+<h2>1-7 エディタとAIの補助 ― VS CodeとCursor</h2>
+<p>ソースコードはただの文字なので、メモ帳でも書けます。しかし実際には、<strong>エディタ</strong>（editor＝編集する道具）と呼ばれる、コードを書くための専用のソフトを使います。</p>
+<ul>
+<li><strong>VS Code</strong>（Visual Studio Code）：Microsoftが無料で公開しているエディタ。色分け表示、入力の補完、拡張機能（あとから機能を足す仕組み）、ターミナルを内蔵している。</li>
+<li><strong>Cursor</strong>：VS Codeを元に作られた、<strong>AIによる補助</strong>を中心にしたエディタ。「この関数を作って」と日本語で頼むとコードを書いたり、選んだコードを説明したりする。内製CRMの開発で使われている。</li>
+</ul>
+<p>AIは、たくさんのコードを学習して「次に来そうなコード」を作ります。とても速く、たいていそれらしいコードを書きますが、<strong>正しいとは限りません</strong>。存在しない部品の名前を書いたり、セキュリティの穴のあるコードを書いたりすることがあります。だからこそ、<strong>AIが書いたコードを1行ずつ読んで説明できること</strong>が、この巻のゴールです（第19章）。</p>
+<div class="tip">
+<p><strong>● 今の会社では：内製CRMは、どんな言語でできているか</strong></p>
+<ul>
+<li>内製CRMの<strong>言語・フレームワーク・データベース</strong>は、この本では分かりません。推測で書かず、<strong>職場で確認</strong>します（第20章の質問リスト）。</li>
+<li>確認できたら、下の欄に書き込みます。分からない言葉が出てきたら、質問ノート（巻末の共通C）に書きます。</li>
+</ul>
+<table>
+<tr><td><strong>確認すること</strong></td><td><strong>答えのメモ</strong></td></tr>
+<tr><td>画面（ブラウザ側）の言語</td><td></td></tr>
+<tr><td>サーバー側の言語</td><td></td></tr>
+<tr><td>フレームワーク</td><td></td></tr>
+<tr><td>データベース</td><td></td></tr>
+<tr><td>Cursorの使い方のルール</td><td></td></tr>
+</table>
+</div>
+<div class="warn">
+<p><strong>▲ 注意：AIにコードを貼るとき</strong></p>
+<p>会社のソースコード、パスワード、顧客情報を、許可されていないAIサービスに貼ってはいけません。入力した内容が外部に送られるからです（第3巻（セキュリティ））。Cursorの使い方のルール（どの設定で、何を入力してよいか）は<strong>職場で確認</strong>してください。</p>
+</div>
+<div class="box">
+<p><strong>★ 試験ではこう出る</strong></p>
+<ul>
+<li>科目Aでは「インタプリタとコンパイラの違い」「静的型付けと動的型付け」のように、<strong>言葉の説明を選ぶ</strong>形が中心。科目Bの擬似言語は、この章の「上から順に1行ずつ実行」を前提にしている。</li>
+</ul>
+</div>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="エ">
+<p class="qz-stem"><strong>問1</strong> 「ソースコード」の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> CPUが直接実行できる、0と1の並び</li><li data-k="イ"><strong>イ</strong> プログラムを動かすために必要な部品の一覧</li><li data-k="ウ"><strong>ウ</strong> プログラムの実行結果を記録したファイル</li><li data-k="エ"><strong>エ</strong> 人がプログラム言語で書いた、プログラムの元になる文章</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ウ">
+<p class="qz-stem"><strong>問2</strong> 次のPythonのプログラムを実行したとき、表示されるものはどれか。</p>
+<div class="box">
+
+<pre><code>print("3 + 4")
+print(3 + 4)</code></pre>
+</div>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 7 と 7</li><li data-k="イ"><strong>イ</strong> 3 + 4 と 3 + 4</li><li data-k="ウ"><strong>ウ</strong> 3 + 4 と 7</li><li data-k="エ"><strong>エ</strong> 7 と 3 + 4</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong> TypeScriptの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> JavaScriptとは無関係に作られた、Javaの新しい版である</li><li data-k="イ"><strong>イ</strong> ブラウザが直接読み込んで実行する、JavaScriptの代わりの言語である</li><li data-k="ウ"><strong>ウ</strong> 型を書けば、実行時の間違いが必ずなくなる</li><li data-k="エ"><strong>エ</strong> 実行前に型をチェックし、型を消したJavaScriptに変換して動かす</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="エ">
+<p class="qz-stem"><strong>問4</strong> Pythonで <code>total = "5" + 3</code> を含むプログラムを実行したときの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 実行する前にエラーが表示され、1行も実行されない</li><li data-k="イ"><strong>イ</strong> 自動で "53" に変換されて動く</li><li data-k="ウ"><strong>ウ</strong> 自動で 8 に変換されて動く</li><li data-k="エ"><strong>エ</strong> その行を実行したときに TypeError が出て止まる</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ウ">
+<p class="qz-stem"><strong>問5</strong> <code>pip install</code> の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> Pythonのソースコードを機械語に変換する</li><li data-k="イ"><strong>イ</strong> 書いたプログラムをインターネットに公開する</li><li data-k="ウ"><strong>ウ</strong> 外部のライブラリを入手して、Pythonから使えるようにする</li><li data-k="エ"><strong>エ</strong> 標準ライブラリを使うときに、毎回必ず実行する</li></ol>
+</div>
+<div class="box">
+<div class="qz" data-qid="ボス" data-ans="ア">
+<p class="qz-stem"><strong>まとめ問題</strong> 先輩から「CursorのAIが書いたこの関数、TypeScriptの型チェックは通ったから問題ないよね？」と聞かれた。最も適切な返事はどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 型チェックは型の食い違いしか見ないので、動きが正しいかはテストと、1行ずつ読んで確かめる必要がある</li><li data-k="イ"><strong>イ</strong> 型チェックに通ったので、動きも正しいことが保証されている</li><li data-k="ウ"><strong>ウ</strong> AIが書いたコードは、型チェックに通らないので確認できない</li><li data-k="エ"><strong>エ</strong> TypeScriptは実行時に型を確かめるので、実行すれば分かる</li></ol>
+</div>
+</div>
+<div class="pager"><span><a href="ch00.html">← はじめに　この巻の使い方</a></span><span><a href="ch02.html">第2章　変数とデータ型 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch01" data-qid="問1">
+<p><strong>問1 答え エ</strong>ソースコードは人が書く元の文章（1-2）。アは機械語。ウは実行結果やログ。イはライブラリの一覧（依存関係の一覧）で、ソースコードそのものではない。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch01" data-qid="問2">
+<p><strong>問2 答え ウ</strong> 1行目は引用符で囲まれた文字列なので「3 + 4」がそのまま表示され、2行目は式なので計算されて 7 が表示される（1-3）。検算：実際にPython 3.14で実行し「3 + 4」「7」の順に表示されることを確認。アとエは1行目も計算されると考えた誤り、イは2行目も文字として扱われると考えた誤り。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch01" data-qid="問3">
+<p><strong>問3 答え エ</strong>公式ドキュメントのとおり、型チェックのあと型は消され、JavaScriptとして動く（1-4）。アはJavaとJavaScriptを混同している。イはふつう変換してから動かすので誤り。ウは型チェックが見つけるのはデータの種類の食い違いだけで、計算の考え方の間違いは見つけないので誤り。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch01" data-qid="問4">
+<p><strong>問4 答え エ</strong> Pythonは動的に型を確かめるので、その行を実行した瞬間に TypeError で止まる。それより前の行は実行される（1-5のコード）。アは静的な型チェック（TypeScriptのtsc）の動き。ウとイのように自動で変換する言語もある（JavaScriptは "53" になる）が、Pythonはしない。</p>
+</div></template><template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch01" data-qid="問5">
+<p><strong>問5 答え ウ</strong> pip はパッケージ管理ツールで、PyPIから部品をダウンロードし、インストールまで行う（1-6）。アは言語処理系の役割。イは公開（PyPIへのアップロード）は別の操作。エは標準ライブラリは最初から入っているのでインストール不要。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch01" data-qid="ボス">
+<p><strong>まとめ問題 答え ア</strong>型チェックが見つけるのはデータの種類の食い違いだけで、計算の考え方や仕様の間違いは見つけない（1-5の注意）。動きの正しさはテスト（第17章）と、コードを読むこと（第19章）で確かめる。イは型チェックの範囲を広く考えすぎ。ウはAIのコードも同じように型チェックできる。エはTypeScriptの型は実行前に確かめて、実行時には消えるので誤り。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol4.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

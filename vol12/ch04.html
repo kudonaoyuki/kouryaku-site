@@ -1,0 +1,504 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第12巻 第4章 AWSの使い方・世界の拠点・コンピューティング | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第12巻 第4章 AWSの使い方・世界の拠点・コンピューティング。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol12/ch04.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第12巻 AWSクラウド入門（CLF-C02）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 AWSクラウドの価値と設計原則</a><a class="" href="ch02.html">第2章 AWSクラウドへの移行</a><a class="" href="ch03.html">第3章 AWSのセキュリティとアクセス管理</a><a class="cur" href="ch04.html">第4章 AWSの使い方・世界の拠点・コンピューティング</a><a class="" href="ch05.html">第5章 データベース・ネットワーク・ストレージ</a><a class="" href="ch06.html">第6章 AI・分析とその他のサービス</a><a class="" href="ch07.html">第7章 料金・請求・サポート</a></nav><main>
+<h1>第4章 AWSの使い方・世界の拠点・コンピューティング</h1>
+<p class="subtitle">― 操作の入口、リージョンとアベイラビリティーゾーン、EC2・コンテナ・サーバーレス</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 4</p>
+<p>AWSを「どうやって操作するか」と、AWSの設備が世界の「どこにあるか」（リージョン・アベイラビリティーゾーン・エッジロケーション）を学びます。後半は、計算の力を貸すサービス（EC2・コンテナ・サーバーレス）と、止まりにくく伸び縮みできる仕組み（Auto Scaling とロードバランサー）を、用途で選び分けられるようにします。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>4日　1日目 4-1〜4-2、2日目 4-3〜4-4、3日目 4-5〜4-6、4日目 用語カードの見直し〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★（この本の目安） この章はコンテンツ分野3「クラウドテクノロジーとサービス」のタスク3.1〜3.3。分野3は採点対象の34%で、4つの分野の中でいちばん大きい（34%は分野3全体の割合で、第5章・第6章の範囲も含む）。操作の方法と「1回だけか、くり返すか」、リージョン・AZ・データセンターの入れ子と高可用性、インスタンスタイプと用途、ECS・EKS・Fargate・Lambdaの違いを結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>操作の入口は、画面のマネジメントコンソール、コマンドのAWS CLI、プログラムからのAWS SDK、インフラをコードで書くIaC（AWS CloudFormation）。どれも裏ではAWSのAPIを呼んでいる。</li>
+<li>1回だけの作業ならコンソール。同じ環境をくり返し同じように作るならIaC。</li>
+<li>デプロイモデルは、クラウド・ハイブリッド・オンプレミスの3つ。</li>
+<li>リージョン（地理的に離れた地域）の中に、独立したアベイラビリティーゾーン（AZ）が複数あり、AZは1つ以上のデータセンターでできている。エッジロケーションは利用者の近くの配信拠点。</li>
+<li>AZどうしは単一障害点を共有しないので、複数のAZに置くと高可用性。災害対策・事業継続・低レイテンシー・データ主権には複数のリージョン。</li>
+<li>EC2のインスタンスタイプは、汎用・コンピューティング最適化・メモリ最適化・高速コンピューティング・ストレージ最適化・HPC最適化を用途で選ぶ。</li>
+<li>コンテナはECSかEKS（Kubernetes）。サーバー管理をなくすならコンテナはFargate、コードだけならLambda。Auto Scalingは伸縮性、ロードバランサーは振り分けと故障した台の切り離し。</li>
+</ul>
+</div>
+<p>範囲は、AWS『AWS Certified Cloud Practitioner (CLF-C02) 試験ガイド』版1.3（2026年10月29日）の、コンテンツ分野3「クラウドテクノロジーとサービス」のタスク3.1「AWS クラウドでのデプロイと運用の方法を定義する」、タスク3.2「AWS のグローバルインフラストラクチャを定義する」、タスク3.3「AWS のコンピューティングサービスを特定する」です（<span data-src="aws-clf-c02-guide">分野3は採点対象コンテンツの34%</span>）。分野3の残り（データベース・ネットワーク・ストレージ）は第5章、EC2の買い方（オンデマンド・リザーブド・スポット）は第7章で扱います。土台になる仮想化は<a href="../vol6/ch10.html">第6巻 第10章 仮想化</a>、コンテナは<a href="../vol6/ch11.html">第6巻 第11章 コンテナ</a>、クラウドが会社でどう使われるかは<a href="../vol6/ch13.html">第6巻 第13章 クラウドの中身と会社での使われ方</a>で学びました。この章はその上に積みます。</p>
+
+<h2 id="s4-1">4-1 AWSを操作する方法 ― コンソール・CLI・SDK・IaC</h2>
+<p>AWSでサーバーを1台用意する（プロビジョニング＝使える状態に準備すること）にも、いくつかの入口があります。試験ガイドは、<span data-src="aws-clf-c02-guide">プログラムによるアクセス（API、SDK、CLI など）、AWS マネジメントコンソール、Infrastructure as Code（IaC）などから選べること</span>を求めています。</p>
+
+<h3>API ― すべての入口の裏にある窓口</h3>
+<p>API（Application Programming Interface）は、<span data-src="aws-api">2つのソフトウェアが、決められた約束（定義とプロトコル）にしたがって互いに通信するための仕組み</span>です。AWSの各サービスはAPIを持っていて、「サーバーを1台起動して」「このファイルを保存して」といった依頼はすべてAPIへの呼び出しになります。画面で操作しても、コマンドで操作しても、最後はこのAPIに届きます。</p>
+<figure id="fig4-1"><svg viewBox="0 0 380 430" role="img" aria-label="AWSを操作する4つの入口が、どれもAPIを通って各サービスに届く図" style="max-width:100%;height:auto">
+<text x="10" y="24" font-size="16" fill="#1a1a1a">人やプログラムの側</text>
+<rect x="10" y="36" width="175" height="74" rx="8" fill="#1f4e9c"/>
+<text x="97" y="66" font-size="16" fill="#fff" text-anchor="middle">マネジメント</text>
+<text x="97" y="88" font-size="16" fill="#fff" text-anchor="middle">コンソール（画面）</text>
+<rect x="195" y="36" width="175" height="74" rx="8" fill="#3d6bb3"/>
+<text x="282" y="66" font-size="16" fill="#fff" text-anchor="middle">AWS CLI</text>
+<text x="282" y="88" font-size="15" fill="#fff" text-anchor="middle">（コマンド）</text>
+<rect x="10" y="120" width="175" height="74" rx="8" fill="#6b8fc9"/>
+<text x="97" y="150" font-size="16" fill="#fff" text-anchor="middle">AWS SDK</text>
+<text x="97" y="172" font-size="15" fill="#fff" text-anchor="middle">（自分のプログラム）</text>
+<rect x="195" y="120" width="175" height="74" rx="8" fill="#a9c0e4"/>
+<text x="282" y="150" font-size="16" fill="#1a1a1a" text-anchor="middle">CloudFormation</text>
+<text x="282" y="172" font-size="15" fill="#1a1a1a" text-anchor="middle">（IaC：設計図）</text>
+<line x1="190" y1="200" x2="190" y2="232" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,230 197,230 190,238" fill="#1a1a1a"/>
+<text x="200" y="224" font-size="14" fill="#1a1a1a">どれも最後はAPIを呼ぶ</text>
+<rect x="10" y="240" width="360" height="58" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="276" font-size="17" fill="#1f4e9c" text-anchor="middle">AWSのAPI（受付の窓口）</text>
+<line x1="190" y1="298" x2="190" y2="324" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,322 197,322 190,330" fill="#1a1a1a"/>
+<rect x="10" y="330" width="360" height="90" rx="10" fill="#f4f7fc" stroke="#3d6bb3" stroke-width="2"/>
+<text x="190" y="358" font-size="16" fill="#1a1a1a" text-anchor="middle">AWSの各サービス</text>
+<text x="190" y="384" font-size="15" fill="#555" text-anchor="middle">EC2（サーバー）、S3（保存）、</text>
+<text x="190" y="406" font-size="15" fill="#555" text-anchor="middle">Lambda（関数）など</text>
+</svg><figcaption>図4-1 AWSを操作する入口（4つの入口の並べ方は、この本の整理）</figcaption></figure>
+
+<h3>AWS マネジメントコンソール ― ブラウザの画面で操作する</h3>
+<p>AWS マネジメントコンソールは、<span data-src="aws-console">ブラウザで使うウェブのアプリケーションで、AWSの各サービスの画面（サービスコンソール）にまとめて入れる入口</span>です。サービスを検索したり、お気に入りに登録したり、<span data-src="aws-console">表示の言語や、ふだん使うリージョン（デフォルトのリージョン）を設定したり</span>できます。画面を見ながら1つずつ確かめられるので、初めての作業や、1回だけの作業に向いています。</p>
+<p>コンソールからは AWS CloudShell も開けます。<span data-src="aws-cloudshell">CloudShell は、コンソールから直接起動できるブラウザ上のシェル（コマンドを打ちこむ画面）で、ログイン済みの状態で始まり、AWS CLI があらかじめ入っています</span>。自分のパソコンに何もインストールせずにコマンドを試せます。</p>
+
+<h3>AWS CLI ― コマンドで操作する</h3>
+<p>AWS CLI（Command Line Interface）は、<span data-src="aws-cli">コマンドラインのシェルからコマンドでAWSのサービスを操作するためのオープンソースのツールで、ブラウザのマネジメントコンソールと同じ機能をコマンドで実行できます</span>。<span data-src="aws-cli">Linux や macOS のシェル、Windows のコマンドプロンプトや PowerShell で使えます</span>。コマンドは文字なので、手順書にそのまま書けて、同じ作業をくり返したり、スクリプト（コマンドをまとめたファイル）にして自動化したりできます。</p>
+
+<h3>AWS SDK ― 自分のプログラムから操作する</h3>
+<p>SDK（Software Development Kit）は、<span data-src="aws-sdk">開発者向けの、特定の環境用の道具一式</span>です。<span data-src="aws-sdk">AWSは、多くの一般的な技術やプログラミング言語向けにSDKを用意しています</span>。たとえば<span data-src="aws-sdkref">AWS SDK for Python（Boto3）、AWS SDK for Java、AWS SDK for JavaScript、AWS SDK for .NET、AWS SDK for Go</span>などがあります。業務システムの中から「ファイルをAWSに保存する」といった処理をしたいときに使います。</p>
+
+<h3>Infrastructure as Code（IaC）と AWS CloudFormation</h3>
+<p>Infrastructure as Code（IaC）は、<span data-src="aws-iac-wp">開発者がプログラムのコードを扱うのと同じやり方で、インフラ（サーバーやネットワークなどの土台）を扱う考え方</span>です。<span data-src="aws-iac-wp">設定は「どういう状態にしたいか」を宣言する形で書き、プログラムと同じようにバージョン管理（変更の履歴を残す仕組み）に保存します。昔ながらの、スクリプトと手作業の手順書（ランブック）の組み合わせでは、新しい環境を作るたびに同じものができるとは限りませんでした</span>。IaCなら、同じ設計図から何度でも同じ環境を作れます。</p>
+<p>AWSでIaCを行う代表が AWS CloudFormation です。<span data-src="aws-cfn">使うAWSのリソース（EC2のインスタンスやデータベースなど）をすべて書いた「テンプレート」を作ると、CloudFormation がその準備と設定を代わりに行います</span>。<span data-src="aws-cfn">テンプレートから作られたリソースのまとまりを「スタック」と呼び、まとめて1つの単位として管理でき、スタックを削除すればその中のリソースもまとめて削除できます</span>。<span data-src="aws-cfn">一度書いたテンプレートは、複数のリージョンで同じリソースを何度でも作るのに使い回せます。テンプレートはテキストファイルなので、違いを比べればインフラの変更を追いかけられます</span>。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Infrastructure as Code（IaC） infrastructure as code</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：サーバーやネットワークなどのインフラを、手作業ではなくコード（設計図のファイル）で書いて作り、管理する考え方。AWSでは CloudFormation が代表</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：料理のレシピ。分量と手順が書いてあれば、誰が何回作っても同じ味になる。口伝えの作り方だと、人によって味が変わる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>infrastructure（土台・基盤）＋as（〜として）＋code（コード）。「インフラをコードとして扱う」という意味</dd>
+<dt>② 仕組み</dt><dd>「どんな状態にしたいか」をテンプレートに書く。CloudFormation がそれを読んで、リソースを作り、設定する。作ったまとまり（スタック）は消すときもまとめて消せる</dd>
+<dt>③ なぜ生まれたか</dt><dd>手順書と手作業で作ると、手順書が古くなったり人が手順を飛ばしたりして、毎回同じ環境ができるとは限らなかったため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-clf-c02-guide">試験ガイドのタスク3.1で、コンソールやプログラムによるアクセスと並ぶ選択肢として挙げられている</span>。テキストなので変更の履歴を残せる</dd>
+<dt>⑤ 会社では</dt><dd>社内でクラウドを使っているか、使っているなら環境を手作業で作っているかコードで作っているかは職場で確認。考え方は、キッティングの手順を標準化するのと同じ</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>CLIのスクリプトは「この順番で操作する」という手順を書く。IaCのテンプレートは「最後にこうなっていてほしい」という完成形を書く（宣言的）</dd>
+<dt>⑦ よくある誤解</dt><dd>「コードで書くと1回目が遅いから損」は一面だけ。1回だけの作業ならコンソールでよいが、くり返すほど、同じものを確実に作れる効き目が大きくなる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> サーバーの作り方をレシピに書いて、いつでも同じものを作ること</li><li><strong>中学生</strong> インフラの完成形をファイルに書き、自動で同じ環境を作る方法</li><li><strong>高校生</strong> インフラ構成を宣言的なコードで定義し、再現性と履歴管理を得る手法</li><li><strong>IT未経験の社会人</strong> 手順書の手作業をやめ、設計図ファイルから環境を作る考え方</li><li><strong>専門家</strong> 宣言的テンプレートとバージョン管理で環境を再現可能にする実践</li></ol></div>
+<p class="drift">たとえのずれ：レシピは人が読んで作るが、IaCのテンプレートは機械（CloudFormation）が読んで作る。書き間違いもそのまま正確に再現される</p>
+</div>
+</div>
+
+<h3>1回限りの作業か、くり返す作業か</h3>
+<p>試験ガイドは、<span data-src="aws-clf-c02-guide">要件を見て、1回限りのオペレーションと反復可能なプロセスのどちらを使うかを判断すること</span>を求めています。目安は次の表のとおりです。</p>
+<p class="tabcap">表4-1 操作の方法の比べ方</p>
+<div class="tablewrap"><table>
+<thead><tr><th>方法</th><th>どう操作するか</th><th>向いている場面</th></tr></thead>
+<tbody>
+<tr><td>マネジメントコンソール</td><td>ブラウザの画面でクリックしながら</td><td>初めての作業、1回だけの作業、状態を目で確かめたいとき</td></tr>
+<tr><td>AWS CLI（CloudShell からも使える）</td><td>コマンドを打つ。スクリプトにまとめられる</td><td>同じ操作を何度もする、決まった作業を自動化する</td></tr>
+<tr><td>AWS SDK</td><td>自分のプログラムの中からAPIを呼ぶ</td><td>業務システムの処理の一部としてAWSを使う</td></tr>
+<tr><td>IaC（CloudFormation）</td><td>完成形をテンプレートに書き、まとめて作る</td><td>同じ環境をくり返し、同じように作る（テスト用と本番用、複数のリージョン）</td></tr>
+</tbody></table></div>
+<p>たとえば「試しにサーバーを1台立てて触ってみる」ならコンソールで十分です。一方で「本番と同じ環境をテスト用にもう1つ作る」「別のリージョンにも同じ仕組みを作る」なら、手作業でまねるより、テンプレートから作るほうが確実です（表の向き不向きは、この本の整理）。</p>
+<div class="tip"><p><strong>今の会社では：手作業とくり返しの見分け方を練習する</strong></p>
+<ul>
+<li>PCのキッティングやアカウント作成のように、毎回ほぼ同じ作業は「反復可能なプロセス」にできる候補。手順書だけで回しているか、ツールで自動化しているかを見てみる。</li>
+<li>会社がAWSなどのクラウドを使っているか、使っているなら誰がどの方法（画面・コマンド・コード）で操作しているかは職場で確認。</li>
+<li>クラウドの管理画面に入れる人の範囲（権限）は、第3章のIAMの考え方で確かめる。</li>
+</ul>
+</div>
+
+<h2 id="s4-2">4-2 デプロイモデル ― クラウド・ハイブリッド・オンプレミス</h2>
+<p>デプロイ（deploy）は「配置する」という意味で、システムを動かせる場所に置くことです。試験ガイドは、<span data-src="aws-clf-c02-guide">デプロイモデル（クラウド、ハイブリッド、オンプレミスなど）を見分けること</span>を求めています。AWSのホワイトペーパー（解説文書）「Amazon Web Services の概要」は、次の3つを説明しています。</p>
+<ul>
+<li><strong>クラウド</strong>：<span data-src="aws-deploy-models">アプリケーションのすべての部分がクラウドの上で動く形です。クラウドで新しく作ったものも、既存の設備から移したものもあります</span>。</li>
+<li><strong>ハイブリッド</strong>：<span data-src="aws-deploy-models">クラウドのリソースと、クラウドではない既存のリソースをつないで使う形です。よくあるのは、社内の設備（オンプレミス）とクラウドをつなぎ、会社のインフラをクラウドへ広げていく使い方です</span>。</li>
+<li><strong>オンプレミス（プライベートクラウド）</strong>：<span data-src="aws-deploy-models">自社の設備に、仮想化やリソース管理のツールを使ってリソースを置く形で、プライベートクラウドと呼ぶこともあります。クラウドの利点の多くは得られませんが、専用のリソースを持てることを理由に選ばれることがあります</span>。</li>
+</ul>
+<p>オンプレミス（on-premises）は「自社の敷地内で」という意味です。<a href="../vol6/ch12.html">第6巻 第12章</a>で学んだクラウドとの違いを思い出してください。</p>
+<p>「自社の場所に置きたいが、AWSと同じやり方で動かしたい」という場合の選択肢が AWS Outposts です。<span data-src="aws-outposts">Outposts は、AWSのインフラ・サービス・API・ツールを利用者の施設に広げるフルマネージドサービス（AWSが運用まで面倒を見るサービス）で、AWSのリージョンと同じプログラムの窓口を使って、オンプレミスでアプリケーションを作って動かせます。手元の計算・保存の資源を使うので、レイテンシー（通信の遅れ）を短くし、データを手元で処理したいという必要にも応えられます</span>。<span data-src="aws-outposts">それぞれの Outpost は、アベイラビリティーゾーンとリージョンの延長として扱われます</span>。</p>
+<p class="memo"><strong>言葉メモ</strong> レイテンシー（latency）は「遅れ・待ち時間」という意味で、データを頼んでから届き始めるまでの時間です。低レイテンシー＝待ち時間が短い。コールセンターでいえば、電話がつながるまでの待ち時間のようなものです。</p>
+
+<h2 id="s4-3">4-3 AWSのグローバルインフラストラクチャ ― リージョン・AZ・エッジロケーション</h2>
+<p>AWSのサービスは、世界各地のデータセンターで動いています。この世界中の設備の全体をグローバルインフラストラクチャと呼びます。試験ガイドは、<span data-src="aws-clf-c02-guide">リージョン、アベイラビリティーゾーン、エッジロケーションの関係を説明すること</span>を求めています。</p>
+
+<h3>リージョン ― 地理的に離れた地域</h3>
+<p><span data-src="aws-regions-az">リージョンは、それぞれが地理的に離れた領域です</span>。日本にも、ほかの国にもあります。<span data-src="aws-fault-isolation">リージョンは他のリージョンから分離され、独立しているので、あるサービスで障害が起きても、影響は原則として1つのリージョンにとどまります。また、あるリージョンで作ったリソースやデータは、利用者が複製の機能をはっきり使うか、手で複製しないかぎり、他のリージョンに複製されません</span>。つまり、データを置くリージョンは利用者が選び、勝手に外国へ移ることはありません。これが後で出てくる「データ主権」の話につながります。</p>
+<p>リージョンの数は増えていくので、この本では数を覚えることはしません。最新の数は AWS の公式ページで確かめます。</p>
+
+<h3>アベイラビリティーゾーン（AZ）― リージョンの中の独立した場所</h3>
+<p><span data-src="aws-regions-az">アベイラビリティーゾーンは、各リージョンの中にある独立した場所です。各AZは1つ以上の別々のデータセンターでできていて、それぞれに冗長な（予備のある）電源・ネットワーク・接続を持ち、別々の施設に入っています。物理的に離れているので、火災・竜巻・洪水などが起きても、影響を受けるのは1つのAZだけです</span>。<span data-src="aws-regions-az">同じリージョンのAZどうしは、専用の光ファイバーによる、遅れが少なく、帯域が広く、冗長な（予備のある）ネットワークでつながっています</span>。</p>
+<p><span data-src="aws-fault-isolation">AWSのホワイトペーパーは、現在すべてのリージョンに3つ以上のアベイラビリティーゾーンがあると説明しています</span>（公式ページ、2026年12月確認）。</p>
+
+<h3>エッジロケーション ― 利用者の近くから届ける拠点</h3>
+<p>エッジ（edge）は「端」という意味で、ネットワークの端、つまり利用者に近い側を指します。AWSのコンテンツ配信サービス Amazon CloudFront は、<span data-src="aws-cloudfront">エッジロケーションと呼ばれるデータセンターの世界的なネットワークを通してコンテンツを届けます。利用者がコンテンツを求めると、その依頼はレイテンシーが最も小さくなるエッジロケーションに回されます</span>。<span data-src="aws-cloudfront">コンテンツがすでにそのエッジロケーションにあればすぐに届け、なければ元の置き場所（オリジン。S3のバケットやウェブサーバーなど）から取ってきます。ファイルのコピーが世界中の複数のエッジロケーションに保持（キャッシュ）されるので、信頼性と可用性も上がります</span>。</p>
+<p>エッジロケーションの利点は、遠くのリージョンまで毎回取りに行かずに、近くから速く届けられることです。CloudFront などのネットワークのサービスそのものは第5章で詳しく扱います。</p>
+<figure id="fig4-2"><svg viewBox="0 0 380 500" role="img" aria-label="リージョンの中に複数のAZ、AZの中にデータセンター、利用者の近くにエッジロケーションがある図" style="max-width:100%;height:auto">
+<rect x="5" y="5" width="370" height="300" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="20" y="32" font-size="17" fill="#1f4e9c" font-weight="bold">リージョン（地理的に離れた地域）</text>
+<rect x="20" y="48" width="104" height="170" rx="8" fill="#1f4e9c"/>
+<text x="72" y="74" font-size="16" fill="#fff" text-anchor="middle">AZ</text>
+<rect x="32" y="86" width="80" height="54" rx="6" fill="#fff"/>
+<text x="72" y="110" font-size="14" fill="#1a1a1a" text-anchor="middle">データ</text>
+<text x="72" y="128" font-size="14" fill="#1a1a1a" text-anchor="middle">センター</text>
+<rect x="32" y="150" width="80" height="54" rx="6" fill="#fff"/>
+<text x="72" y="174" font-size="14" fill="#1a1a1a" text-anchor="middle">データ</text>
+<text x="72" y="192" font-size="14" fill="#1a1a1a" text-anchor="middle">センター</text>
+<rect x="138" y="48" width="104" height="170" rx="8" fill="#3d6bb3"/>
+<text x="190" y="74" font-size="16" fill="#fff" text-anchor="middle">AZ</text>
+<rect x="150" y="86" width="80" height="54" rx="6" fill="#fff"/>
+<text x="190" y="110" font-size="14" fill="#1a1a1a" text-anchor="middle">データ</text>
+<text x="190" y="128" font-size="14" fill="#1a1a1a" text-anchor="middle">センター</text>
+<rect x="256" y="48" width="104" height="170" rx="8" fill="#6b8fc9"/>
+<text x="308" y="74" font-size="16" fill="#fff" text-anchor="middle">AZ</text>
+<rect x="268" y="86" width="80" height="54" rx="6" fill="#fff"/>
+<text x="308" y="110" font-size="14" fill="#1a1a1a" text-anchor="middle">データ</text>
+<text x="308" y="128" font-size="14" fill="#1a1a1a" text-anchor="middle">センター</text>
+<line x1="124" y1="236" x2="138" y2="236" stroke="#1a1a1a" stroke-width="3"/>
+<line x1="242" y1="236" x2="256" y2="236" stroke="#1a1a1a" stroke-width="3"/>
+<line x1="72" y1="218" x2="72" y2="236" stroke="#1a1a1a" stroke-width="3"/><line x1="72" y1="236" x2="124" y2="236" stroke="#1a1a1a" stroke-width="3"/>
+<line x1="190" y1="218" x2="190" y2="236" stroke="#1a1a1a" stroke-width="3"/>
+<line x1="308" y1="218" x2="308" y2="236" stroke="#1a1a1a" stroke-width="3"/><line x1="256" y1="236" x2="308" y2="236" stroke="#1a1a1a" stroke-width="3"/>
+<text x="190" y="264" font-size="15" fill="#1a1a1a" text-anchor="middle">AZどうしは遅れの少ない専用網でつながる</text>
+<text x="190" y="288" font-size="15" fill="#555" text-anchor="middle">電源・建物は別々（単一障害点を共有しない）</text>
+<line x1="190" y1="305" x2="190" y2="352" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="5 4"/><polygon points="183,350 197,350 190,358" fill="#1a1a1a"/>
+<text x="200" y="334" font-size="14" fill="#1a1a1a">コンテンツを渡す（キャッシュ）</text>
+<rect x="40" y="358" width="300" height="64" rx="8" fill="#a9c0e4"/>
+<text x="190" y="386" font-size="17" fill="#1a1a1a" text-anchor="middle">エッジロケーション</text>
+<text x="190" y="410" font-size="14" fill="#1a1a1a" text-anchor="middle">世界各地の、利用者に近い配信拠点</text>
+<line x1="190" y1="422" x2="190" y2="448" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,446 197,446 190,454" fill="#1a1a1a"/>
+<rect x="110" y="454" width="160" height="40" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="190" y="480" font-size="15" fill="#1a1a1a" text-anchor="middle">利用者（ブラウザ）</text>
+</svg><figcaption>図4-2 リージョン・アベイラビリティーゾーン・データセンター・エッジロケーションの関係（AZとデータセンターの数は説明のための例）</figcaption></figure>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> リージョン Region</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：AWSの設備が置かれている、地理的に離れた地域の単位。中に複数のアベイラビリティーゾーンを持ち、他のリージョンから独立している</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：全国チェーンの「地方本部」。九州本部と関東本部は別々に動いていて、片方が台風で止まっても、もう片方は営業を続けられる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>region は「地域・地方」という意味の英語</dd>
+<dt>② 仕組み</dt><dd>利用者がリージョンを選んでリソースを作る。作ったデータは、複製をはっきり指示しないかぎり、他のリージョンに移らない</dd>
+<dt>③ なぜ生まれたか</dt><dd>世界中の利用者に近い場所で動かすため、そして1か所の大きな障害が世界全体に広がらないように、地域ごとに分けて独立させるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-clf-c02-guide">試験ガイドは、災害対策・事業継続・利用者のための低レイテンシー・データ主権のために複数のリージョンを使うケースを挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>会社がクラウドを使っているなら、データがどの国・どのリージョンに置かれているかは、お客様の情報を扱う上で大事な確認事項。実際の状況は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>リージョンは「地域」、アベイラビリティーゾーンはその中の「独立した場所」、エッジロケーションは利用者の近くの「配信拠点」</dd>
+<dt>⑦ よくある誤解</dt><dd>「AWSに置けば、データは自動で世界中に予備が作られる」は誤解。他のリージョンへの複製は、利用者が設定しないかぎり行われない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> AWSのコンピューターがまとまって置いてある、世界の地いきのこと</li><li><strong>中学生</strong> AWSの設備がある地域の単位。地域ごとに別々に動いている</li><li><strong>高校生</strong> 地理的に分かれ、互いに独立したAWSの拠点地域。中に複数のAZを持つ</li><li><strong>IT未経験の社会人</strong> データを置く国や地域を選ぶ単位。選ばない限り他地域へ移らない</li><li><strong>専門家</strong> 障害を局所化するため分離された地理的単位で、複数AZから成る</li></ol></div>
+<p class="drift">たとえのずれ：チェーンの地方本部は本社の指示で動くが、AWSのリージョンは互いに独立していて、どのリージョンに何を置くかは利用者が決める</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> アベイラビリティーゾーン Availability Zone（AZ）</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：リージョンの中にある、互いに独立した場所。1つ以上のデータセンターでできていて、電源・ネットワーク・建物が別々</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：同じ市内にある、別々の発電所から電気をもらう複数の支店。1つの支店が停電しても、ほかの支店で受付を続けられる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>availability（使える状態であること・可用性）＋zone（区域）。「使い続けられるようにするための区域」</dd>
+<dt>② 仕組み</dt><dd>各AZは冗長な電源・ネットワーク・接続を持ち、別々の施設にある。同じリージョンのAZどうしは、遅れの少ない専用のネットワークでつながる</dd>
+<dt>③ なぜ生まれたか</dt><dd>1つのデータセンターの火災や停電でシステム全体が止まらないように。近いので速くつながり、離れているので一緒には止まりにくい、という両立のため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-clf-c02-guide">試験ガイドは、AZどうしが単一障害点を共有しないことと、複数のAZで高可用性を実現する方法の説明を求めている</span></dd>
+<dt>⑤ 会社では</dt><dd>止まると困るシステム（電話・CRMなど）がクラウドにあるなら、1つのAZだけに置かれていないか。実際の構成は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>データセンターは1つの建物の設備。AZは1つ以上のデータセンターのまとまり。リージョンは複数のAZを含む地域</dd>
+<dt>⑦ よくある誤解</dt><dd>「AZ＝データセンター1つ」は不正確。1つ以上のデータセンターでできている。また、AWSを使えば自動で複数AZに置かれるわけではなく、置き方は利用者が決める</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 同じ地いきの中で、べつべつの電気と建物を使う場所のこと</li><li><strong>中学生</strong> リージョンの中の独立した場所。1つが止まっても他は動く</li><li><strong>高校生</strong> 電源・網・施設を分けた、リージョン内の独立した障害区画</li><li><strong>IT未経験の社会人</strong> サーバーを2か所以上に分けて置き、止まりにくくするための場所</li><li><strong>専門家</strong> 単一障害点を共有せず低遅延網で結ばれた、リージョン内の分離区画</li></ol></div>
+<p class="drift">たとえのずれ：支店どうしは人が移動して助け合うが、AZでは仕組み（ロードバランサーなど）を利用者が組んでおかないと、自動で引き継がれない</p>
+</div>
+</div>
+
+<h2 id="s4-4">4-4 高可用性と複数リージョンの使い方</h2>
+<h3>高可用性 ― 複数のAZに分けて置く</h3>
+<p>高可用性（high availability）は、システムが止まらずに使い続けられる度合いが高いことです。単一障害点（SPOF：single point of failure）は、そこが1つ壊れるだけで全体が止まってしまう部分のことです。<span data-src="aws-clf-c02-guide">試験ガイドは、アベイラビリティーゾーン間で単一障害点が共有されないことを認識し、複数のAZで高可用性を実現する方法を説明すること</span>を求めています。</p>
+<p>基本の形は、同じ役目のサーバーを2つ以上のAZに置き、前にロードバランサー（4-5）を立てることです。<span data-src="aws-elb">Elastic Load Balancing は、受け取った通信を複数のAZにある複数のターゲット（EC2インスタンスやコンテナなど）に自動で振り分け、ターゲットの状態を見張って、正常なものにだけ通信を送ります</span>。さらに<span data-src="aws-ec2-autoscaling">EC2 Auto Scaling のグループに複数のAZを指定すると、インスタンスをAZの間に均等に分けて置けるので、1か所に障害があってもアプリケーションが守られ、高可用性と耐障害性が得られます</span>。</p>
+<figure id="fig4-3"><svg viewBox="0 0 380 410" role="img" aria-label="ロードバランサーが2つのAZのEC2インスタンスに通信を振り分ける図" style="max-width:100%;height:auto">
+<rect x="120" y="8" width="140" height="40" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="190" y="34" font-size="16" fill="#1a1a1a" text-anchor="middle">利用者</text>
+<line x1="190" y1="48" x2="190" y2="72" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,70 197,70 190,78" fill="#1a1a1a"/>
+<rect x="60" y="78" width="260" height="54" rx="8" fill="#1f4e9c"/>
+<text x="190" y="102" font-size="16" fill="#fff" text-anchor="middle">ロードバランサー（ELB）</text>
+<text x="190" y="123" font-size="14" fill="#fff" text-anchor="middle">正常なところにだけ振り分ける</text>
+<line x1="120" y1="132" x2="100" y2="168" stroke="#1a1a1a" stroke-width="2"/><polygon points="93,163 106,170 98,176" fill="#1a1a1a"/>
+<line x1="260" y1="132" x2="280" y2="168" stroke="#1a1a1a" stroke-width="2"/><polygon points="274,170 287,163 282,176" fill="#1a1a1a"/>
+<rect x="10" y="178" width="175" height="150" rx="10" fill="#f4f7fc" stroke="#6b8fc9" stroke-width="2"/>
+<text x="97" y="202" font-size="16" fill="#1f4e9c" text-anchor="middle">AZ-a</text>
+<rect x="30" y="214" width="135" height="44" rx="6" fill="#6b8fc9"/>
+<text x="97" y="242" font-size="15" fill="#fff" text-anchor="middle">EC2インスタンス</text>
+<rect x="30" y="268" width="135" height="44" rx="6" fill="#6b8fc9"/>
+<text x="97" y="296" font-size="15" fill="#fff" text-anchor="middle">EC2インスタンス</text>
+<rect x="195" y="178" width="175" height="150" rx="10" fill="#f4f7fc" stroke="#6b8fc9" stroke-width="2"/>
+<text x="282" y="202" font-size="16" fill="#1f4e9c" text-anchor="middle">AZ-b</text>
+<rect x="215" y="214" width="135" height="44" rx="6" fill="#6b8fc9"/>
+<text x="282" y="242" font-size="15" fill="#fff" text-anchor="middle">EC2インスタンス</text>
+<rect x="215" y="268" width="135" height="44" rx="6" fill="#6b8fc9"/>
+<text x="282" y="296" font-size="15" fill="#fff" text-anchor="middle">EC2インスタンス</text>
+<rect x="10" y="338" width="360" height="64" rx="8" fill="#fff" stroke="#1f4e9c"/>
+<text x="190" y="364" font-size="15" fill="#1a1a1a" text-anchor="middle">Auto Scaling グループが両方のAZにまたがり、</text>
+<text x="190" y="388" font-size="15" fill="#1a1a1a" text-anchor="middle">台数を保つ（故障したら置き換える）</text>
+</svg><figcaption>図4-3 複数のAZで高可用性を得る基本の形（台数は説明のための例）</figcaption></figure>
+<p>ただし、AZに分けて守れるのは、1つのリージョンの中の障害までです。<span data-src="aws-dr-wp">AWSのディザスタリカバリ（災害からの復旧）のホワイトペーパーは、EC2 Auto Scaling がリージョンの中のAZの間でインスタンスを広げ、そのリージョンの中での回復力を与えると説明しています</span>。リージョン全体の障害や、規制でリージョンをまたぐ備えが必要な場合は、複数のリージョンを考えます。</p>
+
+<h3>複数のリージョンを使うとき</h3>
+<p>試験ガイドは、<span data-src="aws-clf-c02-guide">複数のリージョンを使うケースとして、ディザスタリカバリ、事業の継続性、エンドユーザーのための低レイテンシー、データ主権</span>を例に挙げています。</p>
+<p class="tabcap">表4-2 複数のリージョンを使う理由</p>
+<div class="tablewrap"><table>
+<thead><tr><th>理由</th><th>意味</th><th>例（架空）</th></tr></thead>
+<tbody>
+<tr><td>ディザスタリカバリ（DR）</td><td>大きな災害でリージョンごと使えなくなっても、別のリージョンで復旧する</td><td>東日本のリージョンが使えないとき、別のリージョンの予備に切り替える</td></tr>
+<tr><td>事業の継続性</td><td>何が起きても、業務を止めない・早く再開する</td><td>受付システムを2つのリージョンで動かし、片方が止まっても受付を続ける</td></tr>
+<tr><td>低レイテンシー</td><td>利用者の近くのリージョンで動かし、待ち時間を短くする</td><td>海外の利用者向けには、その国に近いリージョンを使う</td></tr>
+<tr><td>データ主権</td><td>データを、決められた国・地域の中に置く（法律や契約に合わせる）</td><td>「お客様のデータは国内に置く」という約束を守るため、国内のリージョンを選ぶ</td></tr>
+</tbody></table></div>
+<p>データ主権は、データがある国・地域の法律や決まりに従う、という考え方です。<span data-src="aws-fault-isolation">リージョンで作ったデータは、利用者が指示しないかぎり他のリージョンに複製されない</span>ので、置き場所を選ぶことで決まりを守りやすくなります。</p>
+<p>ディザスタリカバリのやり方には段階があります。<span data-src="aws-dr-wp">ホワイトペーパーは、バックアップと復元、パイロットライト、ウォームスタンバイ、マルチサイトアクティブ/アクティブを挙げ、最後のものは最も複雑で費用がかかる一方、復旧時間をほぼゼロにできると説明しています</span>。止まってよい時間と費用のつり合いで選びます。</p>
+<div class="tip"><p><strong>今の会社では：「どこまで止まってよいか」を確かめる</strong></p>
+<ul>
+<li>電話の受付・CRM・録音など、コールセンターで止まると困るシステムはどれか。止まったとき、何分（何時間）までなら業務を続けられるか。</li>
+<li>それぞれのシステムが、社内の機器・データセンター・クラウドのどこで動いているか。クラウドなら、1か所だけに置かれていないか。</li>
+<li>お客様の情報を国外に置いてよいか、契約や社内の決まりがあるか（データ主権の話）。</li>
+<li>災害のときの手順（切り替え・復旧）が決まっているか、誰が判断するか。</li>
+<li>すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s4-5">4-5 コンピューティング① ― EC2・インスタンスタイプ・Auto Scaling・ロードバランサー</h2>
+<p>コンピューティング（compute）は「計算する」という意味で、プログラムを動かす力（CPUとメモリ）を貸すサービスの分類です。試験ガイドの対象サービス一覧では、<span data-src="aws-clf-services">コンピューティングの分類に AWS Batch、Amazon EC2、AWS Elastic Beanstalk、Amazon Lightsail、AWS Outposts、コンテナの分類に Amazon ECR、Amazon ECS、Amazon EKS、サーバーレスの分類に AWS Fargate と AWS Lambda</span>が載っています。</p>
+
+<h3>Amazon EC2 ― クラウドの上の仮想サーバー</h3>
+<p><span data-src="aws-ec2">Amazon EC2（Elastic Compute Cloud）は、AWSクラウドで、必要なときに必要なだけ増やせる計算の力を貸すサービスです。必要な数の仮想サーバーを起動し、セキュリティやネットワークを設定し、ストレージを管理できます。月末の処理やアクセスの急増のときには力を足し（スケールアップ）、使う量が減れば減らせます（スケールダウン）</span>。</p>
+<p><span data-src="aws-ec2">EC2インスタンスは、AWSクラウドの上の仮想サーバーです。起動するときに選ぶインスタンスタイプで、使えるハードウェアが決まります。AMI（Amazon マシンイメージ）は、OSや追加のソフトウェアを含めて、サーバーに必要なものをまとめた、インスタンス用のひな形です</span>。仮想サーバーの仕組みは<a href="../vol6/ch10.html">第6巻 第10章</a>で学びました。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Amazon EC2 Amazon Elastic Compute Cloud</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：AWSクラウドの上で、仮想サーバー（インスタンス）を必要なときに必要な数だけ借りられるサービス</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：レンタルのパソコン。性能の違う機種から選び、要る日数だけ借り、要らなくなったら返す。何台借りるかもその都度決められる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Elastic（伸び縮みする）＋Compute（計算）＋Cloud。C が2つあるので EC2</dd>
+<dt>② 仕組み</dt><dd>インスタンスタイプ（性能の組み合わせ）とAMI（OSなどのひな形）を選んで起動する。OSから上の設定や更新は利用者が行う</dd>
+<dt>③ なぜ生まれたか</dt><dd>自社でサーバーを買うと、届くまで時間がかかり、使わない時期も費用がかかる。必要なときにすぐ借りて、要らなくなれば減らせるようにするため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-clf-c02-guide">試験ガイドのタスク3.3で、インスタンスタイプ（コンピューティング最適化・ストレージ最適化など）の使い分けが求められている</span></dd>
+<dt>⑤ 会社では</dt><dd>社内のサーバーを買い替えるとき、クラウドの仮想サーバーも比べる候補になりうる。会社がAWSを使っているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>EC2はOSの設定まで自分で行う。Lambda はコードだけを渡し、サーバーの管理はAWSが行う（4-6）。Lightsail は必要なものがそろった簡単な形</dd>
+<dt>⑦ よくある誤解</dt><dd>「クラウドなら、OSの更新やセキュリティもAWSが全部やる」は誤解。EC2では、OSから上は利用者の責任（第3章の責任共有モデル）</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> インターネットのむこうにあるコンピューターを、かりられるサービス</li><li><strong>中学生</strong> 性能を選んで、必要な台数の仮想サーバーを借りられるサービス</li><li><strong>高校生</strong> 仮想サーバーをオンデマンドで起動・停止できるAWSの計算サービス</li><li><strong>IT未経験の社会人</strong> サーバーを買わずに、要る性能と台数だけクラウドで借りるもの</li><li><strong>専門家</strong> インスタンスタイプとAMIで構成する、伸縮可能なIaaSの仮想サーバー</li></ol></div>
+<p class="drift">たとえのずれ：レンタルのパソコンは手元に届くが、EC2は手元に来ない。ネットワーク越しに操作し、置き場所はリージョンとAZで選ぶ</p>
+</div>
+</div>
+
+<h3>インスタンスタイプ ― 用途に合わせた性能の組み合わせ</h3>
+<p><span data-src="aws-ec2-types">EC2インスタンスタイプは、アプリケーションが力を発揮できるように、資源の組み合わせを変えて設計された仮想サーバーの構成</span>です。<span data-src="aws-ec2">タイプごとに、計算（CPU）・メモリ・ネットワーク・ストレージのバランスが違います</span>。公式ページは、次のファミリー（系統）に分けています。</p>
+<p class="tabcap">表4-3 EC2インスタンスタイプのファミリーと用途（<span data-src="aws-ec2-types">公式ページ「Amazon EC2 インスタンスタイプ」の説明をもとに要約</span>）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>ファミリー</th><th>得意なこと</th><th>公式ページの用途の例</th></tr></thead>
+<tbody>
+<tr><td>汎用</td><td>計算・メモリ・ネットワークをバランスよく持つ</td><td>ウェブサーバー、コードリポジトリ、小〜中規模のデータベース</td></tr>
+<tr><td>コンピューティング最適化</td><td>高性能なプロセッサが効く、計算の量で速さが決まる処理</td><td>バッチ処理、メディアのトランスコーディング（動画などの形式の変換）、専用ゲームサーバー</td></tr>
+<tr><td>メモリ最適化</td><td>メモリの中で大きなデータを扱う処理を速くする</td><td>インメモリデータベース、データ分析、企業向けアプリケーション</td></tr>
+<tr><td>高速コンピューティング</td><td>ハードウェアアクセラレーター（専用の計算装置）を使って効率よく計算する</td><td>浮動小数点数の計算、グラフィック処理、データのパターンマッチング</td></tr>
+<tr><td>ストレージ最適化</td><td>低レイテンシーのランダムな読み書きを、1秒に数百万回こなす</td><td>高スループットのデータベース、データ処理、データストリーミング</td></tr>
+<tr><td>HPC最適化</td><td>ハイパフォーマンスコンピューティング（大規模な科学技術計算）を大規模に動かす</td><td>大規模で複雑なシミュレーション、深層学習、視覚効果のレンダリング</td></tr>
+</tbody></table></div>
+<p>覚え方は「名前のとおり、何を最適化（いちばん得意に）しているか」です。計算が重いならコンピューティング最適化、メモリに大きなデータを載せるならメモリ最適化、ディスクの読み書きが多いならストレージ最適化、迷ったら汎用、と考えます。</p>
+
+<h3>Auto Scaling ― 伸縮性を自動で</h3>
+<p>伸縮性（elasticity）は、使う量に合わせて、資源を増やしたり減らしたりできる性質です。試験ガイドは、<span data-src="aws-clf-c02-guide">自動スケーリングが伸縮性を提供することを認識すること</span>を求めています。</p>
+<p><span data-src="aws-ec2-autoscaling">Amazon EC2 Auto Scaling は、アプリケーションの負荷をさばくのにちょうどよい数のEC2インスタンスを使えるようにするサービスです。Auto Scaling グループと呼ぶインスタンスのまとまりを作り、最小の台数・最大の台数・希望する台数を決めます。グループはヘルスチェック（健康診断）でインスタンスを見張り、止まったり故障したりしたインスタンスを置き換えて、希望する台数を保ちます</span>。</p>
+<p>EC2以外もまとめて扱うのが AWS Auto Scaling です。<span data-src="aws-autoscaling">AWS Auto Scaling は、アプリケーションの伸縮できる資源を見つけて自動スケーリングを設定でき、EC2 Auto Scaling のグループのほか、Amazon ECS のタスクの数、Amazon DynamoDB の読み書きの容量なども増減できます</span>。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Auto Scaling（自動スケーリング） auto scaling</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：負荷に合わせてサーバーなどの数を自動で増やしたり減らしたりし、故障したものは置き換える仕組み。クラウドの伸縮性を生み出す</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：コールセンターのシフト。電話が多い時間はオペレーターを増やし、少ない時間は減らす。休んだ人が出たら代わりを入れて、決めた人数を保つ</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>auto（自動）＋scaling（規模を変えること）。スケールアウト（台数を増やす）とスケールイン（減らす）を自動で行う</dd>
+<dt>② 仕組み</dt><dd>Auto Scaling グループに最小・最大・希望の台数を決める。ヘルスチェックで見張り、止まった台を置き換える。複数のAZにまたがって均等に置ける</dd>
+<dt>③ なぜ生まれたか</dt><dd>いちばん忙しい時に合わせて台数を固定すると、ふだんは余って無駄になり、少なく固定すると忙しい時にあふれる。両方を避けるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-clf-c02-guide">試験ガイドは「自動スケーリングにより提供される伸縮性の認識」をタスク3.3のスキルに挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>時間帯や季節で問い合わせが増えるシステムがあるか、そのとき台数をどう決めているか。クラウドを使っているか、自動で増減しているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Auto Scaling は「台数を増減する」。ロードバランサーは「今ある台に通信を振り分ける」。2つを組み合わせて使うことが多い</dd>
+<dt>⑦ よくある誤解</dt><dd>「Auto Scaling を使えば上限なくいくらでも増える」は誤解。最大の台数は利用者が決める。増えた分だけ費用もかかる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> いそがしい時はコンピューターをふやし、ひまな時はへらすしくみ</li><li><strong>中学生</strong> 負荷に合わせてサーバーの台数を自動で増やしたり減らしたりする</li><li><strong>高校生</strong> 需要に応じて資源数を自動調整し、故障分も補充する伸縮の仕組み</li><li><strong>IT未経験の社会人</strong> 忙しさに合わせてサーバーの数を自動調整する、シフト管理の機械版</li><li><strong>専門家</strong> 指標と最小・最大・希望容量で台数を自動調整し可用性も保つ機能</li></ol></div>
+<p class="drift">たとえのずれ：シフトは前もって組むが、Auto Scaling はその場の負荷を見て数分単位で増減できる。人と違って、要らなくなればすぐ減らせる</p>
+</div>
+</div>
+
+<h3>ロードバランサー ― 振り分けと切り離し</h3>
+<p>ロードバランサー（load balancer）は、load（負荷）を balance（つり合わせる）装置です。試験ガイドは、<span data-src="aws-clf-c02-guide">ロードバランサーの目的の特定</span>を求めています。AWSのサービスは Elastic Load Balancing（ELB）です。<span data-src="aws-elb">ロードバランサーは、仕事を複数のサーバーなどに分け、アプリケーションの可用性と耐障害性を上げます。ヘルスチェックで状態を見張り、正常なものにだけ依頼を送ります。通信の増減に合わせて、ロードバランサー自体の容量も自動で広がります</span>。目的は、①1台に集中させない（振り分け）、②故障した台に送らない（切り離し）、の2つと覚えます。</p>
+<p><span data-src="aws-elb">ELBの今の世代は Application Load Balancer、Network Load Balancer、Gateway Load Balancer で、Classic Load Balancer は前の世代です</span>。<span data-src="aws-alb">Application Load Balancer はOSI参照モデルの第7層で働き、URLのパスやホスト名などリクエストの中身で振り分け先を変えられます</span>。<span data-src="aws-nlb">Network Load Balancer は第4層で働き、1秒あたり数百万のリクエストを処理できます</span>。<span data-src="aws-gwlb">Gateway Load Balancer は第3層で働き、ファイアウォールなどの仮想アプライアンス（ソフトウェアで作った専用機器）を置いて管理するために使います</span>。</p>
+<p>OSI参照モデルは、通信の役割を7つの層に分けて考える枠組みです（ネットワークの基礎は<a href="../vol1/ch00.html">第1巻</a>）。なお、Elastic Load Balancing は試験ガイドの対象サービス一覧の名前には出てきませんが、ロードバランサーの目的はタスク3.3のスキルに入っています。</p>
+
+<h2 id="s4-6">4-6 コンピューティング② ― コンテナ・サーバーレス・その他のサービス</h2>
+<h3>コンテナのサービス ― ECS・EKS・ECR</h3>
+<p>コンテナは、アプリケーションと、それが動くのに必要なものを1つの箱にまとめて、どこでも同じように動かせるようにする技術です（<a href="../vol6/ch11.html">第6巻 第11章</a>）。コンテナがたくさんになると、どのサーバーで何個動かすか、止まったら起動し直す、といった管理が必要になります。これをオーケストレーション（指揮）と呼びます。</p>
+<ul>
+<li><strong>Amazon ECS（Elastic Container Service）</strong>：<span data-src="aws-ecs">コンテナにしたアプリケーションを簡単に配置・管理・拡張できる、フルマネージドのコンテナオーケストレーションサービス</span>です。<span data-src="aws-ecs">コンテナを動かす土台（キャパシティ）として、サーバーレスの Fargate、自分で選んで管理するEC2インスタンス、ECS Anywhere で登録するオンプレミスのサーバーや仮想マシンなどを選べます</span>。</li>
+<li><strong>Amazon EKS（Elastic Kubernetes Service）</strong>：<span data-src="aws-eks">Kubernetes のクラスター運用の複雑さを取り除く、フルマネージドの Kubernetes サービス</span>です。<span data-src="aws-eks">Kubernetes は、コンテナにしたアプリケーションの配置・拡張・管理を自動化するオープンソースのシステム</span>で、<span data-src="aws-eks">EKSでクラスターを作ると、Kubernetes の司令塔の部分（コントロールプレーン）はAWSが管理します</span>。すでに Kubernetes を使っている、Kubernetes の道具や知識を生かしたい、という場合に向きます。</li>
+<li><strong>Amazon ECR（Elastic Container Registry）</strong>：<span data-src="aws-ecr">安全で拡張でき、信頼性の高い、AWSが管理するコンテナイメージのレジストリ（置き場）サービス</span>です。<span data-src="aws-ecr">Docker のイメージなどを置いたり（プッシュ）取り出したり（プル）でき、IAMで誰が使えるかを決められます</span>。コンテナを「動かす」のがECS・EKS、コンテナの元になるイメージを「しまっておく」のがECRです。</li>
+</ul>
+
+<h3>サーバーレス ― AWS Fargate と AWS Lambda</h3>
+<p>サーバーレス（serverless）は、サーバーが無いという意味ではなく、「利用者がサーバーを用意したり管理したりしなくてよい」という意味です。</p>
+<p><span data-src="aws-fargate">AWS Fargate は、Amazon ECS と Amazon EKS の両方で動く、コンテナ向けのサーバーレスの計算エンジン</span>です。<span data-src="aws-fargate-doc">Fargate を使うと、コンテナを動かすための仮想マシンのまとまり（クラスター）を用意・設定・拡張する必要がなくなり、サーバーの種類を選んだり、いつ増やすかを決めたりしなくてよくなります。利用者は、アプリケーションをコンテナにまとめ、CPUとメモリの量を指定して起動します</span>。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> AWS Lambda AWS Lambda</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：サーバーを用意も管理もせずに、出来事（イベント）が起きたときだけコード（関数）を動かせるサーバーレスの計算サービス</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：呼び出しボタン式の受付係。ボタンが押された時だけ来て、決まった仕事をして帰る。待っている間の給料はかからない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Lambda はギリシャ文字のλ（ラムダ）。プログラムの世界で「名前のない小さな関数」を表す言葉として使われてきた</dd>
+<dt>② 仕組み</dt><dd><span data-src="aws-lambda">関数（ハンドラー）を書いて、きっかけ（S3へのファイル保存、API Gateway への呼び出しなど）につなぐと、Lambda が実行する。サーバーの保守、容量の準備、拡張、更新の適用はAWSが自動で行う</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>たまにしか動かない処理のために、サーバーを一日中動かして管理するのは無駄が多い。コードを書くことだけに集中できるようにするため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-lambda">料金は前払いなしの従量制で、使った分だけ。公式の比較表では、1回の呼び出しは最大15分</span>。長く動き続ける処理には向かない</dd>
+<dt>⑤ 会社では</dt><dd>「ファイルが置かれたら変換する」「決まった時刻に集計する」といった小さな自動処理の考え方として知っておく。会社で使っているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>EC2はサーバーを借りてOSから管理する。Fargate はコンテナを渡してサーバー管理をなくす。Lambda はコード（関数）を渡すだけ</dd>
+<dt>⑦ よくある誤解</dt><dd>「サーバーレス＝サーバーが存在しない」は誤解。サーバーはAWSの側にあり、利用者が管理しなくてよいだけ。コードの中身の正しさや安全は利用者の責任</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 何かが起きた時だけ、書いておいたプログラムを動かしてくれるもの</li><li><strong>中学生</strong> サーバーの世話なしで、きっかけがあった時だけコードを動かせる</li><li><strong>高校生</strong> イベント駆動で関数を実行し、実行した分だけ払うサーバーレス計算</li><li><strong>IT未経験の社会人</strong> ファイルが届いたら処理する、等の小さな自動処理をサーバー無しで</li><li><strong>専門家</strong> 基盤管理をAWSに任せ、イベントで関数を実行する従量制の計算環境</li></ol></div>
+<p class="drift">たとえのずれ：受付係は呼ばれてから来るまで少し時間がかかるが、仕事に上限時間はない。Lambda は1回の実行時間に上限がある</p>
+</div>
+</div>
+<figure id="fig4-4"><svg viewBox="0 0 380 450" role="img" aria-label="EC2、ECS/EKS＋EC2、Fargate、Lambdaの順に利用者が管理する部分が少なくなる図" style="max-width:100%;height:auto">
+<text x="10" y="22" font-size="15" fill="#1a1a1a">濃い色：利用者が管理する部分</text>
+<text x="10" y="42" font-size="15" fill="#555">薄い色：AWSが管理する部分</text>
+<text x="10" y="80" font-size="16" fill="#1f4e9c">EC2</text>
+<rect x="110" y="58" width="260" height="34" rx="6" fill="#1f4e9c"/>
+<text x="240" y="81" font-size="15" fill="#fff" text-anchor="middle">アプリ・OS・台数を管理</text>
+<rect x="110" y="96" width="260" height="26" rx="6" fill="#e8eef8"/>
+<text x="240" y="114" font-size="14" fill="#555" text-anchor="middle">物理サーバー・建物</text>
+<text x="10" y="166" font-size="15" fill="#1f4e9c">ECS/EKS</text>
+<text x="10" y="186" font-size="15" fill="#1f4e9c">＋EC2</text>
+<rect x="110" y="144" width="260" height="34" rx="6" fill="#3d6bb3"/>
+<text x="240" y="167" font-size="15" fill="#fff" text-anchor="middle">コンテナ＋その下のEC2を管理</text>
+<rect x="110" y="182" width="260" height="26" rx="6" fill="#e8eef8"/>
+<text x="240" y="200" font-size="14" fill="#555" text-anchor="middle">物理サーバー・建物</text>
+<text x="10" y="252" font-size="15" fill="#1f4e9c">ECS/EKS</text>
+<text x="10" y="272" font-size="15" fill="#1f4e9c">＋Fargate</text>
+<rect x="110" y="230" width="260" height="34" rx="6" fill="#6b8fc9"/>
+<text x="240" y="253" font-size="15" fill="#fff" text-anchor="middle">コンテナとCPU・メモリを指定</text>
+<rect x="110" y="268" width="260" height="26" rx="6" fill="#e8eef8"/>
+<text x="240" y="286" font-size="14" fill="#555" text-anchor="middle">サーバー・OS・台数の用意</text>
+<text x="10" y="338" font-size="16" fill="#1f4e9c">Lambda</text>
+<rect x="110" y="316" width="260" height="34" rx="6" fill="#a9c0e4"/>
+<text x="240" y="339" font-size="15" fill="#1a1a1a" text-anchor="middle">コード（関数）を書くだけ</text>
+<rect x="110" y="354" width="260" height="26" rx="6" fill="#e8eef8"/>
+<text x="240" y="372" font-size="14" fill="#555" text-anchor="middle">サーバー・拡張・更新の適用</text>
+<line x1="20" y1="404" x2="360" y2="404" stroke="#1a1a1a" stroke-width="2"/><polygon points="358,397 358,411 368,404" fill="#1a1a1a"/>
+<text x="20" y="432" font-size="14" fill="#1a1a1a">下へ行くほど、利用者が管理する部分が少ない</text>
+</svg><figcaption>図4-4 コンピューティングのサービスごとの「利用者が管理する部分」（各サービスの公式ページの説明をもとにした、この本の整理。細かい範囲は設定によって変わる）</figcaption></figure>
+
+<h3>その他のコンピューティングのサービス</h3>
+<ul>
+<li><strong>AWS Elastic Beanstalk</strong>：<span data-src="aws-beanstalk">ウェブアプリケーションをAWSクラウドに配置するサービスです。アプリケーションを渡すと、EC2インスタンスの準備、負荷分散の設定、状態の見張り、環境の拡張を Elastic Beanstalk が行います。Elastic Beanstalk そのものに追加の料金はなく、アプリケーションが使うEC2などの料金だけがかかります</span>。</li>
+<li><strong>Amazon Lightsail</strong>：<span data-src="aws-lightsail">ウェブサイトやウェブアプリケーションを作る開発者が、AWSを最も簡単に始められる方法として用意されたサービスです。仮想プライベートサーバー（インスタンス）、コンテナ、マネージドデータベース、ロードバランサー、ストレージなどが、1か月単位の予測しやすい低価格で提供されます</span>。</li>
+<li><strong>AWS Batch</strong>：<span data-src="aws-batch">バッチ処理（ためておいた仕事をまとめて流す処理）をAWSクラウドで動かすサービスです。送られた仕事（ジョブ）に応じて資源を効率よく用意し、ECS、EKS、Fargate、EC2のスポットインスタンスやオンデマンドインスタンスなどの上で、計画・スケジュール・実行を行います</span>。</li>
+</ul>
+<p class="tabcap">表4-4 やりたいことから選ぶコンピューティングのサービス</p>
+<div class="tablewrap"><table>
+<thead><tr><th>やりたいこと</th><th>サービス</th></tr></thead>
+<tbody>
+<tr><td>OSから自分で設定できる仮想サーバーがほしい</td><td>Amazon EC2</td></tr>
+<tr><td>コンテナをAWSのやり方でまとめて動かしたい</td><td>Amazon ECS</td></tr>
+<tr><td>コンテナを Kubernetes で動かしたい</td><td>Amazon EKS</td></tr>
+<tr><td>コンテナのイメージをしまっておきたい</td><td>Amazon ECR</td></tr>
+<tr><td>コンテナを、サーバーの管理なしで動かしたい</td><td>AWS Fargate（ECS・EKSと組み合わせる）</td></tr>
+<tr><td>出来事に応じて短いコードを動かし、使った分だけ払いたい</td><td>AWS Lambda</td></tr>
+<tr><td>ウェブアプリを渡すだけで、サーバーや負荷分散を用意してほしい</td><td>AWS Elastic Beanstalk</td></tr>
+<tr><td>小さなウェブサイトを、月ごとの分かりやすい料金で簡単に始めたい</td><td>Amazon Lightsail</td></tr>
+<tr><td>大量のバッチ処理を、必要な資源を自動で用意して流したい</td><td>AWS Batch</td></tr>
+<tr><td>自社の施設で、AWSと同じやり方で動かしたい</td><td>AWS Outposts</td></tr>
+<tr><td>負荷に合わせて台数を増減したい</td><td>Auto Scaling（EC2 Auto Scaling、AWS Auto Scaling）</td></tr>
+<tr><td>複数のサーバーに通信を振り分け、故障した台を外したい</td><td>Elastic Load Balancing</td></tr>
+</tbody></table></div>
+
+<h2 id="s4-q">4-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。本試験は択一選択と複数選択ですが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-clf.html">試験の地図：AWS CLF-C02</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="エ">
+<p class="qz-stem"><strong>問1</strong>　テスト用と本番用、さらに別のリージョンにも、同じ構成の環境を何度も同じように作りたい。最も適切な方法はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 毎回マネジメントコンソールの画面を見ながら、手順書どおりに1つずつ作るようにする</li><li data-k="イ">イ 1つ目の環境を作った担当者に、毎回同じように作ってもらう</li><li data-k="ウ">ウ エッジロケーションに環境をコピーして、各地に配る</li><li data-k="エ">エ 環境の構成をテンプレートに書き、AWS CloudFormation で作る</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="イ">
+<p class="qz-stem"><strong>問2</strong>　リージョン、アベイラビリティーゾーン（AZ）、データセンターの関係として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 1つのAZの中に複数のリージョンがあり、各リージョンは1つのデータセンターであるという関係</li><li data-k="イ">イ 1つのリージョンの中に複数のAZがあり、各AZは1つ以上のデータセンターでできている</li><li data-k="ウ">ウ リージョンとAZは同じ意味で、どちらも1つのデータセンターを指す</li><li data-k="エ">エ 1つのデータセンターの中に、複数のリージョンが入っている</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　アプリケーションのEC2インスタンスを、1つのAZではなく複数のAZに分けて置く主な理由はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 複数のAZに置くと、データが自動で他のリージョンにも複製されるから</li><li data-k="イ">イ AZを分けると、インスタンスの料金が無料になるから</li><li data-k="ウ">ウ 複数のAZに置くと、エッジロケーションからコンテンツが配信されるから</li><li data-k="エ">エ AZどうしは電源や建物などの単一障害点を共有しないので、1つのAZが止まっても動き続けられるから</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ア">
+<p class="qz-stem"><strong>問4</strong>　動画の形式を変換する処理のように、高性能なプロセッサで計算の量をこなす処理に向くEC2インスタンスタイプのファミリーはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア コンピューティング最適化</li><li data-k="イ">イ ストレージ最適化（入出力重視）</li><li data-k="ウ">ウ メモリ最適化</li><li data-k="エ">エ 汎用</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="エ">
+<p class="qz-stem"><strong>問5</strong>　「ファイルが保存されたときだけ、短い変換のコードを動かしたい。サーバーは管理したくない。使った分だけ払いたい」という要件に最も合うサービスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon EC2</li><li data-k="イ">イ Amazon Lightsail</li><li data-k="ウ">ウ AWS Outposts</li><li data-k="エ">エ AWS Lambda</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="ア">
+<p class="qz-stem"><strong>問6</strong>　すでに Kubernetes でコンテナを動かしている会社が、そのやり方を生かしたまま、AWSに司令塔（コントロールプレーン）の管理を任せたい。最も適切なサービスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon EKS</li><li data-k="イ">イ AWS Batch</li><li data-k="ウ">ウ AWS Elastic Beanstalk</li><li data-k="エ">エ Amazon ECR</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ウ">
+<p class="qz-stem"><strong>問7</strong>　ロードバランサー（Elastic Load Balancing）の目的として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア インフラの構成をテンプレートに書き、まとめて作成・削除する</li><li data-k="イ">イ コンテナのイメージを保管し、プッシュやプルができるようにする</li><li data-k="ウ">ウ 受け取った通信を複数のターゲットに振り分け、状態を見張って正常なものにだけ送る</li><li data-k="エ">エ データを決められた国の中に置くため、リージョンを自動で選ぶ</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　（架空の場面）コールセンターのお客様向けに、問い合わせを受け付けるウェブ画面をAWSで動かすことになった。問い合わせは月末に急に増え、ふだんは少ない。また、データセンター1か所の障害で受付が止まるのは避けたい。最も適切な構成はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 月末の量に合わせた大きなEC2インスタンスを1台だけ、1つのAZに置く</li><li data-k="イ">イ 複数のAZにまたがる Auto Scaling グループでEC2インスタンスの台数を増減し、前に Elastic Load Balancing を置いて振り分ける</li><li data-k="ウ">ウ 1つのAZにEC2インスタンスを置き、月末が近づいたら担当者がコンソールで手作業で台数を増やす</li><li data-k="エ">エ EC2インスタンスは使わず、ウェブ画面のプログラムをエッジロケーションに置いて、そこで受付処理をすべて行う</li></ol>
+</div>
+
+<h2 id="s4-c">4-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>マネジメントコンソール・AWS CLI（CloudShell）・AWS SDK・IaC（CloudFormation）の違いと、どれも裏でAPIを呼んでいること。</li>
+<li>1回限りの作業と、くり返す作業で、どの方法を選ぶか。テンプレートとスタックの意味。</li>
+<li>デプロイモデル（クラウド・ハイブリッド・オンプレミス）の違いと、AWS Outposts の役目。</li>
+<li>リージョン・アベイラビリティーゾーン・データセンター・エッジロケーションの関係。</li>
+<li>AZが単一障害点を共有しないことと、複数のAZで高可用性を得る形（ELB＋Auto Scaling）。</li>
+<li>複数のリージョンを使う理由（ディザスタリカバリ・事業の継続性・低レイテンシー・データ主権）。</li>
+<li>EC2インスタンスタイプの6つのファミリーと、それぞれの用途。</li>
+<li>ECS・EKS・ECR・Fargate・Lambda・Elastic Beanstalk・Lightsail・Batch・Outposts を、やりたいことから選べる。</li>
+<li>Auto Scaling が伸縮性を生むことと、ロードバランサーの2つの目的（振り分けと切り離し）。</li>
+<li>今の会社で、止まると困るシステムの置き場所や、データを置く国の決まりを、誰に何を確認すればよいか。</li>
+</ul>
+
+<h2 id="s4-r">出典</h2>
+<ul>
+<li>Amazon Web Services「コンテンツ分野 3: クラウドテクノロジーとサービス」『試験ガイド (CLF-C02)』（ウェブページ）。https://docs.aws.amazon.com/ja_jp/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain3.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「Revisions」『Exam Guide (CLF-C02)』（ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-revisions.html （版1.3、2026年10月29日）（2026年12月11日確認）</li>
+<li>Amazon Web Services「対象となる AWS のサービス」『試験ガイド (CLF-C02)』（ウェブページ）。https://docs.aws.amazon.com/ja_jp/aws-certification/latest/cloud-practitioner-02/clf-02-in-scope-services.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「What is the AWS Management Console?」（ウェブページ）。https://docs.aws.amazon.com/awsconsolehelpdocs/latest/gsg/what-is.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS CloudShell とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/cloudshell/latest/userguide/welcome.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Command Line Interface とは」『AWS CLI ユーザーガイド』（ウェブページ）。https://docs.aws.amazon.com/ja_jp/cli/latest/userguide/cli-chap-welcome.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「SDK とは何ですか?」（ウェブページ）。https://aws.amazon.com/jp/what-is/sdk/ （2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS SDKs およびツールリファレンスガイド」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/sdkref/latest/guide/overview.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「API とは何ですか?」（ウェブページ）。https://aws.amazon.com/jp/what-is/api/ （2026年12月11日確認）</li>
+<li>Amazon Web Services「CloudFormation とは」『CloudFormation ユーザーガイド』（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AWSCloudFormation/latest/UserGuide/Welcome.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「Infrastructure as Code」『AWS での DevOps の概要』（ホワイトペーパー、ウェブページ）。https://docs.aws.amazon.com/ja_jp/whitepapers/latest/introduction-devops-aws/infrastructure-as-code.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「クラウドコンピューティングのタイプ」『Amazon Web Services の概要』（ホワイトペーパー、ウェブページ）。https://docs.aws.amazon.com/ja_jp/whitepapers/latest/aws-overview/types-of-cloud-computing.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「リージョンとアベイラビリティーゾーン」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/global-infrastructure/latest/regions/aws-regions-availability-zones.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS リージョン」『AWS 障害分離境界』（ホワイトペーパー、ウェブページ）。https://docs.aws.amazon.com/ja_jp/whitepapers/latest/aws-fault-isolation-boundaries/regions.html （「すべてのリージョンに 3 つ以上のアベイラビリティーゾーン」の記述）（2026年12月11日確認）</li>
+<li>Amazon Web Services「Amazon CloudFront とは何ですか?」『Amazon CloudFront デベロッパーガイド』（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AmazonCloudFront/latest/DeveloperGuide/Introduction.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「クラウドでのディザスタリカバリオプション」『AWS でのワークロードのディザスタリカバリ』（ホワイトペーパー、ウェブページ）。https://docs.aws.amazon.com/ja_jp/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「Amazon EC2 とは」『Amazon EC2 ユーザーガイド』（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AWSEC2/latest/UserGuide/concepts.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「Amazon EC2 インスタンスタイプ」（ウェブページ）。https://aws.amazon.com/jp/ec2/instance-types/ （2026年12月11日確認）</li>
+<li>Amazon Web Services「Amazon EC2 Auto Scaling とは」『Amazon EC2 Auto Scaling ユーザーガイド』（ウェブページ）。https://docs.aws.amazon.com/ja_jp/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Auto Scaling とは」『スケーリングプランユーザーガイド』（ウェブページ）。https://docs.aws.amazon.com/ja_jp/autoscaling/plans/userguide/what-is-a-scaling-plan.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「Elastic Load Balancing とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/elasticloadbalancing/latest/userguide/what-is-load-balancing.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「Application Load Balancer とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/elasticloadbalancing/latest/application/introduction.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「Network Load Balancer とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/elasticloadbalancing/latest/network/introduction.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「Gateway Load Balancer とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/elasticloadbalancing/latest/gateway/introduction.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「Amazon Elastic Container Service とは」『Amazon ECS デベロッパーガイド』（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AmazonECS/latest/developerguide/Welcome.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「Amazon EKS とは」『Amazon EKS ユーザーガイド』（ウェブページ）。https://docs.aws.amazon.com/ja_jp/eks/latest/userguide/what-is-eks.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「Amazon Elastic Container Registry とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AmazonECR/latest/userguide/what-is-ecr.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Fargate」（製品ページ）。https://aws.amazon.com/jp/fargate/ （2026年12月11日確認）</li>
+<li>Amazon Web Services「Amazon ECS の AWS Fargate」『Amazon ECS デベロッパーガイド』（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AmazonECS/latest/developerguide/AWS_Fargate.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Lambda とは」『AWS Lambda デベロッパーガイド』（ウェブページ）。https://docs.aws.amazon.com/ja_jp/lambda/latest/dg/welcome.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Elastic Beanstalk とは」『AWS Elastic Beanstalk 開発者ガイド』（ウェブページ）。https://docs.aws.amazon.com/ja_jp/elasticbeanstalk/latest/dg/Welcome.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「Amazon Lightsail とは」『Amazon Lightsail ユーザーガイド』（ウェブページ）。https://docs.aws.amazon.com/ja_jp/lightsail/latest/userguide/what-is-amazon-lightsail.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Batch とは」『AWS Batch ユーザーガイド』（ウェブページ）。https://docs.aws.amazon.com/ja_jp/batch/latest/userguide/what-is-batch.html （2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Outposts とは」『AWS Outposts ユーザーガイド』（ウェブページ）。https://docs.aws.amazon.com/ja_jp/outposts/latest/userguide/what-is-outposts.html （2026年12月11日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch04" data-qid="問1"><p>問1 正解 <strong>エ</strong>　同じ環境をくり返し、同じように作るなら、構成をテンプレートに書く IaC（CloudFormation）が合う。テンプレートは複数のリージョンで何度でも使い回せる（4-1、表4-1）。アは1回だけの作業には向くが、くり返すと手順の飛ばしや書き間違いで同じものができるとは限らない。イは人に頼る手作業で、アと同じ問題がある。ウのエッジロケーションはコンテンツを利用者の近くから届ける拠点で、環境を作る仕組みではない（4-3）。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch04" data-qid="問2"><p>問2 正解 <strong>イ</strong>　リージョンは地理的に離れた地域で、その中に独立したAZが複数あり、各AZは1つ以上のデータセンターでできている（4-3、図4-2）。アは入れ子が逆で、AZを1つのデータセンターとしている点も違う。ウはリージョンとAZを同じものとしていて誤り。エはデータセンターとリージョンの大きさの関係が逆。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch04" data-qid="問3"><p>問3 正解 <strong>エ</strong>　AZは電源・ネットワーク・施設が別々で単一障害点を共有しないので、複数のAZに分けると1つのAZが止まっても動き続けられる（4-3、4-4、図4-3）。アはリージョンの話で、他のリージョンへの複製は利用者が指示しないかぎり行われない。イのような料金の決まりはない。ウはエッジロケーション（CloudFront）の話で、AZに分けて置く理由ではない。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch04" data-qid="問4"><p>問4 正解 <strong>ア</strong>　公式ページは、コンピューティング最適化の用途に、バッチ処理・メディアのトランスコーディング・専用ゲームサーバーを挙げている（4-5、表4-3）。イのストレージ最適化は、ディスクの低レイテンシーのランダムな読み書きが多い処理向け。ウのメモリ最適化は、メモリの中で大きなデータを扱う処理向け。エの汎用はバランス型で、計算の重さに特化したものではない。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch04" data-qid="問5"><p>問5 正解 <strong>エ</strong>　Lambda は、サーバーを用意・管理せずに、イベント（S3へのファイル保存など）をきっかけにコードを動かし、使った分だけ払うサーバーレスのサービス（4-6）。アのEC2は仮想サーバーをOSから管理する必要がある。イのLightsailは月ごとの料金で簡単にウェブサイトなどを始めるサービスで、サーバー（インスタンス）を持つ形。ウのOutpostsは自社の施設にAWSの設備を置くサービスで、要件と関係がない。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch04" data-qid="問6"><p>問6 正解 <strong>ア</strong>　EKSはフルマネージドの Kubernetes サービスで、クラスターを作るとコントロールプレーンをAWSが管理する（4-6）。エのECRはコンテナのイメージをしまう置き場で、コンテナを動かす仕組みではない。イのBatchはバッチ処理のジョブを計画・実行するサービス。ウのElastic Beanstalkはウェブアプリを渡すとEC2や負荷分散を用意するサービスで、Kubernetes のやり方を生かすものではない。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch04" data-qid="問7"><p>問7 正解 <strong>ウ</strong>　ELBは通信を複数のAZの複数のターゲットに振り分け、状態を見張って正常なものにだけ送る（4-5）。イはAmazon ECRの説明（4-6）。アはCloudFormation（IaC）の説明（4-1）。エのような機能はなく、データを置くリージョンは利用者が選ぶ（4-3、4-4）。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch04" data-qid="ボス"><p>まとめ問題 正解 <strong>イ</strong>　負荷の増減には Auto Scaling の伸縮性、1か所の障害への備えには複数のAZ、振り分けと故障した台の切り離しにはロードバランサーを使う（4-4、4-5、図4-3）。アは1台・1つのAZで単一障害点になり、ふだんは大きすぎる台の費用が無駄になる。ウは1つのAZに頼るので障害に弱く、手作業の増減では急な増加に間に合わないおそれがある。エのエッジロケーションはコンテンツを利用者の近くから届けるための拠点で、受付処理のすべてをそこで行う構成としては適切でない（4-3）。</p></div></template>
+
+<div class="pager"><span><a href="ch03.html">← 第3章 AWSのセキュリティとアクセス管理</a></span><span><a href="ch05.html">第5章 データベース・ネットワーク・ストレージ →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

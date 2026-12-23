@@ -1,0 +1,310 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 第19章　社内CRMのコードを読む入口 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 第19章　社内CRMのコードを読む入口。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch19.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="cur" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第19章　社内CRMのコードを読む入口 -->
+<h1>第19章　社内CRMのコードを読む入口</h1>
+<p>― AIが書いたコードを1行ずつ</p>
+<p><strong>ここまでの全部の道具で、AIが書いたコードを1行ずつ読む。動くかだけでなく、安全か・直しやすいかも見る。</strong></p>
+<h3>この章でできるようになること</h3>
+<ul>
+<li>AIが書いたコードを、目的・入出力・型・境目・副作用・安全の観点で読める</li>
+<li>関数のシグネチャと呼出し関係から、データの流れを図に描ける</li>
+<li>入力の検証・プレースホルダ・エスケープの有無を、コードの中で見つけられる</li>
+</ul>
+<table>
+<tr><th><strong>目安日数（1日30分の場合）</strong><strong>2日</strong><br>1日目 19-1〜19-3、2日目 19-4〜確認問題</th><th><strong>試験での重要度</strong><strong>★☆☆</strong><br>出題数・配点は公式資料に記載なし。試験よりも仕事のための章。科目Bの「既存プログラムの解読」の実践にあたる</th></tr>
+</table>
+<div class="point">
+<p><strong>■ この章のポイント</strong></p>
+<ul>
+<li>AIが書いたコードは「それらしく動く」が、<strong>正しいとは限らない</strong>。読む人が、目的・入出力・境目・安全を確かめる。</li>
+<li>読む順番は<strong>外から内へ</strong>：①何のためのコードか ②関数の<strong>シグネチャ</strong>（名前・引数・型・戻り値）③呼出しの関係 ④1行ずつの中身。</li>
+<li>データが<strong>どこから入り、どう変わり、どこへ出るか</strong>（データの流れ）を図に描くと、どこで検証・変換・保存しているかが分かる。</li>
+<li>第3巻（セキュリティ）の観点：入力は<strong>検証</strong>する、データベースへの命令は<strong>プレースホルダ</strong>で組み立てる、画面に出すときは<strong>エスケープ</strong>する。</li>
+<li>この本の例はすべて架空。<strong>実際のCRMのコード・構成は職場で確認</strong>し、会社のコードやパスワードは本やワークシートに書かない。</li>
+</ul>
+</div>
+<div class="warn">
+<p><strong>▲ 注意：この章のコードについて</strong></p>
+<p>この章のコードは、「AIが書きそうなコード」を想定して、この本のために作った<strong>架空のもの</strong>です。内製CRMの実際のコード・言語・構成とは関係ありません。実際のコードは、会社のルールに従って、会社の環境で読んでください（第20章）。</p>
+</div>
+<h2>19-1 AIが書いたコードを読む観点</h2>
+<p>CursorのようなAIは、日本語で頼むとすぐにコードを書いてくれます。でも、AIは「よくある形」をまねて書くので、<strong>頼んだ人の会社の決まりや、細かい条件を知りません</strong>。読むときは、次の観点で1つずつ確かめます。</p>
+<table>
+<tr><th></th><th><strong>観点</strong></th><th><strong>確かめること（この本の章）</strong></th></tr>
+<tr><td>1</td><td>目的</td><td>頼んだことをしているか。頼んでいないことまでしていないか</td></tr>
+<tr><td>2</td><td>入力と出力</td><td>何を受け取り、何を返すか。型は合っているか（第2章・第5章）</td></tr>
+<tr><td>3</td><td>境目と異常</td><td>0件・1件・空欄・None・最大の値のとき、どうなるか（第4章・第17章）</td></tr>
+<tr><td>4</td><td>副作用</td><td>引数のリストや、外の変数・ファイル・データベースを書きかえていないか（第5章・第16章）</td></tr>
+<tr><td>5</td><td>計算量</td><td>件数が増えたとき遅くならないか。2重の繰返しはないか（第12章）</td></tr>
+<tr><td>6</td><td>エラー</td><td>エラーを握りつぶしていないか（何もしない except はないか）（第17章）</td></tr>
+<tr><td>7</td><td>安全</td><td>入力の検証、プレースホルダ、エスケープ、秘密の情報をコードに書いていないか（19-5、第3巻）</td></tr>
+<tr><td>8</td><td>決まり</td><td>会社のコーディング規約（命名・字下げ・コメント）に合っているか（第17章）</td></tr>
+<tr><td>9</td><td>依存</td><td>知らないライブラリを使っていないか。そのライブラリは本当に存在し、使ってよいか（第1章）</td></tr>
+</table>
+<div class="warn">
+<p><strong>▲ 注意：AIは「存在しない部品」を書くことがある</strong></p>
+<p>AIは、もっともらしい名前の関数やライブラリを、実際には存在しないのに書くことがあります。見たことのない <code>import</code> があったら、公式のドキュメントで本当にあるか、会社で使ってよいかを確かめます。名前の似た偽物のライブラリに、マルウェアが仕込まれる事件もあります（第3巻（セキュリティ））。</p>
+</div>
+<h2>19-2 読む順番 ― 外から内へ</h2>
+<p>いきなり1行目から細かく読むと、全体が見えずに迷います。<strong>外側（全体の目的）から、内側（1行ずつ）へ</strong>読みます。</p>
+<ol>
+<li><strong>目的をつかむ</strong>：ファイル名・関数名・コメント・頼んだ内容から、「何のためのコードか」を1行で言う。</li>
+<li><strong>シグネチャを読む</strong>：関数の名前・引数・型・戻り値（ <code>def find_customer(phone: str) -&gt; dict | None:</code> ）。中身を読む前に、「何を渡すと、何が返るか」が分かる。</li>
+<li><strong>呼出しの関係を描く</strong>：どの関数が、どの関数を呼んでいるか。メインルーチンから順に（第5章）。</li>
+<li><strong>1行ずつ読む</strong>：巻末のワークシート専用4「コードを1行ずつ読むシート」に、行番号・その行の意味・分からない言葉を書く。</li>
+<li><strong>例で動かす</strong>：小さな入力でトレースする（第6章）。境目の値も試す（第17章）。</li>
+</ol>
+<div class="tc">
+<h3 class="term tc-name">シグネチャ<small>　signature</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>関数の「名前・引数（とその型）・戻り値の型」をまとめた、関数の顔つき</p>
+<p class="tc-ana"><strong>たとえ：</strong>書類の受付窓口の案内板。「何を持ってくれば（引数）、何がもらえるか（戻り値）」が書いてある</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>signature＝署名。人の署名でその人が分かるように、関数を見分ける印という意味。型シグネチャとも</dd>
+<dt><strong>② 仕組み</strong></dt><dd><code>def f(phone: str) -&gt; dict | None:</code> なら、f は文字列を受け取り、辞書か None を返す。TypeScriptでは <code>function f(phone: string): Customer <ins class="fix" title="修正 4-013: バックスラッシュ除去">|</ins> null</code></dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>中身を読まなくても使い方が分かるように、また型チェック（第1章）で呼び出し方の誤りを見つけられるように、関数の入り口と出口をはっきり書くようになった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>公開されているライブラリの説明書（APIリファレンス）は、ほとんどが関数のシグネチャと説明の一覧</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>AIが書いた関数を読むとき、最初にシグネチャを見れば「何を渡して、何が返るか」が分かる。None が返りうるなら、呼ぶ側で調べているかを確かめる</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>シグネチャ</strong>は関数の入口と出口の形。<strong>中身（実装）</strong>は処理の手順。<strong>オーバーロード</strong>（第16章）は、同じ名前でシグネチャが違うものを複数持つこと</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「シグネチャが同じなら、中身も同じ」は誤解。同じ形でも、中身の計算はまったく違うことがある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　かんすうの「なまえ・わたすもの・かえってくるもの」</li>
+<li><strong>中学生</strong>　関数の名前と、受け取る値と、返す値の種類をまとめたもの</li>
+<li><strong>高校生</strong>　関数名・引数の型・戻り値の型の組。呼出し方を規定する</li>
+<li><strong>IT未経験の社会人</strong>　「何を渡せば何が返るか」を示した、処理の受付窓口の案内</li>
+<li><strong>専門家</strong>　関数の型。引数型の列と戻り値型からなり、型検査と多重定義の解決に使う</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：窓口の案内板は人が読むが、シグネチャは型チェックの道具も読み、合わない呼び方をすると実行前に止めてくれる</p>
+</div>
+</div>
+</div>
+<h2>19-3 例題：架空のCRMの関数を1行ずつ読む</h2>
+<p>「電話番号から顧客を探して、画面に出すあいさつ文を作る関数を作って」とAIに頼んだら、次のコードが返ってきた、という想定です。</p>
+<p><strong>コード19-1 AIが書いた（という想定の）コード。架空の例</strong> <small>（Python）</small></p>
+<pre><code>import re
+
+CUSTOMERS = {"0761234567": {"name": "山田", "vip": True},
+             "0767654321": {"name": "佐藤", "vip": False}}
+
+def normalize(phone: str) -&gt; str:
+    return re.sub(r"[^0-9]", "", phone)
+
+def find_customer(phone: str) -&gt; dict | None:
+    return CUSTOMERS.get(normalize(phone))
+
+def greeting(phone: str) -&gt; str:
+    c = find_customer(phone)
+    if c is None:
+        return "お客様情報が見つかりません"
+    honor = "いつもありがとうございます" if c["vip"] else "お電話ありがとうございます"
+    return f"{c['name']}様、{honor}"
+
+print(greeting("076-123-4567"))
+print(greeting("090-0000-0000"))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>山田様、いつもありがとうございます
+お客様情報が見つかりません</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>正規表現の部品を取り込む</td><td>電話番号から数字以外を取り除くため（第14章14-5）</td></tr>
+<tr><td><strong>2</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>3〜4</strong></td><td>顧客の一覧を、「電話番号→顧客情報」の辞書で用意する</td><td>本当はデータベースにある。ここでは読む練習のため辞書で代用。大文字なので定数（第17章）</td></tr>
+<tr><td><strong>5</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>6</strong></td><td>電話番号の形をそろえる関数。文字列を受け取り、文字列を返す</td><td>シグネチャ（ <code>str -&gt; str</code> ）で入口と出口が分かる</td></tr>
+<tr><td><strong>7</strong></td><td>数字以外（ <code>[^0-9]</code> ）を "" に置きかえて返す</td><td>ハイフン・空白・全角の記号などが消える。<strong>全角の数字</strong><strong>は消えてしまう</strong>点に注意（19-3の読み方）</td></tr>
+<tr><td><strong>8</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>9</strong></td><td>電話番号から顧客を探す関数。辞書か None を返す</td><td><code>dict <ins class="fix" title="修正 4-013: バックスラッシュ除去">|</ins> None</code> は「辞書、または None」。見つからないことがあると、シグネチャが教えている</td></tr>
+<tr><td><strong>10</strong></td><td>形をそろえた番号で、辞書から探して返す</td><td><code>get</code> は、ないときに None を返す（第7章）</td></tr>
+<tr><td><strong>11</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>12</strong></td><td>あいさつ文を作る関数</td><td>メインの処理</td></tr>
+<tr><td><strong>13</strong></td><td>顧客を探して c に入れる</td><td></td></tr>
+<tr><td><strong>14〜15</strong></td><td>見つからなければ、決まった文を返す</td><td>None を調べてから使う（第2章のNone）。早期リターン（第17章）</td></tr>
+<tr><td><strong>16</strong></td><td>VIPなら特別なお礼、そうでなければふつうのお礼を選ぶ</td><td>条件式（第9章）</td></tr>
+<tr><td><strong>17</strong></td><td>名前とお礼をつないだ文を返す</td><td>f文字列の中で <code>'</code> を使い、外側の <code>"</code> と区別している</td></tr>
+<tr><td><strong>18</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>19</strong></td><td>ハイフンつきの番号で試す</td><td>形をそろえるので、登録された番号と一致する</td></tr>
+<tr><td><strong>20</strong></td><td>登録されていない番号で試す</td><td>None の場合の道を通る</td></tr>
+</table>
+<h3>■ このコードを観点で読む</h3>
+<table>
+<tr><th><strong>観点</strong></th><th><strong>読んで気づくこと</strong></th></tr>
+<tr><td>入力と出力</td><td>すべての関数にシグネチャ（型ヒント）がある。 <code>find_customer</code> は None を返しうるが、呼ぶ側（14行目）で調べているので安全</td></tr>
+<tr><td>境目と異常</td><td>全角の数字（「０９６…」）は7行目で<strong>消えてしまい</strong>、見つからない。全角を半角に直す処理（正規化）が要るか、仕様を現場の人と確認する</td></tr>
+<tr><td>副作用</td><td>外の変数（CUSTOMERS）を読むだけで、書きかえていない。副作用なし</td></tr>
+<tr><td>計算量</td><td>辞書の <code>get</code> は平均 O(1)（第9章）。顧客が増えても速い</td></tr>
+<tr><td>安全</td><td>名前を画面にそのまま出すなら、表示する側でエスケープ（19-5）が必要。電話番号は個人情報なので、ログに出していないかも見る</td></tr>
+<tr><td>決まり</td><td>関数名はスネークケース、定数は大文字。PEP 8に沿っている</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">コードレビュー<small>　code review</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>書かれたコードを、書いた人以外が読んで、誤りや改善点を見つけること</p>
+<p class="tc-ana"><strong>たとえ：</strong>書類の提出前に、別の人が読み合わせをしてチェックする</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>code（コード）＋review（見直し・批評）。ほかの人に頼む場合を「ピアレビュー」（peer＝仲間）とも呼ぶ</dd>
+<dt><strong>② 仕組み</strong></dt><dd>変更点（差分）を、目的・正しさ・読みやすさ・安全・規約の観点で読み、質問や指摘を書く。指摘を受けて直し、合格したら取り込む。GitHubのプルリクエストなどの仕組みで行う</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>書いた本人は自分の思い込みに気づきにくい。別の目で見ると、バグやセキュリティの穴を早く見つけられ、知識もチームに広がる</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>多くのソフトウェア会社やオープンソースでは、レビューに合格しないとコードを取り込めない決まりにしている</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>内製CRMの開発にレビューの流れがあるか、誰が見るか、AIが書いたコードをどう扱うかは<strong>職場で</strong><strong>確認</strong>（第20章）</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>いコードレビュー</strong>は人が読んで確かめる。<strong>テスト</strong>（第17章）は動かして確かめる。<strong>静的解析</strong>（リンタ・型チェック）は道具が読んで確かめる。3つを組み合わせる</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「AIが書いたコードはレビュー不要」は誤解。むしろ、書いた本人（AI）が意図を説明できないので、人が読んで確かめることがより大事になる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　ほかの人がかいたプログラムを、よんでたしかめること</li>
+<li><strong>中学生</strong>　書かれたプログラムを別の人が読んで、間違いや直す点を見つけること</li>
+<li><strong>高校生</strong>　第三者がコード差分を読み、欠陥・可読性・設計を検査する活動</li>
+<li><strong>IT未経験の社会人</strong>　提出前の書類を別の人が読み合わせて、ミスを防ぐ確認作業</li>
+<li><strong>専門家</strong>　変更差分の査読。欠陥の早期発見、知識共有、規約の徹底を目的とする</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：書類の読み合わせはその場で終わるが、コードレビューの指摘と回答は記録に残り、あとから「なぜこう書いたか」をたどれる</p>
+</div>
+</div>
+</div>
+<h2>19-4 データの流れを追う</h2>
+<p>コードを読むときは、<strong>データがどこから入り、どこで形が変わり、どこへ出ていくか</strong>を、矢印でつないで描くと理解が早くなります。19-3のコードなら、次のとおりです。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 989 856 118" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図19-1 19-3のコードのデータの流れ。外から入ったデータ（電話番号）が、検" style="--mw:702px"><defs><marker id="v4f19_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><rect x="31" y="996" width="125" height="62" rx="6" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6" stroke-dasharray="5 4"/><text x="93.5" y="1013.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">入力</text><text x="93.5" y="1032.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">電話番号</text><text x="93.5" y="1051.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">（画面から）</text><rect x="194" y="996" width="125" height="62" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="256.5" y="1013" font-size="14.6" fill="#222" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">normalize</text><text x="256.5" y="1032" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">数字だけに</text><text x="256.5" y="1051" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">そろえる</text><rect x="357" y="996" width="133" height="62" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="423.5" y="1013" font-size="14.6" fill="#222" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">find_customer</text><text x="423.5" y="1032" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">辞書から探す</text><text x="423.5" y="1051" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">（DBの代わり）</text><rect x="528" y="996" width="125" height="62" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="590.5" y="1013" font-size="14.6" fill="#222" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">greeting</text><text x="590.5" y="1032" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">あいさつ文</text><text x="590.5" y="1051" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">を作る</text><rect x="691" y="996" width="132" height="62" rx="6" fill="#e6f4f1" stroke="#1e8a7a" stroke-width="1.6"/><text x="757.0" y="1013.0" font-size="15.1" fill="#1e8a7a" font-weight="700" text-anchor="middle">出力</text><text x="757.0" y="1032.0" font-size="15.1" fill="#1e8a7a" font-weight="700" text-anchor="middle">画面に表示</text><text x="757.0" y="1051.0" font-size="15.1" fill="#1e8a7a" font-weight="700" text-anchor="middle">（要エスケープ）</text><path d="M156,1027 L191,1027" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f19_1a1c2f5e)"/><path d="M319,1027 L354,1027" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f19_1a1c2f5e)"/><path d="M490,1027 L525,1027" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f19_1a1c2f5e)"/><path d="M653,1027 L688,1027" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f19_1a1c2f5e)"/><text x="109" y="1081" font-size="15.1" fill="#b8323f" font-weight="700" text-anchor="middle">外から来る＝信用しない</text><text x="757" y="1081" font-size="15.1" fill="#1e8a7a" font-weight="700" text-anchor="middle">出す前に無害化</text></svg></div><figcaption>図19-1 19-3のコードのデータの流れ。外から入ったデータ（電話番号）が、検証・変換されて、画面（あいさつ文）に出るまで</figcaption></figure>
+<p><strong>外から入ってくるデータ（画面の入力、ファイル、ほかのシステム）は、信用しない</strong>のが、安全なプログラムの基本です（第3巻（セキュリティ）第6章・第14章）。流れの図で、外から入る所と、データベース・画面へ出る所に印をつけ、そこで次の節の対策をしているかを確かめます。</p>
+<h2>19-5 セキュリティの観点で読む ― 検証・プレースホルダ・エスケープ</h2>
+<p>第3巻（セキュリティ）第6章で、Webアプリを狙う攻撃（SQLインジェクション・XSSなど）と対策を学びました。ここでは、<strong>コードのどこを見れば、対策しているかが分かるか</strong>を確かめます。攻撃の手順や、攻撃に使える入力は載せていません（第3巻と同じ方針）。</p>
+<table>
+<tr><th><strong>対策</strong></th><th><strong>何をするか</strong></th><th><strong>コードで探すもの</strong></th></tr>
+<tr><td><strong>入力の検証</strong>（バリデーション）</td><td>入力が、決められた形・範囲かを、受け取ったすぐあとに確かめる</td><td>正規表現（ <code>fullmatch</code> ）、長さ・範囲の if、型の変換と例外処理</td></tr>
+<tr><td><strong>プレースホルダ</strong></td><td>データベースへの命令（SQL）と、入力された値を<strong>分けて</strong>渡す</td><td>SQLの中の <code>?</code> や <code>%s</code> ・ <code>:name</code> 。逆に、SQLを <code>+</code>や f文字列で組み立てていたら要注意</td></tr>
+<tr><td><strong>エスケープ</strong></td><td>画面（HTML）に出す前に、 <code>&lt; &gt; &amp; "</code> などの記号を、ただの文字として表示される形に変える</td><td><code>html.escape</code> 、テンプレートの自<code>動エス</code>ケープ。逆に「エスケープしない」設定（ <code>|safe</code> など）は要注意</td></tr>
+</table>
+<p><strong>コード19-2 プレースホルダとエスケープを使ったコード（標準ライブラリだけで動く例）</strong> <small>（Python）</small></p>
+<pre><code>import sqlite3
+import html
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE customer (name TEXT, phone TEXT)")
+db.execute("INSERT INTO customer VALUES (?, ?)", ("O'Hara &lt;テスト&gt;", "0761234567"))
+row = db.execute("SELECT name FROM customer WHERE phone = ?", ("0761234567",)).fetchone()
+print(row[0])
+print(html.escape(row[0]))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>O'Hara &lt;テスト&gt;
+O&amp;#x27;Hara &amp;lt;テスト&amp;gt;</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>SQLite（ファイル1つで動く小さなデータベース）の標準ライブラリを取り込む</td><td>第5巻（データベースとCRM）の予習。ここではメモリの上だけに作る</td></tr>
+<tr><td><strong>2</strong></td><td>HTMLのエスケープの標準ライブラリを取り込む</td><td></td></tr>
+<tr><td><strong>3</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>4</strong></td><td>メモリの上に、空のデータベースを作る</td><td><code>":memory:"</code> は「ファイルを作らない」という意味。試すだけなので</td></tr>
+<tr><td><strong>5</strong></td><td>顧客の表（名前・電話番号）を作る</td><td>SQLの命令。中身は第5巻で学ぶ</td></tr>
+<tr><td><strong>6</strong></td><td>名前と電話番号を、<strong>プレースホルダ</strong> <code>?</code> で渡して保存する</td><td>名前に <code>'</code> や <code>&lt;</code> が入っていても、SQLの命令の一部とは扱われず、ただの値として保存される</td></tr>
+<tr><td><strong>7</strong></td><td>電話番号で探す。探す値もプレースホルダで渡す</td><td><code>("0761234567",)</code> の最後の <code>,</code> は「要素が1つの組（タプル）」の印</td></tr>
+<tr><td><strong>8</strong></td><td>取り出した名前をそのまま表示する</td><td><code>'</code> も <code>&lt;</code> もそのまま入っている</td></tr>
+<tr><td><strong>9</strong></td><td>HTML用に<strong>エスケープ</strong>して表示する</td><td><code>'</code> は <code>&amp;#x27;</code> 、 <code>&lt;</code> は <code>&amp;lt;</code> に変わる。画面に出したとき、HTMLのタグとして解釈されず、文字として表示される</td></tr>
+</table>
+<p><strong>プレースホルダを使わず、SQLを文字列の連結（</strong> <code>"… WHERE name = '" + name + "'"</code> <strong>）で作っていると</strong>、名前に <code>'</code> が入っただけで命令の意味が変わってしまいます。上の例の「O'Hara」のような、ごくふつうの名前でも壊れるのです。これがSQLインジェクションの入口になります（第3巻（セキュリティ）6-2）。AIが書いたコードで、SQLの組み立てに <code>+</code> や f文字列が使われていたら、必ず先輩に確認します。</p>
+<div class="tc">
+<h3 class="term tc-name">バリデーション<small>　validation</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>入力されたデータが、決められた形・範囲に合っているかを、使う前に確かめること</p>
+<p class="tc-ana"><strong>たとえ：</strong>受付で書類の記入もれ・書き間違いを確認し、不備があれば受け取らずに返す</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>validation＝妥当性の確認（valid＝正当な・有効な）。入力チェックとも呼ぶ</dd>
+<dt><strong>② 仕組み</strong></dt><dd>型（数か）、形（電話番号の形か）、範囲（1〜120か）、長さ、必須かを、受け取ったすぐあとに確かめ、だめなら処理を進めずにエラーを返す。画面とサーバーの両方で行う</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>おかしなデータがそのまま奥へ流れると、計算の誤り・保存データの破損・攻撃（インジェクション）につながる。入口で止めるのが安く確実</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>会員登録の「メールアドレスの形が正しくありません」、通販の「数量は1〜99で入力してください」</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>CRMの入力欄（電話番号・メールアドレス・日付）。画面だけでなくサーバー側でもチェックしているかを、コードで確かめる</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>バリデーション</strong>は入力の形・範囲の確認。<strong>サニタイズ・エスケープ</strong>は危ない文字を無害な形に変えること。<strong>プレースホルダ</strong>はSQLと値を分けること。役割が違い、組み合わせて使う</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「画面（ブラウザ）でチェックしたから、サーバーではしなくてよい」は誤解。画面のチェックは、利用者が簡単に飛ばせる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　いれたものが、ただしいかたちか、つかうまえにしらべること</li>
+<li><strong>中学生</strong>　入力された値が、決められた形や範囲に合っているかを確かめること</li>
+<li><strong>高校生</strong>　入力値の型・形式・範囲・必須性を検査し、不正なら処理を拒否すること</li>
+<li><strong>IT未経験の社会人</strong>　受付で書類の不備を確認し、不備があれば差し戻す作業</li>
+<li><strong>専門家</strong>　入力の妥当性検証。許可リスト方式で、サーバー側でも必ず実施する</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：受付の人は事情を聞いて例外を認めることもあるが、バリデーションは書かれた決まり以外は一切通さない。決まりの書き方を間違えると、正しい入力まで弾く</p>
+</div>
+</div>
+</div>
+<h2>19-6 AIに頼むとき・確かめるとき</h2>
+<p>AIは、読む力をつけるための強い味方にもなります。</p>
+<ul>
+<li><strong>説明させる</strong>：「このコードを1行ずつ、IT未経験者向けに説明して」と頼み、この本の説明と比べる。説明が間違っていることもあるので、うのみにしない。</li>
+<li><strong>テストを書かせる</strong>：「この関数の限界値のテストケースを書いて」と頼み、自分で境目を確かめる（第17章）。</li>
+<li><strong>理由を聞く</strong>：「なぜここで <code>is None</code> を調べるの？」と聞くと、書き方の理由が分かる。</li>
+<li><strong>入力しないもの</strong>：会社のパスワード・顧客の個人情報・社外秘のコードを、許可されていないAIに入力しない。Cursorの利用ルールは<strong>職場で確認</strong>（第1章・第20章）。</li>
+</ul>
+<div class="tc">
+<h3 class="term tc-name">依存関係<small>　dependency</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>自分のプログラムが動くために必要な、ほかのプログラム（ライブラリ・サービス）との関係</p>
+<p class="tc-ana"><strong>たとえ：</strong>料理に必要な材料の仕入れ先。仕入れ先が閉まると、料理が作れない</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>dependency＝頼っていること（depend＝頼る）。依存しているライブラリを「依存パッケージ」と呼ぶ</dd>
+<dt><strong>② 仕組み</strong></dt><dd><code>import</code> するライブラリ、そのライブラリがさらに使うライブラリ、データベースや外部のAPIまでが、つながりになっている。一覧（requirements.txt、package.json など）とバージョンで管理する</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>部品を借りて作る（第1章）と速く作れるが、部品の更新・欠陥・提供終了の影響を受ける。それを管理する必要が生まれた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>スマホのアプリの更新で「セキュリティの修正」とあるのは、使っている部品の欠陥が見つかって、新しい版に替えたことが多い</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>内製CRMが、どのライブラリの、どのバージョンに依存しているか（package.json などの一覧）は<strong>職場で確認</strong>。脆弱性情報を確認して更新するのも保守の仕事</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>依存関係</strong>は、ほかの部品に頼っている関係。<strong>結合度</strong>（第5章）は、モジュールどうしのつながりの強さ。依存が多いほど、外の変化の影響を受けやすい</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「依存が多いほど高機能でよい」は誤解。部品が増えるほど、更新の手間と、欠陥やサプライチェーン攻撃（第3巻）の危険が増える</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　プログラムがうごくのに、ひつようなほかのプログラムとのつながり</li>
+<li><strong>中学生</strong>　自分のプログラムが動くために、必要としているほかの部品とのつながり</li>
+<li><strong>高校生</strong>　ソフトウェアが動作に要する外部コンポーネントとの関係。版管理が要る</li>
+<li><strong>IT未経験の社会人</strong>　システムが頼っている部品や外部サービスの一覧と、そのつながり</li>
+<li><strong>専門家</strong>　パッケージ・サービス間の依存グラフ。推移的依存と脆弱性管理が課題</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：材料の仕入れ先は数軒だが、プログラムの依存は、部品の部品の部品…と何百にもなり、全部を目で確かめることはできない</p>
+</div>
+</div>
+</div>
+<div class="tip">
+<p><strong>● 今の会社では：実際のCRMのコードは、会社の環境で読む</strong></p>
+<ul>
+<li>この章の観点の表（19-1）を印刷して手元に置き、実際のコードを読むときのチェックリストにします。</li>
+<li>実際のコード・データベースの構成・画面の作り・レビューの流れ・AIの利用ルールは、すべて<strong>職場で確認</strong>します（第20章）。</li>
+<li>巻末のワークシート（コードを1行ずつ読むシート）に、<strong>会社のコードそのものを書き写さない</strong>でください。書くのは「行番号」と「自分の言葉での意味」と「分からない言葉」だけにします。</li>
+</ul>
+</div>
+<p><strong>★ 試験ではこう出る</strong></p>
+<ul>
+<li>試験では「入力の検証・プレースホルダ・エスケープのどれが、どの攻撃の対策か」を選ぶ問題が、セキュリティの分野で出る（第3巻（セキュリティ）第6章）。科目Bでは、既存のプログラムを読んで、変更の影響を考える問題がシラバスに挙がっている。</li>
+</ul>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="エ">
+<p class="qz-stem"><strong>問1</strong> AIが書いた関数のシグネチャが <code>def find(phone: str) -&gt; dict | None:</code> だった。この関数を呼ぶ側で、最も確かめるべきことはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 関数の名前が大文字か</li><li data-k="イ"><strong>イ</strong> phone に整数を渡しているか</li><li data-k="ウ"><strong>ウ</strong> 戻り値が必ず辞書であることを前提にしているか</li><li data-k="エ"><strong>エ</strong> 戻り値が None のときの処理があるか</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ウ">
+<p class="qz-stem"><strong>問2</strong> SQLを組み立てるコードとして、最も安全なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> <code>"SELECT * FROM customer WHERE phone = '" + phone + "'"</code></li><li data-k="イ"><strong>イ</strong> <code>f"SELECT * FROM customer WHERE phone = '{phone}'"</code></li><li data-k="ウ"><strong>ウ</strong> <code>db.execute("SELECT * FROM customer WHERE phone = ?", (phone,))</code></li><li data-k="エ"><strong>エ</strong> <code>"SELECT * FROM customer WHERE phone = " + str(phone)</code></li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong> 画面に、利用者が入力した名前を表示するときの対策として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 名前をそのままHTMLに入れる</li><li data-k="イ"><strong>イ</strong> 名前の長さだけを確かめる</li><li data-k="ウ"><strong>ウ</strong> 名前を暗号化して表示する</li><li data-k="エ"><strong>エ</strong> HTMLの記号（&lt; &gt; &amp; " など）をエスケープしてから表示する</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong> 19-3のコードで、オペレーターが全角の数字で「０９６－１２３－４５６７」と入力したら「お客様情報が見つかりません」になった。原因と、まず行うべきことの組合せとして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 原因はデータベースの故障。すぐにサーバーを再起動する</li><li data-k="イ"><strong>イ</strong> 原因は VIP の判定。16行目を消す</li><li data-k="ウ"><strong>ウ</strong> 原因は normalize が全角の数字も「数字以外」として消すこと。全角の扱いを仕様として現場と確認し、直すならテストケースに全角を加える</li><li data-k="エ"><strong>エ</strong> 原因は Python のバグ。別の言語に書きかえる</li></ol>
+</div>
+<div class="pager"><span><a href="ch18.html">← 第18章　データの書き方とプログラム言語の地図</a></span><span><a href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch19" data-qid="問1">
+<p><strong>問1 答え エ</strong>シグネチャから、見つからないとき None が返ると分かる。呼ぶ側で None を調べずに使うと、AttributeError や TypeError になる（19-2・19-3、第2章）。イは型ヒントは str なので、整数を渡すのは誤り。ウは前提にしてはいけない（None がありうる）。アの命名は観点の1つだが、この場合いちばん大事なのは None の扱い。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch19" data-qid="問2">
+<p><strong>問2 答え ウ</strong>プレースホルダ <code>?</code> で、SQLの命令と値を分けて渡している（19-5）。ア・イ・エは、入力された値を命令の文字列に直接つないでいるので、値の中の記号で命令の意味が変わりうる（SQLインジェクションの原因。第3巻（セキュリティ））。イの f文字列も、連結と同じく危険。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch19" data-qid="問3">
+<p><strong>問3 答え エ</strong>エスケープすると、記号がHTMLのタグとして解釈されず、文字として表示される（19-5のコード、第3巻のXSS対策）。アは記号がタグとして動く危険がある。ウの暗号化は表示できなくなり、目的が違う。イの長さの確認（バリデーション）だけでは、記号は残る。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch19" data-qid="ボス">
+<p><strong>まとめ問題 答え ウ</strong></p>
+<p><strong>まとめ問題 答え ウ</strong><code>[^0-9]</code> は半角の数字以外をすべて消すので、全角の「０９６…」は全部消えて空の文字列になり、見つからない（19-3の観点の表）。検算：Python 3.14で <code>re.sub(r"[^0-9]", "", "０９６－１２３－４５６７")</code> が空の文字列 '' になることを確認。直すなら全角→半角の変換（ <code>unicodedata.normalize("NFKC", …)</code>）を足し、全角のテストケースを加える（第17章）。アは見つからない原因はコードの形の扱いで、故障ではない。イは VIP の判定は見つかったあとの処理で関係ない。エは言語の問題ではなく、書いた処理の仕様の問題。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol4.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

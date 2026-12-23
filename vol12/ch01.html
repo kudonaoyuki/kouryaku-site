@@ -1,0 +1,488 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第12巻 第1章 AWSクラウドの価値と設計原則 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第12巻 第1章 AWSクラウドの価値と設計原則。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol12/ch01.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第12巻 AWSクラウド入門（CLF-C02）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="cur" href="ch01.html">第1章 AWSクラウドの価値と設計原則</a><a class="" href="ch02.html">第2章 AWSクラウドへの移行</a><a class="" href="ch03.html">第3章 AWSのセキュリティとアクセス管理</a><a class="" href="ch04.html">第4章 AWSの使い方・世界の拠点・コンピューティング</a><a class="" href="ch05.html">第5章 データベース・ネットワーク・ストレージ</a><a class="" href="ch06.html">第6章 AI・分析とその他のサービス</a><a class="" href="ch07.html">第7章 料金・請求・サポート</a></nav><main>
+<h1>第1章 AWSクラウドの価値と設計原則</h1>
+<p class="subtitle">― 利点・Well-Architected・クラウドの経済</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 1</p>
+<p>AWSのクラウドを使うと何がうれしいのか（利点）、AWSが勧める「よい設計」の考え方（Well-Architected フレームワークと6つの柱）、そしてお金の面の考え方（クラウドエコノミクス）を学びます。サービスの名前を覚える前の「土台の考え方」の章です。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>4日　1日目 1-1〜1-2、2日目 1-3〜1-4、3日目 1-5〜1-6、4日目 練習問題とふり返り</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆（この本の目安） この章はコンテンツ分野1「クラウドのコンセプト」のうち3つのタスクを扱います。分野1は採点対象の24%です。クラウドの6つの利点の言い回し、6つの柱の名前とそれぞれが守るもの、固定費・変動費・規模の経済・適切なサイジング・BYOLの意味を、「どの場面の話か」と結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>クラウドとは、必要に応じてITリソースをインターネット経由で、使った分だけの料金（従量制）で使えるようにすること。</li>
+<li>AWSが挙げるクラウドの6つの利点：固定費が変動費に置き換わる／大きなスケールメリット（規模の経済）／キャパシティ（容量）の推測が不要／スピードと俊敏性／データセンターの運用・保守にお金をかけなくてよい／数分でグローバルに展開。</li>
+<li>高可用性（止まりにくい）、伸縮性（増やしたり減らしたりできる）、俊敏性（すぐ試せる）は、それぞれ別の利点。区別して説明できるようにする。</li>
+<li>AWS Well-Architected フレームワークは、よい設計かどうかを確かめるためのガイド。柱は、運用上の優秀性・セキュリティ・信頼性・パフォーマンス効率・コスト最適化・持続可能性の6つ。</li>
+<li>柱の見分け方：「運用の改善」なら運用上の優秀性、「守る」ならセキュリティ、「正しく動き続ける・復旧」なら信頼性、「効率よく速く」ならパフォーマンス効率、「最低価格で価値」ならコスト最適化、「環境への影響」なら持続可能性。</li>
+<li>クラウドエコノミクス：先に大きく買う固定費を、使った分だけ払う変動費に変える。ほかに、規模の経済、ライセンスの持ち込み（BYOL）とライセンス込み、適切なサイジング、自動化の利点がある。</li>
+</ul>
+</div>
+<p>範囲は、AWS『AWS Certified Cloud Practitioner (CLF-C02) 試験ガイド』版1.3（2026年10月29日）の、コンテンツ分野1「クラウドのコンセプト」のタスク1.1「AWS クラウドの利点を定義する。」、タスク1.2「AWS クラウドの設計原則を特定する。」、タスク1.4「クラウドエコノミクスのコンセプトを理解する。」です（<span data-src="aws-clf-c02-domain1">分野1は採点対象コンテンツの24%</span>）。タスク1.3（移行）は第2章で扱います。クラウドそのものの入口（IaaS・PaaS・SaaS、オンプレミスとの違い）は、<a href="../vol6/ch12.html">第6巻 第12章 クラウドとは何か</a>と<a href="../vol8/ch09.html">第8巻 第9章 クラウドとサービス</a>で学びました。この章はその上に積みます。</p>
+
+<h2 id="s1-1">1-1 クラウドとは何か ― AWSクラウドの価値</h2>
+<h3>クラウドの意味をAWSの言葉で</h3>
+<p><span data-src="aws-what-is-cloud">AWSの「クラウドとは」のページは、クラウドを「ニーズに応じて IT リソースをインターネット経由により従量制料金で提供すること」と説明しています。</span>ITリソース（資源）は、サーバー（計算する機械）、ストレージ（データを置く場所）、データベースなど、システムを動かすのに必要な部品のことです。従量制料金は、水道や電気のように「使った量に応じて払う」料金のしくみです。</p>
+<p>これに対して、オンプレミス（on-premises＝自社の建物の中）は、サーバーなどの機械を自分の会社で買って、自分の部屋やデータセンター（機械を置くための専用の建物）に置いて使う形です。オンプレミスとクラウドの違いの基本は、<a href="../vol6/ch12.html">第6巻 第12章</a>で学びました。</p>
+<p>試験ガイドのタスク1.1は「AWS クラウドの価値提案」を知っていることを求めています。価値提案（value proposition）は、「お客様にとって、どんな得があるのか」という約束のことです。AWSは、その得を次の6つの利点にまとめています。</p>
+
+<h3>クラウドの6つの利点</h3>
+<p><span data-src="aws-overview-six">AWSの概要ホワイトペーパー（AWSが出している解説文書）は、クラウドコンピューティングの利点として次の6つを挙げています。</span>試験では、この言い回しを少し変えた形で出ることが多いので、見出しの言葉と意味をセットで覚えます。</p>
+<p class="tabcap">表1-1 クラウドの6つの利点（AWS概要ホワイトペーパーより。説明はこの本の言葉）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>利点（日本語版の見出し）</th><th>どういうことか</th><th>オンプレミスだと</th></tr></thead>
+<tbody>
+<tr><td>固定費が変動費に置き換わる</td><td>データセンターやサーバーに先に大きくお金を払わず、使ったときに、使った分だけ払う</td><td>使い方が決まる前に、機械を買う大きな出費が先に来る</td></tr>
+<tr><td>大幅なスケールメリットが得られる</td><td>たくさんのお客様の利用がまとまるので、AWSは規模の経済を生かせ、それが低い従量制料金につながる</td><td>自分の会社の分だけを買うので、まとめ買いの得が小さい</td></tr>
+<tr><td>キャパシティの推測が不要になる</td><td>必要な量を必要なだけ使い、数分前の通知で増やしたり減らしたりできる</td><td>先に容量を決めると、高い機械が遊ぶか、足りなくて困るかのどちらかになりやすい</td></tr>
+<tr><td>スピードと俊敏性が向上する</td><td>新しいITリソースがクリックひとつで用意でき、準備の期間が数週間から数分に縮む。試す費用と時間が下がる</td><td>機械の注文・納品・設置に時間がかかる</td></tr>
+<tr><td>データセンターの運用と保守にコストを費やす必要がなくなる</td><td>サーバーを棚に積む、電源をつなぐ、といった重い作業ではなく、自分のお客様のための仕事に集中できる</td><td>建物・電源・空調・機械の世話を自分たちでする</td></tr>
+<tr><td>数分でグローバル展開できる</td><td>数回のクリックで、世界の複数のリージョン（地域ごとの拠点）にアプリを置ける。遠くの利用者にも速く届けられる</td><td>海外に拠点を作るには、その国で機械と場所を用意する必要がある</td></tr>
+</tbody></table></div>
+<p class="memo"><strong>言葉メモ</strong> キャパシティ（capacity）は「容量・受け入れられる量」のこと。スケールメリットは日本でよく使う言い方で、英語では economies of scale（規模の経済）と言います。「規模が大きいほど、1つあたりの費用が下がる」ことです（1-5で詳しく扱います）。</p>
+
+<figure id="fig1-1"><svg viewBox="0 0 380 330" role="img" aria-label="オンプレミスとクラウドの容量の比べ方。波のように変わる需要に対し、オンプレミスは一番高いところに合わせた水平な線で、間が遊んでいる部分になる。クラウドは需要に合わせて階段状に増減する" style="max-width:100%;height:auto">
+<text x="10" y="22" font-size="16" fill="#1f4e9c" font-weight="bold">上：オンプレミス（先に買う）</text>
+<line x1="30" y1="140" x2="370" y2="140" stroke="#1a1a1a" stroke-width="1.5"/>
+<line x1="30" y1="140" x2="30" y2="34" stroke="#1a1a1a" stroke-width="1.5"/>
+<rect x="30" y="44" width="340" height="96" fill="#a9c0e4" opacity="0.45"/>
+<line x1="30" y1="44" x2="370" y2="44" stroke="#1f4e9c" stroke-width="3"/>
+<text x="232" y="38" font-size="14" fill="#1f4e9c">買った容量（一定）</text>
+<polyline points="30,120 70,110 110,80 150,100 190,62 230,96 270,118 310,90 350,70 370,84" fill="none" stroke="#1a1a1a" stroke-width="2.5"/>
+<text x="40" y="162" font-size="14" fill="#1a1a1a">黒い線より上の青い面＝遊んでいる分</text>
+<text x="10" y="186" font-size="16" fill="#1f4e9c" font-weight="bold">下：クラウド（使う分だけ）</text>
+<line x1="30" y1="300" x2="370" y2="300" stroke="#1a1a1a" stroke-width="1.5"/>
+<line x1="30" y1="300" x2="30" y2="196" stroke="#1a1a1a" stroke-width="1.5"/>
+<polyline points="30,276 70,276 70,266 110,266 110,236 150,236 150,256 190,256 190,218 230,218 230,252 270,252 270,274 310,274 310,246 350,246 350,226 370,226" fill="none" stroke="#3d6bb3" stroke-width="3"/>
+<polyline points="30,280 70,270 110,240 150,260 190,222 230,256 270,278 310,250 350,230 370,244" fill="none" stroke="#1a1a1a" stroke-width="2.5"/>
+<text x="40" y="320" font-size="14" fill="#555">黒い線：需要（例は架空）　青い線：使う容量</text>
+</svg><figcaption>図1-1 「キャパシティの推測が不要」のイメージ。オンプレミスは一番多いときに合わせて先に買うので、ふだんは余る。クラウドは需要に合わせて増減できる（例は架空）</figcaption></figure>
+
+<div class="tip"><p><strong>会社の場面：「クラウドの利点」を自分の言葉で言えるか</strong></p>
+<ul>
+<li>コールセンターでは、キャンペーンや請求書が届く時期に問い合わせが増える、という波があることが多いです（実際の波は職場で確認）。この波は、図1-1の「黒い線」と同じ形です。</li>
+<li>オンプレミスで波のいちばん高いところに合わせて機械を買うと、ふだんは余ります。低いところに合わせると、混む日に足りません。これが「キャパシティの推測」の悩みです。</li>
+<li>会社のシステム（CRM、電話システム、ファイル共有など）が、オンプレミスか、クラウドのサービスかは、システムごとに違います。どれがどちらかは職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s1-2">1-2 高可用性・伸縮性・俊敏性と、世界の拠点の利点</h2>
+<p>試験ガイドのタスク1.1は、対象スキルとして<span data-src="aws-clf-c02-domain1">「グローバルインフラストラクチャの利点の理解（デプロイのスピード、グローバルリーチなど）」と「高可用性、伸縮性、俊敏性の利点の理解」</span>を挙げています。ここでは、この4つの言葉を区別します。</p>
+
+<h3>高可用性 ― 止まりにくいこと</h3>
+<p>可用性（availability）は「使える状態でいられること」です。<span data-src="aws-rel-availability">AWS Well-Architected フレームワークの信頼性の柱の資料では、可用性を「ワークロードが使用可能な時間の割合」と定義し、「使用可能」とは取り決めた機能を必要なときに正常に実行できることだ、と説明しています。</span>ワークロードは、ある仕事のために動いているシステムやアプリのまとまりのことです。高可用性（high availability）は、この割合が高い、つまり止まりにくいことです。</p>
+<p class="tabcap">表1-2 可用性の割合と、1年間で止まってよい時間の上限（AWS 信頼性の柱の資料の表より、公式ページ、2026年12月確認）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>可用性</th><th>1年で使えない時間の上限</th></tr></thead>
+<tbody>
+<tr><td>99%</td><td>3日と15時間</td></tr>
+<tr><td>99.9%</td><td>8時間45分</td></tr>
+<tr><td>99.95%</td><td>4時間22分</td></tr>
+<tr><td>99.99%</td><td>52分</td></tr>
+<tr><td>99.999%</td><td>5分</td></tr>
+</tbody></table></div>
+<p>9の数が1つ増えるごとに、止まってよい時間はおよそ10分の1になります。「99%なら十分」と思いがちですが、1年で3日以上止まってよい、という意味です。</p>
+<p>高可用性を作る方法の基本は、「1か所に全部を置かない」ことです。<span data-src="aws-ec2-regions">AWSの説明では、リージョンは別々の地理的エリアで、アベイラビリティーゾーン（AZ）は各リージョンの中の複数の独立した場所です。複数のAZにサーバーを置けば、リージョン内の1つの場所で障害が起きてもアプリを守れます。</span><span data-src="aws-global-infra">AWSのグローバルインフラストラクチャのページは、各リージョンが少なくとも3つの、物理的に分かれた独立したAZでできていると説明しています。</span>リージョンとAZの詳しい中身は第4章で扱います。</p>
+<div class="anim" data-anim="az"></div>
+<details class="mo-alt"><summary>図1-2（同じ内容の、動かない図）を見る</summary><figure id="fig1-2"><svg viewBox="0 0 380 300" role="img" aria-label="1つのリージョンの中に3つのアベイラビリティーゾーン。アプリはAZ-AとAZ-Bの2か所に置かれ、AZ-Aで障害が起きてもAZ-Bのアプリが動き続ける" style="max-width:100%;height:auto">
+<rect x="5" y="5" width="370" height="250" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="20" y="32" font-size="17" fill="#1f4e9c" font-weight="bold">リージョン（ある地域の拠点）</text>
+<rect x="18" y="50" width="108" height="180" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="72" y="76" font-size="16" fill="#1a1a1a" text-anchor="middle">AZ-A</text>
+<rect x="30" y="96" width="84" height="56" rx="6" fill="#a9c0e4"/>
+<text x="72" y="130" font-size="15" fill="#1a1a1a" text-anchor="middle">アプリ</text>
+<line x1="36" y1="92" x2="108" y2="156" stroke="#c0392b" stroke-width="4"/>
+<line x1="108" y1="92" x2="36" y2="156" stroke="#c0392b" stroke-width="4"/>
+<text x="72" y="186" font-size="15" fill="#c0392b" text-anchor="middle">障害</text>
+<rect x="136" y="50" width="108" height="180" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="190" y="76" font-size="16" fill="#1a1a1a" text-anchor="middle">AZ-B</text>
+<rect x="148" y="96" width="84" height="56" rx="6" fill="#1f4e9c"/>
+<text x="190" y="130" font-size="15" fill="#fff" text-anchor="middle">アプリ</text>
+<text x="190" y="186" font-size="15" fill="#1f4e9c" text-anchor="middle">動き続ける</text>
+<rect x="254" y="50" width="108" height="180" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="308" y="76" font-size="16" fill="#1a1a1a" text-anchor="middle">AZ-C</text>
+<text x="308" y="130" font-size="14" fill="#555" text-anchor="middle">（予備に</text>
+<text x="308" y="150" font-size="14" fill="#555" text-anchor="middle">使える）</text>
+<text x="10" y="282" font-size="14" fill="#555">AZは同じリージョンの中の、独立した場所</text>
+</svg><figcaption>図1-2 複数のAZに置くと、1か所の障害でも止まりにくい（高可用性）。AZの名前は説明のための架空のもの</figcaption></figure></details>
+
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 高可用性 high availability</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：システムが止まりにくく、使える時間の割合（可用性）が高いこと</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：レジを2台以上置いたお店。1台が壊れても、もう1台で会計を続けられる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>high（高い）＋availability（使える状態でいられること）。available は「手に入る・使える」という英語</dd>
+<dt>② 仕組み</dt><dd>同じ働きをするものを複数の場所（複数のAZなど）に置き、1つが止まっても別のものが代わりに処理する</dd>
+<dt>③ なぜ生まれたか</dt><dd>機械はいつか壊れる。1台・1か所だけに頼ると、その1つが止まったときに全部が止まるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-rel-availability">AWSの信頼性の柱の資料では、可用性を「使用可能な時間の割合」と定義し、99%〜99.999%の目安の表を示している</span></dd>
+<dt>⑤ 会社では</dt><dd>電話がつながらない時間は、お客様の不満に直結する。電話システムやCRMがどこまで止まらない作りになっているか、目標の割合はあるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>高可用性は「止まりにくさ」。伸縮性は「量を増減できること」。どれだけ増やせても、1か所に置いていれば止まりやすい</dd>
+<dt>⑦ よくある誤解</dt><dd>「クラウドに置けば自動で止まらなくなる」は誤解。複数のAZに置くなど、止まりにくい設計にする必要がある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> こわれても、べつの機械がかわりに動いて、止まりにくいこと</li><li><strong>中学生</strong> 1つが故障しても予備が動き、サービスを使い続けられること</li><li><strong>高校生</strong> 冗長化により、稼働時間の割合を高く保つシステムの性質</li><li><strong>IT未経験の社会人</strong> サーバーを別々の場所に置き、1か所が壊れても止めない作り</li><li><strong>専門家</strong> 単一障害点をなくし、複数AZ等への分散で可用性目標を満たす設計</li></ol></div>
+<p class="drift">たとえのずれ：お店のレジは店員が見て切り替えるが、システムでは、止まったことを見つけて切り替えるところまで、自動にしておくことが多い</p>
+</div>
+</div>
+
+<h3>伸縮性 ― 増やしたり減らしたりできること</h3>
+<p>伸縮性（elasticity）は、需要（使いたい量）に合わせて、使うリソースを増やしたり減らしたりできる性質です。<span data-src="aws-what-is-cloud">AWSの「クラウドとは」のページは、クラウドを使えば、将来のピーク（いちばん忙しいとき）に備えてリソースを事前に過剰に用意（プロビジョニング）する必要がない、と説明しています。</span>プロビジョニングは「使えるように準備すること」です。</p>
+<p>図1-1の下の段が伸縮性のイメージです。増やすだけでなく、暇なときに減らせることが大事で、減らせば従量制料金も下がります。自動で増減させるサービスの例が AWS Auto Scaling です（<span data-src="aws-autoscaling">AWSの説明では、アプリのスケーラブルなリソースを見つけて、数分で自動スケーリングを設定できるサービス</span>）。スケーリングは「大きさを変えること」です。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 伸縮性 elasticity</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：需要に合わせて、使うリソースを増やしたり減らしたりできる性質</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：お客の数に合わせて、折りたたみテーブルを出したりしまったりする食堂</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>elastic（ゴムのように伸び縮みする）から。日本語版の試験ガイドでは「伸縮性」と訳している</dd>
+<dt>② 仕組み</dt><dd>CPUの使い具合などの数値を見て、決めた条件を超えたらサーバーを増やし、下回ったら減らす。AWS Auto Scaling などで設定する</dd>
+<dt>③ なぜ生まれたか</dt><dd>オンプレミスでは、ピークに合わせて先に買うしかなく、ふだんは機械が余っていたため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-what-is-cloud">AWSは、ピークに備えた事前の過剰なプロビジョニングが要らないことを、クラウドの利点として挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>問い合わせが増える時期だけシステムを大きくする、という使い方が考えられる。会社のシステムが伸縮できる作りかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>俊敏性は「新しいものをすぐ用意して試せる」こと。伸縮性は「今あるものの量を増減できる」こと</dd>
+<dt>⑦ よくある誤解</dt><dd>「クラウドなら勝手に伸び縮みする」は誤解。増減の条件を設定しておかないと、ずっと同じ大きさのまま動き続ける</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> こむ時だけ機械をふやし、すいたらへらせること</li><li><strong>中学生</strong> 必要な量に合わせて、コンピューターの数を増やしたり減らしたりできる</li><li><strong>高校生</strong> 需要の変化に応じ、計算資源を自動で増減できる性質</li><li><strong>IT未経験の社会人</strong> 繁忙期だけサーバーを増やし、閑散期は減らして料金も下げられること</li><li><strong>専門家</strong> 負荷に応じてリソースを動的にスケールアウト・インできる能力</li></ol></div>
+<p class="drift">たとえのずれ：食堂のテーブルは人が出し入れするが、クラウドでは条件を決めておけば機械が自動で増減する。そのぶん、条件の決め方が大事になる</p>
+</div>
+</div>
+
+<h3>俊敏性 ― すぐ用意して、すぐ試せること</h3>
+<p>俊敏性（agility）は、すばやく動けることです。<span data-src="aws-overview-six">AWSの概要ホワイトペーパーは、新しいITリソースがクリックひとつで用意でき、準備の期間を数週間から数分に縮められるので、試したり開発したりする費用と時間が大きく下がり、組織の俊敏性が上がる、と説明しています。</span></p>
+<p>「試すのが安くて速い」と、失敗しても小さく済みます。だから新しいことに挑戦しやすくなります。</p>
+
+<h3>グローバルインフラの利点 ― デプロイのスピードとグローバルリーチ</h3>
+<p>デプロイ（deploy）は、作ったアプリを使える場所に置いて動かすことです。グローバルリーチは「世界に届くこと」です。<span data-src="aws-overview-six">ホワイトペーパーの「数分でグローバル展開できる」は、数回のクリックで世界の複数のリージョンにアプリを置けるので、利用者に低いレイテンシー（応答の待ち時間）と、よりよい体験を、最小限の費用で届けられる、という意味です。</span>利用者の近くに置くほど、データが行き来する距離が短くなり、待ち時間が減ります。</p>
+<p class="memo"><strong>4つの言葉の見分け方</strong> 「止まりにくい」→高可用性。「量を増減できる」→伸縮性。「新しいものをすぐ用意して試せる」→俊敏性。「世界のあちこちにすぐ置ける」→グローバルインフラの利点（デプロイのスピード、グローバルリーチ）。問題文のキーワードで見分けます。</p>
+
+<h2 id="s1-3">1-3 AWS Well-Architected フレームワークと6つの柱</h2>
+<h3>Well-Architected フレームワークとは</h3>
+<p>Well-Architected は「よく設計された」という意味です。アーキテクチャ（architecture）は、システムの全体の組み立て方、設計のことです。<span data-src="aws-wa-framework">AWSの説明では、AWS Well-Architected フレームワークは、AWSでシステムを作るときの決定の長所と短所を理解するためのガイドで、ベストプラクティス（よいとされるやり方）に照らしてアーキテクチャを評価し、改善すべき点を見つけるための一貫した方法を提供します。</span></p>
+<p><span data-src="aws-wa-framework">同じページでは、フレームワークのレビュー（見直し）は監査ではなく、設計の決定についての建設的な話し合いだ、と位置づけています。また、無料の AWS Well-Architected Tool が紹介されています。</span><span data-src="aws-wa-tool">AWS Well-Architected Tool は、AWSのベストプラクティスに照らしてアーキテクチャを測るための一貫したプロセスを提供するサービスで、決定事項の記録を助け、改善の推奨を出します。</span></p>
+<p>試験ガイドのタスク1.2は、<span data-src="aws-clf-c02-domain1">柱の理解（運用上の優秀性、セキュリティ、信頼性、パフォーマンス効率、コスト最適化、持続可能性など）と、柱どうしの相違点の特定</span>を求めています。</p>
+
+<h3>6つの柱</h3>
+<p><span data-src="aws-wa-pillars">AWSは、ソフトウェアシステムを作ることをビルの建設にたとえ、基礎がしっかりしていないと構造上の問題が起きる、と説明しています。そして、6つの柱をおろそかにすると、要件どおりに動くシステムを作るのは難しい、としています。</span></p>
+<figure id="fig1-3"><svg viewBox="0 0 380 400" role="img" aria-label="Well-Architected フレームワークの6つの柱。屋根の下に、運用上の優秀性、セキュリティ、信頼性、パフォーマンス効率、コスト最適化、持続可能性の6つの箱が2列3段で並ぶ。それぞれにキーワード" style="max-width:100%;height:auto">
+<polygon points="190,8 372,62 8,62" fill="#1f4e9c"/>
+<text x="190" y="50" font-size="16" fill="#fff" text-anchor="middle">よく設計されたシステム</text>
+<rect x="10" y="74" width="175" height="96" rx="8" fill="#3d6bb3"/>
+<text x="97" y="104" font-size="16" fill="#fff" text-anchor="middle">運用上の優秀性</text>
+<text x="97" y="132" font-size="14" fill="#fff" text-anchor="middle">運用を見える化し</text>
+<text x="97" y="154" font-size="14" fill="#fff" text-anchor="middle">改善し続ける</text>
+<rect x="195" y="74" width="175" height="96" rx="8" fill="#3d6bb3"/>
+<text x="282" y="104" font-size="16" fill="#fff" text-anchor="middle">セキュリティ</text>
+<text x="282" y="132" font-size="14" fill="#fff" text-anchor="middle">データ・システム・</text>
+<text x="282" y="154" font-size="14" fill="#fff" text-anchor="middle">資産を守る</text>
+<rect x="10" y="180" width="175" height="96" rx="8" fill="#6b8fc9"/>
+<text x="97" y="210" font-size="16" fill="#fff" text-anchor="middle">信頼性</text>
+<text x="97" y="238" font-size="14" fill="#fff" text-anchor="middle">期待どおりに</text>
+<text x="97" y="260" font-size="14" fill="#fff" text-anchor="middle">正しく動き続ける</text>
+<rect x="195" y="180" width="175" height="96" rx="8" fill="#6b8fc9"/>
+<text x="282" y="210" font-size="16" fill="#fff" text-anchor="middle">パフォーマンス効率</text>
+<text x="282" y="238" font-size="14" fill="#fff" text-anchor="middle">リソースを効率よく</text>
+<text x="282" y="260" font-size="14" fill="#fff" text-anchor="middle">使って性能を出す</text>
+<rect x="10" y="286" width="175" height="96" rx="8" fill="#a9c0e4"/>
+<text x="97" y="316" font-size="16" fill="#1a1a1a" text-anchor="middle">コスト最適化</text>
+<text x="97" y="344" font-size="14" fill="#1a1a1a" text-anchor="middle">最低価格で</text>
+<text x="97" y="366" font-size="14" fill="#1a1a1a" text-anchor="middle">ビジネス価値を出す</text>
+<rect x="195" y="286" width="175" height="96" rx="8" fill="#a9c0e4"/>
+<text x="282" y="316" font-size="16" fill="#1a1a1a" text-anchor="middle">持続可能性</text>
+<text x="282" y="344" font-size="14" fill="#1a1a1a" text-anchor="middle">環境への影響、</text>
+<text x="282" y="366" font-size="14" fill="#1a1a1a" text-anchor="middle">特にエネルギーを減らす</text>
+</svg><figcaption>図1-3 Well-Architected フレームワークの6つの柱（キーワードは各柱の公式の説明をこの本で短くしたもの）</figcaption></figure>
+<p class="tabcap">表1-3 6つの柱が扱うことと、設計原則の例（AWS Well-Architected フレームワークの各柱のページより）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>柱</th><th>公式の説明（要点）</th><th>設計原則の例（公式の見出し）</th></tr></thead>
+<tbody>
+<tr><td>運用上の優秀性</td><td><span data-src="aws-wa-oe">優れたカスタマーエクスペリエンスを着実に提供しながら、ソフトウェアを正しく構築する取り組み。チームの編成、ワークロードの設計、大規模な運用、経時的な進化のベストプラクティスが柱になる</span></td><td><span data-src="aws-wa-oe-dp">可能な場合は安全に自動化する／小規模かつ可逆的な変更を頻繁に行う／障害を予測する／運用上のイベントとメトリクスから学ぶ</span></td></tr>
+<tr><td>セキュリティ</td><td><span data-src="aws-wa-sec">データ、システム、資産を保護し、クラウドテクノロジーを活用してセキュリティを強化する能力</span></td><td><span data-src="aws-wa-sec-dp">強力なアイデンティティ基盤を実装する／トレーサビリティの維持／すべての層にセキュリティを適用する／転送中のデータおよび保管中のデータの保護</span></td></tr>
+<tr><td>信頼性</td><td><span data-src="aws-wa-rel">意図した機能を期待どおりに、正しく、一貫して実行するワークロードの能力。ライフサイクル全体を通じて運用・テストする能力を含む</span></td><td><span data-src="aws-wa-rel-dp">障害から自動的に復旧する／リカバリ手順をテストする／水平方向にスケールして可用性を高める／容量を推測しない</span></td></tr>
+<tr><td>パフォーマンス効率</td><td><span data-src="aws-wa-perf">クラウドリソースを効率的に使用してパフォーマンス要件を満たし、需要の変化や技術の進歩に合わせてその効率性を維持する能力</span></td><td><span data-src="aws-wa-perf-dp">高度なテクノロジーを誰でも使えるようにする／わずか数分でグローバル展開する／サーバーレスアーキテクチャを使用する／より頻繁に実験する</span></td></tr>
+<tr><td>コスト最適化</td><td><span data-src="aws-wa-cost">最低価格でビジネス価値を実現するシステムを実行できる能力</span></td><td><span data-src="aws-cost-dp">クラウド財務管理の実装／消費モデルを導入する／全体的な効率を測定する／コストを分析し帰属関係を明らかにする</span></td></tr>
+<tr><td>持続可能性</td><td><span data-src="aws-wa-sus">環境に対する影響、特にエネルギーの消費と効率性に焦点を当てる</span></td><td><span data-src="aws-wa-sus-dp">影響を理解する／持続可能性の目標を設定する／使用率を最大化する／マネージドサービスを使用する</span></td></tr>
+</tbody></table></div>
+<p class="memo"><strong>言葉メモ</strong> トレーサビリティ（traceability）は「あとからたどれること」、誰がいつ何をしたかを記録して追えることです。サーバーレスは、サーバーの世話を利用者がしなくてよい使い方のことです（第4章）。マネージドサービスは、運用の手間をAWSが受け持つサービスのことです。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> AWS Well-Architected フレームワーク AWS Well-Architected Framework</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：AWSでよいシステムを作るための考え方とベストプラクティスを、6つの柱にまとめたガイド</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：家を建てるときの点検表。耐震・防犯・住み心地・費用・省エネなどの観点で、設計図を見直す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>well（よく）＋architected（設計された）＋framework（枠組み）。「よく設計されたシステムのための枠組み」</dd>
+<dt>② 仕組み</dt><dd>柱ごとの設計原則・ベストプラクティス・質問に答えながら、今の設計を評価し、改善点を見つける。AWS Well-Architected Tool で記録できる</dd>
+<dt>③ なぜ生まれたか</dt><dd>設計の判断には、速さと費用、安全と手間など、長所と短所の交換がある。その判断を一貫した方法で見直せるようにするため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-wa-framework">AWSは、レビューを監査ではなく、設計の決定についての建設的な話し合いと位置づけている</span></dd>
+<dt>⑤ 会社では</dt><dd>クラウドのサービスを選ぶときや、ベンダー（外部の業者）の提案を見るとき、6つの柱の観点で質問すると抜けが減る。会社がAWSを使っているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>試験ガイドの「設計原則」はこのフレームワークの話。第2章のCAF（クラウド導入フレームワーク）は、組織としてクラウドを導入する進め方の枠組みで、別物</dd>
+<dt>⑦ よくある誤解</dt><dd>「6つの柱を全部最高にできる」は誤解。たとえば止まりにくさを上げると費用も上がる。何を優先するかを決めるための道具</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> よいしくみを作るための、6つの大事なポイントのまとめ</li><li><strong>中学生</strong> 安全・止まりにくさ・費用など6つの観点で設計を見直す手引き</li><li><strong>高校生</strong> 6本の柱に沿ってシステム設計を評価・改善するAWSのガイド</li><li><strong>IT未経験の社会人</strong> クラウドの設計に抜けがないか、6つの観点で点検するための表</li><li><strong>専門家</strong> 6つの柱の設計原則とベストプラクティスによる構成評価の枠組み</li></ol></div>
+<p class="drift">たとえのずれ：家の点検表は建てる前に使うことが多いが、Well-Architected は動いているシステムにも、くり返し使って改善していく</p>
+</div>
+</div>
+
+<h2 id="s1-4">1-4 柱の違いを見分ける ― 一般的な設計原則</h2>
+<h3>柱を見分けるコツ</h3>
+<p>試験では、「ある取り組みはどの柱にあたるか」を問われます。柱の説明の中心にある言葉で見分けます。似ている柱の組み合わせに注意します。</p>
+<ul>
+<li><strong>信頼性 と パフォーマンス効率</strong>：信頼性は「意図した機能を正しく、一貫して実行し続ける」こと（障害からの復旧、リカバリのテスト）。パフォーマンス効率は「リソースを効率よく使って性能の要件を満たす」こと（合った種類を選ぶ、すぐ実験する）。「止まる・復旧」なら信頼性、「速さ・効率」ならパフォーマンス効率です。</li>
+<li><strong>コスト最適化 と 持続可能性</strong>：どちらも「無駄を減らす」話が出ますが、コスト最適化の目的は「最低価格でビジネス価値を出す」こと、持続可能性の目的は「環境への影響、特にエネルギーを減らす」ことです。<span data-src="aws-wa-sus-dp">持続可能性の設計原則には「使用率を最大化する」があり、サイズを適正化して使用率を高く保つことが挙げられています。</span>同じ行動が、両方の柱に役立つこともあります。</li>
+<li><strong>運用上の優秀性 と 信頼性</strong>：運用上の優秀性は、チームの編成、運用の手順、見える化（オブザーバビリティ）、変更のしかた、学び続けることなど「運用のやり方をよくする」話。信頼性は「ワークロードが正しく動き続ける」話です。</li>
+<li><strong>セキュリティ</strong>：「守る」「権限」「暗号化」「記録して追う」はセキュリティ。権限の管理の詳しい中身は第3章で扱います。</li>
+</ul>
+<p><span data-src="aws-wa-framework">AWSがフレームワークを「決定の長所と短所を理解するためのガイド」と説明しているとおり</span>、柱どうしは、ときにぶつかります。たとえば、AZを増やして止まりにくくすれば（信頼性）、使うリソースが増えて費用がかかります（コスト最適化）。どこまで求めるかは、そのシステムの目的で決めます。</p>
+
+<h3>一般的な設計原則</h3>
+<p>柱ごとの設計原則とは別に、<span data-src="aws-wa-general-dp">フレームワークには、クラウドでのよい設計のための「一般的な設計原則」が6つあります。</span></p>
+<ul>
+<li><span data-src="aws-wa-general-dp"><strong>容量ニーズの推測が不要</strong>：必要な分だけ容量を使い、自動でスケールインやスケールアウト（減らす・増やす）できる。</span></li>
+<li><span data-src="aws-wa-general-dp"><strong>本稼働スケールでシステムをテストする</strong>：本番と同じ規模のテスト環境をその場で作り、終わったら消す。払うのは動かしている間だけ。</span></li>
+<li><span data-src="aws-wa-general-dp"><strong>アーキテクチャの実験を念頭に置いた自動化</strong>：自動化で、安く作り直したり複製したりでき、手作業の負担を避けられる。変更を追跡し、必要なら前に戻せる。</span></li>
+<li><span data-src="aws-wa-general-dp"><strong>発展するアーキテクチャを検討する</strong>：設計を一度きりで固めず、ビジネスの変化に合わせて進化させる。</span></li>
+<li><span data-src="aws-wa-general-dp"><strong>データに基づいてアーキテクチャを駆動する</strong>：設計の選び方が動きに与える影響のデータを集め、事実にもとづいて改善する。</span></li>
+<li><span data-src="aws-wa-general-dp"><strong>ゲームデーを利用して改善する</strong>：本番で起きそうな出来事をまねる日（ゲームデー）を定期的に設け、設計と手順を試す。</span></li>
+</ul>
+<p>「容量を推測しない」は、1-1の6つの利点（キャパシティの推測が不要）、信頼性の設計原則（容量を推測しない）にも出てきます。クラウドの考え方の中心にある言葉なので、セットで覚えます。</p>
+<div class="tip"><p><strong>会社の場面：システムの提案を6つの柱で見てみる</strong></p>
+<ul>
+<li>たとえば、外部の業者からコールセンター向けのクラウドのシステムを提案されたとします（架空の場面）。</li>
+<li>運用上の優秀性：障害が起きたとき、誰がどう気づき、どう直すかの手順はあるか。</li>
+<li>セキュリティ：お客様の個人情報は、誰が見られるか。通信と保管のデータは暗号化されるか。操作の記録は残るか。</li>
+<li>信頼性：1か所が止まったときも電話や画面は使えるか。復旧の手順は試してあるか。</li>
+<li>パフォーマンス効率：混む時間帯でも画面がすぐ開くか。</li>
+<li>コスト最適化：使わない時間も料金がかかるか。費用の内訳は見えるか。</li>
+<li>持続可能性：使っていないリソースを減らす仕組みがあるか。</li>
+<li>実際にどの観点を重く見るか、誰が判断するかは職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s1-5">1-5 クラウドエコノミクス ― 固定費・変動費・規模の経済</h2>
+<p>エコノミクス（economics）は「経済・お金の流れ」のことです。試験ガイドのタスク1.4は、対象知識として<span data-src="aws-clf-c02-domain1">「クラウドエコノミクスの側面」と「クラウド移行によるコスト削減」</span>を挙げています。お金の基本（固定費と変動費、予算）は<a href="../vol8/ch18.html">第8巻 第18章</a>でも扱います。</p>
+
+<h3>固定費と変動費</h3>
+<p>固定費は、使っても使わなくても同じだけかかる費用です（機械の購入代、建物の賃料など）。変動費は、使った量に応じて増えたり減ったりする費用です。<span data-src="aws-overview-six">AWSの概要ホワイトペーパーの「固定費が変動費に置き換わる」は、使い方が分かる前にデータセンターやサーバーへ大きく投資する代わりに、コンピューティングのリソースを使ったときに、使った分だけ払える、という意味です。</span></p>
+<figure id="fig1-4"><svg viewBox="0 0 380 330" role="img" aria-label="固定費と変動費の払い方の違い。オンプレミスは1か月目に機械の購入で大きな棒があり、その後は小さな棒。クラウドは毎月、使った量に応じた中くらいの棒が並び、混む月だけ少し高い" style="max-width:100%;height:auto">
+<text x="10" y="22" font-size="16" fill="#1f4e9c" font-weight="bold">オンプレミス（先に買う＝固定費中心）</text>
+<line x1="30" y1="140" x2="370" y2="140" stroke="#1a1a1a" stroke-width="1.5"/>
+<rect x="40" y="38" width="36" height="102" fill="#1f4e9c"/>
+<text x="84" y="56" font-size="14" fill="#1a1a1a">購入（初期費用）</text>
+<rect x="96" y="124" width="36" height="16" fill="#6b8fc9"/>
+<rect x="152" y="124" width="36" height="16" fill="#6b8fc9"/>
+<rect x="208" y="124" width="36" height="16" fill="#6b8fc9"/>
+<rect x="264" y="124" width="36" height="16" fill="#6b8fc9"/>
+<rect x="320" y="124" width="36" height="16" fill="#6b8fc9"/>
+<text x="150" y="112" font-size="14" fill="#555">電気代・保守など</text>
+<text x="10" y="186" font-size="16" fill="#1f4e9c" font-weight="bold">クラウド（使った分＝変動費中心）</text>
+<line x1="30" y1="300" x2="370" y2="300" stroke="#1a1a1a" stroke-width="1.5"/>
+<rect x="40" y="262" width="36" height="38" fill="#3d6bb3"/>
+<rect x="96" y="258" width="36" height="42" fill="#3d6bb3"/>
+<rect x="152" y="230" width="36" height="70" fill="#3d6bb3"/>
+<rect x="208" y="262" width="36" height="38" fill="#3d6bb3"/>
+<rect x="264" y="266" width="36" height="34" fill="#3d6bb3"/>
+<rect x="320" y="256" width="36" height="44" fill="#3d6bb3"/>
+<text x="150" y="222" font-size="14" fill="#1a1a1a">混む月</text>
+<text x="40" y="322" font-size="14" fill="#555">1か月目〜6か月目（金額の大きさは架空）</text>
+</svg><figcaption>図1-4 固定費中心と変動費中心の払い方のイメージ。どちらが安いかは使い方しだいで、この図は払い方の形の違いだけを表す（例は架空）</figcaption></figure>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 変動費（固定費との対比） variable expense</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：使った量に応じて増減する費用。クラウドでは、先に買う固定費を、使った分だけ払う変動費に置き換えられる</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：車を買う（固定費）か、カーシェアで乗った時間だけ払う（変動費）か</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>variable（変わる）＋expense（費用）。反対は fixed expense（固定費）</dd>
+<dt>② 仕組み</dt><dd>クラウドの従量制料金では、動かした時間や使った量で請求額が決まる。止めれば、そのぶん払わなくてよいものが多い</dd>
+<dt>③ なぜ生まれたか</dt><dd>先に大きく買うと、使い方が外れたときに損をする。お金を先に寝かせず、必要な分だけ払えるようにするため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-overview-six">AWSは「固定費が変動費に置き換わる」をクラウドの6つの利点の1つ目に挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>機械の購入は一度に大きな出費、クラウドのサービスは毎月の請求として予算に出てくる。会社の予算でどう分けているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>固定費は使わなくてもかかる費用。変動費は使うほど増える費用。「変動費だから必ず安い」わけではない</dd>
+<dt>⑦ よくある誤解</dt><dd>「クラウドなら必ず安くなる」は誤解。動かしっぱなし・大きすぎる設定だと高くつく。だからコスト最適化の柱がある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> つかった分だけお金をはらう、というはらい方</li><li><strong>中学生</strong> 先にまとめて買わず、使った量に合わせて払うお金</li><li><strong>高校生</strong> 利用量に比例して増減する費用。固定費と対になる概念</li><li><strong>IT未経験の社会人</strong> サーバーを買わず、毎月使った分だけクラウドの料金を払う形</li><li><strong>専門家</strong> 設備投資型の固定費を、従量課金の運用費に転換したコスト構造</li></ol></div>
+<p class="drift">たとえのずれ：カーシェアは乗る時間を人が決めるが、クラウドは自動で増えたリソースのぶんも請求される。気づかないうちに増えることがある</p>
+</div>
+</div>
+
+<h3>オンプレミスにかかるコスト</h3>
+<p>試験ガイドは<span data-src="aws-clf-c02-domain1">「オンプレミス環境に関連するコストの理解」</span>も求めています。AWSの資料に出てくる、オンプレミスでかかる費用を整理すると、次のようになります。</p>
+<ul>
+<li><span data-src="aws-overview-six">データセンターやサーバーへの、使い方が分かる前の大きな投資。</span></li>
+<li><span data-src="aws-cost-dp">サーバーを棚に積む（ラッキング）、積み上げる、電源を用意する、といったデータセンターの手間のかかる運用作業。</span></li>
+<li><span data-src="aws-wa-general-dp">容量の決定を誤ったときの、使われずに遊んでいる高いリソース。</span></li>
+<li>それらを世話する人の時間。<span data-src="aws-cost-dp">コスト最適化の設計原則「差別化につながらない手間のかかる作業にコストをかけるのをやめる」では、データセンターの運用作業はAWSが行い、マネージドサービスを使えばOSやアプリの管理の負担も減らせる、と説明しています。</span></li>
+</ul>
+<p>オンプレミスとクラウドを比べるときは、機械の値段だけでなく、建物・電源・保守・人の手間まで含めた「全部でいくらか」で比べます。これを TCO（Total Cost of Ownership＝総所有コスト、持つことにかかる費用の合計）と言います。<span data-src="aws-economics">AWSのクラウドエコノミクスのページは、クラウドの価値はTCOの削減にとどまらないとして、コスト削減（TCO）に加えて、スタッフの生産性、運用の回復力（可用性・セキュリティ・コンプライアンスの向上）、ビジネスの俊敏性、持続可能性を価値の観点に挙げています。</span>（日本語の名前はこの本の訳です。）</p>
+
+<h3>規模の経済</h3>
+<p><span data-src="aws-overview-six">ホワイトペーパーの「大幅なスケールメリットが得られる」は、何十万ものお客様の利用がクラウドでまとまるので、AWSのような事業者はより大きな規模の経済を実現でき、それがより低い従量制料金につながる、という意味です。自分で用意するよりも低い変動費にできる、とも説明しています。</span></p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 規模の経済 economies of scale</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：規模が大きくなるほど、1つあたりの費用が下がること。クラウドでは、たくさんの利用者がまとまることで料金が下がる</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：まとめ買い。1個ずつ買うより、大きな店が大量に仕入れるほうが1個あたりが安い</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>economies（節約・経済）＋of scale（規模の）。日本では「スケールメリット」とも言う</dd>
+<dt>② 仕組み</dt><dd>建物・電源・機械・運用の人手などを大勢の利用者で分け合うので、1人あたりの負担が小さくなる</dd>
+<dt>③ なぜ生まれたか</dt><dd>1社だけで同じ設備を持つと割高になる。大きな事業者がまとめて持てば、全体として安くできるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-overview-six">AWSは、何十万ものお客様の利用がまとまることで、より低い従量制料金にできると説明している</span></dd>
+<dt>⑤ 会社では</dt><dd>自社で小さなサーバー室を持つより、クラウドの共有の設備を使うほうが安い場合がある。どちらが安いかは使い方しだいで、比べるのは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>規模の経済は「事業者の側が大きいから安い」話。変動費は「利用者の側が使った分だけ払う」話</dd>
+<dt>⑦ よくある誤解</dt><dd>「規模の経済があるから、どんな使い方でも安い」は誤解。料金の単価が下がっても、使う量が多すぎれば請求は大きくなる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> たくさんまとめると、1つあたりが安くなること</li><li><strong>中学生</strong> 利用者が多いほど設備を分け合えて、1人分の料金が下がること</li><li><strong>高校生</strong> 生産や利用の規模拡大により、単位あたりの費用が下がる現象</li><li><strong>IT未経験の社会人</strong> 大勢でクラウドの設備を共有するので、自前より安くなりやすいこと</li><li><strong>専門家</strong> 需要の集約で固定費を分散し、限界費用と単価を下げる効果</li></ol></div>
+<p class="drift">たとえのずれ：まとめ買いは自分が大量に買う話だが、クラウドの規模の経済は、ほかの大勢の利用者と合わせて大きくなる話である</p>
+</div>
+</div>
+
+<h3>止めれば払わない ― 消費モデル</h3>
+<p><span data-src="aws-cost-dp">コスト最適化の設計原則「消費モデルを導入する」は、使った分だけ払い、ビジネスの必要に応じて使う量を増減することです。公式ページは例として、開発環境とテスト環境はふつう平日に1日8時間ほどしか使わないので、使わない時間に止めれば、1週間168時間ではなく40時間分になり、コストを75%削減できる可能性がある、と説明しています（公式ページ、2026年12月確認）。</span>オンプレミスで買った機械は、止めても購入代は戻りません。クラウドの変動費だからこそ「止める」ことが節約になります。</p>
+
+<h2 id="s1-6">1-6 ライセンス・適切なサイジング・自動化</h2>
+<h3>ライセンスの持ち込み（BYOL）とライセンス込み</h3>
+<p>ライセンス（license）は、ソフトウェアを使ってよいという許可（使用権）のことです。WindowsやSQL Server（データベースのソフト）などは、使うためにライセンスが要ります。試験ガイドは<span data-src="aws-clf-c02-domain1">「さまざまなライセンス戦略の相違点の理解（Bring Your Own License (BYOL) モデルとライセンス込みモデルの比較など）」</span>を求めています。</p>
+<p class="tabcap">表1-4 BYOLとライセンス込みの違い（Amazon EC2 の SQL Server の説明より）</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>ライセンス込み</th><th>BYOL（Bring Your Own License）</th></tr></thead>
+<tbody>
+<tr><td>意味</td><td>AWSが用意したライセンス付きのサーバーを使う</td><td>自分がすでに持っているライセンスを持ち込む</td></tr>
+<tr><td>AWSの説明</td><td><span data-src="aws-sqlserver-licensing">Windows Server のイメージでEC2インスタンスを買うと、ライセンスの費用とコンプライアンス（ルールを守ること）はAWSが扱う</span></td><td><span data-src="aws-sqlserver-licensing">既存のライセンスを持ち込み、自分で決めたライセンスのルールを守れるようAWSに管理させられる。オンプレミスでのライセンスのルールに引き続き従う必要がある</span></td></tr>
+<tr><td>向いている場面</td><td>ライセンスを持っていない、管理の手間を減らしたい</td><td>すでに買ったライセンスがあり、生かしたい</td></tr>
+<tr><td>気をつけること</td><td>料金にライセンス代が含まれる</td><td>持ち込めるかどうかは、ソフトの会社のライセンスの条件しだい</td></tr>
+</tbody></table></div>
+<p>EC2インスタンスは、AWSのクラウド上で借りる仮想のサーバー（Amazon EC2 は第4章で扱います）です。<span data-src="aws-license-manager">AWS License Manager は、Microsoft、SAP、Oracle、IBM などのソフトウェア会社のライセンスを、複数のリージョンやアカウントにまたがってまとめて管理し、ライセンスの使いすぎやルール違反の危険を減らすサービスです。</span></p>
+<div class="tip"><p><strong>会社の場面：ライセンスの台帳とつなげて考える</strong></p>
+<ul>
+<li>社内SEは、PCやソフトのライセンスの数と割り当てを管理することがあります。クラウドに移すときも「今あるライセンスを持ち込めるか（BYOL）」「ライセンス込みにするか」で費用が変わります。</li>
+<li>持ち込めるかどうかは、ソフトの会社との契約の条件で決まります。契約の中身と、どの部署が判断するかは職場で確認します。</li>
+</ul>
+</div>
+
+<h3>適切なサイジング（ライトサイジング）</h3>
+<p>サイジング（sizing）は大きさを決めることです。<span data-src="aws-rightsizing">AWSの説明では、最適なリソースの種類・大きさ・数を選ぶことで、技術的な要件をいちばん安いリソースで満たせます。適切なサイジングは、使い方の変化や、AWSの値下げ・新しい種類の登場などをきっかけに、くり返し行う作業になることがあります。</span></p>
+<p><span data-src="aws-compute-optimizer">AWS Compute Optimizer は、リソースの設定と使用率のデータを分析して、適切なサイズの推奨を出し、使われていない（アイドル状態の）リソースを見つけるサービスです。</span>大きすぎるサーバーは無駄な費用になり、小さすぎるサーバーは遅くなります。ちょうどよい大きさを、データを見て決め、見直し続けます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 適切なサイジング rightsizing</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：仕事に合った種類・大きさ・数のリソースを選び、要件をいちばん安く満たすこと</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：引っ越しのトラック選び。荷物の量に合った大きさを選ぶ。大きすぎれば高く、小さすぎれば積めない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>right（ちょうどよい）＋sizing（大きさを決めること）。ライトサイジングとも言う</dd>
+<dt>② 仕組み</dt><dd>CPUやメモリの使用率などのデータを見て、大きすぎるものは小さく、使っていないものは止めたり消したりする。AWS Compute Optimizer が推奨を出す</dd>
+<dt>③ なぜ生まれたか</dt><dd>「念のため大きめに」を続けると、使わない分まで払い続けることになるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-rightsizing">AWSは、使い方の変化や値下げ・新しい種類の登場をきっかけに、くり返し行うことがある作業だと説明している</span></dd>
+<dt>⑤ 会社では</dt><dd>PCを買うとき、業務に合った性能を選ぶのと同じ考え方。クラウドの場合は、使い始めた後も変えられる</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>伸縮性は需要に合わせて量を増減し続けること。適切なサイジングは、種類や大きさそのものを合ったものに選び直すこと</dd>
+<dt>⑦ よくある誤解</dt><dd>「一度決めたら終わり」は誤解。使い方が変われば、合う大きさも変わる。データを見て見直す</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 大きすぎず小さすぎない、ちょうどよい機械をえらぶこと</li><li><strong>中学生</strong> 使い方に合ったサイズのサーバーを選び、むだなお金をなくすこと</li><li><strong>高校生</strong> 使用率の実績から、資源の種類と大きさを最適に選び直すこと</li><li><strong>IT未経験の社会人</strong> 大きすぎるサーバーを小さくし、使わないものは止めて費用を下げる</li><li><strong>専門家</strong> 使用率メトリクスに基づき、要件を満たす最小コストの構成を選ぶ</li></ol></div>
+<p class="drift">たとえのずれ：トラックは引っ越しの日だけ選べばよいが、クラウドのサイズは、動かしている間ずっと見直せるし、見直す必要がある</p>
+</div>
+</div>
+
+<h3>自動化の利点</h3>
+<p>試験ガイドは<span data-src="aws-clf-c02-domain1">「オートメーションの利点の特定」</span>を求めています。オートメーション（自動化）は、人が手で行っていた作業を、決めた手順どおりに機械に行わせることです。AWSの資料に出てくる利点をまとめます。</p>
+<ul>
+<li><span data-src="aws-wa-general-dp">安く作り直したり複製したりでき、手作業の負担を避けられる。変更を追跡し、影響を監査し、必要なら前の設定に戻せる（一般的な設計原則）。</span></li>
+<li><span data-src="aws-wa-rel-dp">障害から自動的に復旧する。インフラストラクチャへの変更は自動化で行う（信頼性の設計原則）。</span></li>
+<li><span data-src="aws-wa-sec-dp">セキュリティのベストプラクティスを自動化すると、速く、費用を抑えて、安全に規模を広げられる（セキュリティの設計原則）。</span></li>
+</ul>
+<p>自動化のサービスの例が AWS CloudFormation です。<span data-src="aws-cloudformation">使うAWSのリソース（EC2インスタンスやRDSのデータベースなど）を書いたテンプレート（ひな形のファイル）を作ると、CloudFormation がリソースの用意と設定を代わりに行います。</span>手順を文書ではなくファイルにしておくので、同じ環境を何度でも同じように作れます（詳しくは第4章）。</p>
+<p class="memo"><strong>タスク1.4の対象スキルのまとめ</strong> 固定費と変動費（1-5）、オンプレミスのコスト（1-5）、ライセンス戦略（1-6）、適切なサイジング（1-6）、自動化の利点（1-6）、規模の経済（1-5）。料金のしくみ（オンデマンド、リザーブドインスタンスなど）や請求の道具は、第7章で扱います。</p>
+
+<div class="tip"><p><strong>会社の場面：「クラウドにすれば安くなるの？」と聞かれたら</strong></p>
+<ul>
+<li>答えの軸は「使い方しだい」です。先に買う固定費がなくなり、使った分だけの変動費になります（1-5）。</li>
+<li>一方で、動かしっぱなし、大きすぎる設定、使わないリソースの放置があると、毎月の請求がふくらみます。止める運用（消費モデル）と、適切なサイジング（1-6）がセットです。</li>
+<li>比べるときは、機械の値段だけでなく、保守・電気・設置場所・人の手間まで含めて（TCO）比べます。</li>
+<li>見積もりを誰が作り、誰が判断するか、会社の予算の分け方はどうなっているかは職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s1-q">1-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。本試験は択一選択と複数選択ですが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-clf.html">試験の地図：AWS CLF-C02</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="エ">
+<p class="qz-stem"><strong>問1</strong>　クラウドの利点「固定費が変動費に置き換わる」の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 何年分かの利用料を最初にまとめて払うので、毎月の請求がなくなる</li><li data-k="イ">イ AWSが多くのお客様の利用をまとめるので、料金の単価が下がる</li><li data-k="ウ">ウ 世界中のリージョンに数分でアプリを置けるので、遠くの利用者にも速く届くという利点である</li><li data-k="エ">エ 使い方が分かる前にデータセンターやサーバーへ大きく投資せず、使った分だけ払える</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ウ">
+<p class="qz-stem"><strong>問2</strong>　「障害から自動的に復旧する」「リカバリ手順をテストする」という設計原則を含む、AWS Well-Architected フレームワークの柱はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア コスト最適化</li><li data-k="イ">イ パフォーマンス効率</li><li data-k="ウ">ウ 信頼性</li><li data-k="エ">エ 持続可能性</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="イ">
+<p class="qz-stem"><strong>問3</strong>　伸縮性の例として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 同じアプリを2つのアベイラビリティーゾーンに置き、片方が止まっても動き続けるようにする</li><li data-k="イ">イ アクセスが増えたときにサーバーの台数を自動で増やし、落ち着いたら減らす</li><li data-k="ウ">ウ 海外の利用者のために、その地域のリージョンにアプリを置く</li><li data-k="エ">エ 新しい機能を試すための環境を、数分で用意して実験する</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ア">
+<p class="qz-stem"><strong>問4</strong>　AWS Well-Architected フレームワークの持続可能性の柱が焦点を当てているものとして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 環境に対する影響、特にエネルギーの消費と効率性</li><li data-k="イ">イ データ、システム、資産を保護すること</li><li data-k="ウ">ウ 最低価格でビジネス価値を実現すること</li><li data-k="エ">エ チームの編成と、運用の手順を改善し続けることの2つ</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ウ">
+<p class="qz-stem"><strong>問5</strong>　BYOL（Bring Your Own License）の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWSが用意したライセンス付きのサーバーを使い、ライセンスの費用を利用料に含めて払う</li><li data-k="イ">イ ソフトウェアのライセンスが要らない無料のソフトだけを使う</li><li data-k="ウ">ウ 自分がすでに持っているソフトウェアのライセンスを、AWSの環境に持ち込んで使う</li><li data-k="エ">エ 利用者が自分のパソコンをAWSのデータセンターに持ち込んで使う</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　適切なサイジング（ライトサイジング）の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 将来のピークに備えて、いちばん大きな種類のサーバーを最初から選んでおくようにする</li><li data-k="イ">イ 一度決めたサーバーの大きさは、変更せずに使い続ける</li><li data-k="ウ">ウ サーバーを複数のリージョンにコピーして、災害に備える</li><li data-k="エ">エ 使用率などのデータを見て、要件を満たすリソースの種類・大きさ・数を選び直す</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="イ">
+<p class="qz-stem"><strong>問7</strong>　高可用性を高める方法として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 1台の大きなサーバーにすべての処理を集めて、管理をわかりやすくする</li><li data-k="イ">イ アプリを複数のアベイラビリティーゾーンに分けて置き、1か所で障害が起きても別の場所で処理を続ける</li><li data-k="ウ">ウ 使っていない時間はサーバーを止めて、料金を下げる</li><li data-k="エ">エ ソフトウェアのライセンスを AWS License Manager でまとめて管理する</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ア">
+<p class="qz-stem"><strong>まとめ問題</strong>　コールセンターでは、キャンペーンの時期だけ問い合わせが大きく増える（架空の場面）。今は社内のサーバー室に、混む時期に合わせた大きなサーバーを置いている。上司に「クラウドに変えたら必ず安くなるの？」と聞かれた。社内SEの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 先に買う固定費が、使った分だけの変動費になり、混む時期だけ増やせるので安くできる見込みはある。ただし動かしっぱなしや大きすぎる設定では高くつくので、保守や電気などを含めた総額で比べ、止める運用と適切なサイジングもあわせて考える、と答える</li><li data-k="イ">イ クラウドは規模の経済があるので、どんな使い方をしても今より必ず安くなる、と答える</li><li data-k="ウ">ウ クラウドは毎月請求が来るので、今のサーバーより必ず高くなる、と答える</li><li data-k="エ">エ クラウドに移すなら、いちばん混む時期に合わせた最大の大きさで一年中動かし続けるのが、最も安全で安い、と答える</li></ol>
+</div>
+
+<h2 id="s1-c">1-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>AWSによるクラウドの意味（必要に応じて、インターネット経由で、従量制料金でITリソースを使う）。</li>
+<li>クラウドの6つの利点の見出しと、それぞれの意味。</li>
+<li>高可用性・伸縮性・俊敏性・グローバルインフラの利点（デプロイのスピード、グローバルリーチ）の違いと、それぞれの例。</li>
+<li>可用性の定義と、99.9%や99.99%が1年でどれくらい止まってよいことを意味するか。</li>
+<li>AWS Well-Architected フレームワークの目的と、6つの柱の名前、それぞれが扱うこと。</li>
+<li>似ている柱（信頼性とパフォーマンス効率、コスト最適化と持続可能性など）の見分け方と、柱どうしがぶつかることがある理由。</li>
+<li>一般的な設計原則（容量ニーズの推測が不要、本稼働スケールでテスト、自動化、発展するアーキテクチャ、データにもとづく、ゲームデー）。</li>
+<li>固定費と変動費、オンプレミスのコスト、TCO、規模の経済、消費モデル（止めれば払わない）。</li>
+<li>BYOLとライセンス込みの違い、適切なサイジング、自動化の利点と、関係するサービス（AWS License Manager、AWS Compute Optimizer、AWS CloudFormation、AWS Auto Scaling、AWS Well-Architected Tool）。</li>
+<li>「クラウドにすれば安くなるの？」に、使い方しだいであることを、理由をつけて説明できる。</li>
+</ul>
+
+<h2 id="s1-r">出典</h2>
+<ul>
+<li>AWS「AWS Certified Cloud Practitioner (CLF-C02) Exam Guide」（ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.html（2026年12月11日確認）</li>
+<li>AWS「AWS Certified Cloud Practitioner (CLF-C02)」日本語版（ウェブページ）。https://docs.aws.amazon.com/ja_jp/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.html（2026年12月11日確認）</li>
+<li>AWS「Content Domain 1: Cloud Concepts」（ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain1.html（2026年12月11日確認）</li>
+<li>AWS「コンテンツ分野 1: クラウドのコンセプト」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain1.html（2026年12月11日確認）</li>
+<li>AWS「対象の AWS のサービス」（試験ガイド、ウェブページ）。https://docs.aws.amazon.com/ja_jp/aws-certification/latest/cloud-practitioner-02/clf-02-in-scope-services.html（2026年12月11日確認）</li>
+<li>AWS「Six advantages of cloud computing」（Overview of Amazon Web Services ホワイトペーパー、ウェブページ）。https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html（2026年12月11日確認）。日本語版 https://docs.aws.amazon.com/ja_jp/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html（2026年12月11日確認）</li>
+<li>AWS「クラウドコンピューティングとは」（ウェブページ）。https://aws.amazon.com/jp/what-is-cloud-computing/（2026年12月11日確認）</li>
+<li>AWS「AWS Well-Architected フレームワーク」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/welcome.html（2026年12月11日確認）</li>
+<li>AWS「フレームワークの柱」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/the-pillars-of-the-framework.html（2026年12月11日確認）</li>
+<li>AWS「一般的な設計原則」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/general-design-principles.html（2026年12月11日確認）</li>
+<li>AWS「運用上の優秀性」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/operational-excellence.html と「設計原則」https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/oe-design-principles.html（2026年12月11日確認）</li>
+<li>AWS「セキュリティ」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/security.html と「設計原則」https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/sec-design.html（2026年12月11日確認）</li>
+<li>AWS「信頼性」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/reliability.html と「設計原則」https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/rel-dp.html（2026年12月11日確認）</li>
+<li>AWS「パフォーマンス効率」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/performance-efficiency.html と「設計原則」https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/perf-dp.html（2026年12月11日確認）</li>
+<li>AWS「コスト最適化」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/cost-optimization.html と「設計原則」https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/cost-dp.html（2026年12月11日確認）</li>
+<li>AWS「持続可能性」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/sustainability.html と「設計原則」https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/framework/sus-design-principles.html（2026年12月11日確認）</li>
+<li>AWS「可用性」（信頼性の柱、ウェブページ）。https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/reliability-pillar/availability.html（2026年12月11日確認）</li>
+<li>AWS「Select the correct resource type, size, and number」（Cost Optimization Pillar、ウェブページ）。https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/select-the-correct-resource-type-size-and-number.html（2026年12月11日確認）。ページには、過去の参考資料で将来廃止予定と書かれている。</li>
+<li>AWS「リージョンとゾーン」（Amazon EC2 ユーザーガイド、ウェブページ）。https://docs.aws.amazon.com/ja_jp/AWSEC2/latest/UserGuide/using-regions-availability-zones.html（2026年12月11日確認）</li>
+<li>AWS「AWS グローバルインフラストラクチャ」（ウェブページ）。https://aws.amazon.com/jp/about-aws/global-infrastructure/（2026年12月11日確認）</li>
+<li>AWS「AWS Cloud Economics」（ウェブページ、英語）。https://aws.amazon.com/economics/（2026年12月11日確認）</li>
+<li>AWS「Understand licensing options and considerations for Microsoft SQL Server on Amazon EC2」（ウェブページ）。https://docs.aws.amazon.com/sql-server-ec2/latest/userguide/sql-server-on-ec2-licensing.html（2026年12月11日確認）</li>
+<li>AWS「AWS License Manager とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/license-manager/latest/userguide/license-manager.html（2026年12月11日確認）</li>
+<li>AWS「AWS Compute Optimizer とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/compute-optimizer/latest/ug/what-is-compute-optimizer.html（2026年12月11日確認）</li>
+<li>AWS「AWS Well-Architected Tool とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/userguide/intro.html（2026年12月11日確認）</li>
+<li>AWS「CloudFormation とは?」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AWSCloudFormation/latest/UserGuide/Welcome.html（2026年12月11日確認）</li>
+<li>AWS「スケーリングプランとは?」（AWS Auto Scaling ユーザーガイド、ウェブページ）。https://docs.aws.amazon.com/ja_jp/autoscaling/plans/userguide/what-is-a-scaling-plan.html（2026年12月11日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch01" data-qid="問1"><p>問1 正解 <strong>エ</strong>　先に大きく投資する固定費の代わりに、使ったときに使った分だけ払うのが「固定費が変動費に置き換わる」（1-1 表1-1、1-5）。アは先にまとめて払う形で、むしろ固定費に近い。イは「大幅なスケールメリットが得られる」（規模の経済）の説明。ウは「数分でグローバル展開できる」の説明。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch01" data-qid="問2"><p>問2 正解 <strong>ウ</strong>　「障害から自動的に復旧する」「リカバリ手順をテストする」は信頼性の柱の設計原則（1-3 表1-3）。イのパフォーマンス効率は、リソースを効率よく使って性能の要件を満たす柱で、設計原則は「より頻繁に実験する」など。アのコスト最適化は最低価格でビジネス価値を出す柱。エの持続可能性は環境への影響、特にエネルギーに焦点を当てる柱。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch01" data-qid="問3"><p>問3 正解 <strong>イ</strong>　需要に合わせて量を増やしたり減らしたりできるのが伸縮性（1-2、図1-1）。アは複数のAZに置いて止まりにくくする高可用性。エはすぐ用意して試せる俊敏性。ウは世界の拠点に置くグローバルインフラの利点（グローバルリーチ）。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch01" data-qid="問4"><p>問4 正解 <strong>ア</strong>　持続可能性の柱は、環境への影響、特にエネルギーの消費と効率性に焦点を当てる（1-3 表1-3、1-4）。イはセキュリティの柱。ウはコスト最適化の柱。エは運用上の優秀性の柱の説明。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch01" data-qid="問5"><p>問5 正解 <strong>ウ</strong>　BYOLは、すでに持っているライセンスを持ち込んで使う形（1-6 表1-4）。アはライセンス込みの説明。イはライセンスの持ち込みの話ではない。エは、ライセンス（ソフトの使用権）ではなく機械を持ち込む話で、BYOLの意味とは違う。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch01" data-qid="問6"><p>問6 正解 <strong>エ</strong>　最適な種類・大きさ・数を選んで、要件をいちばん安いリソースで満たすのが適切なサイジング（1-6）。アは「念のため大きめ」で、容量を推測して余らせる考え方。イは、使い方の変化に合わせてくり返し見直すという考え方と合わない。ウは災害への備え（信頼性・高可用性）の話。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch01" data-qid="問7"><p>問7 正解 <strong>イ</strong>　複数のAZに置くと、リージョン内の1か所で障害が起きてもアプリを守れる（1-2、図1-2）。アは1か所に集めるので、その1台が止まると全部止まる。信頼性の設計原則も、1つの大きなリソースを複数の小さなリソースに置き換えることを勧めている。ウは費用を下げる消費モデル（コスト最適化）。エはライセンス管理の話。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch01" data-qid="ボス"><p>まとめ問題 正解 <strong>ア</strong>　固定費が変動費になり、混む時期だけ増やせる伸縮性があるので安くできる見込みはある。ただ、費用は使い方しだいで、止める運用（消費モデル）と適切なサイジングがセット。比べるときは保守・電気・人の手間まで含めた総額（TCO）で比べる（1-1、1-2、1-5、1-6）。イは規模の経済で単価が下がっても、使う量が多すぎれば請求は大きくなるので「必ず」は言えない。ウは毎月の請求があることと、総額が高いことは別の話。エはピークに合わせて一年中大きく動かすので、ふだんは使わない分まで払うことになり、オンプレミスの「買い置き」と同じ無駄が残る。</p></div></template>
+
+<div class="pager"><span><a href="ch00.html">← はじめに この巻の使い方</a></span><span><a href="ch02.html">第2章 AWSクラウドへの移行 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../motion.js"></script><script src="../app.js" defer></script></body></html>

@@ -1,0 +1,372 @@
+/* 動く学習サイト：共通の動き。隠す指定は「html.js かつ 全部開く/動きを減らす でない」ときだけ。 */
+:root{--ok:#1d7a46;--okbg:#e3f5ea;--ng:#b3261e;--ngbg:#fde8e6;--card:#fff}
+#prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--ac),#5aa0ff);z-index:20;transition:width .15s linear}
+header.top button{border:1px solid var(--line);background:var(--surf);border-radius:6px;padding:.25rem .6rem;font:inherit;font-size:.85rem;cursor:pointer;color:var(--fg)}
+header.top button[aria-pressed="true"]{background:var(--ac);color:#fff;border-color:var(--ac)}
+@media(max-width:640px){header.top{flex-wrap:wrap;gap:.4rem}header.top input{order:9;flex-basis:100%;max-width:none}header.top button{font-size:.75rem;padding:.2rem .45rem}}
+
+/* ---- 用語カード ---- */
+.tc{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card);margin:1.4rem 0;padding:.2rem 1.1rem .8rem;box-shadow:0 2px 0 #e4e8f2;perspective:900px}
+.tc .tc-name{margin:.7rem 0 .3rem;border:0;padding:0}
+.tc-hint{display:none}
+.tc-ctrl{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 0}
+.tc-ctrl button,.qz-again,.ans-btn,.five-next{font:inherit;font-size:.85rem;border:1px solid var(--ac);color:var(--ac);background:var(--surf);border-radius:999px;padding:.15rem .8rem;cursor:pointer}
+.tc-ctrl button:disabled,.five-next:disabled{opacity:.4;cursor:default}
+.tc-one,.tc-ana{border-radius:8px;padding:.4rem .8rem;margin:.5rem 0}.tc-one{background:var(--tint);border-left:4px solid var(--ac)}.tc-ana{background:var(--warm);border-left:4px solid #e0a800}
+.tc-seven dt{font-weight:700;margin-top:.5rem;color:var(--ac)}.tc-seven dd{margin:0 0 .2rem 1rem}
+.tc-five ol{list-style:none;padding:0;margin:.4rem 0}
+.tc-five li{position:relative;margin:.3rem 0;padding:.35rem .7rem .35rem 2.3rem;border-radius:8px;background:var(--fill);transition:background .3s,transform .3s}
+.tc-five li::before{content:counter(list-item);position:absolute;left:.55rem;top:.35rem;width:1.3rem;height:1.3rem;border-radius:50%;background:var(--ac);color:#fff;font-size:.75rem;line-height:1.3rem;text-align:center}
+.tc-five li:nth-child(2){margin-left:.6rem}.tc-five li:nth-child(3){margin-left:1.2rem}.tc-five li:nth-child(4){margin-left:1.8rem}.tc-five li:nth-child(5){margin-left:2.4rem}
+.tc-five li.now{background:#dce8ff;transform:translateX(4px)}
+
+html.js body:not(.openall):not(.calm) .tc:not(.flipped) .tc-body{display:none}
+html.js body:not(.openall):not(.calm) .tc:not(.flipped) .tc-hint{display:block;color:var(--mut);font-size:.85rem}
+html.js body:not(.openall):not(.calm) .tc:not(.flipped){cursor:pointer;background:linear-gradient(135deg,#f6f9ff,#fff)}
+html.js body:not(.openall):not(.calm) .tc.flipped .tc-body{animation:tcflip .45s ease}
+@keyframes tcflip{from{transform:rotateX(-70deg);opacity:0}to{transform:none;opacity:1}}
+html.js body:not(.openall):not(.calm) .tc-seven > .step:not(.shown){display:none}
+html.js body:not(.openall):not(.calm) .tc-seven > .step.shown{animation:fadeup .35s ease}
+html.js body:not(.openall):not(.calm) .tc-five li:not(.shown){display:none}
+html.js body:not(.openall):not(.calm) .tc-five li.shown{animation:fadeup .35s ease}
+body.openall .tc-ctrl,body.calm .tc-ctrl,body.openall .five-next,body.calm .five-next{display:none}
+
+/* ---- 4択 ---- */
+.qz{border:1px solid var(--line);border-radius:12px;background:var(--surf);padding:.4rem 1rem .8rem;margin:1rem 0}
+.qz-ch{list-style:none;padding:0;margin:.5rem 0}
+.qz-ch li{border:1px solid var(--line);border-radius:8px;padding:.4rem .8rem;margin:.35rem 0;background:#fbfcff}
+html.js .qz.live .qz-ch li{cursor:pointer;transition:background .2s,border-color .2s,transform .1s}
+html.js .qz.live:not(.done) .qz-ch li:hover{border-color:var(--ac);background:#f0f5ff}
+html.js .qz.live:not(.done) .qz-ch li:active{transform:scale(.99)}
+.qz-ch li.ok{background:var(--okbg);border-color:var(--ok)}.qz-ch li.ng{background:var(--ngbg);border-color:var(--ng)}
+.qz-ch li.ok::after{content:" ○ 正解";color:var(--ok);font-weight:700}.qz-ch li.ng::after{content:" × ちがう";color:var(--ng);font-weight:700}
+.qz-ch li.ng{animation:shake .35s}
+.qz-res{font-weight:700;margin:.3rem 0}.qz-res.ok{color:var(--ok)}.qz-res.ng{color:var(--ng)}
+.qz-exp{border-left:4px solid var(--ok);background:#f4fbf6;border-radius:0 8px 8px 0;padding:.3rem .9rem;margin:.5rem 0;animation:fadeup .35s ease}
+.qz-exp .ans-item{all:unset;display:block}
+body.calm .qz-ch li.ng,body.calm .qz-exp{animation:none}
+
+/* ---- 答えと解説の欄（章の中にあるもの） ---- */
+html.js body:not(.openall):not(.calm) .ans.closed > :not(h3):not(.ans-btn):not(.ans-head){display:none}
+.ans-btn{margin:.3rem 0 .6rem}
+body.openall .ans-btn,body.calm .ans-btn{display:none}
+
+/* ---- スクロールで現れる ---- */
+html.js body:not(.calm) .rv{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+html.js body:not(.calm) .rv.in{opacity:1;transform:none}
+html.js body:not(.calm) table.rv.in tr,html.js body:not(.calm) .rv.in table tr{animation:fadeup .4s ease both;animation-delay:calc(var(--i,0) * 60ms)}
+
+/* ---- 章の地図 ---- */
+.chmap{font-size:.85rem;border:1px solid var(--line);border-radius:10px;background:var(--surf);padding:.5rem .7rem;margin:.6rem 0 1rem}
+.chmap b{display:block;color:var(--mut);font-size:.75rem;margin-bottom:.2rem}
+.chmap a{display:block;padding:.15rem .4rem;border-radius:4px;color:var(--fg);text-decoration:none;border-left:3px solid transparent;transition:background .2s,border-color .2s}
+.chmap a.cur{background:var(--tint);border-left-color:var(--ac);font-weight:700}
+.chmap a.read{color:var(--mut)}
+nav.side .chmap{margin:.3rem 0 .6rem .4rem}
+
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{#prog,.tc-ctrl,.ans-btn,.five-next,.chmap,.tc-hint,.anim-bar,.qz-again{display:none!important}.rv,.rv tr{opacity:1!important;transform:none!important;animation:none!important}.tc-body,.tc-seven>.step,.tc-five li,.ans.closed>*{display:revert!important}}
+
+/* ---- 動く図（anim/core.js） ---- */
+.anim{border:1px solid var(--line);border-radius:14px;background:var(--surf);padding:.6rem 1rem .8rem;margin:1.2rem 0}
+.anim-title{font-weight:700;color:var(--ac);font-size:.95rem}
+.anim-stage svg{width:100%;height:auto;display:block;max-height:420px}
+.anim-cap{min-height:3em;margin:.4rem 0;padding:.4rem .7rem;background:#f4f7fd;border-radius:8px;font-size:.95rem}
+.anim-bar{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.anim-bar button{font:inherit;font-size:.85rem;border:1px solid var(--ac);color:var(--ac);background:var(--surf);border-radius:999px;padding:.15rem .8rem;cursor:pointer}
+.anim-bar button:first-child{background:var(--ac);color:#fff}
+.anim-bar button:disabled{opacity:.4;cursor:default}
+.anim-cnt{color:var(--mut);font-size:.8rem;margin-left:auto}
+.a-mv{transition:transform .8s cubic-bezier(.4,.1,.2,1),opacity .5s}
+.a-fade{transition:opacity .5s}
+.a-lbl{font-size:13px;fill:var(--mut)}.a-note{font-size:13px;fill:#8a5a00}
+.a-road{fill:none;stroke:#cfd8ea;stroke-width:10;stroke-linecap:round}.a-node{fill:#fff;stroke:#9fb3d9;stroke-width:2}
+.a-data{fill:#dce8ff;stroke:var(--ac);stroke-width:2}.a-body{fill:#fff;stroke:var(--ac);stroke-width:2}
+.a-tag{fill:#ffe39a;stroke:#e0a800;stroke-width:2}.a-tagt{font-size:11px;fill:#6b4a00}.a-in{font-size:14px;fill:var(--fg)}
+.a-hl{fill:#ffe39a}.a-ok{fill:var(--okbg);stroke:var(--ok)}.a-ng{fill:var(--ngbg);stroke:var(--ng)}
+body.calm .anim *{transition:none!important;animation:none!important}
+.tc-five li strong{color:var(--ac);margin-right:.5em;font-size:.85rem}
+.codeblock,.codecap{overflow-x:auto;max-width:100%}
+.tc-five li{box-sizing:border-box;max-width:calc(100% - 2.4rem)}.tc-five li:first-child{max-width:100%}
+@media(max-width:640px){.tc-five li:nth-child(2){margin-left:.3rem}.tc-five li:nth-child(3){margin-left:.6rem}.tc-five li:nth-child(4){margin-left:.9rem}.tc-five li:nth-child(5){margin-left:1.2rem}.tc{padding:.2rem .7rem .7rem}}
+@media(max-width:640px){.anim{padding:.5rem .6rem .7rem}.anim-stage{overflow-x:auto;-webkit-overflow-scrolling:touch}.anim-stage svg{min-width:540px}.anim-stage::after{content:"← 図は横にスクロールできます →";display:block;text-align:center;font-size:.75rem;color:var(--mut)}}
+
+main h2,main h3{scroll-margin-top:64px}
+html:not(.js) .anim{display:none}
+
+/* ---- 読みやすさ調整（2026-12） ---- */
+/* 表（PC・スマホ共通） */
+th{text-align:left;vertical-align:bottom}td{vertical-align:top}
+th.nw,td.nw{white-space:nowrap}
+table{max-width:100%}
+.tscroll-hint{display:none;font-size:.75rem;color:var(--mut);text-align:center;margin:-.6rem 0 1rem}
+#tgmenu{display:none}
+
+/* スマホ */
+@media(max-width:640px){
+  main{padding:.8rem 1rem 3rem}
+  h1{font-size:1.45rem}h2{font-size:1.2rem;margin-top:1.8rem}
+  /* 上のバーを1段に */
+  header.top{flex-wrap:nowrap;gap:.45rem;padding:.4rem .7rem}
+  header.top > a{white-space:nowrap;font-size:.95rem}
+  header.top input{order:0;flex:1 1 auto;min-width:0;max-width:none;flex-basis:auto}
+  header.top > button:not(#tgmenu){display:none}
+  #tgmenu{display:inline-block;white-space:nowrap;flex:none}
+  header.top.open{flex-wrap:wrap}
+  header.top.open > button:not(#tgmenu){display:inline-block;order:10}
+  #res{left:.5rem;right:.5rem;max-width:none}
+  main h2,main h3{scroll-margin-top:56px}
+  /* 表：見出し付きの表はカードにする */
+  table.tcard{display:block;border:0;margin:.8rem 0;overflow:visible}
+  table.tcard caption{display:block;text-align:left}
+  table.tcard thead,table.tcard tbody,table.tcard tfoot{display:block}
+  table.tcard tr.t-head{display:none}
+  table.tcard tr{display:block;background:var(--surf);border:1px solid var(--line);border-radius:10px;margin:.6rem 0;padding:.35rem .8rem;box-shadow:0 1px 0 #e4e8f2}
+  table.tcard td,table.tcard th{display:grid;grid-template-columns:minmax(4.5em,32%) 1fr;column-gap:.7rem;border:0;padding:.3rem 0;min-width:0;white-space:normal;text-align:left;background:none}
+  table.tcard td+td,table.tcard th+td,table.tcard td+th{border-top:1px dashed #e3e6ef}
+  table.tcard td:first-child,table.tcard th:first-child{font-weight:700}
+  table.tcard [data-label]::before{content:attr(data-label);font-size:.78rem;font-weight:700;color:var(--mut);line-height:1.6;padding-top:.15rem}
+  table.tcard td:not([data-label]),table.tcard th:not([data-label]){display:block}
+  table.tcard td:empty{display:none}
+  /* カードにしない大きな表は、横にスクロール */
+  table.tscroll th,table.tscroll td{min-width:4.5em}
+  table.tscroll th.nw,table.tscroll td.nw{min-width:0}
+  th,td{padding:.3rem .5rem}
+}
+@media print{#tgmenu,.tscroll-hint{display:none!important}}
+
+/* ---- 左メニュー：選択中と、マウスを乗せた項目の色（2026-12） ---- */
+nav.side a,.chmap a{transition:background-color .15s,color .15s}
+nav.side a:hover,.chmap a:hover{background:#e3edfc}
+nav.side a.cur,nav.side a.cur:hover,.chmap a.cur,.chmap a.cur:hover{background:#1d4fa8;color:#fff;font-weight:700}
+.chmap a.cur{border-left-color:#1d4fa8}
+/* 広い画面では左メニューを左へ寄せる（本文の位置はほぼそのまま） */
+@media(min-width:1200px){.wrap{max-width:1600px}main{margin-left:auto;margin-right:auto}}
+
+/* 長いURLなどがスマホ幅からはみ出さないように */
+main a,main li{overflow-wrap:anywhere}
+
+/* =========================================================
+   Apple風の見た目（2026-12-16 追加）
+   ここから下を消すと、元の見た目に戻ります。
+   ========================================================= */
+:root{
+  --fg:#1d1d1f; --bg:#f5f5f7; --ac:#0071e3; --mut:#6e6e73; --line:#e3e3e8; --card:#fff;
+  --ok:#1a7f37; --okbg:#e8f7ec; --ng:#c42b1c; --ngbg:#fdecea;
+  --r-l:18px; --r-m:12px;
+  --sh-s:0 1px 2px rgba(0,0,0,.04),0 1px 1px rgba(0,0,0,.03);
+  --sh-m:0 1px 3px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.06);
+  --ease:cubic-bezier(.22,1,.36,1); /* はね返らない、なめらかに止まる動き */
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",system-ui,sans-serif;
+  background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased;font-feature-settings:"palt" 0;letter-spacing:.01em}
+
+/* 上のバー：すりガラス（下の文字が透けて流れる） */
+header.top{background:rgba(250,250,252,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:0;box-shadow:0 .5px 0 rgba(0,0,0,.12)}
+header.top > a{color:var(--fg);font-weight:700;letter-spacing:-.01em}
+header.top input{background:rgba(118,118,128,.12);border:0;border-radius:10px;padding:.4rem .75rem;font:inherit;font-size:.9rem;color:var(--fg);outline:none;transition:background-color .2s,box-shadow .2s}
+header.top input:focus{background:var(--surf);box-shadow:0 0 0 3px rgba(0,113,227,.3)}
+header.top button{border:0;background:rgba(118,118,128,.12);border-radius:999px;padding:.3rem .8rem;color:var(--fg);font-weight:500;
+  transition:transform .1s ease-out,background-color .2s}
+header.top button:active{transform:scale(.96)}
+header.top button[aria-pressed="true"]{background:var(--ac);color:#fff}
+#prog{height:2px;background:var(--ac)}
+
+/* 検索結果：入力欄から出てくる浮いた板 */
+#res{border:0;border-radius:var(--r-m);background:rgba(255,255,255,.88);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);
+  box-shadow:0 10px 40px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.08);padding:.3rem;margin-top:.3rem;transform-origin:top center;animation:pop .22s var(--ease)}
+#res a{border:0;border-radius:8px;padding:.5rem .7rem}
+#res a:hover{background:rgba(0,113,227,.08)}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(-4px)}to{opacity:1;transform:none}}
+
+/* 見出し：線ではなく、大きさと太さで差をつける */
+h1{font-size:2rem;line-height:1.25;letter-spacing:-.02em;font-weight:700;border:0;padding:0;margin:1.4rem 0 1rem}
+h2{font-size:1.4rem;line-height:1.35;letter-spacing:-.015em;font-weight:700;border:0;padding:0;margin-top:2.6rem}
+h3{font-size:1.12rem;line-height:1.45;letter-spacing:-.005em}
+main p,main li{line-height:1.85}
+main a{color:var(--ac);text-decoration:none}
+main a:hover{text-decoration:underline;text-underline-offset:.2em}
+
+/* 左メニュー */
+nav.side{font-size:.88rem}
+nav.side h4{font-size:.75rem;font-weight:600;letter-spacing:.04em;color:var(--mut)}
+nav.side a,.chmap a{border-radius:8px;padding:.3rem .55rem}
+nav.side a:hover,.chmap a:hover{background:rgba(0,0,0,.05)}
+nav.side a.cur,nav.side a.cur:hover,.chmap a.cur,.chmap a.cur:hover{background:var(--ac);color:#fff}
+.chmap a.cur{border-left-color:transparent}
+
+/* カード類：線をなくし、白い板＋うすい影で浮かせる */
+.chmap,.tc,.qz,.anim,.termcard,.analogy,.oneliner,.memo,.runnote,.seven,.five,.drift{border:0;border-radius:var(--r-l);background:var(--card);box-shadow:var(--sh-m)}
+.chmap{border-radius:var(--r-m);box-shadow:var(--sh-s);padding:.6rem .7rem}
+.box,.point,.warn,.tip{border:0;border-radius:var(--r-m);background:rgba(0,113,227,.07);padding:.8rem 1.1rem}
+.warn{background:rgba(196,43,28,.07)}.tip{background:rgba(26,127,55,.07)}
+.box > :first-child,.point > :first-child,.warn > :first-child,.tip > :first-child{margin-top:.2rem}
+.analogy{background:var(--warm)}
+
+/* 表：角を丸め、横線だけにする */
+table{border-collapse:separate;border-spacing:0;border-radius:var(--r-m);box-shadow:0 0 0 1px var(--line);background:var(--surf)}
+th,td{border:0;border-bottom:1px solid var(--line)}
+tr:last-child > td,tr:last-child > th{border-bottom:0}
+th{background:var(--th);font-weight:600;font-size:.92em}
+pre{border-radius:var(--r-m)}
+code{background:rgba(118,118,128,.12)}
+
+/* ボタン：押した瞬間に少し縮む（指で押した感触） */
+.tc-ctrl button,.qz-again,.ans-btn,.five-next,.anim-bar button{border:0;background:rgba(0,113,227,.1);color:var(--ac);font-weight:600;padding:.35rem .95rem;
+  transition:transform .1s ease-out,background-color .2s}
+.tc-ctrl button:active,.qz-again:active,.ans-btn:active,.five-next:active,.anim-bar button:active{transform:scale(.96)}
+.anim-bar button:first-child{background:var(--ac);color:#fff}
+
+/* 用語カード：めくる前 */
+html.js body:not(.openall):not(.calm) .tc:not(.flipped){background:var(--surf);transition:transform .12s ease-out,box-shadow .2s}
+html.js body:not(.openall):not(.calm) .tc:not(.flipped):active{transform:scale(.985);box-shadow:var(--sh-s)}
+.tc-one{background:rgba(0,113,227,.07);border:0;border-radius:var(--r-m)}
+.tc-ana{background:var(--warm);border:0;border-radius:var(--r-m)}
+.tc-five li{background:var(--fill);border-radius:var(--r-m)}
+.tc-five li.now{background:rgba(0,113,227,.12)}
+/* めくる動き：回転をやめ、少し大きくなりながら現れる */
+@keyframes tcflip{from{opacity:0;transform:scale(.98) translateY(-4px)}to{opacity:1;transform:none}}
+html.js body:not(.openall):not(.calm) .tc.flipped .tc-body{animation:tcflip .35s var(--ease)}
+@keyframes fadeup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* 4択 */
+.qz-ch li{border:0;background:var(--fill);border-radius:var(--r-m);padding:.6rem .9rem}
+html.js .qz.live:not(.done) .qz-ch li:hover{background:var(--fill2)}
+html.js .qz.live:not(.done) .qz-ch li:active{transform:scale(.98);transition:transform .08s ease-out}
+.qz-ch li.ok{background:var(--okbg);box-shadow:inset 0 0 0 1.5px var(--ok)}
+.qz-ch li.ng{background:var(--ngbg);box-shadow:inset 0 0 0 1.5px var(--ng)}
+.qz-exp{border:0;border-radius:var(--r-m);background:#f1f9f3}
+
+/* 動く図 */
+.anim-cap{background:var(--fill);border-radius:var(--r-m)}
+.a-mv{transition:transform .8s var(--ease),opacity .5s}
+
+/* スクロールで現れる：動きを短く、なめらかに */
+html.js body:not(.calm) .rv{transform:translateY(10px);transition:opacity .45s var(--ease),transform .55s var(--ease)}
+
+/* ページ送り */
+.pager a{display:inline-block;background:var(--surf);border-radius:999px;padding:.5rem 1.1rem;box-shadow:var(--sh-s);text-decoration:none;transition:transform .1s ease-out}
+.pager a:active{transform:scale(.96)}
+
+/* トップページ：巻ごとの一覧を、iPhoneの設定画面のような「まとまった一覧」に */
+.home main > ul{list-style:none;padding:0;margin:.6rem 0 0;background:var(--surf);border-radius:var(--r-l);box-shadow:var(--sh-s);overflow:hidden}
+.home main > ul > li{margin:0;border-bottom:1px solid var(--line)}
+.home main > ul > li:last-child{border-bottom:0}
+.home main > ul > li > a{display:flex;align-items:center;gap:.6rem;padding:.75rem 1rem;color:var(--fg);text-decoration:none;line-height:1.5;transition:background-color .15s}
+.home main > ul > li > a::after{content:"";margin-left:auto;flex:none;width:.5rem;height:.5rem;border-top:2px solid #c7c7cc;border-right:2px solid #c7c7cc;transform:rotate(45deg)}
+.home main > ul > li > a:hover{background:var(--fill);text-decoration:none}
+.home main > ul > li > a:active{background:var(--fill2)}
+.home main > h2{font-size:1.25rem;margin-top:2.2rem}
+.home main > h2 + p{color:var(--mut);font-size:.92rem;margin:.2rem 0 0}
+
+/* スマホ */
+@media(max-width:640px){
+  h1{font-size:1.6rem}h2{font-size:1.25rem}
+  header.top{padding:.45rem .75rem}
+  table.tcard tr{border:0;box-shadow:var(--sh-m);border-radius:var(--r-m)}
+  table.tcard{box-shadow:none;background:none}
+  .home main > ul{margin-left:-.25rem;margin-right:-.25rem}
+}
+
+/* 見え方の設定に合わせる */
+@media (prefers-reduced-transparency:reduce){
+  header.top,#res{background:var(--surf);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-contrast:more){
+  header.top{background:var(--surf);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 1px 0 #000}
+  .chmap,.tc,.qz,.anim,.box,.point,.warn,.tip,.qz-ch li,.home main > ul{box-shadow:0 0 0 1.5px #555}
+  :root{--mut:#3a3a3c}
+}
+@media print{header.top{display:none}.tc,.qz,.anim,.box,.point,.warn,.tip{box-shadow:none;border:1px solid #ccc}}
+
+/* ---- Apple風：細かい直し（2026-12-16） ---- */
+/* 用語カードの中の部品は、浮かせずに平らな面にする（カードの中にカードを重ねない） */
+.tc .seven,.tc .tc-seven{background:none;box-shadow:none;border-radius:0;padding:0;margin:.6rem 0}
+.tc .oneliner,.tc .analogy,.tc .drift,.tc .five,.tc .memo{box-shadow:none}
+.tc .drift{background:var(--fill);border-radius:var(--r-m)}
+/* 前の章／次の章：文字が長くても切れない */
+.pager{gap:.6rem;align-items:stretch}
+.pager > span{flex:1 1 0;min-width:0;display:flex}
+.pager > span:last-child{justify-content:flex-end;text-align:right}
+.pager a{display:block;border-radius:var(--r-m);padding:.65rem .9rem;line-height:1.5;color:var(--ac)}
+/* 「▶ 結果の表」などの小さな見出しは、浮かせず控えめに */
+.runnote{background:none;box-shadow:none;padding:.2rem 0;margin:1rem 0 .3rem;font-size:.88rem;color:var(--mut);font-weight:600}
+/* 章のはじめの「CHAPTER 1」 */
+.stage{font-size:.8rem;font-weight:700;letter-spacing:.08em;color:var(--ac);margin:1.2rem 0 -.6rem}
+
+/* ---- 遊び心：お知らせと隠しコマンド（2026-12-16） ---- */
+#toasts{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);display:grid;justify-items:center;gap:.4rem;z-index:50;pointer-events:none}
+.toast{display:flex;align-items:center;gap:.5rem;max-width:92vw;background:rgba(29,29,31,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#fff;font-size:.88rem;padding:.5rem 1rem;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:tin .4s var(--ease)}
+.toast svg{color:#ffd60a;flex:none}
+.toast.bye{transition:opacity .35s,transform .35s;opacity:0;transform:translateY(-8px) scale(.97)}
+.t-lv{color:#ffd60a;letter-spacing:.06em}.t-win{color:#30d158}
+@keyframes tin{from{opacity:0;transform:translateY(-10px) scale(.96)}to{opacity:1;transform:none}}
+body.rainbow main{animation:rainbow 1.6s linear infinite}
+@keyframes rainbow{to{filter:hue-rotate(360deg)}}
+@media (prefers-reduced-transparency:reduce){.toast{background:#1d1d1f}}
+/* トップページのレベル表示 */
+.homelv{display:flex;align-items:center;gap:.9rem;margin:1rem 0 .4rem;padding:.9rem 1rem;border-radius:var(--r-l);background:linear-gradient(135deg,#0a84ff,#5e5ce6);color:#fff;text-decoration:none;box-shadow:0 8px 24px rgba(10,132,255,.25);transition:transform .1s ease-out}
+main a.homelv:hover{text-decoration:none}
+.homelv:active{transform:scale(.98)}
+.hl-lv{font-weight:700;font-size:.9rem;white-space:nowrap}
+.hl-lv b{font-size:1.8rem;letter-spacing:-.03em}
+.hl-main{flex:1;min-width:0;display:block}
+.hl-main b{display:block;font-size:1rem}
+.hl-bar{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden;margin:.35rem 0 .25rem}
+.hl-bar i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+.hl-main small{display:block;font-size:.74rem;opacity:.9;line-height:1.4}
+.hl-go{flex:none;background:#fff;color:#0a84ff;font-weight:800;font-size:.85rem;border-radius:999px;padding:.35rem .85rem}
+
+/* 描き直した図（第1〜7巻） */
+figure svg.redrawn{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
+
+/* スマホで画面が横に動かないようにする（2026-12-17）
+   ・iPhoneが文字を勝手に大きくして横幅が広がるのを止める
+   ・はみ出した部分があっても、画面全体は横に動かさない（表や図は中で横スクロール） */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:clip}
+
+/* 読みやすい改行（2026-12-17）
+   ・「ー」や小さい「ッ」などで行が始まらないようにする（サ／ーバー を防ぐ）
+   ・Chromeなどでは、文節のまとまりで改行する
+   ・長い英単語やURLは、はみ出す前に折り返す */
+main{line-break:strict;overflow-wrap:break-word}
+@supports (word-break:auto-phrase){main p,main li,main td,main th,main figcaption{word-break:auto-phrase}}
+main p,main li{text-wrap:pretty}
+/* スマホの表カード：左の見出し列を細くして、中身の幅を広げる */
+@media(max-width:640px){
+  table.tcard td,table.tcard th{grid-template-columns:3.6em 1fr;column-gap:.6rem}
+  table.tcard [data-label]::before{overflow-wrap:break-word}
+}
+
+/* 本文の色分け（2026-12-17）：用語＝青い文字、大事な一文＝下半分の薄い黄色 */
+.hl-k{color:var(--kw)}
+.hl-k[data-d]{border-bottom:1.5px dotted rgba(10,91,196,.55);cursor:pointer;border-radius:0}
+.hl-m{background:linear-gradient(transparent 62%,rgba(255,206,84,.5) 62%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+body.hl-term .hl-m,body.hl-off .hl-m{background:none}
+body.hl-off .hl-k{color:inherit;border-bottom:0;cursor:auto}
+.hl-pop{position:absolute;z-index:40;max-width:min(320px,calc(100vw - 16px));background:var(--surf);color:#1d1d1f;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.16),0 0 0 1px rgba(0,0,0,.06);padding:.65rem .85rem;font-size:.9rem;line-height:1.6}
+.hl-pop b{display:block;color:var(--kw);margin-bottom:.15rem}
+#tghl{white-space:nowrap}
+@media print{.hl-pop,#tghl{display:none}.hl-k{color:inherit;border:0}}
+
+/* 元データから作り直した図（JPEGをやめた図）
+   ・ふだんは全体が見える大きさ。スマホでは図をタップすると文字が読める大きさになり、横にスクロールできる */
+figure .figbox{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;background:var(--surf);padding:.3rem;cursor:zoom-in}
+figure svg.figsvg{display:block;width:100%;max-width:760px;height:auto;margin:0 auto}
+figure .figbox.zoom{cursor:zoom-out}
+figure .figbox.zoom svg.figsvg{width:var(--mw);max-width:none}
+figure .fighint{display:block;text-align:center;font-size:.75rem;color:var(--mut);margin:.2rem 0 0}
+
+/* 表の中に縦のスクロールバーが出ないようにする（2026-12-18）
+   行がふわっと出てくる動きの間だけ、表の下が少しはみ出してスクロールバーが出ていた。
+   横にはみ出す表（スマホ）は今までどおり横スクロールできる */
+table,.tablewrap{overflow-y:hidden}
+/* 図が1画面に収まるように高さの上限（タップ拡大中は上限なし） */
+figure svg,figure img{max-height:max(320px,calc(100vh - 150px));max-height:max(320px,calc(100svh - 150px))}
+figure > svg,figure > img{width:auto;max-width:100%;margin-left:auto;margin-right:auto;display:block}
+figure svg.redrawn,figure svg.figsvg{width:auto}
+figure .figbox.zoom svg.figsvg{max-height:none;width:var(--mw)}

@@ -1,0 +1,274 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5巻 第1章 データベースとは何か | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第5巻 第1章 データベースとは何か。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol5/ch01.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第5巻 データベースとCRM</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="cur" href="ch01.html">第1章 データベースとは何か</a><a class="" href="ch02.html">第2章 データモデル</a><a class="" href="ch03.html">第3章 表の基本</a><a class="" href="ch04.html">第4章 データベース設計</a><a class="" href="ch05.html">第5章 正規化</a><a class="" href="ch06.html">第6章 表を計算する</a><a class="" href="ch07.html">第7章 SQL（1）取り出す</a><a class="" href="ch08.html">第8章 SQL（2）まとめる</a><a class="" href="ch09.html">第9章 SQL（3）つなぐ</a><a class="" href="ch10.html">第10章 SQL（4）変える</a><a class="" href="ch11.html">第11章 表を作る・守る</a><a class="" href="ch12.html">第12章 誰が何をできるか</a><a class="" href="ch13.html">第13章 プログラムからSQLを使う</a><a class="" href="ch14.html">第14章 トランザクション</a><a class="" href="ch15.html">第15章 同時実行制御</a><a class="" href="ch16.html">第16章 速く探す</a><a class="" href="ch17.html">第17章 壊れても戻す</a><a class="" href="ch18.html">第18章 大きなデータを扱う</a><a class="" href="ch19.html">第19章 データを活かす入口</a><a class="" href="ch20.html">第20章 社内CRMのデータを読む入口</a><a class="" href="ch21.html">第21章 職場で確認すること</a><a class="" href="ch22.html">巻末 解答・解説編</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第1章 データベースとは何か -->
+<h1>第1章 データベースとは何か</h1>
+<p class="subtitle">― ファイルで管理する限界</p>
+<div class="stagehead">
+<p>なぜExcelやCSVではなく「データベース」に入れるのか。その理由と、データベースを外から・中から見る3つの層をつかむ。</p>
+</div>
+<div class="box skills"><h3>この章でできるようになること</h3>
+<ol><li>データベースとDBMSの違いを、ファイル管理と比べて説明できる</li><li>3層スキーマ（外部・概念・内部）を図で説明できる</li><li>会社のデータが「どこに」入っているかを質問できる</li></ol></div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>2日 1日目 1-1〜1-3、2日目 1-4〜確認問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆ 出題数・配点は公式資料に記載なし。用語の説明を選ぶ問題で問われやすい。後の章すべての前提になる</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul><li>データベースは、たくさんの人やプログラムが共有して使うために、決まった形で整理して1か所に集めたデータのまとまり。</li><li>データベースを管理するソフトがDBMS。表の形を決める・出し入れする・同時の更新を整理する・壊れても戻す・権限を守る、を引き受ける。</li><li>部署ごとのファイル管理では、同じデータが何か所にもでき、食い違い（不整合）が起きる。データベースは「同じデータを1か所に」で解決する。</li><li>3層スキーマは、データベースを「利用者から見た姿（外部）」「全体の論理的な定義（概念）」「ディスク上の物理的な姿（内部）」の3つに分けて考える枠組み。層を分けるから、1つの層を変えても他の層に影響しにくい（データ独立性）。</li><li>会社のデータが、どのシステムの、どのデータベースに入っているかは職場で確認する。</li></ul>
+</div>
+<h2 id="s1-1">1-1 データとデータベース</h2>
+<p>データ（data）は、ラテン語の「与えられたもの（datum）」の複数形が元になった言葉です。「佐藤 一郎」「090-0000-0001」「2026年10月5日 9時12分に着信、180秒」のように、記録された事実そのものを指します。データに意味づけをして役に立つ形にしたもの（「この顧客は今月3回も問い合わせている」）を情報と呼んで区別することがあります。</p>
+<p>データベース（database）は、データ（data）の基地（base）、つまり「データを集めておく基地」という意味です。1960年代のアメリカで、コンピューターにデータをためておく仕組みを指して使われ始めたとされています。</p>
+<p>ただし、データが集まっていれば何でもデータベース、というわけではありません。この巻では、データベースを次のように考えます。</p>
+<ul><li>たくさんの人やプログラムが共有して使う</li><li>決まった形（表の列や型など）で整理されている</li><li>同じデータが1か所にあり、食い違いが起きないように管理されている</li></ul>
+<p>コールセンターでいえば、オペレーターの画面に出る顧客の名前や過去の応対履歴は、画面の中ではなく、どこかのデータベースに入っていて、画面はそれを取り出して表示しているだけです。画面とデータの置き場所は別物だ、というのが、この巻の出発点です。</p>
+<p class="memo"><strong>言葉メモ</strong> 情報：データに意味づけをして、判断や行動に使える形にしたもの ／ 共有：1つのものを、複数の人やプログラムが一緒に使うこと</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> データベース database</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：多くの人やプログラムが共有して使うため、決まった形で整理して1か所に集めたデータのまとまり</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：図書館の書庫。本（データ）が分類番号どおりに並び、司書（DBMS）を通して借りる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>data（データ＝記録された事実）＋base（基地）。「データの基地」。略してDBと書く</dd>
+<dt>② 仕組み</dt><dd>データを表などの決まった形で保存し、DBMSというソフトを通して出し入れする。利用者はファイルを直接さわらない</dd>
+<dt>③ なぜ生まれたか</dt><dd>部署ごとにファイルでデータを持つと、同じデータが何か所にもでき、食い違う。それを防ぎ、皆で同じデータを使うために生まれた</dd>
+<dt>④ 世の中では</dt><dd>銀行の口座残高、ネット通販の注文、スマホの連絡先、交通系ICカードの履歴。どれも裏にデータベースがある</dd>
+<dt>⑤ 会社では</dt><dd>内製CRMの顧客・応対記録、資産管理ソフトの台帳など。どの製品で、どこにあるかは職場で確認（第21章）</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>データベースはデータのまとまり。DBMSはそれを管理するソフト。日常会話では両方を「DB」と呼ぶことが多い</dd>
+<dt>⑦ よくある誤解</dt><dd>「Excelの表もデータベース」と言われることがある。広い意味では正しいが、同時更新や権限の管理などの仕組みは持たない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> みんなで使うデータを、きちんと整理してしまっておく場所</li><li><strong>中学生</strong> 多くの人で共有するため、形を決めて1か所に集めたデータ</li><li><strong>高校生</strong> 共有を前提に、形式を統一して一元管理されたデータの集合</li><li><strong>IT未経験の社会人</strong> 会社の顧客や履歴を1か所にまとめ、皆で同じものを使う仕組み</li><li><strong>専門家</strong> DBMSで管理され、複数の利用者に共有される構造化データの集合</li></ol></div>
+<p class="drift">たとえのずれ：図書館の本は1人が借りると他の人は読めないが、データベースは大勢が同時に同じデータを読める</p>
+</div>
+</div>
+<h2 id="s1-2">1-2 ファイルで管理する限界</h2>
+<p>データベースが生まれる前、そして今でも多くの職場では、データをファイルで管理しています。ファイル（file）は、もとは「書類をとじる紙ばさみ」のことで、コンピューターではディスクに名前をつけて保存したデータのかたまりです（第2巻（コンピューターとOS））。Excelのブック（.xlsx）や、カンマ区切りの文字の表であるCSV（第4巻（プログラミング）第18章）がその例です。</p>
+<p>ファイル管理は手軽ですが、たくさんの人が長く使うと、次のような問題が起きます。</p>
+<figure id="fig1-1"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 985 377" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図1-1" style="--mw:808px"><defs><marker id="v5f1_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><rect x="12" y="8" width="450" height="40" rx="4" fill="#f1f3f6" stroke="#8a94a6" stroke-width="1.6"/><text x="237.0" y="33.9" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">ファイルで管理（部署ごとにバラバラ）</text><rect x="522" y="8" width="450" height="40" rx="4" fill="#1c2f5e"/><text x="747" y="34" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">データベースで管理（1か所）</text><line x1="492" y1="2" x2="492" y2="370" stroke="#c4cad4" stroke-width="1.4" stroke-dasharray="6 5"/><ellipse cx="85" cy="83" rx="12" ry="12" fill="#1c2f5e"/><path d="M68,116 a17,17 0 0 1 34,0 z" fill="#1c2f5e"/><text x="85" y="139" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">営業</text><ellipse cx="235" cy="83" rx="12" ry="12" fill="#1c2f5e"/><path d="M218,116 a17,17 0 0 1 34,0 z" fill="#1c2f5e"/><text x="235" y="139" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">センター</text><ellipse cx="385" cy="83" rx="12" ry="12" fill="#1c2f5e"/><path d="M368,116 a17,17 0 0 1 34,0 z" fill="#1c2f5e"/><text x="385" y="139" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">経理</text><ellipse cx="600" cy="83" rx="12" ry="12" fill="#1c2f5e"/><path d="M583,116 a17,17 0 0 1 34,0 z" fill="#1c2f5e"/><text x="600" y="139" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">営業</text><ellipse cx="747" cy="83" rx="12" ry="12" fill="#1c2f5e"/><path d="M730,116 a17,17 0 0 1 34,0 z" fill="#1c2f5e"/><text x="747" y="139" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">センター</text><ellipse cx="893" cy="83" rx="12" ry="12" fill="#1c2f5e"/><path d="M876,116 a17,17 0 0 1 34,0 z" fill="#1c2f5e"/><text x="893" y="139" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">経理</text><polygon points="15,175 141,175 157,191 157,280 15,280" fill="#fff" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round"/><path d="M141,175 L141,191 L157,191" fill="none" stroke="#1c2f5e" stroke-width="1.4"/><text x="86.0" y="208.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">顧客.xlsx</text><text x="86.0" y="233.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">佐藤 一郎</text><text x="86.0" y="258.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">…-0001</text><polygon points="165,175 291,175 307,191 307,280 165,280" fill="#fff" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round"/><path d="M291,175 L291,191 L307,191" fill="none" stroke="#1c2f5e" stroke-width="1.4"/><text x="236.0" y="208.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">顧客.csv</text><text x="236.0" y="233.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">佐藤 一郎</text><text x="236.0" y="258.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">…-0009</text><polygon points="315,175 441,175 457,191 457,280 315,280" fill="#fff" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round"/><path d="M441,175 L441,191 L457,191" fill="none" stroke="#1c2f5e" stroke-width="1.4"/><text x="386.0" y="208.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">顧客2.xlsx</text><text x="386.0" y="233.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">佐藤 一郎</text><text x="386.0" y="258.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">…-0001</text><text x="237" y="321" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="middle">同じ人の電話番号が食い違う ×</text><text x="237" y="356" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="middle">どれが正しいか、誰にも分からない</text><path d="M600,160 L686,200" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f1_1a1c2f5e)"/><path d="M747,160 L747,200" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f1_1a1c2f5e)"/><path d="M893,160 L809,200" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f1_1a1c2f5e)"/><rect x="627" y="202" width="240" height="49" rx="4" fill="#1c2f5e"/><text x="747" y="233" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">DBMS（管理係）</text><path d="M747,251 L747,273" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f1_1a1c2f5e)"/><path d="M641,284 L641,348 A106,11 0 0 0 853,348 L853,284" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><ellipse cx="747" cy="284" rx="106" ry="11" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="747" y="318.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">顧客データ</text><text x="747" y="344.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">佐藤 一郎 …-0001</text></svg></div><figcaption>図1-1　ファイル管理とデータベース。左は同じ顧客のデータが3か所にあり、食い違っている。右は1か所にあり、全員がDBMSを通して同じデータを使う</figcaption></figure>
+<p class="tabcap">表1-1　ファイル管理で起きる問題と、データベースでの解決</p>
+<div class="tablewrap"><table>
+<thead><tr><th>問題</th><th>何が起きるか（コールセンターの例）</th><th>データベースではどうするか</th></tr></thead>
+<tbody>
+<tr><td>重複と不整合</td><td>営業・センター・経理が別々に顧客一覧を持ち、電話番号を直したのが1つだけ。どれが正しいか分からない</td><td>同じデータは1か所だけに置く（第5章の正規化）</td></tr>
+<tr><td>同時の更新</td><td>2人が同じExcelファイルを開いて上書きし、片方の変更が消える</td><td>同時実行制御で、更新の順番を整理する（第15章）</td></tr>
+<tr><td>権限</td><td>顧客一覧を見せたいだけなのに、ファイルごと渡すと全員が全部の列を見て直せる</td><td>誰がどの表の何をできるかを細かく決める（第12章）</td></tr>
+<tr><td>障害</td><td>保存中にPCが落ちてファイルが壊れる。どこまで保存できたか分からない</td><td>ログを使って、壊れる直前の正しい状態に戻す（第17章）</td></tr>
+<tr><td>検索</td><td>10万行のファイルから、ある顧客の応対だけを探すと遅い</td><td>インデックスで速く探す（第16章）</td></tr>
+<tr><td>プログラムとの結びつき</td><td>ファイルの列の順番を1つ変えると、そのファイルを読むプログラムを全部直す必要がある</td><td>3層スキーマで、変更の影響を閉じ込める（1-4）</td></tr>
+</tbody></table>
+</div>
+<p>ここで大事な言葉が不整合です。整合は「きちんと合っていること」、不整合はその反対で、同じはずのデータが場所によって違う状態をいいます。不整合が起きると、オペレーターが古い電話番号にかけてしまう、請求書が古い住所に届く、といった実害が出ます。</p>
+<p>データベースの考え方は、「同じデータは1か所にだけ置き、全員がそこを見る」です。1か所しかなければ、食い違いようがありません。</p>
+<p class="memo"><strong>言葉メモ</strong> CSV：Comma-Separated Values＝カンマで区切った値。文字だけで書いた表のファイル ／ 上書き：前の内容を消して、新しい内容で保存すること ／ ログ：何をしたかを順番に書き残した記録</p>
+<div class="warn"><p><strong>注意：Excelが悪いわけではない</strong></p>
+<p>Excelは、1人で分析する・一時的に表を作る、には今でも最適な道具です。問題になるのは「多くの人が・長い期間・同時に・同じデータを」使う場面です。そこではデータベースが向いています。どちらを使うかは、使う人数・期間・同時性で考えます。</p>
+</div>
+<h2 id="s1-3">1-3 DBMS ― データベースの管理係</h2>
+<p>データベースを管理するソフトをDBMS（DataBase Management System＝データベース管理システム）といいます。利用者やアプリ（CRMの画面など）は、データの入ったファイルを直接さわらず、必ずDBMSに頼んでデータを出し入れします。頼むときに使う言葉がSQL（第7章から本格的に学びます）です。</p>
+<figure id="fig1-2"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 980 279" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図1-2" style="--mw:804px"><defs><marker id="v5f1_2a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><rect x="312" y="6" width="391" height="226" rx="6" fill="#1c2f5e"/><text x="507" y="41" font-size="21.0" fill="#fff" font-weight="700" text-anchor="middle">DBMS</text><text x="333" y="82" font-size="19.2" fill="#fff" font-weight="400" text-anchor="start">① データを定義する（表の形）</text><text x="333" y="113" font-size="19.2" fill="#fff" font-weight="400" text-anchor="start">② データを操作する（出し入れ）</text><text x="333" y="144" font-size="19.2" fill="#fff" font-weight="400" text-anchor="start">③ 同時の更新を整理する</text><text x="333" y="175" font-size="19.2" fill="#fff" font-weight="400" text-anchor="start">④ 壊れても元に戻す</text><text x="333" y="206" font-size="19.2" fill="#fff" font-weight="400" text-anchor="start">⑤ 誰が何をできるか守る</text><rect x="12" y="67" width="180" height="104" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="102.0" y="98.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">アプリ</text><text x="102.0" y="124.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">（CRMの画面・</text><text x="102.0" y="150.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">Pythonなど）</text><text x="206" y="88" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="start">SQLで頼む</text><path d="M195,101 L308,101" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f1_2a1c2f5e)"/><path d="M310,146 L197,146" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f1_2a1c2f5e)"/><text x="203" y="169" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="start">結果を返す</text><text x="707" y="110" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="start">読み書き</text><path d="M703,118 L788,118" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f1_2a1c2f5e)"/><path d="M792,66 L792,178 A88,13 0 0 0 968,178 L968,66" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><ellipse cx="880" cy="66" rx="88" ry="13" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="880" y="108.8" font-size="18.7" fill="#1c2f5e" font-weight="400" text-anchor="middle">データベース</text><text x="880" y="133.8" font-size="18.7" fill="#1c2f5e" font-weight="400" text-anchor="middle">（ディスク上の</text><text x="880" y="158.8" font-size="18.7" fill="#1c2f5e" font-weight="400" text-anchor="middle">ファイル）</text><text x="507" y="264" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="middle">利用者やアプリは、ファイルを直接さわらず、必ずDBMSを通す</text></svg></div><figcaption>図1-2　DBMSの位置と役割。アプリはSQLでDBMSに頼み、DBMSがディスク上のファイルを読み書きする</figcaption></figure>
+<p>DBMSの主な役割は、図1-2の5つです。この巻の章立ては、ほぼこの5つに対応しています。</p>
+<p class="tabcap">表1-2　DBMSの役割と、この巻の章</p>
+<div class="tablewrap"><table>
+<thead><tr><th>役割</th><th>内容</th><th>この巻</th></tr></thead>
+<tbody>
+<tr><td>データの定義</td><td>表の名前・列・型・きまり（制約）を決める</td><td>第3章・第11章</td></tr>
+<tr><td>データの操作</td><td>データを取り出す・追加する・変える・消す</td><td>第7〜10章</td></tr>
+<tr><td>同時実行制御</td><td>大勢が同時に使っても、データが壊れないように順番を整理する</td><td>第14章・第15章</td></tr>
+<tr><td>障害回復</td><td>PCや電源が落ちても、正しい状態に戻す</td><td>第17章</td></tr>
+<tr><td>機密保護（アクセス制御）</td><td>誰がどのデータに何をできるかを守る</td><td>第12章</td></tr>
+</tbody></table>
+</div>
+<h3>主なDBMS製品</h3>
+<p>DBMSには多くの製品があります。この巻では、特定の製品に寄らない標準的なSQLで書き、動作確認にはSQLite（エスキューライト）を使います。SQLiteは、Pythonに最初から入っている（標準ライブラリのsqlite3）ので、追加のインストールなしで使えるからです。</p>
+<p class="tabcap">表1-3　主なDBMS製品（会社で使っている製品は職場で確認）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>製品</th><th>作っているところ</th><th>特徴</th></tr></thead>
+<tbody>
+<tr><td>SQLite</td><td>SQLite開発チーム（無償）</td><td>サーバーを立てず、1つのファイルがそのままデータベースになる。公式サイトは「最も広く使われているデータベースエンジン」と書いている</td></tr>
+<tr><td>MySQL</td><td>Oracle社（無償版あり）</td><td>Webサービスでよく使われる。サーバーとして動く</td></tr>
+<tr><td>PostgreSQL</td><td>PostgreSQLの開発コミュニティ（無償）</td><td>標準SQLへの対応が広く、機能が多い。サーバーとして動く</td></tr>
+<tr><td>Oracle Database</td><td>Oracle社（有償）</td><td>大企業の基幹システムで多く使われる</td></tr>
+<tr><td>SQL Server</td><td>Microsoft社（有償・無償版あり）</td><td>Windowsの社内システムでよく使われる</td></tr>
+</tbody></table>
+</div>
+<p>SQLite以外の4つは、DBMSがサーバー（第6巻（Linuxとサーバー・クラウド））として常に動いていて、アプリはネットワーク越しに頼みます。この形をクライアントサーバー型と呼びます。SQLiteは、アプリの中に組み込まれて動く組込み型です。仕組みは違っても、SQLの基本の書き方は同じです。</p>
+<h3>最初の1文を読んでみる</h3>
+<p>0-4で約束したとおり、SQLは「SQL→結果の表→1行ずつの説明」の順に読みます。例の表（0-4）の customers（顧客）から、石川県の顧客を取り出してみます。</p>
+<div class="codeblock"><div class="codecap">SQL 1-1　石川県の顧客の名前と電話番号を取り出す</div><pre><code>SELECT name, phone
+FROM customers
+WHERE prefecture = '石川県';</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>name</th><th>phone</th></tr></thead>
+<tbody>
+<tr><td>佐藤 一郎</td><td>090-0000-0001</td></tr>
+<tr><td>高橋 健太</td><td>080-0000-0003</td></tr>
+<tr><td>山本 拓海</td><td>080-0000-0007</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（3行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>name（名前）と phone（電話番号）の2つの列を取り出す、と宣言する</td><td>SELECT（選ぶ）は「取り出す」命令。必要な列だけ書くと、見る人にも分かりやすく、余計なデータを運ばずに済む</td></tr>
+<tr><td>2</td><td>customers（顧客）の表から取り出す</td><td>FROM（〜から）で、どの表を見るかを決める</td></tr>
+<tr><td>3</td><td>prefecture（都道府県）が「石川県」の行だけに絞る</td><td>WHERE（〜であるところの）で条件を書く。文字は ' 'で囲む。最後の ; は「文の終わり」の印</td></tr>
+</tbody></table>
+</div>
+<p>3行で「どの列を・どの表から・どの行を」が言えています。ファイルなら「ファイルを開く→1行ずつ読む→県の列を比べる→合う行を書き出す」という手順をプログラムで書きますが、SQLでは何がほしいかだけを書けば、どうやって探すかはDBMSが考えてくれます。この性質を非手続き型（宣言型）と呼び、第7章でくわしく見ます。</p>
+<p class="memo"><strong>言葉メモ</strong> SQL：データベースに頼むための言葉（第7章）。読み方は「エスキューエル」が多い ／ サーバー：ほかのコンピューターから頼まれた仕事をする役のコンピューターやソフト ／ 標準ライブラリ：Pythonに最初から入っている部品の集まり（第4巻 第1章）</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> DBMS DataBase Management System</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データベースを定義・操作・保護し、大勢が同時に安全に使えるように管理するソフト</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：図書館の司書。本を探して渡し、貸出の順番を整理し、なくした本を記録から戻す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>DataBase（データベース）＋Management（管理）＋System（仕組み）。「データベース管理システム」</dd>
+<dt>② 仕組み</dt><dd>アプリからSQLで頼まれると、表を探してデータを返したり書き換えたりする。同時実行・障害回復・権限も受け持つ</dd>
+<dt>③ なぜ生まれたか</dt><dd>プログラムごとにファイルの読み書きを作ると、同じ仕組みを何度も作ることになり、壊れやすい。共通の管理係として生まれた</dd>
+<dt>④ 世の中では</dt><dd>ネット通販・銀行・予約サイトのサーバーの裏で動いている。スマホのアプリの中でもSQLiteがよく使われる</dd>
+<dt>⑤ 会社では</dt><dd>内製CRMがどのDBMS（MySQL・PostgreSQLなど）を使っているかは職場で確認。製品で書き方が少し違う所がある</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>DBMSは管理するソフト、データベースは管理されるデータ。SQLはDBMSに頼むための言葉</dd>
+<dt>⑦ よくある誤解</dt><dd>「DBMSはデータを入れる箱」と思われがち。箱（ファイル）ではなく、箱を管理する係（プログラム）</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データのしまい場所を、みんなのために見張って整理する係</li><li><strong>中学生</strong> データベースの出し入れや保護を引き受けるソフト</li><li><strong>高校生</strong> データの定義・操作・同時実行・回復・権限を担う管理ソフト</li><li><strong>IT未経験の社会人</strong> 顧客データの金庫番。頼めば出し入れし、壊れたら直す</li><li><strong>専門家</strong> データ定義・操作・トランザクション管理・回復・機密保護を提供</li></ol></div>
+<p class="drift">たとえのずれ：司書は1人ずつ順に対応するが、DBMSは大勢の頼みを同時に受け付け、ぶつからない順番を自動で決める</p>
+</div>
+</div>
+<h2 id="s1-4">1-4 3層スキーマアーキテクチャ ― 3つの見え方</h2>
+<p>スキーマ（schema）は、ギリシャ語の「形・姿」が元の言葉で、データベースでは「データの構造の定義」、つまり設計図のことです。どんな表があり、どんな列があり、どうつながっているか、を書いたものです。</p>
+<p>データベースは、見る立場によって見え方が違います。オペレーターは画面の「氏名・電話番号」だけを見ます。設計者は全部の表とつながりを見ます。DBMSは、ディスクのどこに何バイトで置くかを見ます。この3つを分けて考える枠組みを3層スキーマアーキテクチャ（3層スキーマ構造）といい、1975年ごろにアメリカの規格団体（ANSI/SPARC）が整理したものです。</p>
+<figure id="fig1-3"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 884 391" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図1-3" style="--mw:725px"><defs><marker id="v5f1_3a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><rect x="13" y="8" width="205" height="33" rx="4" fill="#1c2f5e"/><text x="115" y="31" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">外部スキーマ A</text><rect x="13" y="43" width="205" height="69" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="115.5" y="70.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">オペレーター用</text><text x="115.5" y="95.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">氏名・電話番号</text><rect x="238" y="8" width="205" height="33" rx="4" fill="#1c2f5e"/><text x="340" y="31" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">外部スキーマ B</text><rect x="238" y="43" width="205" height="69" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="340.5" y="70.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">経理用</text><text x="340.5" y="95.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">顧客ID・ランク</text><rect x="463" y="8" width="205" height="33" rx="4" fill="#1c2f5e"/><text x="565" y="31" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">外部スキーマ C</text><rect x="463" y="43" width="205" height="69" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="565.5" y="70.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">分析用</text><text x="565.5" y="95.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">県別の件数</text><text x="698" y="66" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">利用者・プログラム</text><text x="698" y="92" font-size="18.7" fill="#1c2f5e" font-weight="400" text-anchor="start">から見た姿</text><path d="M115,112 L339.1,166" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f1_3a1c2f5e)"/><path d="M345,112 L340.0,166" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f1_3a1c2f5e)"/><path d="M568,112 L360.69,166" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f1_3a1c2f5e)"/><text x="483" y="150" font-size="18.7" fill="#c0651a" font-weight="700" text-anchor="start">↕ 論理的データ独立性</text><rect x="13" y="169" width="654" height="78" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="340.0" y="200.8" font-size="18.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">概念スキーマ</text><text x="340.0" y="226.8" font-size="18.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">顧客・オペレーター・応対記録の表と、表どうしのつながり（全体の定義）</text><text x="698" y="204" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">設計者が決める</text><text x="698" y="229" font-size="18.7" fill="#1c2f5e" font-weight="400" text-anchor="start">論理的な全体像</text><path d="M340,249 L340,300" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f1_3a1c2f5e)"/><text x="360" y="285" font-size="18.7" fill="#c0651a" font-weight="700" text-anchor="start">↕ 物理的データ独立性</text><rect x="13" y="303" width="654" height="78" rx="4" fill="#f1f3f6" stroke="#8a94a6" stroke-width="1.6"/><text x="340.0" y="334.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">内部スキーマ</text><text x="340.0" y="360.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">ディスク上のファイルの形・置き場所・インデックス（格納のしかた）</text><text x="698" y="338" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">DBMSとディスク</text><text x="698" y="364" font-size="18.7" fill="#1c2f5e" font-weight="400" text-anchor="start">の物理的な姿</text></svg></div><figcaption>図1-3　3層スキーマアーキテクチャ。上の層ほど利用者に近く、下の層ほど機械に近い</figcaption></figure>
+<p class="tabcap">表1-4　3層スキーマの3つの層</p>
+<div class="tablewrap"><table>
+<thead><tr><th>層</th><th>中身</th><th>コールセンターの例</th></tr></thead>
+<tbody>
+<tr><td>外部スキーマ</td><td>利用者やプログラムから見たデータの姿。必要な部分だけを見せる。SQLでは主にビュー（第11章）で作る</td><td>オペレーター画面に出す「氏名・電話番号・前回の応対」だけの見え方</td></tr>
+<tr><td>概念スキーマ</td><td>データベース全体の論理的な定義。表・列・型・キー・表どうしのつながり</td><td>顧客・オペレーター・応対記録の3つの表と、そのつながり（0-4、第4章）</td></tr>
+</tbody></table>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>層</th><th>中身</th><th>コールセンターの例</th></tr></thead>
+<tbody>
+<tr><td>内部スキーマ</td><td>ディスク上での物理的な格納のしかた。ファイルの形・置き場所・インデックス</td><td>応対記録の表を日付順に並べて置く、電話番号にインデックスを作る（第16章）</td></tr>
+</tbody></table>
+</div>
+<h3>なぜ3つに分けるのか ― データ独立性</h3>
+<p>層を分ける一番の目的は、1つの層を変えても、ほかの層に影響が広がらないようにすることです。これをデータ独立性といいます。</p>
+<ul><li>物理的データ独立性：内部スキーマを変えても（インデックスを足す、ディスクを替える）、概念スキーマとアプリは変えなくてよい。</li><li>論理的データ独立性：概念スキーマを変えても（表に列を足す）、外部スキーマを保てば、その外部スキーマを使うアプリは変えなくてよい。</li></ul>
+<p>1-2の表1-1の最後の行「ファイルの列の順番を1つ変えると、プログラムを全部直す」は、ファイル管理にデータ独立性がないことから起きる問題でした。データベースでは、アプリは外部スキーマを通してデータを見るので、内側の変更から守られます。</p>
+<p class="memo"><strong>言葉メモ</strong> ANSI：American National Standards Institute＝米国国家規格協会 ／ SPARC：Standards Planning AndRequirements Committee＝ANSIの中の、規格の計画と要件を検討する委員会 ／ アーキテクチャ（architecture）：もとは「建築様式」。システムの全体の構造のこと</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> スキーマ schema</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データベースの構造（表・列・型・つながり）を定義した設計図</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：家の間取り図。どの部屋（表）に何を置くか（列）を決めた図で、家具そのもの（データ）ではない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>ギリシャ語の skhēma（形・姿）から。英語では「図式・概要」の意味。読みは「スキーマ」</dd>
+<dt>② 仕組み</dt><dd>DBMSは、スキーマに書かれた定義に従ってデータを置き、合わないデータ（型違いなど）を断る</dd>
+<dt>③ なぜ生まれたか</dt><dd>データの形を決めずに入れると、人やプログラムごとに解釈がばらばらになる。形を先に決めて共有するために生まれた</dd>
+<dt>④ 世の中では</dt><dd>Webサービスの開発では「スキーマ変更（表の形を変える作業）」は慎重に行う大仕事として扱われる</dd>
+<dt>⑤ 会社では</dt><dd>内製CRMの表の一覧や関係図（スキーマの資料）があるかは職場で確認（第21章）。読めると開発の話が分かる</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>スキーマは形の定義、データは中身。表に入っている実際の行はインスタンス（実現値。第2章）と呼ぶ</dd>
+<dt>⑦ よくある誤解</dt><dd>「スキーマ＝表」ではない。表の集まりと、そのつながり・きまりまで含めた設計全体を指す</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データをどこに、どんな形でしまうかを決めた図</li><li><strong>中学生</strong> データベースにどんな表と項目があるかを決めた設計図</li><li><strong>高校生</strong> 表・列・型・関係を定義した、データベースの構造の記述</li><li><strong>IT未経験の社会人</strong> データの入れ物の設計図。中身ではなく形を決めたもの</li><li><strong>専門家</strong> データベースの論理的・物理的構造と制約の形式的な定義</li></ol></div>
+<p class="drift">たとえのずれ：間取り図は一度建てたら変えにくいが、スキーマは列の追加などを運用中にも変えられる（影響範囲には注意）</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 3層スキーマアーキテクチャ three-schema architecture</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データベースを外部・概念・内部の3つの層の設計図に分けて考える枠組み</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：お店。客が見る売り場（外部）、店全体の在庫表（概念）、倉庫の棚の配置（内部）</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>3つの層（three levels）＋スキーマ（設計図）＋アーキテクチャ（構造）。ANSI/SPARCの枠組みとも呼ぶ</dd>
+<dt>② 仕組み</dt><dd>利用者は外部スキーマを通して見る。DBMSが外部↔概念↔内部の対応を取り、利用者の頼みをディスクの操作に直す</dd>
+<dt>③ なぜ生まれたか</dt><dd>ファイル管理では、置き方を変えるとプログラムまで直す必要があった。変更の影響を層の中に閉じ込めるために整理された</dd>
+<dt>④ 世の中では</dt><dd>業務システムで、画面ごとに必要な列だけを見せる仕組み（ビュー）や、裏でディスクを入れ替える運用に生きている</dd>
+<dt>⑤ 会社では</dt><dd>CRMの画面（外部）、表の設計（概念）、DBのサーバーやディスク（内部）で、担当や相談先が分かれることがある</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>3層スキーマはデータベースの見え方の層。Webシステムの3層構造（画面・処理・データ）とは別の話</dd>
+<dt>⑦ よくある誤解</dt><dd>「外部スキーマ＝社外の人向け」ではない。外部は「データベースの外側にいる利用者から見た」という意味</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データを、見る人・作る人・機械の3つの見方に分けた考え</li><li><strong>中学生</strong> 利用者用・全体用・保存用の3つの設計図に分ける仕組み</li><li><strong>高校生</strong> 外部・概念・内部の3階層で、データの見え方を分離する構造</li><li><strong>IT未経験の社会人</strong> 画面の見え方・全体の設計・保存のしかたを分けて考える型</li><li><strong>専門家</strong> 外部・概念・内部スキーマ間の写像でデータ独立性を実現する</li></ol></div>
+<p class="drift">たとえのずれ：お店の売り場は1つだが、外部スキーマは利用者ごとにいくつでも作れる</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> データ独立性 data independence</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：ある層のスキーマを変えても、その上の層やアプリを変えなくて済む性質</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：コンセントの形が同じなら、発電所が替わっても家電はそのまま使える</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>data（データ）＋independence（独立）。データの置き方・形とプログラムが、互いに独立していること</dd>
+<dt>② 仕組み</dt><dd>物理的（内部を変えても概念・アプリはそのまま）と、論理的（概念を変えても外部・アプリはそのまま）の2種類</dd>
+<dt>③ なぜ生まれたか</dt><dd>ファイル管理では、ファイルの形を変えると読むプログラムを全部直す必要があった。その手間と事故をなくすため</dd>
+<dt>④ 世の中では</dt><dd>サービスを止めずにディスクを速いものへ替える、表に列を足しても古い画面が動き続ける、など</dd>
+<dt>⑤ 会社では</dt><dd>CRMの表を変えるとき「どの画面・どのSQLに影響するか」を調べる。影響を減らす作りかどうかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>データ独立性は層の間の話。データの整合性（食い違いがないこと）とは別の性質</dd>
+<dt>⑦ よくある誤解</dt><dd>「独立性があれば何を変えてもよい」は誤り。外部スキーマ（見せ方）そのものを変えれば、アプリも直す</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> しまい方を変えても、使う人は今までどおり使えること</li><li><strong>中学生</strong> 保存の形を変えても、プログラムを直さなくてよい性質</li><li><strong>高校生</strong> 下位の層の変更が上位の層やアプリに伝わらない性質</li><li><strong>IT未経験の社会人</strong> 裏側の作り替えが、画面や他のシステムに響かないこと</li><li><strong>専門家</strong> スキーマ間の写像により、下位スキーマの変更を上位から隠す性質</li></ol></div>
+<p class="drift">たとえのずれ：コンセントは形が決まれば永久に同じだが、データベースでは外部スキーマを保つ写像（ビューなど）を誰かが直す必要がある</p>
+</div>
+</div>
+<p>★ 試験ではこう出る</p>
+<ul><li>3層スキーマの説明を選ぶ問題がよく出ます。「利用者やプログラムから見たデータ」＝外部スキーマ、「全体の論理的な構造」＝概念スキーマ、「物理的な格納」＝内部スキーマの3つを、言葉と中身で結べるようにしておきます。</li></ul>
+<h2 id="s1-5">1-5 会社では ― データはどこにあるか</h2>
+<p>会社には、データベースを持つシステムがたくさんあります。ただし、どの製品の、どこにあるデータベースなのかは、外から見ただけでは分かりません。推測で決めつけず、確かめる対象として整理しておきます。</p>
+<figure id="fig1-4"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 983 349" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図1-4" style="--mw:806px"><rect x="12" y="8" width="310" height="42" rx="4" fill="#1c2f5e"/><text x="167" y="34.9" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">内製CRM</text><rect x="12" y="52" width="310" height="86" rx="6" fill="#fff" stroke="#777" stroke-width="1.6" stroke-dasharray="6 4"/><text x="167" y="88.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">顧客・応対記録</text><text x="167" y="113.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">DB製品：？</text><rect x="190" y="126" width="125" height="32" rx="16" fill="#e8f5ec" stroke="#2e8b57" stroke-width="1.6"/><text x="252.5" y="148" font-size="18.1" fill="#1c2f5e" font-weight="700" text-anchor="middle">職場で確認</text><rect x="336" y="8" width="310" height="42" rx="4" fill="#1c2f5e"/><text x="491" y="25.0" font-size="18.7" fill="#fff" font-weight="700" text-anchor="middle">電話・コール</text><text x="491" y="44.5" font-size="18.7" fill="#fff" font-weight="700" text-anchor="middle">センターのシステム</text><rect x="336" y="52" width="310" height="86" rx="6" fill="#fff" stroke="#777" stroke-width="1.6" stroke-dasharray="6 4"/><text x="491" y="88.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">通話記録・録音</text><text x="491" y="113.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">置き場所：？</text><rect x="514" y="126" width="125" height="32" rx="16" fill="#e8f5ec" stroke="#2e8b57" stroke-width="1.6"/><text x="576.5" y="148" font-size="18.1" fill="#1c2f5e" font-weight="700" text-anchor="middle">職場で確認</text><rect x="660" y="8" width="310" height="42" rx="4" fill="#1c2f5e"/><text x="815" y="34.9" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">SaaS</text><rect x="660" y="52" width="310" height="86" rx="6" fill="#fff" stroke="#777" stroke-width="1.6" stroke-dasharray="6 4"/><text x="815" y="88.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">チャット・社内掲示板等</text><text x="815" y="113.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">ベンダーのクラウド内</text><rect x="838" y="126" width="125" height="32" rx="16" fill="#e8f5ec" stroke="#2e8b57" stroke-width="1.6"/><text x="900.5" y="148" font-size="18.1" fill="#1c2f5e" font-weight="700" text-anchor="middle">職場で確認</text><rect x="12" y="189" width="310" height="42" rx="4" fill="#1c2f5e"/><text x="167" y="215.9" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">資産管理（資産管理）</text><rect x="12" y="233" width="310" height="86" rx="6" fill="#fff" stroke="#777" stroke-width="1.6" stroke-dasharray="6 4"/><text x="167" y="269.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">PC・ソフトの台帳</text><text x="167" y="294.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">置き場所：？</text><rect x="190" y="307" width="125" height="32" rx="16" fill="#e8f5ec" stroke="#2e8b57" stroke-width="1.6"/><text x="252.5" y="329" font-size="18.1" fill="#1c2f5e" font-weight="700" text-anchor="middle">職場で確認</text><rect x="336" y="189" width="310" height="42" rx="4" fill="#1c2f5e"/><text x="491" y="215.9" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">Excel・CSV</text><rect x="336" y="233" width="310" height="86" rx="6" fill="#fff" stroke="#777" stroke-width="1.6" stroke-dasharray="6 4"/><text x="491" y="269.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">ファイルサーバ・</text><text x="491" y="294.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">ファイル共有</text><rect x="514" y="307" width="125" height="32" rx="16" fill="#e8f5ec" stroke="#2e8b57" stroke-width="1.6"/><text x="576.5" y="329" font-size="18.1" fill="#1c2f5e" font-weight="700" text-anchor="middle">職場で確認</text><rect x="660" y="189" width="310" height="42" rx="4" fill="#1c2f5e"/><text x="815" y="215.9" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">アカウント台帳</text><rect x="660" y="233" width="310" height="86" rx="6" fill="#fff" stroke="#777" stroke-width="1.6" stroke-dasharray="6 4"/><text x="815" y="269.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">誰がどのサービスを</text><text x="815" y="294.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">使えるか：？</text><rect x="838" y="307" width="125" height="32" rx="16" fill="#e8f5ec" stroke="#2e8b57" stroke-width="1.6"/><text x="900.5" y="329" font-size="18.1" fill="#1c2f5e" font-weight="700" text-anchor="middle">職場で確認</text></svg></div><figcaption>図1-4　社内SEの業務に出てくるデータの置き場所（一般的な例。実際は職場で確認）</figcaption></figure>
+<ul><li>内製CRM：顧客や応対記録が入っているはずのデータベース。製品（MySQL・PostgreSQLなど）、表の構成、置き場所（社内のサーバーかクラウドか）は、この本では分かりません。</li><li>SaaS（チャットツール、グループウェア、連絡用アプリなど）：データは、サービスを提供する会社（ベンダー）のクラウドの中のデータベースにあります。会社が直接SQLでさわることは、ふつうありません。画面やAPI（第13章の入口）、CSVの書き出しで取り出します。</li><li>電話・コールセンターのシステム：通話の記録（いつ・誰が・何秒）を持っています。CRMの応対記録と、どうつながっているか（つながっていないか）は大事な確認点です（第19章）。</li></ul>
+<div class="tip"><p><strong>今の会社では：データの置き場所を書き出す</strong></p>
+<ul><li>下の表を、先輩に聞いて埋めます。分からない言葉は、巻末の質問ノート（共通C）に書きます。</li><li>書いてよいのは「どのシステムの・どの製品か・誰に聞けばよいか」まで。パスワード・接続先の細かい情報・顧客の情報は書きません（第3巻（セキュリティ））。</li></ul>
+<div class="tablewrap"><table>
+<thead><tr><th>確認すること</th><th>答えのメモ</th></tr></thead>
+<tbody>
+<tr><td>内製CRMのデータベース製品とバージョン</td><td class="blank"></td></tr>
+<tr><td>データベースの置き場所（社内サーバー・クラウド）</td><td class="blank"></td></tr>
+<tr><td>電話システムの通話記録の置き場所</td><td class="blank"></td></tr>
+<tr><td>CRMと電話システムのデータのつながり方</td><td class="blank"></td></tr>
+<tr><td>SaaSのデータの取り出し方（画面・CSV・API）</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+</div>
+<p class="memo"><strong>言葉メモ</strong> SaaS：Software as a Service＝インターネット越しに、ソフトを「サービス」として借りて使う形 ／ ベンダー：製品やサービスを売る会社 ／ API：Application Programming Interface＝プログラムどうしがやりとりするための決まった窓口</p>
+<h2 id="s1-6">1-6 SQLを読む練習</h2>
+<div class="codeblock"><div class="codecap">SQL 1-2　オペレーターの表から取り出す</div><pre><code>SELECT name, site
+FROM operators
+WHERE site = '石川';</code></pre></div>
+<p class="runnote">▶ 結果の表：自分で予想して書き込む（答えは巻末の解答・解説編。制作時にSQLiteで実行して確かめた結果を載せています）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>name（名前）と site（拠点）の列を取り出す</td><td>この2列があれば「誰が・どこにいるか」が分かる</td></tr>
+<tr><td>2</td><td>operators（オペレーター）の表から</td><td>どの表かは FROM で決まる</td></tr>
+<tr><td>3</td><td>site が「石川」の行だけに絞る</td><td>operators の site には「県」がつかない（0-4の表で確かめる）</td></tr>
+</tbody></table>
+</div>
+<p>上のSQLの結果の表を、0-4の operators の表を見ながら、巻末のワークシート（専用4 結果の表シート）か余白に書いてみてください。列は何列で、行は何行になるでしょうか。</p>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　データベースの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 1人の利用者が、自分のPCの中だけで使うために作ったファイル</li><li data-k="イ">イ データベースを管理するために、表の定義や同時実行制御などを行うソフトウェアで、利用者からの問合せに答えるもの</li><li data-k="ウ">ウ 複数の利用者やプログラムが共有して使うため、決まった形で整理して一元管理したデータの集まり</li><li data-k="エ">エ データを取り出すために、DBMSに対して書く命令の言葉</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ウ">
+<p class="qz-stem"><strong>問2</strong>　部署ごとに同じ顧客一覧のファイルを持つと起きやすい問題として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア SQLが使えなくなる</li><li data-k="イ">イ データの量が自動的に半分に減る</li><li data-k="ウ">ウ 同じデータが複数の場所にでき、一部だけ更新されて食い違う</li><li data-k="エ">エ ファイルの名前が変更できなくなるので、古いファイルを消せなくなる</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　3層スキーマアーキテクチャにおいて、利用者やアプリケーションプログラムから見たデータの姿を定義するものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 概念スキーマ</li><li data-k="イ">イ 内部スキーマ</li><li data-k="ウ">ウ 関係スキーマ</li><li data-k="エ">エ 外部スキーマ</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　データベースに新しいインデックスを作り、ディスク上の格納方法を変えたが、アプリケーションプログラムは変更せずに動き続けた。このとき働いている性質はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 論理的データ独立性</li><li data-k="イ">イ 物理的データ独立性</li><li data-k="ウ">ウ データの不整合</li><li data-k="エ">エ データの冗長性</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="エ">
+<p class="qz-stem"><strong>まとめ問題</strong>　先輩から「CRMのオペレーター画面に、顧客の『ランク』を出したい。でも表を直すと、経理の集計画面まで壊れないか心配なんだよね」と言われた。3層スキーマの考え方で、最も適切な返事はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 外部スキーマは1つしか作れないので、経理の画面とオペレーター画面は必ず同時に直す必要がある</li><li data-k="イ">イ 3層スキーマはファイル管理の考え方なので、データベースには当てはまらない</li><li data-k="ウ">ウ 内部スキーマを変えれば、画面に出る項目は自動的に変わる</li><li data-k="エ">エ 画面ごとの見え方（外部スキーマ）が分かれていれば、オペレーター画面の見え方だけを変え、経理の画面の見え方は保てる。どの画面がどの見え方を使っているかを確かめましょう</li></ol>
+</div>
+<div class="pager"><span><a href="ch00.html">← はじめに この巻の使い方</a></span><span><a href="ch02.html">第2章 データモデル →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch01" data-qid="問1">
+<p>問1 答え ウ　データベースは「共有」「決まった形で整理」「一元管理」がそろったデータの集まり（1-1）。アは個人のファイルで共有されていない。イはDBMSの説明（1-3）。エはSQLの説明。データベース・DBMS・SQLの3つを混同させる選択肢。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch01" data-qid="問2">
+<p>問2 答え ウ　同じデータが複数の場所にあることを重複、場所によって値が食い違うことを不整合という（1-2）。ア・イ・エはファイル管理の問題とは関係がない。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch01" data-qid="問3">
+<p>問3 答え エ　外部スキーマは利用者・プログラムから見た姿（1-4）。アの概念スキーマは全体の論理的な定義、イの内部スキーマは物理的な格納。ウの関係スキーマは、関係モデルで表の形（表名と列名の並び）を書いたもの（第2章）で、3層の名前ではない。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch01" data-qid="問4">
+<p>問4 答え イ　内部スキーマ（格納方法）を変えても上の層が影響を受けないのが物理的データ独立性（1-4）。アの論理的データ独立性は、概念スキーマを変えても外部スキーマとアプリが影響を受けない性質。ウ・エは独立性ではなく、データが食い違う・重複するという問題の名前。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch01" data-qid="ボス">
+<p>まとめ問題 答え エ　外部スキーマは利用者や画面ごとにいくつでも作れ、ある画面の見え方を変えても別の画面の見え方を保てる（1-4、論理的データ独立性）。アは「外部スキーマは1つ」が誤り。ウは逆で、内部スキーマ（格納方法）を変えても画面の項目は変わらない。イは誤りで、3層スキーマはデータベースのための枠組み。実際にどの画面がどのSQL・ビューを使っているかは職場で確認する。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol5.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

@@ -1,0 +1,100 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第3巻 第4章 人をだます攻撃 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第3巻 第4章 人をだます攻撃。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol3/ch04.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第3巻 セキュリティ</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 情報セキュリティとは</a><a class="" href="ch02.html">第2章 攻撃する側を知る</a><a class="" href="ch03.html">第3章 マルウェア</a><a class="cur" href="ch04.html">第4章 人をだます攻撃</a><a class="" href="ch05.html">第5章 パスワードと認証を狙う攻撃</a><a class="" href="ch06.html">第6章 Webアプリを狙う攻撃</a><a class="" href="ch07.html">第7章 ネットワークとサービスを狙う攻撃</a><a class="" href="ch08.html">第8章 暗号の仕組み</a><a class="" href="ch09.html">第9章 デジタル署名と証明書</a><a class="" href="ch10.html">第10章 認証の仕組み</a><a class="" href="ch11.html">第11章 ネットワークの守り</a><a class="" href="ch12.html">第12章 端末とデータの守り</a><a class="" href="ch13.html">第13章 組織の守り</a><a class="" href="ch14.html">第14章 安全なシステムを作る</a><a class="" href="ch15.html">第15章 法律とルール</a><a class="" href="ch16.html">第16章 コールセンターのセキュリティ</a><a class="" href="ch17.html">第17章 アカウントと権限の管理</a><a class="" href="ch18.html">第18章 「ウイルスかも？」と言われたら</a><a class="" href="ch19.html">第19章 職場で確認すること</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 解答・シラバス対応表・用語集・出典</a></nav><main><!-- title: 第4章 人をだます攻撃 -->
+<h1>第4章 人をだます攻撃</h1>
+<p class="sub">― ソーシャルエンジニアリング</p>
+<p>いちばん破られやすいのは、システムではなく人の「親切」と「あせり」。</p>
+<div class="box"><h3>この章でできるようになること</h3><ul><li>ソーシャルエンジニアリングの手口を、だます心理と結びつけて説明できる</li><li>フィッシング・標的型メール・ビジネスメール詐欺の違いを言える</li><li>コールセンターの本人確認がなぜ大事かを説明できる</li></ul><p>目安日数（1日30分の場合）：<strong>2日</strong>　／　試験での重要度：<strong>★★☆</strong></p><p>出題数・配点は公式資料に記載なし。用語は少ないが、事例を読んで手口の名前を選ぶ問題になりやすい</p></div>
+<div class="point"><h3>この章のポイント</h3><ul><li>ソーシャルエンジニアリングは、技術ではなく人の心理のすきを突いて、情報や操作を引き出す手口。だます心理は主に「権威（偉い人・公的機関）」「緊急性（今すぐ）」「親切心（助けてあげたい）」「恐怖（大変なことになる）」。</li><li>メールならフィッシング・標的型メール・ビジネスメール詐欺、電話ならなりすまし、その場ならショルダーハッキング・トラッシング。</li><li>守りの基本は「別の経路で確かめる」こと。会社が知らない道具を使うシャドーITも人の弱点。</li></ul></div>
+<h2>4-1 ソーシャルエンジニアリングとは</h2>
+<p>ソーシャルエンジニアリング（social engineering）は、技術的な攻撃ではなく、人をだましてパスワードなどの情報を聞き出したり、相手に操作をさせたりする手口です。どんなに強い暗号を使っても、正しいパスワードを本人が教えてしまえば意味がありません。</p>
+<div class="tc">
+<h3 class="tc-name">ソーシャルエンジニアリング social engineering</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で</strong>：人の心理や行動のすきを突いて、情報を聞き出したり操作をさせたりする手口</p>
+<p class="tc-ana"><strong>たとえ</strong>：「水道局の者です」と作業着で訪ねてきて、家に上がり込む人</p>
+<dl class="tc-seven"><dt>① 言葉の成り立ち</dt><dd>social＝社会の・人と人との、engineering＝工学・巧みに組み立てること。「人間関係を巧みに操作する技術」。もとは社会を設計する政策の言葉だった</dd><dt>② 仕組み</dt><dd>①相手を調べる（名前・部署・取引先）②信じさせる役を作る（上司・IT部門・取引先・警察）③心理を突く（権威・緊急性・親切心・恐怖）④情報や操作を引き出す。技術はほとんど要らない</dd><dt>③ なぜ生まれたか</dt><dd>システムの守りが強くなるほど、人をだます方が簡単で安くなる。1990年代に、電話で社員をだましてパスワードを聞き出す手口で有名になった攻撃者がいた</dd><dt>④ 世の中では</dt><dd>「警察です。口座が犯罪に使われています」という詐欺電話、「アカウントが停止されます」というSMS、PCに偽の警告を出して電話させるサポート詐欺（10大脅威 2026 個人編）</dd><dt>⑤ 会社では</dt><dd>コールセンターは「電話で親切に対応する」のが仕事なので、相手の名乗りを信じやすい。社内ヘルプデスクも「パスワードを忘れた」という電話の本人確認が重要。手順は職場で確認</dd><dt>⑥ 似た言葉との違い</dt><dd>ソーシャルエンジニアリングは手口全体の名前。フィッシングはメールやSMSを使うその一種。なりすましは「他人のふりをする」行為で、技術的にも人的にも行われる</dd><dt>⑦ よくある誤解</dt><dd>「自分はだまされない」は誤解。手口は相手に合わせて作られ、忙しいときやあせっているときは誰でも判断が鈍る。仕組み（確認の手順）で守る</dd></dl>
+<div class="tc-five"><h5>5段階の説明<small>小学生<br>中学生<br>高校生<br>IT未経験の社会人専門家</small></h5><ol><li>人をだまして、ひみつを聞き出したり、何かをさせたりすること</li><li>技術でなく、人の親切心やあせりにつけこんで情報を盗む手口</li><li>権威・緊急性・親切心を突き、人に情報を漏らさせる攻撃</li><li>電話やメールで偉い人や業者を名乗り、PWや操作を引き出す</li><li>人的脆弱性を突く心理的攻撃の総称。技術対策を迂回する</li></ol></div>
+<p class="gap"><strong>たとえのずれ</strong>：訪問者なら顔が見えるが、電話やメールでは相手の姿が見えず、名前も番号も偽れる。見破る手がかりがもっと少ない</p>
+</div>
+</div>
+<table><thead><tr><th>使われる心理</th><th>攻撃者のせりふの例</th><th>見破るポイント</th></tr></thead><tbody><tr><td>権威</td><td>「社長の指示だ」「警察だ」「本社システム部です」</td><td>偉い人ほど正規の手順を使うはず</td></tr><tr><td>緊急性</td><td>「今日中に」「至急」「30分以内に」</td><td>急がせるのは考える時間を奪うため</td></tr><tr><td>親切心</td><td>「困っているので助けて」「新人で分からなくて」</td><td>規則を曲げる頼みは断ってよい</td></tr><tr><td>恐怖</td><td>「アカウントが停止されます」「訴えます」</td><td>公式サイト・正規の窓口で自分で確認</td></tr><tr><td>好奇心・欲</td><td>「当選しました」「給与明細の誤り」</td><td>心当たりがない連絡は開かない</td></tr></tbody></table>
+<h2>4-2 なりすましと電話による聞き出し</h2>
+<p>なりすましは、他人のふりをすることです。システムの世界では、他人のIDとパスワードでログインすることもなりすましです。人をだます場面では、電話・メール・訪問で、上司・取引先・業者・公的機関などを名乗ります。</p>
+<p>電話による情報の聞き出しは、ソーシャルエンジニアリングの古典的な手口です。たとえば「システム部の者ですが、障害の調査のためにパスワードを教えてください」「取引先の○○ですが、担当の方の携帯番号を教えてください」と電話します。事前に作り話の設定（プリテキスト＝口実）を用意するので、プリテキスティングとも呼びます。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 494 812 183" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図4-1" style="--mw:666px"><defs><marker id="v3f4_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker><marker id="v3f4_1a1e8a7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e8a7a"/></marker></defs><rect x="33" y="504" width="169" height="86" rx="8" fill="#fff" stroke="#c0651a" stroke-width="2" stroke-dasharray="6 4"/><text x="117.5" y="538.8" font-size="17.3" fill="#c0651a" font-weight="700" text-anchor="middle">かけてきた人</text><text x="117.5" y="566.0" font-size="15.1" fill="#333" font-weight="400" text-anchor="middle">「○○社の佐藤です」</text><path d="M205,535 L316,535" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#v3f4_1a1c2f5e)"/><text x="257" y="523" font-size="15.1" fill="#c0651a" font-weight="400" text-anchor="middle">①着信</text><rect x="321" y="504" width="168" height="84" rx="8" fill="#1c2f5e"/><text x="405" y="537.8" font-size="17.3" fill="#fff" font-weight="700" text-anchor="middle">受けた自分</text><text x="405" y="565.0" font-size="15.1" fill="#e8ecf5" font-weight="400" text-anchor="middle">その場では答えない</text><path d="M491,546 L604,546" fill="none" stroke="#1e8a7a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v3f4_1a1e8a7a)"/><text x="545" y="534" font-size="15.1" fill="#1e8a7a" font-weight="400" text-anchor="middle">②かけ直す</text><rect x="609" y="504" width="168" height="84" rx="8" fill="#fff" stroke="#1e8a7a" stroke-width="2"/><text x="693.0" y="537.8" font-size="17.3" fill="#1e8a7a" font-weight="700" text-anchor="middle">本物の○○社</text><text x="693.0" y="565.0" font-size="15.1" fill="#333" font-weight="400" text-anchor="middle">台帳・公式の番号</text><text x="405" y="630" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">相手が言った番号ではなく、自分で調べた番号にかける。本物なら話が通じる</text><text x="405" y="653" font-size="15.1" fill="#555" font-weight="400" text-anchor="middle">（電話番号の表示も偽装できるので、表示だけで信じない）</text></svg></div><figcaption>図4-1　電話での本人確認の基本。名乗りを信じず、自分が知っている番号にかけ直して確かめる（コールバック）</figcaption></figure>
+<h2>4-3 メールでだます ― フィッシング・標的型メール・ビジネスメール詐欺</h2>
+<div class="tc">
+<h3 class="tc-name">フィッシング phishing</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で</strong>：本物そっくりのメールやSMSで偽サイトに誘導し、ID・パスワード・カード番号などを入力させて盗む手口</p>
+<p class="tc-ana"><strong>たとえ</strong>：本物そっくりの偽の銀行窓口を道に作り、客を誘い込んで暗証番号を書かせる</p>
+<dl class="tc-seven"><dt>① 言葉の成り立ち</dt><dd>fishing（釣り）が語源。つづりがphなのは、sophisticated（洗練された）やphreaking（電話回線の不正利用）からとする説がある。エサ（メール）で釣り上げる</dd><dt>② 仕組み</dt><dd>①銀行・通販・宅配・携帯会社を名乗るメールやSMSを大量に送る ②「確認が必要です」とリンクを押させる ③本物そっくりの偽サイトでID・パスワード等を入力させる ④盗んだ情報で本物のサイトにログイン（<a href="ch05.html">第5章</a>）</dd></dl>
+<p>流れ：偽のメール・SMS → そっくりの偽サイト → IDとパスワードを入力してしまう → 本物のサイトにログインされる</p>
+<dl class="tc-seven"><dt>③ なぜ生まれたか</dt><dd>1990年代半ば、米国のパソコン通信サービスでアカウントを盗む手口として名前がついた。ネット銀行や通販が広がり、お金に直結するようになって急増した</dd><dt>④ 世の中では</dt><dd>IPAの10大脅威 2026 個人編に「フィッシングによる個人情報等の詐取」がある。　SMSを<br>使うものはスミッシング（SMS＋phishing）と呼ばれる</dd><dt>⑤ 会社では</dt><dd>チャットツール・連絡用アプリ・Microsoftなど、会社で使うサービスのログイン画面を真似たものが届く。届いたときの報告先・社内への注意喚起の方法は職場で確認</dd><dt>⑥ 似た言葉との違い</dt><dd>フィッシングは不特定多数に同じ物をばらまくことが多い。標的型メールは特定の相手向け。ビジネスメール詐欺はお金を振り込ませるのが目的</dd><dt>⑦ よくある誤解</dt><dd>「鍵マーク（https）があれば本物」は誤解。偽サイトも無料で証明書を取って鍵マークを出せる（<a href="ch09.html">第9章</a>）。鍵マークは「通信が暗号化されている」だけを示す</dd></dl>
+<div class="tc-five"><h5>5段階の説明<small>小学生<br>中学生<br>高校生<br>IT未経験の社会人専門家</small></h5><ol><li>にせものの店にさそいこんで、ひみつの番号を書かせるわるもの</li><li>本物そっくりのメールで偽サイトへ誘い、IDやPWを盗む手口</li><li>偽メール→偽サイト→入力の流れで認証情報を盗み、悪用する</li><li>リンクから開かず、ブックマークや公式アプリから確かめる</li><li>なりすましメッセージで偽サイトへ誘導し資格情報を詐取する</li></ol></div>
+<p class="gap"><strong>たとえのずれ</strong>：偽の窓口なら場所で分かるが、偽サイトはURLの1文字違い程度で、見た目では区別できないことが多い</p>
+</div>
+</div>
+<div class="tc">
+<h3 class="tc-name">標的型メール攻撃 targeted email attack</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で</strong>：特定の組織や人に合わせて作った本物らしいメールで、マルウェア付きファイルを開かせたり、リンクを押させたりする攻撃</p>
+<p class="tc-ana"><strong>たとえ</strong>：自分あてに、知っている取引先の名前と、本当にありそうな用件で届く「偽の手紙」</p>
+<dl class="tc-seven"><dt>① 言葉の成り立ち</dt><dd>target＝標的。「ねらいを定めた」メール。英語ではspear phishing（銛＝もりで1匹を狙う釣り）とも呼ぶ</dd><dt>② 仕組み</dt><dd>①フットプリンティング（<a href="ch02.html">第2章</a>）で取引先・担当者名・業務を調べる ②その人が開きそうな件名・本文・添付ファイル（請求書・履歴書・議事録など）を作る ③開くとマルウェアが動き、侵入の足がかりになる（キルチェーン③配送）</dd><dt>③ なぜ生まれたか</dt><dd>ばらまき型のメールが迷惑メールフィルターで止められ、ほとんど開かれなくなった。そこで、少ない数でも確実に開かせるために相手専用のメールを作るようになった</dd><dt>④ 世の中では</dt><dd>官公庁・研究機関・大企業への侵入（APT、<a href="ch02.html">第2章</a>）の入口として多く使われる。何度かやり取りしてから送るやり取り型もある</dd><dt>⑤ 会社では</dt><dd>コールセンターでは、問い合わせや応募のメールに添付ファイルがつくのは自然なので開いてしまいやすい。会社が標的型メール訓練（<a href="ch16.html">第16章</a>）を行っているかは職場で確認</dd><dt>⑥ 似た言葉との違い</dt><dd>フィッシングは主に偽サイトで情報を盗む。標的型メールは主にマルウェアを入れる入口。ビジネスメール詐欺はお金をだまし取る。形は似ていても目的が違う</dd><dt>⑦ よくある誤解</dt><dd>「添付ファイルがなければ安全」は誤解。本文のリンクからマルウェアを落とさせたり、クラウドのファイル共有を装ったりする</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong>　その人だけにねらって送る、本物そっくりのにせメール</li><li><strong>中学生</strong>　相手の仕事を調べ、開きそうな件名で送るマルウェア付きメール</li><li><strong>高校生</strong>　個別に作り込んだ文面で添付やリンクを開かせ、侵入口を作る</li><li><strong>IT未経験の社会人</strong>　取引先や応募者を装い、自然な添付ファイルで感染させる</li><li><strong>専門家</strong>　スピアフィッシング。APTの初期侵入で用いる個別化メール</li></ol></div>
+<p class="gap"><strong>たとえのずれ</strong>：偽の手紙なら筆跡や消印で気づけることもあるが、メールは差出人の表示名もロゴも簡単に真似できる</p>
+</div>
+</div>
+<div class="tc">
+<h3 class="tc-name">ビジネスメール詐欺 Business Email Compromise（BEC）</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で</strong>：取引先や経営者になりすましたメールで、偽の口座にお金を振り込ませる詐欺</p>
+<p class="tc-ana"><strong>たとえ</strong>：いつもの取引先から「振込先の銀行が変わりました」と手紙が来て、言われた口座に払ったら偽物だった</p>
+<dl class="tc-seven"><dt>① 言葉の成り立ち</dt><dd>Business＝仕事の、Email＝メール、Compromise＝（安全を）損なうこと・侵害。略してBEC。日本語では「ビジネスメール詐欺」</dd><dt>② 仕組み</dt><dd>①取引先や社長のメールアカウントを乗っ取る、またはそっくりのアドレスを作る ②実際のやり取りを読んで、請求のタイミングを待つ ③「口座が変わった」「至急・極秘で送金して」と送る ④経理が偽口座へ振り込む。マルウェアは使わないことも多い</dd><dt>③ なぜ生まれたか</dt><dd>メールで請求や送金指示をするのが当たり前になり、メール1通で大きなお金を動かせるようになった。技術的な検知が難しく、被害額が大きくなりやすい</dd><dt>④ 世の中では</dt><dd>IPAの10大脅威 2026 組織編で10位「ビジネスメール詐欺」。　海外の取引先との英語のや<br>り取りで多く、国内企業でも億単位の被害例がある</dd><dt>⑤ 会社では</dt><dd>請求書管理の担当として要注意。「振込先の変更」「急ぎの支払い」は、メールの返信ではなく、台帳に登録してある電話番号にかけ直して確認する。社内の承認手順は職場で確認</dd><dt>⑥ 似た言葉との違い</dt><dd>BECの目的は振り込ませること。フィッシングの目的はIDやPWを入力させること。標的型メールの目的はマルウェアを入れること</dd><dt>⑦ よくある誤解</dt><dd>「文章が不自然だから見破れる」は誤解。乗っ取ったアカウントの過去のメールを読み、本物と同じ書き方・署名で送ってくる。生成AIで自然な日本語も作れる</dd></dl>
+<div class="tc-five"><h5>5段階の説明<small>小学生<br>中学生<br>高校生<br>IT未経験の社会人専門家</small></h5><ol><li>いつもの相手のふりをして、にせの口座にお金をはらわせる</li><li>取引先や社長になりすまし、偽の口座へ送金させる詐欺メール</li><li>実際のやり取りを盗み見て、口座変更や至急送金を指示する</li><li>振込先変更のメールは、登録済みの電話番号で必ず確認する</li><li>なりすましによる送金詐欺。技術的検知が難しく手順統制が要</li></ol></div>
+<p class="gap"><strong>たとえのずれ</strong>：紙の手紙なら筆跡で違和感に気づけるが、BECは本物の取引先のアカウントそのものから届くことがある</p>
+</div>
+</div>
+<h2>4-4 その場で盗む ― ショルダーハッキングとトラッシング</h2>
+<p>ショルダーハッキング（shoulder hacking）は、肩越しに画面やキーボードの手元をのぞき見て、パスワードや顧客情報を盗むことです。カフェや電車でのPC作業、受付の画面、ATMの暗証番号が狙われます。対策は、のぞき見防止フィルター、画面を外に向けない席の配置、離席時の画面ロック（<a href="ch16.html">第16章</a>のクリアスクリーン）です。</p>
+<p>トラッシング（trashing）は、ゴミ箱をあさって情報を手に入れることです。trash＝ゴミ。シュレッダーにかけずに捨てた顧客リスト、メモ、廃棄したPCやUSBメモリから情報が漏れます。対策は、紙のシュレッダー処理や溶解処分、記憶媒体の物理破壊やデータ消去（<a href="ch16.html">第16章</a>）です。</p>
+<p>共連れ（テールゲーティング）は、IDカードで開けた人のすぐ後ろについて、認証なしで部屋に入る手口です。「荷物で手がふさがっているので」と親切心を突きます。対策は<a href="ch16.html">第16章</a>の入退管理とアンチパスバックです。</p>
+<p class="memo"><strong>言葉メモ</strong> のぞき見防止フィルター：画面に貼り、正面以外から見えにくくするシート／溶解処分：紙を薬品と水で溶かして再生紙にする処分方法。専門業者が行う</p>
+<h2>4-5 会社が知らない道具 ― シャドーIT</h2>
+<p>シャドーIT（shadow IT）は、社員が会社の許可を得ずに、個人のクラウドストレージ・チャットアプリ・フリーソフト・私物のスマホなどを業務に使うことです。shadow＝影。会社のIT部門から見えない「影のIT」という意味です。</p>
+<p>悪気はなく「便利だから」「早く仕事を終わらせたいから」使われることがほとんどです。しかし会社は、どこにどんなデータがあるか把握できず、退職時にアカウントを止められず、そのサービスが情報漏えいしても気づけません。シラバス案では脆弱性の一つとして挙げられています。</p>
+<div class="tc">
+<h3 class="tc-name">シャドーIT shadow IT</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で</strong>：会社が把握・許可していないIT機器やサービスを、社員が業務に使うこと</p>
+<p class="tc-ana"><strong>たとえ</strong>：会社の鍵とは別に、社員が勝手に作った合鍵がいくつもあり、誰が持っているか分からない状態</p>
+<dl class="tc-seven"><dt>① 言葉の成り立ち</dt><dd>shadow＝影・陰、IT＝Information Technology（情報技術）。管理の光が当たらない所で使われるIT</dd><dt>② 仕組み</dt><dd>個人のクラウドストレージに顧客ファイルを置く→会社の台帳（<a href="ch01.html">第1章</a>）に載らない→アクセス権も退職時の停止も管理できない→漏えいしても気づけない。「便利さ」と「管理」のずれから生まれる</dd><dt>③ なぜ生まれたか</dt><dd>2010年代、誰でも無料で使えるクラウドサービスやスマホが急に広まり、会社の承認より早く、社員が自分で道具を選べるようになったことで問題になった</dd><dt>④ 世の中では</dt><dd>生成AIのサービスに業務の文書を貼り付けてしまう「シャドーAI」も同じ問題として注目されている（<a href="ch14.html">第14章</a>のAIの利用）</dd><dt>⑤ 会社では</dt><dd>社内で使ってよいサービス（チャットツール・グループウェア・連絡用アプリ・クラウドストレージなど）の一覧と申請手順があるか、資産管理ソフトなどで未許可ソフトを検知しているかは職場で確認</dd><dt>⑥ 似た言葉との違い</dt><dd>シャドーITは社員が善意で使う「管理外の道具」。内部不正は悪意を持った持ち出し。どちらも内側の問題だが、動機が違う</dd><dt>⑦ よくある誤解</dt><dd>「禁止すればなくなる」は誤解。使いにくいルールは隠れて破られる。なぜ使いたいかを聞いて、安全な正規の道具を用意することが根本対策</dd></dl>
+<div class="tc-five"><h5>5段階の説明<small>小学生<br>中学生<br>高校生<br>IT未経験の社会人専門家</small></h5><ol><li>会社にないしょで、自分の好きなアプリを仕事につかうこと</li><li>会社の許可なく使うクラウドやアプリ。データの場所が見えない</li><li>管理外のサービス利用。台帳・権限・退職時対応から漏れる</li><li>便利でも、無許可のサービスに業務データを置くと管理できない</li><li>統制外のIT利用。可視性を失い漏えい・ライセンス違反の原因</li></ol></div>
+<p class="gap"><strong>たとえのずれ</strong>：合鍵は物として探せるが、シャドーITのアカウントは社員の個人のスマホやブラウザの中にあり、会社からは探しようがない</p>
+</div>
+</div>
+<div class="tip"><p>今の会社では：コールセンターにかかってくる「なりすまし電話」と本人確認</p><p>お客様を名乗る電話：コールセンターでは、本人になりすまして住所・電話番号・契約内容を聞き出そうとする電話がありうる。だから本人確認（登録情報との照合など）を行ってから答える。確認項目と手順は委託元や業務ごとに決まっているので職場で確認。</p><p>社内を名乗る電話：「システム部です、パスワードを教えて」は必ず疑う。システム部がパスワードを聞くことはない、という前提を社内で共有しておく。</p><p>社内SEとしての自分：パスワードリセットの依頼を受けたとき、相手が本人かどうかをどう確かめるか。チャットの名前だけで信じない。手順は職場で確認（<a href="ch17.html">第17章</a>）。</p></div>
+<div class="box"><p>試験ではこう出る</p><p>事例文（「上司を名乗る電話でパスワードを聞き出す」「ゴミ箱から書類を拾う」「肩越しに見る」）から、ソーシャルエンジニアリング・トラッシング・ショルダーハッキングを選ぶ問題が定番。シャドーITの説明を選ばせる問題も出る。</p></div>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="エ">
+<p class="qz-stem"><strong>問1</strong> 廃棄された書類や記憶媒体から情報を手に入れる手口はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア ショルダーハッキング</li><li data-k="イ">イ ポートスキャン</li><li data-k="ウ">ウ フィッシング</li><li data-k="エ">エ トラッシング</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong> ビジネスメール詐欺（BEC）への対策として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 振込先変更の依頼は、登録済みの電話番号にかけ直して確認する</li><li data-k="イ">イ 振込先変更の依頼メールに返信して、本当か確認する</li><li data-k="ウ">ウ 本文に不審な点がなく、添付ファイルがないメールは安全なので、そのまま処理する</li><li data-k="エ">エ 文章が自然な日本語なら本物と判断する</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ウ">
+<p class="qz-stem"><strong>問3</strong> シャドーITの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 攻撃者が隠れて使うC&amp;Cサーバー</li><li data-k="イ">イ 夜間だけ動く社内システム</li><li data-k="ウ">ウ 会社が許可・把握していない機器やサービスを、社員が業務に使うこと</li><li data-k="エ">エ 画面ののぞき見を防ぐフィルター</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong> フィッシングについての説明として、正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 鍵マーク（https）が出ているサイトは、必ず本物であるので、リンクから開いてもよい</li><li data-k="イ">イ メールのリンクではなく、ブックマークや公式アプリから開いて確認するのが有効</li><li data-k="ウ">ウ SMSを使う手口は存在しない</li><li data-k="エ">エ フィッシングの目的はマルウェアを広げることだけである</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong> ヘルプデスクに「本社システム部の田中です。障害調査のため、あなたのチャットツールのパスワードを至急教えてください」と電話があった。最も適切な対応はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 急いでいるようなので、その場で教える</li><li data-k="イ">イ 相手の表示された電話番号にかけ直して、本人か確認してから教える</li><li data-k="ウ">ウ パスワードは誰にも教えず、社内の連絡先一覧で本社システム部の番号を調べて確認し、上司に報告する</li><li data-k="エ">エ パスワードを一時的に簡単なものに変えてから教える</li></ol>
+</div>
+<div class="pager"><span><a href="ch03.html">← 第3章 マルウェア</a></span><span><a href="ch05.html">第5章 パスワードと認証を狙う攻撃 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item ans" data-ch="ch04" data-qid="問1"><p>問1 答え エ　ゴミをあさるのがトラッシング（trash＝ゴミ）。アは肩越しにのぞき見る、ウは偽メールで偽サイトへ誘う、イは開いているポートを調べる（<a href="ch02.html">第2章</a>）。</p></div></template><template class="ans-src" data-qid="問2"><div class="ans-item ans" data-ch="ch04" data-qid="問2"><p>問2 答え ア 偽のメールに返信しても、返事をするのは攻撃者。別の経路（登録済みの電話番号）で確かめるのが基本。ウ：BECは添付ファイルを使わないことが多い。エ：乗っ取ったアカウントや生成AIで自然な文章が作れる。</p></div></template><template class="ans-src" data-qid="問3"><div class="ans-item ans" data-ch="ch04" data-qid="問3"><p>問3 答え ウ シャドーITは管理外のIT利用。ア・イ・エは無関係。「影」という言葉から攻撃者側（ア）を連想しやすいので注意。</p></div></template><template class="ans-src" data-qid="問4"><div class="ans-item ans" data-ch="ch04" data-qid="問4"><p>問4 答え イ　リンクを使わず、自分で正しい入口から開くのが有効。アは誤り：偽サイトも鍵マークを出せる（第9章）。ウは誤り：SMSの手口はスミッシングと呼ばれる。エは誤り：主な目的はIDやPWなどの詐取。</p></div></template><template class="ans-src" data-qid="ボス"><div class="ans-item ans" data-ch="ch04" data-qid="ボス"><p>まとめ問題 答え ウ パスワードは誰にも教えないのが原則。正規のシステム部がパスワードを聞く必要はない。イは不十分：表示された番号は偽装できるうえ、確認できても教えてはいけない。アとエは情報を渡してしまう。報告すれば、他の社員への注意喚起にもつながる。</p></div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol3.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

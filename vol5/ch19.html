@@ -1,0 +1,376 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5巻 第19章 データを活かす入口 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第5巻 第19章 データを活かす入口。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol5/ch19.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第5巻 データベースとCRM</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データベースとは何か</a><a class="" href="ch02.html">第2章 データモデル</a><a class="" href="ch03.html">第3章 表の基本</a><a class="" href="ch04.html">第4章 データベース設計</a><a class="" href="ch05.html">第5章 正規化</a><a class="" href="ch06.html">第6章 表を計算する</a><a class="" href="ch07.html">第7章 SQL（1）取り出す</a><a class="" href="ch08.html">第8章 SQL（2）まとめる</a><a class="" href="ch09.html">第9章 SQL（3）つなぐ</a><a class="" href="ch10.html">第10章 SQL（4）変える</a><a class="" href="ch11.html">第11章 表を作る・守る</a><a class="" href="ch12.html">第12章 誰が何をできるか</a><a class="" href="ch13.html">第13章 プログラムからSQLを使う</a><a class="" href="ch14.html">第14章 トランザクション</a><a class="" href="ch15.html">第15章 同時実行制御</a><a class="" href="ch16.html">第16章 速く探す</a><a class="" href="ch17.html">第17章 壊れても戻す</a><a class="" href="ch18.html">第18章 大きなデータを扱う</a><a class="cur" href="ch19.html">第19章 データを活かす入口</a><a class="" href="ch20.html">第20章 社内CRMのデータを読む入口</a><a class="" href="ch21.html">第21章 職場で確認すること</a><a class="" href="ch22.html">巻末 解答・解説編</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第19章 データを活かす入口 -->
+<h1>第19章 データを活かす入口</h1>
+<p class="subtitle">― 集めて、きれいにして、見る</p>
+<div class="stagehead">
+<p>業務のデータベースは「入力するため」の形。分析に使うには、集めて、重複や欠けを直して、見やすく並べ直す必要がある。データ活用の入口を、名寄せと通話記録のつなぎ合わせで体験する。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>3日 1日目 19-1〜19-2、2日目 19-3〜19-4、3日目 19-5〜確認 問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆ 出題数・配点は公式資料に記載なし。データ基盤の言葉（DWH・データマート・データレイク・ETL）の名前と説明を結びつけて覚える</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul><li>日々の入力のためのデータベースとは別に、分析のためにデータを集めて整理した保管庫がデータウェアハウス（DWH）。目的別に切り出した小さなものがデータマート、加工する前の生のデータを形を問わずためておく場所がデータレイク。</li><li>データを取り出し（Extract）、変換し（Transform）、書き込む（Load）流れがETL。先に書き込んでから変換するのがELT。</li><li>集めたデータは、そのままでは使えない。同じ人の重複をまとめる名寄せ、ありえない値（外れ値・異常値）や値の欠け（欠損値）の見つけ方と扱い方を決める。</li><li>BIツールで、クロス集計表やグラフにして見る。統計の手法や見せ方は第9巻（データ分析とデータ活用）で扱う。</li><li>データの正しさを保つ活動がデータ品質管理、「どこに、何の意味のデータがあるか」の台帳（メタデータ）を整えるのがメタデータ管理。</li></ul>
+</div>
+<h2 id="s19-1">19-1 業務のデータベースと、分析のための保管庫</h2>
+<p>ここまで扱ってきたCRMのデータベースは、オペレーターが応対を入力し、すぐに確かめるための形でした。第5章で正規化し、1件ずつの更新が速く正しく行える形です。このような、日々の業務の処理（取引）のためのシステムをOLTP（オンライントランザクション処理）と呼ぶことがあります。</p>
+<p>一方、「拠点別・月別の平均通話時間の推移」「解約の相談が多い時間帯」のような分析には、別の形が向いています。何年分ものデータを、何十個もの表から結合して集計すると、業務のデータベースに大きな負担がかかり、オペレーターの画面まで遅くなるからです。</p>
+<p>そこで、分析のためにデータを集めて整理した、別の保管庫を作ります。</p>
+<figure id="fig19-1"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 981 351" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図19-1" style="--mw:804px"><defs><marker id="v5f19_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker><marker id="v5f19_1a8a94a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a6"/></marker></defs><rect x="13" y="8" width="224" height="53" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="125.0" y="40.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">CRM（顧客・応対）</text><rect x="13" y="77" width="224" height="53" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="125.0" y="109.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">電話システムのログ</text><rect x="13" y="145" width="224" height="53" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="125.0" y="177.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">表計算・CSV</text><rect x="13" y="214" width="224" height="54" rx="5" fill="#fff" stroke="#5f6b7e" stroke-width="1.6" stroke-dasharray="6 4"/><text x="125.0" y="247.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">録音・チャット</text><path d="M240,81 L325,81" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f19_1a1c2f5e)"/><text x="283" y="72" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="middle">ETL</text><path d="M240,243 L325,263" fill="none" stroke="#8a94a6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" marker-end="url(#v5f19_1a8a94a6)"/><path d="M329,33 L329,143 A106,11 0 0 0 541,143 L541,33" fill="#1c2f5e" stroke="#1c2f5e" stroke-width="1.6"/><ellipse cx="435" cy="33" rx="106" ry="11" fill="#1c2f5e" stroke="#1c2f5e" stroke-width="1.6"/><text x="435" y="75" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">データ</text><text x="435" y="101" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">ウェアハウス</text><text x="435" y="127" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">（DWH）</text><path d="M329,216 L329,287 A106,11 0 0 0 541,287 L541,216" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><ellipse cx="435" cy="216" rx="106" ry="11" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="435" y="248" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">データレイク</text><text x="435" y="274" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">（そのまま保存）</text><path d="M545,81 L618,46" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f19_1a1c2f5e)"/><path d="M545,81 L618,135" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f19_1a1c2f5e)"/><rect x="622" y="8" width="164" height="71" rx="5" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="704.0" y="36.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">データマート</text><text x="704.0" y="62.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">（センター長用）</text><rect x="622" y="103" width="164" height="71" rx="5" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="704.0" y="131.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">データマート</text><text x="704.0" y="157.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">（拠点別）</text><path d="M790,79 L832,79" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f19_1a1c2f5e)"/><rect x="836" y="37" width="131" height="83" rx="5" fill="#e8f5ec" stroke="#2e8b57" stroke-width="1.6"/><text x="901.5" y="59.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">BIツール</text><text x="901.5" y="84.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">（グラフ・</text><text x="901.5" y="109.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">表）</text><text x="491" y="336" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="middle">業務のDB（左）は日々の入力用。分析用（右）は、集めて・きれいにして・見やすく持つ</text></svg></div><figcaption>図19-1　データ活用の全体像。業務のデータをETLで集めてDWHに入れ、目的別のデータマートに切り出し、BIツールで見る。形を問わない生のデータはデータレイクにためる</figcaption></figure>
+<p class="tabcap">表19-1　分析のための保管庫</p>
+<div class="tablewrap"><table>
+<thead><tr><th>名前</th><th>中身</th><th>コールセンターの例</th></tr></thead>
+<tbody>
+<tr><td>データウェアハウス（DWH）</td><td>会社のいろいろなシステムのデータを、分析しやすい形にそろえて、何年分も時系列でためた保管庫</td><td>CRM・電話システム・勤怠のデータを、日付・拠点・オペレーターでそろえて5年分</td></tr>
+</tbody></table>
+</div>
+<p>庫</p>
+<div class="tablewrap"><table>
+<thead><tr><th>名前</th><th>中身</th><th>コールセンターの例</th></tr></thead>
+<tbody>
+<tr><td>データマート</td><td>DWHから、特定の部門や目的のために切り出した、小さな保管庫</td><td>センター長の会議用の「拠点別・日別の件数」</td></tr>
+<tr><td>データレイク</td><td>加工する前の生のデータを、構造化・半構造化・非構造化（第18章）を問わず、そのままためておく場所</td><td>電話システムのログのファイル、録音、チャットの記録</td></tr>
+</tbody></table>
+</div>
+<p>DWHは「整理された倉庫」（warehouse＝倉庫）、データレイクは「何でも流れ込む湖」（lake＝湖）とたとえられます。データレイクは、とりあえずためておけるのが利点ですが、何がどこにあるか分からなくなると「データの沼」になってしまう、と言われます。そこで19-5のメタデータ管理が大切になります。</p>
+<h3>BIツールと多次元分析</h3>
+<p>BIツール（Business Intelligence＝業務の判断に役立つ情報）は、DWHやデータマートのデータを、表やグラフにして見るための道具です。プログラムやSQLを書かなくても、画面の操作で集計の切り口を変えられます。</p>
+<ul><li>ドリルダウン：全社 → 拠点 → オペレーター、のように、細かく掘り下げる。</li><li>ドリルアップ：日 → 月 → 年、のように、大きくまとめる。</li></ul>
+<p>このような、いくつもの切り口（次元）で数字を見る分析を多次元分析（OLAP）といいます。</p>
+<p class="memo"><strong>言葉メモ</strong> OLTP：OnLine Transaction Processing＝オンライントランザクション処理 ／ OLAP：OnLine Analytical Processing＝オンライン分析処理 ／ BI：Business Intelligence＝業務の判断のための情報の活用</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> データウェアハウス data warehouse</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：会社のいろいろなシステムのデータを、分析しやすい形にそろえて、長い期間ためておく保管庫。DWHと略す</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：会社の資料室。各部署の記録を、年月と項目をそろえてとじ直し、何年分も並べてある</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>data（データ）＋warehouse（倉庫）。「データの倉庫」</dd>
+<dt>② 仕組み</dt><dd>業務のデータベースからETL（19-2）で定期的に取り込み、日付・拠点・商品などの切り口で集計しやすい形に整えて、更新より読み込みに向けて持つ</dd>
+<dt>③ なぜ生まれたか</dt><dd>業務のデータベースで分析すると、業務の処理を遅くし、システムごとに形も違う。分析専用に、そろえて持つ必要があった</dd>
+<dt>④ 世の中では</dt><dd>小売の売上分析、銀行の顧客分析など。クラウドのDWHのサービスも多い</dd>
+<dt>⑤ 会社では</dt><dd>CRMと電話システムのデータを合わせた分析基盤があるかは職場で確認。ない場合に、2つのデータをどうつなぎ合わせているか（Excelなど）も職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>DWHは全社の分析用の倉庫。データマートは部門・目的別の小さな切り出し。データレイクは加工前の生データの湖</dd>
+<dt>⑦ よくある誤解</dt><dd>「DWH＝大きなバックアップ」は誤解。分析しやすいように形をそろえて持つもので、元に戻すための写しではない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 会社のいろいろなデータを、くらべやすく整理してためておく倉庫</li><li><strong>中学生</strong> 分析のために、いろいろなシステムのデータをそろえて保管する場所</li><li><strong>高校生</strong> 分析用に統合・時系列化したデータを長期に蓄積する保管庫</li><li><strong>IT未経験の社会人</strong> CRMや電話のデータを、比べやすくまとめた分析用の倉庫</li><li><strong>専門家</strong> 主題指向・統合・時系列・非揮発性の分析用データベース</li></ol></div>
+<p class="drift">たとえのずれ：資料室の書類は人がとじ直すが、DWHへの取り込みと整形は、ETLの処理で毎日自動で行われることが多い</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> データレイク data lake</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：加工する前の生のデータを、表・JSON・音声などの形を問わず、そのままためておく大きな保管場所</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：大きなため池。川（いろいろなシステム）から流れ込む水を、ろ過せずにそのままためておく</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>data（データ）＋lake（湖）。何でも流れ込む湖にたとえた言葉</dd>
+<dt>② 仕組み</dt><dd>安い大容量の保管庫（第18章の分散ファイルシステムやオブジェクトストレージ）に、元の形のまま置く。使うときに必要な形に変換する（ELT）</dd>
+<dt>③ なぜ生まれたか</dt><dd>DWHに入れるには先に形を決める必要があり、まだ使い道の決まっていないデータや、音声・画像を置けなかったため</dd>
+<dt>④ 世の中では</dt><dd>ログ、センサーのデータ、画像などをためて、あとから機械学習（第10巻）に使う、など</dd>
+<dt>⑤ 会社では</dt><dd>通話録音や電話システムのログを、そのまま置いておく場所があるか、誰が見られるかは職場で確認（個人情報に注意）</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>データレイクは生のまま。DWHは整えてから。データマートは目的別に小さく。データベースは業務の処理用</dd>
+<dt>⑦ よくある誤解</dt><dd>「何でも入れておけば、あとで役立つ」は誤解。何がどこにあるかの台帳（メタデータ）がないと、誰も使えない「沼」になる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> いろいろなデータを、そのままためておく大きな池</li><li><strong>中学生</strong> 加工前のいろいろな形のデータを、そのまま大量にためる場所</li><li><strong>高校生</strong> 多様な形式の生データを、スキーマを決めずに蓄積する保管庫</li><li><strong>IT未経験の社会人</strong> ログや録音などを、形を変えずにとりあえずためておく場所</li><li><strong>専門家</strong> 生データをネイティブ形式で格納し、読み込み時にスキーマを適用する保管庫</li></ol></div>
+<p class="drift">たとえのずれ：ため池の水は見れば分かるが、データレイクの中身は、メタデータがなければ、何のデータかも分からなくなる</p>
+</div>
+</div>
+<h2 id="s19-2">19-2 ETLとELT</h2>
+<p>業務のデータベースから分析の保管庫へデータを運ぶ流れを、3つの段階の頭文字でETLといいます。</p>
+<p class="tabcap">表19-2　ETLの3つの段階  すること  例</p>
+<div class="tablewrap"><table>
+<thead><tr><th>段階</th><th>すること</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>Extract（抽出）</td><td>元のシステムからデータを取り出す</td><td>CRMから前日の応対記録を、電話システムから通話ログのCSVを取り出す</td></tr>
+<tr><td>Transform（変換）</td><td>形をそろえ、きれいにする（名寄せ、型の統一、コードの読み替え、外れ値の処理）</td><td>電話番号のハイフンをそろえる、日時の形をそろえる、拠点の名前を統一する</td></tr>
+<tr><td>Load（書き込み）</td><td>分析の保管庫に書き込む</td><td>DWHの応対の表に追加する</td></tr>
+</tbody></table>
+</div>
+<p>ELTは、Load を先にして、生のデータのまま保管庫（データレイクやDWH）に入れてから、そこで変換する順番です。保管庫の計算の力が大きくなり、生のデータを残しておきたい場合に使われます。</p>
+<p>ETLの「変換」は、この巻のSQLそのものです。たとえば「電話番号を数字だけにそろえる」変換は、文字を置き換える REPLACE 関数で書けます。</p>
+<p class="tabcap">表 raw_customers（別のシステムから取り込んだ顧客の一覧。この章だけで使う架空の表）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>id</th><th>name</th><th>phone</th><th>prefecture</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>山本 拓海</td><td>080-0000-0007</td><td>石川県</td></tr>
+<tr><td>2</td><td>山本拓海</td><td>08000000007</td><td>石川県</td></tr>
+<tr><td>3</td><td>佐藤 一郎</td><td>090-0000-0001</td><td>石川県</td></tr>
+<tr><td>4</td><td>佐藤 一郎</td><td>090-0000-0099</td><td>福岡県</td></tr>
+<tr><td>5</td><td>中村 愛</td><td>NULL</td><td>大阪府</td></tr>
+<tr><td>6</td><td>伊藤 翔</td><td>070-0000-0005</td><td>NULL</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（6行）</p>
+<div class="codeblock"><div class="codecap">SQL 19-1　変換 ― 電話番号を数字だけにそろえる</div><pre><code>SELECT id, name, phone,
+REPLACE(phone, '-', '') AS phone_digits
+FROM raw_customers;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>id</th><th>name</th><th>phone</th><th>phone_digits</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>山本 拓海</td><td>080-0000-0007</td><td>08000000007</td></tr>
+<tr><td>2</td><td>山本拓海</td><td>08000000007</td><td>08000000007</td></tr>
+<tr><td>3</td><td>佐藤 一郎</td><td>090-0000-0001</td><td>09000000001</td></tr>
+<tr><td>4</td><td>佐藤 一郎</td><td>090-0000-0099</td><td>09000000099</td></tr>
+<tr><td>5</td><td>中村 愛</td><td>NULL</td><td>NULL</td></tr>
+<tr><td>6</td><td>伊藤 翔</td><td>070-0000-0005</td><td>07000000005</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（6行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>番号・名前・元の電話番号を出す</td><td>変換の前と後を見比べるため</td></tr>
+<tr><td>2</td><td>電話番号の中の「-」を、空の文字に置き換えた値を出す</td><td>REPLACE(元の文字, 探す文字, 置き換える文字)。NULLの行は、結果もNULL</td></tr>
+<tr><td>3</td><td>raw_customers から</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p class="memo"><strong>言葉メモ</strong> ETL：Extract（抽出）・Transform（変換）・Load（書き込み）の頭文字 ／ ELT：変換と書き込みの順番を入れ替えたもの</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ETL Extract, Transform, Load</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：元のシステムからデータを取り出し（抽出）、形をそろえてきれいにし（変換）、分析の保管庫に書き込む（書き込み）流れ</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：産地から野菜を集め（抽出）、洗って切りそろえ（変換）、お店の棚に並べる（書き込み）</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Extract（抽出）＋Transform（変換）＋Load（書き込み・積み込み）の頭文字。順番を入れ替えたELTもある</dd>
+<dt>② 仕組み</dt><dd>毎日夜間などに、決まった手順で実行することが多い。変換では、型の統一・名寄せ・コードの読み替え・外れ値の処理を行う</dd>
+<dt>③ なぜ生まれたか</dt><dd>システムごとに形も品質も違うデータを、そのままでは比べられない。決まった手順で、毎回同じように整えるため</dd>
+<dt>④ 世の中では</dt><dd>販売データをDWHに集める、取引先から届くCSVを取り込む、など</dd>
+<dt>⑤ 会社では</dt><dd>電話システムのCSVをCRMのデータと合わせる作業を、毎月手作業でしているなら、ETLとして自動化できる候補。今のやり方は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ETLは変換してから入れる。ELTは入れてから変換する。レプリケーション（第18章）は形を変えずに写す</dd>
+<dt>⑦ よくある誤解</dt><dd>「ETLは一度作れば終わり」は誤解。元のシステムの項目が変わると、変換の手順も直す必要がある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データを集めて、きれいにして、しまうまでの流れ</li><li><strong>中学生</strong> 取り出す・形をそろえる・書き込む、の3段階でデータを運ぶ処理</li><li><strong>高校生</strong> 抽出・変換・格納の3工程で、データを分析基盤へ統合する処理</li><li><strong>IT未経験の社会人</strong> CRMや電話のデータを集めて整え、分析用の倉庫に入れる流れ</li><li><strong>専門家</strong> ソースからの抽出、変換・クレンジング、ターゲットへのロード</li></ol></div>
+<p class="drift">たとえのずれ：野菜は洗えば元に戻らないが、ELTのように生のデータを残しておけば、変換の手順を直して、もう一度作り直せる</p>
+</div>
+</div>
+<h2 id="s19-3">19-3 データをきれいにする ― 名寄せ・外れ値・欠損値</h2>
+<h3>名寄せ</h3>
+<p>名寄せ（なよせ）は、同じ人（同じもの）なのに、書き方の違いなどで別々に登録されたデータを見つけて、1つにまとめることです。もとは銀行などで、同じ人の口座を名前でまとめる作業を指した言葉です。</p>
+<figure id="fig19-2"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 798 217" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図19-2" style="--mw:654px"><rect x="13" y="6" width="377" height="198" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="13" y="6" width="377" height="33" rx="0" fill="#1c2f5e"/><text x="25" y="29.0" font-size="19.2" fill="#fff" font-weight="700" text-anchor="start">raw_customers（取り込んだ顧客）</text><rect x="13" y="39" width="377" height="33" rx="0" fill="#e9eef7"/><rect x="13" y="72" width="377" height="33" rx="0" fill="#fdf6e0"/><rect x="13" y="105" width="377" height="33" rx="0" fill="#fdf6e0"/><line x1="13" y1="72" x2="390" y2="72" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="105" x2="390" y2="105" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="138" x2="390" y2="138" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="171" x2="390" y2="171" stroke="#c9d0dc" stroke-width="1.2"/><line x1="66" y1="39" x2="66" y2="204" stroke="#c9d0dc" stroke-width="1.2"/><line x1="210" y1="39" x2="210" y2="204" stroke="#c9d0dc" stroke-width="1.2"/><text x="22" y="62.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">id</text><text x="76" y="62.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">name</text><text x="220" y="62.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">phone</text><text x="22" y="95.0" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">1</text><text x="76" y="95.0" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">山本 拓海</text><text x="220" y="95.0" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">080-0000-0007</text><text x="22" y="128.0" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">2</text><text x="76" y="128.0" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">山本拓海</text><text x="220" y="128.0" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">08000000007</text><text x="22" y="161.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">3</text><text x="76" y="161.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">佐藤 一郎</text><text x="220" y="161.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">090-0000-0001</text><text x="22" y="194.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">4</text><text x="76" y="194.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">佐藤 一郎</text><text x="220" y="194.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">090-0000-0099</text><rect x="13" y="6" width="377" height="198" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><path d="M400,87 L420,87 L420,121 L400,121" fill="none" stroke="#2e8b57" stroke-width="2"/><path d="M400,154 L420,154 L420,188 L400,188" fill="none" stroke="#c0651a" stroke-width="2" stroke-dasharray="6 4"/><text x="432" y="106" font-size="18.1" fill="#2f7a52" font-weight="700" text-anchor="start">電話番号を「数字だけ」にそろえると同じ</text><text x="432" y="132" font-size="18.1" fill="#2f7a52" font-weight="700" text-anchor="start">→ 同じ人の可能性が高い（名寄せの候補）</text><text x="432" y="171" font-size="18.1" fill="#c0651a" font-weight="700" text-anchor="start">名前は同じでも、電話番号が違う</text><text x="432" y="197" font-size="18.1" fill="#c0651a" font-weight="700" text-anchor="start">→ 同姓同名の別人かもしれない</text></svg></div><figcaption>図19-2　名寄せの候補。電話番号を数字だけにそろえると、1と2は同じ人の可能性が高い。名前が同じでも、3と4は別人かもしれない</figcaption></figure>
+<div class="codeblock"><div class="codecap">SQL 19-2　電話番号を数字だけにそろえて、重複を探す</div><pre><code>SELECT REPLACE(phone, '-', '') AS phone_digits,
+COUNT(*) AS n,
+GROUP_CONCAT(id) AS ids
+FROM raw_customers
+WHERE phone IS NOT NULL
+GROUP BY REPLACE(phone, '-', '')
+HAVING COUNT(*) &gt;= 2;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>phone_digits</th><th>n</th><th>ids</th></tr></thead>
+<tbody>
+<tr><td>08000000007</td><td>2</td><td>1,2</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>数字だけにそろえた電話番号を出す</td><td>ここを「同じ人か」を判断する手がかり（キー）にする</td></tr>
+<tr><td>2</td><td>同じ番号の行の数を数える</td><td class="blank"></td></tr>
+<tr><td>3</td><td>同じ番号の行の id を、カンマでつないで出す</td><td>GROUP_CONCAT はグループの値をつなげる関数（SQLiteなど。製品によって名前が違う）</td></tr>
+<tr><td>4</td><td>raw_customers から</td><td class="blank"></td></tr>
+<tr><td>5</td><td>電話番号がない行は除く</td><td>NULLどうしを「同じ」として、まとめてしまわないため</td></tr>
+<tr><td>6</td><td>そろえた電話番号ごとにまとめる</td><td>第8章のGROUP BY</td></tr>
+<tr><td>7</td><td>2行以上あるグループ（重複の候補）だけを残す</td><td>第8章のHAVING</td></tr>
+</tbody></table>
+</div>
+<p>名寄せで大事なのは、何が同じなら同じ人とするか（キー）を慎重に決めることです。名前だけで決めると、同姓同名の別人（3と4）をまとめてしまいます。電話番号も、家族で同じ番号を使うことがあります。名前・電話番号・住所・生年月日などを組み合わせて候補を出し、最後は人が確かめるのが基本です。まとめる操作は、第14章のトランザクションで、全部か、なしかにします。</p>
+<h3>外れ値・異常値</h3>
+<p>外れ値は、ほかの値から大きく離れた値です。そのうち、測り間違い・記録の不具合などで、ありえない値を異常値と呼んで区別することがあります。電話システムのログを見てみます。</p>
+<p class="tabcap">表 phone_log（電話システムの通話ログ。この章だけで使う架空の表。caller は発信者の番号）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>log_id</th><th>caller</th><th>started_at</th><th>sec</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>09000000001</td><td>2026-10-05 09:12</td><td>181</td></tr>
+<tr><td>2</td><td>09000000002</td><td>2026-10-05 09:40</td><td>419</td></tr>
+<tr><td>3</td><td>08000000003</td><td>2026-10-05 10:05</td><td>96</td></tr>
+<tr><td>4</td><td>07000000005</td><td>2026-10-06 09:05</td><td>240</td></tr>
+<tr><td>5</td><td>09000000008</td><td>2026-10-06 12:30</td><td>40</td></tr>
+<tr><td>6</td><td>09099999999</td><td>2026-10-06 13:00</td><td>15</td></tr>
+<tr><td>7</td><td>09000000006</td><td>2026-10-07 11:00</td><td>86400</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（7行）</p>
+<div class="codeblock"><div class="codecap">SQL 19-3　ありえない通話時間を探す</div><pre><code>SELECT log_id, caller, started_at, sec
+FROM phone_log
+WHERE sec &lt; 0 OR sec &gt; 3600
+ORDER BY sec DESC;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>log_id</th><th>caller</th><th>started_at</th><th>sec</th></tr></thead>
+<tbody>
+<tr><td>7</td><td>09000000006</td><td>2026-10-07 11:00</td><td>86400</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>ログの番号・発信者・開始時刻・秒数を出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>phone_log から</td><td class="blank"></td></tr>
+<tr><td>3</td><td>秒数がマイナス、または1時間（3600秒）を超える行に絞る</td><td>どこからを「ありえない」とするかは、業務の知識で決める。ここでは仮に1時間とした</td></tr>
+<tr><td>4</td><td>秒数の大きい順に並べる</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>86,400秒は、ちょうど24時間です。切り忘れや、記録の不具合の可能性があります。外れ値を見つけたら、消す前に原因を確かめます。本当にそうだった（長い通話があった）のか、記録の誤りなのかで、扱いが変わるからです。平均を出すときに、1件の異常値が結果を大きく狂わせることもあります（第9巻（データ分析とデータ活用）で扱う統計の話）。</p>
+<h3>欠損値</h3>
+<p>欠損値は、本来あるはずの値が欠けている（NULLや空欄の）ものです。第3章のNULLの話そのものです。</p>
+<p>欠損値の扱い方には、「その行を分析から除く」「平均などで埋める（補完）」「欠けていること自体を1つの情報として扱う」などがあり、どれを選ぶかで結果が変わります。どの扱いを選んだかを、結果と一緒に書き残しておくことが大切です。具体的な手法は第9巻で扱います。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 名寄せ record linkage / deduplication</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：同じ人やものなのに、書き方の違いなどで別々に登録されたデータを見つけて、1つにまとめること</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：年賀状の住所録の整理。「山本 拓海」と「山本拓海」、旧住所と新住所の2枚を、同じ人として1枚にまとめる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>名（名前）を寄せる（集める）。もとは銀行などで同じ人の口座を名前でまとめる作業から</dd>
+<dt>② 仕組み</dt><dd>電話番号・住所などの書き方をそろえてから、キーが同じ候補を探し、人が確かめて1つにまとめる。まとめる操作はトランザクションで行う</dd>
+<dt>③ なぜ生まれたか</dt><dd>同じ顧客が何重にも登録されていると、件数が水増しされ、応対の履歴が分かれ、二重に連絡してしまうため</dd>
+<dt>④ 世の中では</dt><dd>銀行の顧客の統合、通販サイトの会員の重複の整理、自治体の住民データの照合</dd>
+<dt>⑤ 会社では</dt><dd>CRMで同じ顧客が二重に登録されている問題は、よくある悩みのはず。名寄せのルールと、まとめてよい権限は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>名寄せはすでに入った重複を後でまとめる作業。正規化（第5章）は重複が入らない設計。一意性制約は入口で重複を断る</dd>
+<dt>⑦ よくある誤解</dt><dd>「名前が同じなら同じ人」は誤り。同姓同名の別人がいる。逆に、同じ人でも書き方が違えば一致しない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 同じ人が2回書かれていたら、1つにまとめること</li><li><strong>中学生</strong> 同じ人の重複したデータを見つけて、1つにまとめる作業</li><li><strong>高校生</strong> 表記ゆれを正規化し、同一実体を指すレコードを統合する処理</li><li><strong>IT未経験の社会人</strong> 二重登録の顧客を見つけて、1人の記録にまとめる作業</li><li><strong>専門家</strong> レコードリンケージ。同一実体の重複レコードを同定・統合する</li></ol></div>
+<p class="drift">たとえのずれ：住所録は見れば分かることが多いが、データでは確信が持てない候補も多く、まとめ間違えると、別の人の履歴が混ざる</p>
+</div>
+</div>
+<h2 id="s19-4">19-4 会社では ― 通話記録とCRMをつなぎ合わせる</h2>
+<p>「CRMの応対件数と、電話システムの着信数が合わない」。これは、コールセンターでよくありそうな相談です。2つのシステムのデータを、つなぎ合わせて比べてみます。</p>
+<figure id="fig19-3"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 985 240" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図19-3" style="--mw:808px"><defs><marker id="v5f19_3a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><rect x="13" y="1" width="300" height="37" rx="5" fill="#1c2f5e"/><rect x="13" y="30" width="300" height="8" rx="0" fill="#1c2f5e"/><text x="163" y="26" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">電話システムの通話ログ</text><rect x="13" y="39" width="300" height="77" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="163.0" y="70.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">発信者番号・開始時刻・秒数</text><text x="163.0" y="96.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">（ハイフンなしの数字）</text><rect x="672" y="1" width="300" height="37" rx="5" fill="#1c2f5e"/><rect x="672" y="30" width="300" height="8" rx="0" fill="#1c2f5e"/><text x="822" y="26" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">CRM（顧客・応対記録）</text><rect x="672" y="39" width="300" height="77" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="822.0" y="70.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">電話番号（ハイフンあり）</text><text x="822.0" y="96.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">応対の日時</text><path d="M315,54 L666,54" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f19_3a1c2f5e)"/><text x="492" y="43" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="middle">①番号をそろえて顧客をつなぐ</text><path d="M315,101 L666,101" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f19_3a1c2f5e)"/><text x="490" y="126" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="middle">②日時でその応対をつなぐ</text><rect x="192" y="162" width="600" height="66" rx="6" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="492.0" y="187.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">相手のいない行 ＝ 入力漏れ？ 知らない番号？ 時刻のずれ？</text><text x="492.0" y="213.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">→ 原因を確かめてから、件数の差を説明する</text></svg></div><figcaption>図19-3　通話ログとCRMのつなぎ合わせ。番号の書き方をそろえて顧客をつなぎ、日時で応対をつなぐ。相手のいない行が、件数の差の原因の候補</figcaption></figure>
+<div class="codeblock"><div class="codecap">SQL 19-4　CRMに応対記録のない通話を探す</div><pre><code>SELECT p.log_id, p.caller, p.started_at,
+cu.name, c.call_id
+FROM phone_log AS p
+LEFT JOIN customers AS cu
+ON REPLACE(cu.phone, '-', '') = p.caller
+LEFT JOIN calls AS c
+ON c.customer_id = cu.customer_id AND c.called_at = p.started_at
+WHERE c.call_id IS NULL
+ORDER BY p.log_id;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>log_id</th><th>caller</th><th>started_at</th><th>name</th><th>call_id</th></tr></thead>
+<tbody>
+<tr><td>5</td><td>09000000008</td><td>2026-10-06 12:30</td><td>中村 愛</td><td>NULL</td></tr>
+<tr><td>6</td><td>09099999999</td><td>2026-10-06 13:00</td><td>NULL</td><td>NULL</td></tr>
+<tr><td>7</td><td>09000000006</td><td>2026-10-07 11:00</td><td>渡辺 由美</td><td>NULL</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（3行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1〜2</td><td>ログの番号・発信者・開始時刻と、顧客の名前・応対番号を出す</td><td class="blank"></td></tr>
+<tr><td>3</td><td>phone_log（相関名 p）を左の表にする</td><td>ログの行を全部残すため（第9章の外部結合）</td></tr>
+<tr><td>4〜5</td><td>顧客の表を、ハイフンを取った電話番号と、発信者の番号が等しい行でつなぐ</td><td>書き方をそろえないと、1件もつながらない</td></tr>
+<tr><td>6〜7</td><td>応対記録を、顧客が同じで、日時が等しい行でつなぐ</td><td>ここでは、通話の開始の時刻と応対の日時が分まで同じなら同じ応対とみなした（仮の決め方）</td></tr>
+<tr><td>8</td><td>応対記録の相手がいない行だけに絞る</td><td>第9章の外部結合＋IS NULL で「相手のいない行」を探す形</td></tr>
+<tr><td>9</td><td>ログの番号の順に並べる</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>結果の行は、どれも「電話はあったが、CRMに応対記録がない（またはつながらなかった）」ものです。理由は1つではありません。</p>
+<ul><li>顧客は分かるが、応対記録がない（中村 愛さん）：入力漏れか、短い通話を記録しない決まりか。</li><li>顧客が分からない（知らない番号、名前がNULL）：新しいお客様、番号非通知、間違い電話など。</li><li>異常な通話（86,400秒）：記録の不具合の可能性。</li><li>また、時刻のずれ（電話システムとCRMの時計が1分ずれている、入力した時刻が通話の開始ではない）だけで、つながらないこともあります。</li></ul>
+<p>このように、件数の差には、データの定義（何を1件と数えるか）と、つなぎ方の決め方が関わります。結論を急がず、「どの行が、なぜ合わないか」を1行ずつ確かめるのが、データを扱う社内SEの大事な仕事です。</p>
+<div class="tip"><p><strong>今の会社では：通話記録とCRMのつなぎ合わせで確認すること</strong></p>
+<ul><li>電話システムのデータを、どこから・どんな形（CSV・API）で取り出せるか。電話番号・時刻の書き方。</li><li>CRMの応対記録を、どの時刻（通話の開始・終了・入力した時刻）で記録しているか。</li><li>「応対件数」「着信数」の定義（転送・放棄呼（つながる前にお客様が切った電話）・社内の内線を数えるか）。</li><li>個人情報を含むデータを、どの環境で、誰が扱ってよいか（第3巻（セキュリティ）・第20章）。</li><li>すべて職場で確認します。</li></ul>
+</div>
+<h2 id="s19-5">19-5 クロス集計表、データ品質管理、メタデータ管理</h2>
+<h3>クロス集計表</h3>
+<p>クロス集計表は、2つの項目を縦と横にとって、組合せごとの件数などを並べた表です（分割表とも呼ぶ）。第8章のSQL 8-7（オペレーター別×結果別）がその例です。表計算ソフトのピボットテーブルやBIツールでも作れます。どの組合せに偏りがあるかが、ひと目で分かります。統計的にどう読むか（偏りが偶然かどうか）は第9巻で扱います。</p>
+<h3>データ品質管理</h3>
+<p>データ品質管理は、データが「正確か」「欠けていないか」「矛盾していないか」「新しいか」「重複していないか」などを、決まった基準で測り、良い状態に保つ活動です。この巻で学んだ、型・制約（第3章・第11章）、正規化（第5章）、トランザクション（第14章）は、データベースの側で品質を守る仕組みでした。それでも入ってくる問題（重複・外れ値・欠損値）を、19-3のように見つけて直す仕組みを、手順として持っておきます。</p>
+<h3>メタデータ管理</h3>
+<p>メタデータは「データについてのデータ」です。表の名前、列の名前と意味、型、誰が管理しているか、いつ更新されるか、どこから来たデータか、などです。メタデータを整え、誰でも探して理解できるようにすることをメタデータ管理といい、その台帳をデータカタログやデータ辞書と呼ぶことがあります。</p>
+<p>DBMSは、表や列の定義というメタデータを、自分の中に持っています。SQLiteでは、sqlite_schema という特別な表に、表やインデックスの定義が入っています。</p>
+<div class="codeblock"><div class="codecap">SQL 19-5　SQLiteが持つメタデータ ― 表の一覧</div><pre><code>SELECT type, name
+FROM sqlite_schema
+WHERE name NOT LIKE 'sqlite_%'
+ORDER BY type, name;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>type</th><th>name</th></tr></thead>
+<tbody>
+<tr><td>table</td><td>calls</td></tr>
+<tr><td>table</td><td>customers</td></tr>
+<tr><td>table</td><td>operators</td></tr>
+<tr><td>table</td><td>phone_log</td></tr>
+<tr><td>table</td><td>raw_customers</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（5行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>定義の種類（表・インデックスなど）と、名前を出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>sqlite_schema（SQLiteが表の定義を記録している特別な表）から</td><td>古い版では sqlite_master という名前で、今も使える</td></tr>
+<tr><td>3</td><td>SQLiteが内部で使う名前のもの（sqlite_ で始まる）を除く</td><td class="blank"></td></tr>
+<tr><td>4</td><td>種類、名前の順に並べる</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>例の3つの表に加えて、この章で作った raw_customers・phone_log が出ています。会社のデータベースでも、表の一覧は、このようなメタデータから取り出せます（製品によって information_schema などの仕組みがある）。ただし、列の意味・業務の定義（「応対件数に転送を数えるか」）は、DBMSのメタデータには入っていません。それは人が書いて残すしかなく、それがメタデータ管理の中心の仕事です。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> メタデータ metadata</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データについてのデータ。表や列の名前・意味・型・管理者・更新の時期・出どころなど</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：図書館の本の目録カード。本そのもの（データ）ではなく、題名・著者・分類・置き場所が書いてある</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>meta-（〜についての、上位の）＋data。「データを説明するデータ」</dd>
+<dt>② 仕組み</dt><dd>DBMSは表・列・型・インデックスの定義を持つ（技術的メタデータ）。列の意味や業務の定義（ビジネスメタデータ）は人が台帳に書く</dd>
+<dt>③ なぜ生まれたか</dt><dd>データが増えると、何がどこにあり、何を意味するかが分からなくなり、誤った集計や重複した作業が起きるため</dd>
+<dt>④ 世の中では</dt><dd>写真のファイルの撮影日時・場所の情報、データカタログのサービス、図書館の目録</dd>
+<dt>⑤ 会社では</dt><dd>CRMの表と列の意味をまとめた資料（定義書）があるかは職場で確認（第21章）。なければ、第3章のワークシートで作り始められる</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>メタデータはデータの説明。データそのものではない。スキーマ（第1章）は、技術的メタデータの中心</dd>
+<dt>⑦ よくある誤解</dt><dd>「メタデータはDBMSが全部持っている」は誤解。業務での意味や数え方の定義は、人が書かなければどこにもない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データについての、せつめい書き</li><li><strong>中学生</strong> データの名前・意味・作った人・場所などの、データの説明</li><li><strong>高校生</strong> データの構造・意味・来歴・管理情報などを記述したデータ</li><li><strong>IT未経験の社会人</strong> 表や項目の意味・担当者・更新時期を書いた、データの台帳の中身</li><li><strong>専門家</strong> データの構造・意味・来歴・運用属性を記述する二次的データ</li></ol></div>
+<p class="drift">たとえのずれ：目録カードは司書が必ず作るが、会社のメタデータは、作る担当を決めないと、誰も作らないまま古くなる</p>
+</div>
+</div>
+<div class="warn"><p><strong>注意：AIとデータベースのつながり（第10巻への橋渡し）</strong></p>
+<p>生成AIに、会社の資料やデータベースの中身を参照させて答えさせる仕組み（RAG＝Retrieval-Augmented Generation＝検索で補強した生成）や、文章の意味の近さで探すためのベクトルデータベースが、最近よく使われています。そこでも、どのデータを、誰が、どこまでAIに見せてよいか、というこの章と第20章の考え方がそのまま大事になります。仕組みは第10巻（AIの仕組みと使い方）で扱います。</p>
+</div>
+<p>★ 試験ではこう出る</p>
+<ul><li>「データウェアハウス」「データマート」「データレイク」「ETL」と、「名寄せ」「外れ値・欠損値の処理」は、名前と説明を結びつけて覚えます。中分類9の統計的手法・可視化は、第9巻で扱います。</li></ul>
+<h2 id="s19-6">19-6 SQLを読む練習</h2>
+<div class="codeblock"><div class="codecap">SQL 19-6　欠損値を列ごとに数える</div><pre><code>SELECT COUNT(*) AS rows,
+COUNT(*) - COUNT(phone) AS phone_missing,
+COUNT(*) - COUNT(prefecture) AS pref_missing
+FROM raw_customers;</code></pre></div>
+<p class="runnote">▶ 結果の表：自分で予想して書き込む（答えは巻末の解答・解説編。制作時にSQLiteで実行して確かめた結果を載せています）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>行の数を出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>電話番号が欠けている（NULLの）行の数を出す</td><td>全行数から、NULLでない行の数（第8章）を引く</td></tr>
+<tr><td>3</td><td>都道府県が欠けている行の数を出す</td><td class="blank"></td></tr>
+<tr><td>4</td><td>raw_customers から</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>19-2の raw_customers の表で、NULLの所に印をつけてから、結果の表を書いてみてください。</p>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="エ">
+<p class="qz-stem"><strong>問1</strong>　データウェアハウスから、特定の部門や目的のために必要なデータだけを切り出した小規模なデータベースはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア ビュー表</li><li data-k="イ">イ データレイク</li><li data-k="ウ">ウ ジャーナルファイル</li><li data-k="エ">エ データマート</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ウ">
+<p class="qz-stem"><strong>問2</strong>　ETLの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 利用者に権限を与える処理</li><li data-k="イ">イ データベースの障害を回復する処理</li><li data-k="ウ">ウ 元のシステムからデータを抽出し、変換して、分析用の保管庫に書き込む処理</li><li data-k="エ">エ 表を正規化する手順</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="イ">
+<p class="qz-stem"><strong>問3</strong>　データレイクの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 分析しやすい形に整理したデータだけを保管する</li><li data-k="イ">イ 構造化・非構造化を問わず、加工前の生のデータをそのまま大量に保管する</li><li data-k="ウ">ウ 業務の取引を、1件ずつ高速に処理する</li><li data-k="エ">エ 部門ごとに必要なデータだけを切り出して保管するための、利用部門ごとの小さな倉庫</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="エ">
+<p class="qz-stem"><strong>問4</strong>　名寄せの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 同じ名前の人のデータを、確認せずにすべて1つにまとめる作業である</li><li data-k="イ">イ 名前の順に表を並べ替える</li><li data-k="ウ">ウ 名前の列にインデックスを作る</li><li data-k="エ">エ 同じ人なのに別々に登録されたデータを見つけて、1つにまとめる</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong>　センター長から「先月のCRMの応対件数と、電話システムの着信数が300件も合わない。どっちが正しいの？」と聞かれた。最も適切な最初の対応はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 電話システムのほうが機械の記録なので、電話システムの数が正しいと答える</li><li data-k="イ">イ 差の300件を、CRMに自動で追加して件数を合わせる</li><li data-k="ウ">ウ 2つのシステムで「1件」の定義（転送・放棄呼・内線を数えるか）と記録する時刻を確かめ、電話番号の書き方をそろえて通話ログと応対記録をつなぎ合わせ、合わない行を種類ごとに数えてから報告する</li><li data-k="エ">エ 誤差の範囲なので、気にしなくてよいと答える</li></ol>
+</div>
+<div class="pager"><span><a href="ch18.html">← 第18章 大きなデータを扱う</a></span><span><a href="ch20.html">第20章 社内CRMのデータを読む入口 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch19" data-qid="問1">
+<p>問1 答え エ　DWHから目的別に切り出した小さなものがデータマート（19-1、表19-1）。イは生データの保管場所。ウは障害回復のログ（第17章）。アはSELECT文の定義（第11章）。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch19" data-qid="問2">
+<p>問2 答え ウ　抽出・変換・書き込み（19-2、表19-2）。イは障害回復（第17章）、アはGRANT（第12章）、エは正規化（第5章）。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch19" data-qid="問3">
+<p>問3 答え イ　形を問わず、加工前の生のデータをそのまま保管する（19-1）。アはDWH、ウはOLTP（業務のDB）、エはデータマート。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch19" data-qid="問4">
+<p>問4 答え エ　同じ人の重複を見つけて1つにまとめる（19-3）。イ・ウは無関係。アは、同姓同名の別人をまとめてしまう誤った方法。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch19" data-qid="ボス">
+<p>まとめ問題 答え ウ　まず定義と記録の仕方を確かめ、つなぎ合わせて、合わない行の原因を種類ごとに数える（19-4、SQL 19-4）。アは確かめずに決めつけている（機械の記録にも定義の違いや不具合がある。86,400秒の例）。イはデータの改ざんにあたり、絶対にしてはいけない。エは根拠がない。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol5.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

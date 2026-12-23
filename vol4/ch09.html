@@ -1,0 +1,338 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 第9章　データ構造（2） | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 第9章　データ構造（2）。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch09.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="cur" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第9章　データ構造（2） -->
+<h1>第9章　データ構造（2）</h1>
+<p>― 木とハッシュ表</p>
+<p><strong>枝分かれでたどる「木」と、計算で場所を決める「ハッシュ表」。大量のデータを速く探す2つの仕組み。</strong></p>
+<h3>この章でできるようになること</h3>
+<ul>
+<li>2分探索木に値を入れ、探すときにたどる道を図で示せる</li>
+<li>木の走査（先行順・中間順・後行順）の順番を書ける</li>
+<li>ハッシュ表の番地の計算と衝突を説明でき、暗号のハッシュとの違いを言える</li>
+</ul>
+<table>
+<tr><th><strong>目安日数（1日30分の場合）</strong><strong>4日</strong><br>1日目 9-1〜9-2、2日目 9-3〜9-4、3日目 9-5〜9-6、4日目 9-7〜確認問題</th><th><strong>試験での重要度</strong><strong>★★★</strong><br>出題数・配点は公式資料に記載なし。木構造とハッシュ表はシラバスに明記。データベースの索引の土台</th></tr>
+</table>
+<div class="point">
+<p><strong>■ この章のポイント</strong></p>
+<ul>
+<li><strong>木構造</strong>は、1つの根から枝分かれしていくデータ構造。会社の組織図やフォルダの階層の形。</li>
+<li>各節の子が2つまでの木を<strong>2分木</strong>、「左の子孫は小さく、右の子孫は大きい」決まりを持つ2分木を<strong>2分探索木</strong>と呼ぶ。探すときは、比べて左右どちらかへ進むだけでよい。</li>
+<li><strong>B木</strong>・<strong>B+木</strong>は、1つの節にキーをたくさん持たせて、木を低くした木。データベースの<strong>索引</strong>に使われる。</li>
+<li><strong>ハッシュ表</strong>は、<strong>ハッシュ関数</strong>でキーから置き場所（番地）を計算し、一発で探す。違うキーが同じ番地になることを<strong>衝突</strong>と呼ぶ。</li>
+<li>データ構造のハッシュ関数は「速く散らす」のが目的。暗号のハッシュ関数（第3巻（セキュリティ）8-5）は「元に戻せない・同じ値を作れない」のが目的で、求められる性質が違う。</li>
+</ul>
+</div>
+<h2>9-1 木構造</h2>
+<p><strong>木構造</strong>（tree）は、<strong>根</strong>（root）と呼ばれる1つの節から、枝分かれして広がるデータ構造です。木を逆さまにした形で、根を上に描きます。</p>
+<table>
+<tr><th><strong>言葉</strong></th><th><strong>意味</strong></th></tr>
+<tr><td>節（ノード）</td><td>木の1つ1つの要素。図の丸</td></tr>
+<tr><td>根（ルート）</td><td>いちばん上の節。親がない</td></tr>
+<tr><td>親・子</td><td>線でつながった上の節が親、下の節が子</td></tr>
+<tr><td>葉（リーフ）</td><td>子がない節。いちばん下の節</td></tr>
+<tr><td>部分木</td><td>ある節と、その子孫全部をまとめた、小さな木</td></tr>
+<tr><td>深さ・高さ</td><td>根からの段の数。木全体のいちばん深い段の数を、木の高さと呼ぶ</td></tr>
+</table>
+<p>身の回りの木構造には、会社の組織図（社長→本部→部→課）、PCのフォルダ（Cドライブ→ユーザー→ドキュメント→…。第2巻（コンピューターとOS）第5章）、Webページの部品の入れ子（HTML）があります。</p>
+<h2>9-2 2分木と2分探索木</h2>
+<p>各節の子が<strong>2つまで</strong>の木を<strong>2分木</strong>（binary tree）と呼びます。子を<strong>左の子</strong>・<strong>右の子</strong>と区別します。</p>
+<p><strong>2分探索木</strong>（binary search tree）は、すべての節で次の決まりを守る2分木です。</p>
+<ul>
+<li><strong>左の部分木</strong>の値は、すべてその節より<strong>小さい</strong>。</li>
+<li><strong>右の部分木</strong>の値は、すべてその節より<strong>大きい</strong>。</li>
+</ul>
+<figure><svg class="redrawn" viewBox="0 0 380 222" role="img" aria-label="図9-1 50, 30, 70, 20, 40, 60, 80 の順に入れた2分" style="max-width:100%;height:auto"><path d="M190,34 L95,100" fill="none" stroke="#9aa5b8" stroke-width="1.5"/><path d="M190,34 L285,100" fill="none" stroke="#9aa5b8" stroke-width="1.5"/><path d="M95,100 L40,168" fill="none" stroke="#9aa5b8" stroke-width="1.5"/><path d="M95,100 L150,168" fill="none" stroke="#9aa5b8" stroke-width="1.5"/><path d="M285,100 L240,168" fill="none" stroke="#9aa5b8" stroke-width="1.5"/><path d="M285,100 L340,168" fill="none" stroke="#9aa5b8" stroke-width="1.5"/><circle cx="190" cy="34" r="20" fill="#fff" stroke="#2c3e66" stroke-width="2"/><text x="190" y="39" font-size="13" fill="#2c3e66" font-weight="700" text-anchor="middle">50</text><circle cx="95" cy="100" r="20" fill="#fff" stroke="#2c3e66" stroke-width="2"/><text x="95" y="105" font-size="13" fill="#2c3e66" font-weight="700" text-anchor="middle">30</text><circle cx="285" cy="100" r="20" fill="#fff" stroke="#2c3e66" stroke-width="2"/><text x="285" y="105" font-size="13" fill="#2c3e66" font-weight="700" text-anchor="middle">70</text><circle cx="40" cy="168" r="20" fill="#fff" stroke="#2c3e66" stroke-width="2"/><text x="40" y="173" font-size="13" fill="#2c3e66" font-weight="700" text-anchor="middle">20</text><circle cx="150" cy="168" r="20" fill="#fff" stroke="#2c3e66" stroke-width="2"/><text x="150" y="173" font-size="13" fill="#2c3e66" font-weight="700" text-anchor="middle">40</text><circle cx="240" cy="168" r="20" fill="#fff" stroke="#2c3e66" stroke-width="2"/><text x="240" y="173" font-size="13" fill="#2c3e66" font-weight="700" text-anchor="middle">60</text><circle cx="340" cy="168" r="20" fill="#fff" stroke="#2c3e66" stroke-width="2"/><text x="340" y="173" font-size="13" fill="#2c3e66" font-weight="700" text-anchor="middle">80</text><g data-step="1"><circle cx="190" cy="34" r="20" fill="#2c3e66"/><text x="190" y="39" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">50</text><text x="216" y="18" font-size="12.5" fill="#1e8a7a" font-weight="700">① 60＞50</text><text x="216" y="35" font-size="12.5" fill="#1e8a7a" font-weight="700">→ 右へ</text></g><g data-step="2"><path d="M190,34 L285,100" fill="none" stroke="#1e8a7a" stroke-width="3.5"/><circle cx="190" cy="34" r="20" fill="#2c3e66"/><text x="190" y="39" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">50</text><circle cx="285" cy="100" r="20" fill="#2c3e66"/><text x="285" y="105" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">70</text><text x="312" y="80" font-size="12.5" fill="#1e8a7a" font-weight="700">② 60＜70</text><text x="312" y="97" font-size="12.5" fill="#1e8a7a" font-weight="700">→ 左へ</text></g><g data-step="3"><path d="M285,100 L240,168" fill="none" stroke="#1e8a7a" stroke-width="3.5"/><circle cx="285" cy="100" r="20" fill="#2c3e66"/><text x="285" y="105" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">70</text><circle cx="240" cy="168" r="20" fill="#2c3e66"/><text x="240" y="173" font-size="13" fill="#fff" font-weight="700" text-anchor="middle">60</text><text x="240" y="210" font-size="12.5" fill="#1e8a7a" font-weight="700" text-anchor="middle">③ 見つかった</text></g></svg><figcaption>図9-1 50, 30, 70, 20, 40, 60, 80 の順に入れた2分探索木。60を探すときは、50より大きいので右へ、70より小さいので左へ進み、<ins class="fix" title="修正 4-001: コードと本文は3回の比較。図のキャプションの「2回」は誤り">3回</ins>の</figcaption></figure>
+<p>比較で見つかる</p>
+<h3>■ 値を入れる・探す</h3>
+<p>値を<strong>入れる</strong>ときも<strong>探す</strong>ときも、根から始めて「小さければ左、大きければ右」と進みます。探すときは、1回比べるたびに、木の半分（左右の片方）を候補から外せます。7つの値の木なら、多くても3回の比較で見つかります。</p>
+<p><strong>コード9-1 2分探索木に値を入れて、探す</strong> <small>（Python）</small></p>
+<pre><code>def insert(node, v):
+    if node is None:
+        return {"val": v, "left": None, "right": None}
+    if v &lt; node["val"]:
+        node["left"] = insert(node["left"], v)
+    else:
+        node["right"] = insert(node["right"], v)
+    return node
+
+def search(node, v, steps=0):
+    if node is None:
+        return False, steps
+    if v == node["val"]:
+        return True, steps + 1
+    nxt = node["left"] if v &lt; node["val"] else node["right"]
+    return search(nxt, v, steps + 1)
+
+root = None
+for v in [50, 30, 70, 20, 40, 60, 80]:
+    root = insert(root, v)
+print(search(root, 60), search(root, 65))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>(True, 3) (False, 3)</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>節 node に値 v を入れて、入れたあとの節を返す関数</td><td>節を辞書（第7章）で表す。left と right が子</td></tr>
+<tr><td><strong>2〜3</strong></td><td>節がない（空の場所に来た）なら、新しい節を作って返す</td><td>ここが「入れる場所」。子はまだない</td></tr>
+<tr><td><strong>4〜5</strong></td><td>v が節の値より小さければ、左の部分木に入れる</td><td>関数が自分自身を呼んでいる（<strong>再帰</strong>。第10章）。左の部分木を1つの小さな木として扱う</td></tr>
+<tr><td><strong>6〜7</strong></td><td>そうでなければ、右の部分木に入れる</td><td></td></tr>
+<tr><td><strong>8</strong></td><td>節を返す</td><td>呼び出した側の left・right に、つなぎ直すため</td></tr>
+<tr><td><strong>10</strong></td><td>v を探し、（見つかったか, 比べた回数）を返す関数</td><td>回数も数えて、速さを確かめる</td></tr>
+<tr><td><strong>11〜12</strong></td><td>空の場所に来たら、見つからなかった</td><td></td></tr>
+<tr><td><strong>13〜14</strong></td><td>等しければ見つかった</td><td></td></tr>
+<tr><td><strong>15</strong></td><td>小さければ左の子、大きければ右の子を次に見る</td><td><code>A if 条件 else B</code> は「条件が真ならA、偽ならB」（条件式）</td></tr>
+<tr><td><strong>16</strong></td><td>次の節で、もう一度探す</td><td>再帰で1段下がる</td></tr>
+<tr><td><strong>18〜20</strong></td><td>7つの値を順に入れて、木を作る</td><td>図9-1の木になる</td></tr>
+<tr><td><strong>21</strong></td><td>60（ある）と65（ない）を探す</td><td>60は3回で見つかり、65は3回比べて「ない」と分かる</td></tr>
+</table>
+<div class="warn">
+<p><strong>▲ 注意：入れる順番で、木の形が変わる</strong></p>
+<p>同じ値でも、小さい順（20, 30, 40, 50…）に入れると、右へ右へとつながる<strong>1本の棒のような木</strong>になってしまいます。これでは、探すのに連結リスト（第8章）と同じだけ時間がかかります。左右の高さの差が大きくならないように、自動で形を整える木を<strong>平衡木</strong>（へいこうぎ。AVL木など）と呼びます。B木も平衡木の一種です。</p>
+</div>
+<div class="tc">
+<h3 class="term tc-name">2分探索木<small>　binary search tree</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>「左は小さく、右は大きく」の決まりで値を並べた2分木</p>
+<p class="tc-ana"><strong>たとえ：</strong><ins class="fix" title="修正 4-018: 「あっち向いてホイ」は探し方の例えとして不適切なため、数当てゲームに変更">数当てゲーム。</ins>「もっと小さい？大きい？」と聞くたびに、左右どちらかに絞れる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>binary（2つの）＋search（探索）＋tree（木）。2分探索（第11章）を、木の形にしたもの。BSTと略す</dd>
+<dt><strong>② 仕組み</strong></dt><dd>根から比べて、小さければ左、大きければ右へ進む。入れるときも探すときも同じ道をたどる。木の高さの分だけ比べれば済む</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>配列の2分探索は速いが、値を入れたり消したりするたびに並べ直す必要がある。入れる・消すも速くするために、木で作った</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>辞書アプリの単語の検索、プログラム言語の「並び順を保つ辞書」（JavaのTreeMapなど）の中身</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>直接書くことは少ないが、データベースの索引（B木・B+木。9-4）を理解する入口になる</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>2分木</strong>は子が2つまで（並びの決まりはない）。<strong>2分探索木</strong>は大小の決まりがある。<strong>ヒープ</strong>（第11章）は「親が子<ins class="fix" title="修正 4-019: 同じ値もあるので「以上（以下）」">以上（以下）</ins>」だけの決まり</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「2分探索木なら、いつも速い」は誤解。入れる順番によっては1本の棒になり、遅くなる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　小さいのは左、大きいのは右にならべた、えだわかれの形</li>
+<li><strong>中学生</strong>　左に小さい値、右に大きい値を置いた木。比べながら探す</li>
+<li><strong>高校生</strong>　左部分木＜節＜右部分木を満たす2分木。探索は木の高さに比例</li>
+<li><strong>IT未経験の社会人</strong>　「上か下か」を答えるたびに、探す範囲が半分になる名簿の並べ方</li>
+<li><strong>専門家</strong>　順序付き2分木。平衡時の探索・挿入はO(log n)、最悪O(n)</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：宝探しは一度で半分に絞れるが、2分探索木は形がゆがむと、半分ずつ絞れなくなる</p>
+</div>
+</div>
+</div>
+<h2>9-3 木の走査 ― 全部の節を、決まった順で訪れる</h2>
+<p>木の全部の節を、決まった順番で1回ずつ訪れることを<strong>走査</strong>（traversal＝横断）と呼びます。2分木の走査には、「自分（節）をいつ処理するか」で3つの順番があります。</p>
+<table>
+<tr><th><strong>走査の名前</strong></th><th><strong>順番</strong></th><th><strong>図9-1の木での結果</strong></th></tr>
+<tr><td>先行順（行きがけ順）</td><td>自分 → 左 → 右</td><td>50, 30, 20, 40, 70, 60, 80</td></tr>
+<tr><td>中間順（通りがけ順）</td><td>左 → 自分 → 右</td><td>20, 30, 40, 50, 60, 70, 80</td></tr>
+<tr><td>後行順（帰りがけ順）</td><td>左 → 右 → 自分</td><td>20, 40, 30, 60, 80, 70, 50</td></tr>
+</table>
+<p><strong>2分探索木を中間順で走査すると、値が小さい順に並びます</strong>。左（小さい）→自分→右（大きい）の順に訪れるからです。</p>
+<p><strong>コード9-2 3つの走査の順番を確かめる</strong> <small>（Python）</small></p>
+<pre><code>tree = (50, (30, (20, None, None), (40, None, None)),
+            (70, (60, None, None), (80, None, None)))
+
+def pre(t):
+    return [] if t is None else [t[0]] + pre(t[1]) + pre(t[2])
+
+def mid(t):
+    return [] if t is None else mid(t[1]) + [t[0]] + mid(t[2])
+
+def post(t):
+    return [] if t is None else post(t[1]) + post(t[2]) + [t[0]]
+
+print(pre(tree)); print(mid(tree)); print(post(tree))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>[50, 30, 20, 40, 70, 60, 80]
+[20, 30, 40, 50, 60, 70, 80]
+[20, 40, 30, 60, 80, 70, 50]</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1〜2</strong></td><td>図9-1の木を、（値, 左の子, 右の子）の組（タプル）で表す</td><td><code>( )</code> の組をタプルと呼ぶ。中身を変えない並び。子がなければ None</td></tr>
+<tr><td><strong>4〜5</strong></td><td>先行順：自分を先に、次に左、次に右の結果をつなぐ</td><td>リストどうしの <code>+</code> は連結。木が空なら空のリスト</td></tr>
+<tr><td><strong>7〜8</strong></td><td>中間順：左、自分、右の順につなぐ</td><td>違いは「自分 <code>[t[0]]</code> を置く位置」だけ</td></tr>
+<tr><td><strong>10〜11</strong></td><td>後行順：左、右、自分の順につなぐ</td><td></td></tr>
+<tr><td><strong>13</strong></td><td>3つの結果を表示する</td><td><code>;</code> で1行に複数の文を書ける（ふつうは改行する）</td></tr>
+</table>
+<h2>9-4 B木とB+木 ― データベースの索引の木</h2>
+<p>2分探索木は、1つの節に値が1つ、子が2つまででした。データが100万件あると、木の高さは少なくとも20段になります（2の20乗がおよそ100万）。データがディスク（第2巻（コンピューターとOS）第5章）にあると、1段降りるたびにディスクを読むので、20回の読み込みが必要です。</p>
+<p>そこで、<strong>1つの節にたくさんのキーと、たくさんの子を持たせて、木を低くした</strong>のが<strong>B木</strong>（B-tree）です。1つの節を、ディスクの1回の読み込みの大きさ（ブロック）に合わせると、100万件でも3〜4段で届きます。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 24 856 216" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図9-2 B木の例。1つの節に複数のキーを持ち、キーの間に子がつながる" style="--mw:702px"><path d="M350,72 L168,143" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M427,72 L427,143" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M504,72 L689,143" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="331" y="31" width="192" height="41" rx="4" fill="#1c2f5e"/><text x="404" y="57" font-size="15.7" fill="#fff" font-weight="700" text-anchor="middle">30</text><text x="450" y="57" font-size="15.7" fill="#fff" font-weight="700" text-anchor="middle">60</text><path d="M427,42 L427,59" fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/><rect x="72" y="143" width="192" height="41" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="331" y="143" width="192" height="41" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="588" y="143" width="204" height="41" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="145" y="170" font-size="15.7" fill="#222" font-weight="400" text-anchor="middle">10</text><text x="191" y="170" font-size="15.7" fill="#222" font-weight="400" text-anchor="middle">20</text><path d="M168,155 L168,172" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/><text x="404" y="170" font-size="15.7" fill="#222" font-weight="400" text-anchor="middle">40</text><text x="450" y="170" font-size="15.7" fill="#222" font-weight="400" text-anchor="middle">50</text><path d="M427,155 L427,172" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/><text x="643" y="170" font-size="15.7" fill="#222" font-weight="400" text-anchor="middle">70</text><text x="690" y="170" font-size="15.7" fill="#222" font-weight="400" text-anchor="middle">80</text><text x="736" y="170" font-size="15.7" fill="#222" font-weight="400" text-anchor="middle">90</text><path d="M666,155 L666,172" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/><path d="M713,155 L713,172" fill="none" stroke="#222" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/><text x="171" y="110" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">30より小さい</text><text x="476" y="115" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">30〜60の間</text><text x="669" y="110" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">60より大きい</text><text x="424" y="218" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">1つの節に、キーを複数持つ。子の数が多いので、木が低くなる（ディスクを読む回数が減る）</text></svg></div><figcaption>図9-2 B木の例。1つの節に複数のキーを持ち、キーの間に子がつながる</figcaption></figure>
+<ul>
+<li><strong>B木</strong>：すべての節にキーとデータを持つ。どの段でも見つかることがある。</li>
+<li><strong>B+木</strong>：データは<strong>葉にだけ</strong>持ち、上の節は道案内のキーだけを持つ。さらに、<strong>葉どうしを横に連結リストでつなぐ</strong>。「20以上50以下」のような<strong>範囲の検索</strong>で、葉を横にたどるだけで済むので、データベースの索引でよく使われる。</li>
+</ul>
+<div class="tc">
+<h3 class="term tc-name">B+木<small>　B+ tree</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>データを葉だけに置き、葉どうしを横につないだ、背の低い多分木</p>
+<p class="tc-ana"><strong>たとえ：</strong>図書館の案内板と本棚。案内板（上の節）で棚を決め、棚（葉）は端から端まで並んでいて、横に歩いて探せる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>Bの由来ははっきりしない（考案者の勤め先Boeing、balanced＝平衡、などの説）。＋は、B木を改良した版という意味</dd>
+<dt><strong>② 仕組み</strong></dt><dd>上の節はキーだけを持ち、どの子へ進むかを決める。データは葉にあり、葉は順番に横につながる。挿入で節があふれると分割し、木全体の高さをそろえる</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>ディスクの読み込みは遅いので、木を低くして読む回数を減らし、さらに範囲の検索を速くするために、B木を改良して作られた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>多くのデータベース（MySQL・PostgreSQLなど）やファイルシステムの索引の作りとして使われている</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>CRMのデータベースで「電話番号で顧客を探す」のが速いのは、電話番号の列に索引（B+木など）があるから。第5巻（データベースとCRM）で扱う</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>B木</strong>は全部の節にデータ。<strong>B+木</strong>は葉だけにデータで、葉が横につながる。<strong>2分探索木</strong>は子が2つまでで、背が高くなりやすい</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「索引を作れば何でも速くなる」は誤解。データを入れる・変えるたびに索引も直すので、書き込みは遅くなる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　データを下のだんだけにおいて、横につないだ、ひくい木</li>
+<li><strong>中学生</strong>　たくさんに枝分かれした低い木。一番下に横につながったデータがある</li>
+<li><strong>高校生</strong>　葉にのみデータを持ち葉を連結した平衡多分木。範囲検索に強い</li>
+<li><strong>IT未経験の社会人</strong>　大きな名簿を速く引くための「索引」の仕組み</li>
+<li><strong>専門家</strong>　平衡多分探索木。内部節はキーのみ、葉は連結。DBMSの索引の標準</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：案内板は人が作り直すが、B+木はデータが増えると自動で節を分割し、いつも高さをそろえている</p>
+</div>
+</div>
+</div>
+<h2>9-5 ハッシュ表 ― 計算で場所を決める</h2>
+<p>木で探すと、比べる回数は木の高さ分でした。<strong>ハッシュ表</strong>（hash table）は、比べずに、<strong>キーから置き場所（番地）を計算して</strong>、一発で取り出すデータ構造です。シラバスに挙がっています。</p>
+<p>キーから番地を計算する関数を<strong>ハッシュ関数</strong>（hash function）と呼びます。いちばん簡単なものは、「<strong>キーを表の大きさで割ったあまり</strong>」（剰余。第3章）です。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 264 856 244" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図9-3 キー 23, 45, 12, 38, 17 を、大きさ5の表に「キー " style="--mw:702px"><defs><marker id="v4f9_3a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><text x="49" y="284" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="start">キー</text><text x="204" y="284" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="start">番地 ＝ キー mod 5</text><text x="49" y="316" font-size="15.1" fill="#222" font-weight="400" text-anchor="start">23 → 3</text><text x="49" y="347" font-size="15.1" fill="#222" font-weight="400" text-anchor="start">45 → 0</text><text x="49" y="378" font-size="15.1" fill="#222" font-weight="400" text-anchor="start">12 → 2</text><text x="49" y="409" font-size="15.1" fill="#222" font-weight="400" text-anchor="start">38 → 3</text><text x="49" y="440" font-size="15.1" fill="#222" font-weight="400" text-anchor="start">17 → 2</text><text x="409" y="319" font-size="14.0" fill="#5f6b7e" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">[0]</text><rect x="429" y="296" width="68" height="35" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="463" y="319" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">45</text><text x="409" y="357" font-size="14.0" fill="#5f6b7e" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">[1]</text><rect x="429" y="334" width="68" height="35" rx="0" fill="#e9eef7" stroke="#8a94a6" stroke-width="1.2"/><text x="409" y="395" font-size="14.0" fill="#5f6b7e" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">[2]</text><rect x="429" y="372" width="68" height="35" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="463" y="395" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">12</text><text x="409" y="434" font-size="14.0" fill="#5f6b7e" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">[3]</text><rect x="429" y="411" width="68" height="35" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="463" y="434" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">23</text><text x="409" y="472" font-size="14.0" fill="#5f6b7e" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">[4]</text><rect x="429" y="449" width="68" height="35" rx="0" fill="#e9eef7" stroke="#8a94a6" stroke-width="1.2"/><path d="M497,389 L524,389" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f9_3a1c2f5e)"/><rect x="528" y="372" width="67" height="35" rx="0" fill="#fdf6e0" stroke="#d4a017" stroke-width="1.6"/><text x="561" y="395" font-size="15.1" fill="#222" font-weight="700" text-anchor="middle">17</text><text x="602" y="395" font-size="15.7" fill="#b8323f" font-weight="700" text-anchor="start">衝突</text><path d="M497,428 L524,428" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f9_3a1c2f5e)"/><rect x="528" y="411" width="67" height="35" rx="0" fill="#fdf6e0" stroke="#d4a017" stroke-width="1.6"/><text x="561" y="434" font-size="15.1" fill="#222" font-weight="700" text-anchor="middle">38</text><text x="602" y="434" font-size="15.7" fill="#b8323f" font-weight="700" text-anchor="start">衝突</text></svg></div><figcaption>図9-3 キー 23, 45, 12, 38, 17 を、大きさ5の表に「キー mod 5」で入れる。23と38、12と17は同じ番地になる（衝突）。ここでは同じ</figcaption></figure>
+<p>番地の後ろにつないでいる（チェイン法）</p>
+<h3>■ 衝突</h3>
+<p>違うキーが同じ番地になることを<strong>衝突</strong>（collision＝ぶつかること）と呼びます。<ins class="fix" title="修正 4-020: シノニムは衝突そのものではなく、同じ番地になったキーどうしのこと">同じ番地になったキーどうしを、シノニム（synonym＝同義語）と呼びます。</ins>番地の数よりキーの種類のほうがずっと多いので、衝突は必ず起きます。よく使われる対処は2つです。</p>
+<ul>
+<li><strong>チェイン法</strong>（連鎖法）：同じ番地に来たキーを、連結リスト（第8章）でつなぐ（図9-3）。</li>
+<li><strong>オープンアドレス法</strong>：同じ番地がふさがっていたら、決まった規則で<strong>別の空いた番地</strong>を探して入れる（いちばん簡単なのは「1つ隣」）。</li>
+</ul>
+<p><strong>コード9-3 ハッシュ表をオープンアドレス法（1つ隣）で作る</strong> <small>（Python）</small></p>
+<pre><code>size = 5
+table = [None] * size
+for key in [23, 45, 12, 38, 17]:
+    i = key % size
+    while table[i] is not None:
+        i = (i + 1) % size
+    table[i] = key
+    print(key, "→ ", i, table)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>23 →  3 [None, None, None, 23, None]
+45 →  0 [45, None, None, 23, None]
+12 →  2 [45, None, 12, 23, None]
+38 →  4 [45, None, 12, 23, 38]
+17 →  1 [45, 17, 12, 23, 38]</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>表の大きさを5にする</td><td>ふつうは、もっと大きな素数にすることが多い</td></tr>
+<tr><td><strong>2</strong></td><td>5つの空の場所を作る</td><td><code>[None] * 5</code> は None を5つ並べたリスト</td></tr>
+<tr><td><strong>3</strong></td><td>キーを1つずつ入れる</td><td></td></tr>
+<tr><td><strong>4</strong></td><td>ハッシュ関数で、最初の番地を計算する</td><td>キーを5で割ったあまり（0〜4）</td></tr>
+<tr><td><strong>5</strong></td><td>その番地がふさがっている間</td><td>衝突したとき</td></tr>
+<tr><td><strong>6</strong></td><td>1つ隣の番地へ進む。最後まで行ったら先頭へ戻る</td><td><code>% size</code> で 4 の次を 0 に戻す（第3章の「ぐるぐる回る番号」）</td></tr>
+<tr><td><strong>7</strong></td><td>空いた番地にキーを入れる</td><td></td></tr>
+<tr><td><strong>8</strong></td><td>どこに入ったかと、表全体を表示する</td><td>38は3が使われていて4へ、17は2・3・4がふさがり0もふさがっていて1へ</td></tr>
+</table>
+<h3>■ Pythonの辞書もハッシュ表</h3>
+<p>第7章の辞書（連想配列）は、中身がハッシュ表です。だから、データが何万件あっても、キーで一発で値を取り出せます。キーの文字列から番地を計算するために、Pythonは文字列用のハッシュ関数を使っています。</p>
+<div class="tc">
+<h3 class="term tc-name">ハッシュ表<small>　hash table</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>キーから計算した番地にデータを置き、計算で一発で取り出すデータ構造</p>
+<p class="tc-ana"><strong>たとえ：</strong>名字の頭文字ごとに分けた書類棚。「佐藤」なら「さ」の棚、と計算で決まるので、全部を探さなくてよい</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>hash＝細かく刻む（ハッシュドビーフのハッシュ）。キーを刻んで混ぜて、番地の数にする、というイメージ</dd>
+<dt><strong>② 仕組み</strong></dt><dd>ハッシュ関数でキーを番地に変え、その番地に置く。探すときも同じ計算で番地を求める。衝突はチェイン法かオープンアドレス法で解決する</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>比べながら探す方法（線形探索・2分探索・木）より速く、データの量によらず一定の時間で探したかった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>Pythonの辞書、JavaScriptのMap、データベースのハッシュ索引、Webのキャッシュ（よく見るページを一時的に置く仕組み）</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>「顧客ID→顧客情報」の対応表をプログラムの中で持つと、何万件でもすぐ引ける。CRMの中で辞書がよく使われるのは、このため</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>ハッシュ表</strong>は計算で場所を決める。<strong>2分探索木</strong>は比べて場所を決める（並び順も保てる）。<strong>配列</strong>は番号で場所が決まる</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「ハッシュ表は衝突しない」は誤解。必ず衝突するので、対処の仕組みと、表の大きさ（埋まり具合）の管理が要る</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　計算で、しまう場所をきめる入れもの</li>
+<li><strong>中学生</strong>　キーから計算した番号の場所にデータを置き、すぐ取り出せる表</li>
+<li><strong>高校生</strong>　ハッシュ関数でキーを番地に写像し、平均定数時間で探索する表</li>
+<li><strong>IT未経験の社会人</strong>　置き場所の決め方が決まっていて、探さずに一発で出せる書類棚</li>
+<li><strong>専門家</strong>　ハッシュ関数と衝突解決からなる表。平均O(1)、最悪O(n)</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：書類棚は人が頭文字を見て分けるが、ハッシュ表は計算で決めるので、似た名前どうしがまったく別の棚に入ることもある</p>
+</div>
+</div>
+</div>
+<h2>9-6 2つのハッシュ関数 ― データ構造と暗号</h2>
+<p>第3巻（セキュリティ）8-5で、データの「指紋」を作る<strong>暗号のハッシュ関数</strong>（SHA-256など）を学びました。同じ「ハッシュ関数」という名前ですが、目的が違います。</p>
+<table>
+<tr><th></th><th><strong>データ構造のハッシュ関数</strong></th><th><strong>暗号のハッシュ関数</strong></th></tr>
+<tr><td>目的</td><td>番地を<strong>速く</strong>計算し、キーを番地に<strong>散らす</strong></td><td>改ざんの検出・パスワードの保存など、<strong>安全</strong>のため</td></tr>
+<tr><td>大事な性質</td><td>計算が速い。番地がかたよらない</td><td>元に戻せない（一方向性）。同じ値になる別のデータを作れない（衝突しにくい）</td></tr>
+<tr><td>衝突</td><td>必ず起きる前提で、対処の仕組みを持つ</td><td>見つけられないことが前提。見つかったら、その関数は使えなくなる</td></tr>
+<tr><td>出力の大きさ</td><td>表の大きさ（番地の数）に合わせる</td><td>決まった長さ（SHA-256なら256ビット）</td></tr>
+<tr><td>例</td><td>キー mod 表の大きさ、Pythonの <code>hash()</code></td><td>SHA-256、SHA-3</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">ハッシュ関数<small>　hash function</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>どんな大きさのデータからも、決まった範囲の数（ハッシュ値）を計算する関数</p>
+<p class="tc-ana"><strong>たとえ：</strong>生年月日から「誕生月」を出す計算。誰でも1〜12のどれかになり、同じ月の人（衝突）もいる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>hash＝刻んで混ぜる。データを刻んで混ぜ合わせて、短い数にする計算。出てきた数をハッシュ値と呼ぶ</dd>
+<dt><strong>② 仕組み</strong></dt><dd>同じ入力からは必ず同じハッシュ値が出る。データ構造用は速さと散らばりを、暗号用は一方向性と衝突の見つけにくさを重視する</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>大量のデータの置き場所を一発で決めるため（データ構造）と、データが変わっていないかを短い値で確かめるため（暗号）の、2つの流れで発展した</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>Pythonの辞書の番地の計算、ダウンロードしたファイルの改ざんの確認（SHA-256の値の照合）、パスワードの保存</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>ハッシュ表の話（9-5）か、パスワードやファイルの改ざん検出の話（第3巻）か、文脈でどちらのハッシュかを見分ける</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>データ構造のハッシュ関数</strong>は速く散らす。<strong>暗号のハッシュ関数</strong>は戻せず衝突させない。<strong>暗号化</strong>は鍵で元に戻せる（ハッシュは戻せない）</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「ハッシュ関数はみんな安全」は誤解。<code>キー mod 5</code> もハッシュ関数だが、安全性はまったくない。パスワードには暗号用のものを使う</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　どんなデータからも、きまった大きさの数をつくる計算</li>
+<li><strong>中学生</strong>　データから、決まった範囲の数を計算する関数。同じデータなら同じ数</li>
+<li><strong>高校生</strong>　任意長の入力を固定範囲の値に写像する関数。用途で求める性質が違う</li>
+<li><strong>IT未経験の社会人</strong>　大量の情報を、短い「整理番号」や「指紋」に変える計算</li>
+<li><strong>専門家</strong>　定義域から有限値域への写像。暗号用は原像・第二原像・衝突困難性を持つ</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：誕生月は人が見て意味が分かるが、ハッシュ値は元のデータと似ても似つかない数で、そこから元を想像できない</p>
+</div>
+</div>
+</div>
+<div class="tip">
+<p><strong>● 今の会社では：データベースの索引（第5巻（データベースとCRM）への橋渡し）</strong></p>
+<ul>
+<li>CRMの「電話番号から顧客を探す」ような検索は、データベースの電話番号の列に<strong>索引</strong>（インデックス）を作っておくと、全部の行を順に調べなくても、すぐに結果を出せます。索引の中身は、B+木やハッシュ表のような仕組みです。</li>
+<li>実際のCRMのデータベースの種類と、どの列に索引があるかは<strong>職場で確認</strong>（第20章）。索引の作り方と使い方は、第5巻（データベースとCRM）でくわしく学びます。</li>
+</ul>
+</div>
+<p><strong>★ 試験ではこう出る</strong></p>
+<ul>
+<li>科目Aでは「2分探索木の中間順の走査で得られる順番」「ハッシュ表で衝突したときの格納位置」を計算させる問題が多い。科目Bでは、木を配列で表し「i番目の節の子は 2i と 2i＋1」とする問題も出る（第11章のヒープ）。</li>
+</ul>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong> 空の2分探索木に、40, 20, 60, 10, 30 の順に値を入れた。30はどこに入るか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 20の右の子</li><li data-k="イ"><strong>イ</strong> 根の左の子</li><li data-k="ウ"><strong>ウ</strong> 60の左の子</li><li data-k="エ"><strong>エ</strong> 10の右の子</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="イ">
+<p class="qz-stem"><strong>問2</strong> <ins class="fix" title="修正 4-025: 「9-3の図9-1」が紛らわしいため">この章の図9-1（50, 30, 70, 20, 40, 60, 80 の順に入れた2分探索木）</ins>を後行順で走査したとき、最後に訪れる節はどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 20</li><li data-k="イ"><strong>イ</strong> 50</li><li data-k="ウ"><strong>ウ</strong> 80</li><li data-k="エ"><strong>エ</strong> 70</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ウ">
+<p class="qz-stem"><strong>問3</strong> 大きさ7のハッシュ表に「キー mod 7」で番地を決め、衝突したら1つ隣（最後の次は先頭）に入れる。15, 22, 8の順に入れたとき、8が入る番地はどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 1</li><li data-k="イ"><strong>イ</strong> 2</li><li data-k="ウ"><strong>ウ</strong> 3</li><li data-k="エ"><strong>エ</strong> 0</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong> データベースの索引にB+木がよく使われる理由として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 木の高さが高く、データを細かく分けられるから</li><li data-k="イ"><strong>イ</strong> 葉どうしが横につながっていて、範囲の検索がしやすく、木が低いのでディスクを読む回数が少ないから</li><li data-k="ウ"><strong>ウ</strong> ハッシュ関数で番地を計算するので、衝突が起きないから</li><li data-k="エ"><strong>エ</strong> データを入れても、木の形を直す必要がないから</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ア">
+<p class="qz-stem"><strong>まとめ問題</strong> データ構造で使うハッシュ関数と、暗号で使うハッシュ関数の違いの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> データ構造用は速く番地に散らすことが大事で、衝突は起きる前提。暗号用は元に戻せないことと、衝突を見つけられないことが大事</li><li data-k="イ"><strong>イ</strong> どちらも衝突が絶対に起きないように作られている</li><li data-k="ウ"><strong>ウ</strong> データ構造用は鍵を使って元のデータに戻せるが、暗号用は戻せない</li><li data-k="エ"><strong>エ</strong> 暗号用のハッシュ関数は、ハッシュ表の番地の計算には使えない</li></ol>
+</div>
+<div class="pager"><span><a href="ch08.html">← 第8章　データ構造（1）</a></span><span><a href="ch10.html">第10章　再帰と分割統治 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch09" data-qid="問1">
+<p><strong>問1 答え ア</strong> 30＜40 で左へ、30＞20 で右へ進み、20の右の子に入る（9-2）。検算：本文の insert 関数で同じ順に入れ、20の節の right が30になることを確認。イは20の場所（すでに入っている）。ウは40より大きいときの道。エは10は20の左の子で、30はそこまで行かない。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch09" data-qid="問2">
+<p><strong>問2 答え イ</strong>後行順は「左→右→自分」なので、根の50は全部の子孫を訪れたあと、最後に訪れる（9-3の表）。検算：post関数の結果の最後が 50。アは先頭（中間順・後行順の最初）。ウは中間順の最後。エは後行順の最後から2番目。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch09" data-qid="問3">
+<p><strong>問3 答え ウ</strong> 15 mod 7＝1 で番地1。22 mod 7＝1 で衝突し、番地2。8 mod 7＝1 で衝突し、2もふさがっているので番地3（9-5）。検算：本文のコードの size を7にして実行し、8が番地3に入ることを確認。アは衝突を考えていない。イは22の場所。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch09" data-qid="問4">
+<p><strong>問4 答え イ</strong> B+木は多分木で背が低く、葉が連結されて範囲検索に強い（9-4）。アは逆で、低いことが利点。ウはハッシュ表の話で、しかも衝突は起きる。エはデータを入れて節があふれると分割して形を直す。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch09" data-qid="ボス">
+<p><strong>まとめ問題 答え ア</strong>目的が違うので、求める性質が違う（9-6の表）。イはデータ構造用では衝突は必ず起きる。ウはどちらも「ハッシュ」なので鍵で戻すことはしない（鍵で戻すのは暗号化）。エは使うこと自体はできるが、計算が重く、番地の計算には向かない（使えないわけではない）。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol4.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

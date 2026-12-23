@@ -1,0 +1,291 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 第18章　データの書き方とプログラム言語の地図 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 第18章　データの書き方とプログラム言語の地図。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch18.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="cur" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第18章　データの書き方とプログラム言語の地図 -->
+<h1>第18章　データの書き方とプログラム言語の地図</h1>
+<p>― CSV・JSON・言語の使い分け</p>
+<p><strong>データをファイルに書く4つの形と、世界で使われている言語の地図。どれを見ても「何のための物か」が言えるようにする。</strong></p>
+<h3>この章でできるようになること</h3>
+<ul>
+<li>同じデータを、CSV・JSON・XML・YAMLで書き分け、違いを説明できる</li>
+<li>PythonでCSVとJSONを読み書きするコードを、1行ずつ読める</li>
+<li>14の言語の用途と特徴を、地図のように説明できる</li>
+</ul>
+<table>
+<tr><th><strong>目安日数（1日30分の場合）</strong><strong>2日</strong><br>1日目 18-1〜18-3、2日目 18-4〜確認問題</th><th><strong>試験での重要度</strong><strong>★★☆</strong><br>出題数・配点は公式資料に記載なし。データ記述言語4つと言語14個がシラバスに明記されている</th></tr>
+</table>
+<div class="point">
+<p><strong>■ この章のポイント</strong></p>
+<ul>
+<li><strong>データ記述言語</strong>は、データの中身と構造を、文字で書き表すための決まり。代表は<strong>CSV</strong>（表）、<strong>JSON</strong>（入れ子のデータ）、<strong>XML</strong>（タグで囲む）、<strong>YAML</strong>（字下げで書く設定）。</li>
+<li>どれも<strong>テキスト</strong>なので、人も読め、言語をまたいでデータを受け渡せる。プログラムでは、読み込んで辞書・リストに変え、書き出すときに文字に戻す。</li>
+<li>文字コード（UTF-8・Shift_JIS。第2巻（コンピューターとOS）2-6）を取り違えると、文字化けする。</li>
+<li>プログラム言語は、得意な分野で選ばれる。Web（JavaScript・TypeScript・PHP・Ruby）、業務システム（Java・C#・COBOL）、データ・AI（Python・R・Julia）、機械の近く（C・C++・Go）、科学技術計算（Fortran・Julia）。</li>
+</ul>
+</div>
+<h2>18-1 データ記述言語 ― データを文字で書く</h2>
+<p>プログラムの中のデータ（リスト・辞書・インスタンス）は、プログラムが終わると消えます。データを<strong>ファイルに残したり、ほかのシステムに渡したり</strong>するには、決まった形の文字にする必要があります。この形を決めたものが<strong>データ記述言語</strong>です。シラバスには、CSV・JSON・XML・YAMLが挙がっています。</p>
+<p>同じ「2人の顧客」のデータを、4つの形で書いてみます。</p>
+<p><strong>コード18-1 同じデータを、4つの形で書く</strong> <small>（左右の行は対応していません（並べただけ））</small></p>
+<table>
+<tr><th>CSV</th><th>JSON</th><th>XML</th><th>YAML</th></tr>
+<tr><td><code style="white-space:pre">id,name,calls</code></td><td><code style="white-space:pre">[</code></td><td><code style="white-space:pre">&lt;customers&gt;</code></td><td><code style="white-space:pre">- id: 1</code></td></tr>
+<tr><td><code style="white-space:pre">1,山田,3</code></td><td><code style="white-space:pre">  {"id": 1,</code></td><td><code style="white-space:pre">  &lt;customer id="1"&gt;</code></td><td><code style="white-space:pre">  name: 山田</code></td></tr>
+<tr><td><code style="white-space:pre">2,佐藤,5</code></td><td><code style="white-space:pre">   "name": "山田",</code></td><td><code style="white-space:pre">    &lt;name&gt;山田&lt;/name&gt;</code></td><td><code style="white-space:pre">  calls: 3</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">   "calls": 3},</code></td><td><code style="white-space:pre">    &lt;calls&gt;3&lt;/calls&gt;</code></td><td><code style="white-space:pre">- id: 2</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">  {"id": 2,</code></td><td><code style="white-space:pre">  &lt;/customer&gt;</code></td><td><code style="white-space:pre">  name: 佐藤</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">   "name": "佐藤",</code></td><td><code style="white-space:pre">  &lt;customer id="2"&gt;</code></td><td><code style="white-space:pre">  calls: 5</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">   "calls": 5}</code></td><td><code style="white-space:pre">    &lt;name&gt;佐藤&lt;/name&gt;</code></td><td><code style="white-space:pre"></code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">]</code></td><td><code style="white-space:pre">    &lt;calls&gt;5&lt;/calls&gt;</code></td><td><code style="white-space:pre"></code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">  &lt;/customer&gt;</code></td><td><code style="white-space:pre"></code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">&lt;/customers&gt;</code></td><td><code style="white-space:pre"></code></td></tr>
+</table>
+<table>
+<tr><th><strong>形</strong></th><th><strong>正式名</strong></th><th><strong>特徴</strong></th><th><strong>よく使われる所</strong></th></tr>
+<tr><td>CSV</td><td>Comma-Separated Values（カンマで区切った値）</td><td>1行が1件、 <code>,</code> で列を区切る。<strong>表の形</strong>だけ。いちばん単純</td><td>Excel、CRMや電話システムのデータの出力・取り込み</td></tr>
+<tr><td>JSON</td><td>JavaScript Object Notation（JavaScriptの物の書き方）</td><td><code>{ }</code> が辞書、 <code>[ ]</code> がリスト。<strong>入れ子</strong>にできる。型（数・文字列・真偽・null）がある</td><td>Web API、設定ファイル、ログ</td></tr>
+<tr><td>XML</td><td>eXtensible Markup Language（拡張できる目印の言語）</td><td><code>&lt;タグ&gt;</code> で囲む。入れ子にでき、属性（ <code>id="1"</code> ）も持てる。書く量が多い</td><td>古い業務システムの連携、Officeのファイルの中身、RSS</td></tr>
+<tr><td>YAML</td><td>YAML Ain't Markup Language（YAMLは目印の言語ではない）</td><td><strong>字下げ</strong>で入れ子を表す。人が書きやすい</td><td>設定ファイル（サーバー、CI、Dockerなど。第6巻）</td></tr>
+</table>
+<div class="warn">
+<p><strong>▲ 注意：CSVの落とし穴</strong></p>
+<ul>
+<li>項目の中に <code>,</code> や改行があると、そのままでは区切りが分からない。そのときは <code>"</code> で囲む決まりがある（RFC 4180）。自分で <code>split(",")</code> するより、 <code>csv</code> という標準ライブラリを使う。</li>
+<li>電話番号の先頭の0が、Excelで開くと消える（第2章）。</li>
+<li>Excelが作るCSVはShift_JIS、Webのシステムが作るCSVはUTF-8のことが多く、取り違えると文字化けする（第2巻（コンピューターとOS）2-6）。</li>
+</ul>
+</div>
+<h2>18-2 PythonでCSVとJSONを読み書きする</h2>
+<p><strong>コード18-2 CSVの文字列を読み、JSONの文字列に変える</strong> <small>（Python）</small></p>
+<pre><code>import csv
+import io
+import json
+
+text = 'id,name,memo\n1,山田,"折り返し希望, 午後"\n2,佐藤,\n'
+rows = list(csv.DictReader(io.StringIO(text)))
+print(rows[0]["memo"], len(rows))
+for r in rows:
+    r["id"] = int(r["id"])
+print(json.dumps(rows, ensure_ascii=False))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>折り返し希望, 午後 2
+[{"id": 1, "name": "山田", "memo": "折り返し希望, 午後"}, {"id": 2, "name": "佐藤", "memo": ""}]</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>CSVを扱う標準ライブラリを取り込む</td><td><code>,</code> や <code>"</code> の決まりを正しく扱ってくれる</td></tr>
+<tr><td><strong>2</strong></td><td>文字列をファイルのように扱う部品を取り込む</td><td>本当はファイルを開くが、ここでは本に載せるため文字列で代用している</td></tr>
+<tr><td><strong>3</strong></td><td>JSONを扱う標準ライブラリを取り込む</td><td></td></tr>
+<tr><td><strong>4</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>5</strong></td><td>CSVの中身（3行）を文字列で用意する</td><td><code>\n</code> は改行。1件目のメモの中に <code>,</code> があるので <code>"</code> で囲んでいる</td></tr>
+<tr><td><strong>6</strong></td><td>CSVを読み、1行を「見出し→値」の辞書にしたリストを作る</td><td><code>DictReader</code> は1行目を見出し（キー）として使う</td></tr>
+<tr><td><strong>7</strong></td><td>1件目のメモと、件数を表示する</td><td><code>"</code> の中の <code>,</code> を区切りと間違えず、「折り返し希望, 午後」と読めている</td></tr>
+<tr><td><strong>8〜9</strong></td><td>id を文字列から整数に変換する</td><td>CSVから読んだ値は、すべて文字列（第3章の型変換）</td></tr>
+<tr><td><strong>10</strong></td><td>リストをJSONの文字列にして表示する</td><td><code>ensure_ascii=False</code> で、日本語を<code>山…</code> のような記号にせず、そのまま出す</td></tr>
+</table>
+<p><strong>コード18-3 JSONの文字列を読み、辞書として使う</strong> <small>（Python）</small></p>
+<pre><code>import json
+
+text = ('{"customer": {"name": "山田", "tags": ["VIP", "法人"]},'
+        ' "calls": 3, "active": true, "memo": null}')
+data = json.loads(text)
+print(data["customer"]["name"], data["customer"]["tags"][0])
+print(data["active"], data["memo"], type(data["calls"]))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>山田 VIP
+True None &lt;class 'int'&gt;</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>JSONの標準ライブラリを取り込む</td><td></td></tr>
+<tr><td><strong>3〜4</strong></td><td>入れ子のあるJSONの文字列</td><td>長いので、 <code>( )</code> の中で2つの文字列に分けて書いている（並べた文字列は自動でつながる）。true・null はJSONの書き方</td></tr>
+<tr><td><strong>5</strong></td><td>JSONを読んで、Pythonの辞書・リストに変える</td><td>loads＝load string（文字列から読む）</td></tr>
+<tr><td><strong>6</strong></td><td>入れ子の中の値を、キーと番号でたどる</td><td>「customer の name」「customer の tags の0番」</td></tr>
+<tr><td><strong>7</strong></td><td>true と null がどう変わったか、calls の型を表示する</td><td>JSONの true は True、null は None、数は int になる</td></tr>
+</table>
+<table>
+<tr><th><strong>JSON</strong></th><th><strong>Python</strong></th><th><strong>TypeScript（JavaScript）</strong></th></tr>
+<tr><td><code>{ "キー": 値 }</code></td><td>辞書 dict</td><td>オブジェクト</td></tr>
+<tr><td><code>[ … ]</code></td><td>リスト list</td><td>配列</td></tr>
+<tr><td><code>"文字"</code></td><td>str</td><td>string</td></tr>
+<tr><td><code>3</code> ・ <code>3.5</code></td><td>int・float</td><td>number</td></tr>
+<tr><td><code>true</code> ・ <code>false</code></td><td><code>True</code> ・ <code>False</code></td><td><code>true</code> ・ <code>false</code></td></tr>
+<tr><td><code>null</code></td><td><code>None</code></td><td><code>null</code></td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">CSV<small>　Comma-Separated Values</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>1行を1件とし、項目をカンマで区切って並べた、表のデータの書き方</p>
+<p class="tc-ana"><strong>たとえ：</strong>罫線のない表。縦線の代わりにカンマ、横線の代わりに改行で区切る</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>Comma（カンマ）＋Separated（区切られた）＋Values（値）。タブで区切るものはTSV（Tab Separated Values）</dd>
+<dt><strong>② 仕組み</strong></dt><dd>1行目を見出しにすることが多い。項目に <code>,</code> ・改行・ <code>"</code> があれば <code>"</code> で囲む。データの型の情報はなく、すべて文字として書かれる</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>表計算ソフトやデータベースの間で、表のデータを受け渡す、いちばん簡単な共通の形として広まった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>銀行の明細のダウンロード、ネットショップの注文データ、政府の統計データの公開</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>CRM・電話システム・各SaaSの「CSVで出力」「CSVで一括登録」。アカウント管理（チャットツール・連絡用アプリなど）の一括登録でも使う</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong> CSV</strong>は表だけ（入れ子なし・型なし）。<strong>JSON</strong>は入れ子と型がある。<strong>Excelのファイル（.xlsx）</strong>は、中身はXMLをまとめて圧縮したもの</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「CSVは簡単だから自分で split すればよい」は誤解。項目の中のカンマや改行で、すぐ壊れる。標準ライブラリを使う</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　ひょうのデータを、カンマで区切って書いたもの</li>
+<li><strong>中学生</strong>　表のデータを、1行1件・カンマ区切りの文字で書いたファイル</li>
+<li><strong>高校生</strong>　区切り文字で列を分けたテキスト表形式。型情報は持たない</li>
+<li><strong>IT未経験の社会人</strong>　Excelやシステム間で表を受け渡すための、いちばん単純な形式</li>
+<li><strong>専門家</strong>　区切り文字による表形式テキスト。引用・改行の扱いはRFC 4180が目安</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：罫線のない表は人が見れば列が分かるが、CSVはカンマ1つのずれで、全部の列がずれて読まれる</p>
+</div>
+</div>
+</div>
+<div class="tc">
+<h3 class="term tc-name">JSON<small>　JavaScript Object Notation</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>辞書（{ }）とリスト（[ ]）の入れ子で、データを書き表す文字の形</p>
+<p class="tc-ana"><strong>たとえ：</strong>入れ子になった箱の中身の一覧。「顧客の箱の中に、名前と、タグの箱がある」</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>JavaScript（言語名）＋Object（物）＋Notation（書き方）。JavaScriptのオブジェクトの書き方をもとに作られた。今は言語に関係なく使われる</dd>
+<dt><strong>② 仕組み</strong></dt><dd><code>{"キー": 値}</code> と <code>[値, 値]</code> を組み合わせ、値には文字列・数・true/false・null・入れ子が使える。キーは必ず <code>"</code> で囲む</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>Webのブラウザとサーバーの間で、データを軽く、読みやすく受け渡す形が必要だった。XMLより短く書ける</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>天気・地図・決済などのWeb API、スマホアプリとサーバーのやりとり、VS Codeの設定ファイル</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>内製CRMが画面とサーバーの間でJSONをやりとりしているか、SaaSのAPIのデータの形は<strong>職場で確</strong><strong>認</strong>。Webの多くのシステムがJSONを使う</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>JSON</strong>は入れ子と型がある、短い。<strong>XML</strong>はタグで囲み、属性も持てるが長い。<strong>YAML</strong>は字下げで書き、人が書きやすい（JSONの書き方もそのまま使える）</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「JSONはJavaScriptでしか使えない」は誤解。PythonもJavaも、ほとんどの言語に読み書きの部品がある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　カッコの入れ子で、データをかきあらわす文字のかたち</li>
+<li><strong>中学生</strong>　{ } と [ ] の入れ子で、データの構造と中身を文字で書く形式</li>
+<li><strong>高校生</strong>　オブジェクトと配列の入れ子で構造化データを表す軽量なテキスト形式</li>
+<li><strong>IT未経験の社会人</strong>　システムどうしがデータをやりとりするときの、標準的な書式</li>
+<li><strong>専門家</strong>　構造化データ交換形式（RFC 8259）。値は文字列・数・真偽・null等</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：箱は開ければ中身が見えるが、JSONは1文字（カンマや引用符）でも書き方を間違えると、全体が読めなくなる</p>
+</div>
+</div>
+</div>
+<div class="tc">
+<h3 class="term tc-name">XML<small>　eXtensible Markup Language</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>中身を &lt;タグ&gt; と &lt;/タグ&gt; で囲んで、データの意味と構造を書き表す言語</p>
+<p class="tc-ana"><strong>たとえ：</strong>荷物の一つ一つに「名前」「件数」と書いた札をつけ、箱の入れ子を札で示す</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>eXtensible（拡張できる）＋Markup（目印をつける）＋Language（言語）。タグの名前を自分で決められる（拡張できる）ことから</dd>
+<dt><strong>② 仕組み</strong></dt><dd>開始タグと終了タグで中身を囲み、入れ子にする。タグに属性（ <code>id="1"</code> ）を持たせられる。決まり（スキーマ）を別に書いて、形を検査できる</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>文書やデータの意味を、機械にも人にも分かる形で、システムの違いを越えて交換するために、1990年代に標準化された</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>Officeのファイル（.docx・.xlsx）の中身、Webのニュースの配信（RSS）、行政や金融の業務システムの連携</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>古いシステムや電話機器の設定のやりとりでXMLが使われていることがある。実際に扱うかは<strong>職場で確認</strong></dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>XML</strong>はタグで囲む（長いが厳密）。<strong>HTML</strong>はWebページ用の決まったタグの言語。<strong>JSON</strong>は短く、Webのデータ交換の主流</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「XMLは古いので使われていない」は誤解。新しいWeb APIはJSONが多いが、文書や業務の連携では今も広く使われる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　「なまえ」の札でかこんで、データをかきあらわす言葉</li>
+<li><strong>中学生</strong>　タグで中身を囲み、入れ子にしてデータを表す書き方</li>
+<li><strong>高校生</strong>　任意の要素名のタグで階層構造を表すマークアップ言語</li>
+<li><strong>IT未経験の社会人</strong>　項目名の札をつけて、データを厳密にやりとりするための書式</li>
+<li><strong>専門家</strong>　要素と属性からなる木構造の文書形式。スキーマで検証可能</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：札は1つつければ済むが、XMLは開始と終了の2つのタグが必ず要り、片方を忘れると全体が読めない</p>
+</div>
+</div>
+</div>
+<div class="tc">
+<h3 class="term tc-name">YAML<small>　YAML Ain't Markup Language</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>字下げと「キー: 値」で、設定などのデータを、人が書きやすく表す形</p>
+<p class="tc-ana"><strong>たとえ：</strong>箇条書きのメモ。見出しの下を字下げして、中身を書いていく</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>もとは Yet Another Markup Language（もう1つの目印の言語）。のちに「YAMLは目印の言語ではない（データの言語だ）」と言いかえられた</dd>
+<dt><strong>② 仕組み</strong></dt><dd>字下げ（空白）で入れ子を、<code>キー: 値</code>で辞書を、 <code>-</code> でリストを表す。 <code>#</code> でコメントが書ける。JSONの書き方もそのまま使える</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>設定ファイルを、人が手で書いて読みやすいように、JSONやXMLより記号の少ない形が求められた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>サーバーやクラウドの設定（Docker Compose、Kubernetes）、自動テスト・自動配備（CI/CD）の手順の設定。第6巻（Linuxとサーバー・クラウド）で出てくる</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>内製CRMの開発で、設定ファイルや自動テストの設定にYAMLを使っているかは<strong>職場で確認</strong></dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>YAML</strong>は字下げで書く（人が書きやすい、コメントOK）。<strong>JSON</strong>は記号で書く（機械が読みやすい、コメント不可）。<strong>Pythonの字下げ</strong>と同じく、空白の数に意味がある</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「字下げはタブでもよい」は誤解。YAMLの字下げは空白で書く決まりで、タブを使うと読めない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　じさげで、せっていなどをかきあらわすかたち</li>
+<li><strong>中学生</strong>　字下げと「名前: 値」で、設定などを書きやすく表す書き方</li>
+<li><strong>高校生</strong>　インデントで階層を表す、人間が読み書きしやすいデータ直列化形式</li>
+<li><strong>IT未経験の社会人</strong>　サーバーや開発の道具の設定を、箇条書きのように書く形式</li>
+<li><strong>専門家</strong>　インデントベースの直列化言語。JSONの上位互換として扱える</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：箇条書きのメモは字下げがずれても読めるが、YAMLは空白1つのずれで、別の階層の意味になる</p>
+</div>
+</div>
+</div>
+<h2>18-3 プログラム言語の地図</h2>
+<p>シラバスには、14の言語が挙がっています。それぞれの「生まれ」と「得意な所」を地図のようにまとめます。</p>
+<table>
+<tr><th><strong>言語</strong></th><th><strong>主な実行方式</strong></th><th><strong>型の調べ方</strong></th><th><strong>特徴</strong></th><th><strong>主な用途</strong></th></tr>
+<tr><td>C</td><td>コンパイル</td><td>静的</td><td>機械に近く、速い。メモリを直接扱う（ポインタ。第8章）</td><td>OS、組込み機器（家電・車）</td></tr>
+<tr><td>C++</td><td>コンパイル</td><td>静的</td><td>Cにオブジェクト指向などを足した。速さと表現力</td><td>ゲーム、ブラウザ、高速な処理</td></tr>
+<tr><td>Java</td><td>コンパイル（中間コード＋仮想マシン）</td><td>静的</td><td>「一度書けば、どこでも動く」。大規模に強い</td><td>企業の業務システム、Androidアプリ</td></tr>
+<tr><td>C#</td><td>コンパイル（中間コード＋仮想マシン）</td><td>静的</td><td>Microsoftの言語。Javaに近い</td><td>Windowsのアプリ、ゲーム（Unity）、業務システム</td></tr>
+<tr><td>COBOL</td><td>コンパイル</td><td>静的</td><td>1959年ごろ生まれの事務処理の言語。英語に近い書き方</td><td>銀行・保険・行政の基幹システム（今も現役）</td></tr>
+<tr><td>JavaScript</td><td>インタプリタ（JITコンパイル）</td><td>動的</td><td>ブラウザで動く唯一の言語に近い存在。規格名はECMAScript</td><td>Webの画面、サーバー（Node.js）</td></tr>
+<tr><td>TypeScript</td><td>JavaScriptへ変換</td><td>静的</td><td>JavaScriptに型を足した（第1章）</td><td>大きなWebアプリの開発</td></tr>
+<tr><td>PHP</td><td>インタプリタ</td><td>動的</td><td>Webのサーバー側の処理のために生まれた</td><td>Webサイト、ブログ（WordPress）</td></tr>
+<tr><td>Python</td><td>インタプリタ（バイトコード）</td><td>動的</td><td>読みやすく、ライブラリが多い（第1章）</td><td>データ分析、AI、自動化、Webアプリ</td></tr>
+<tr><td>Ruby</td><td>インタプリタ</td><td>動的</td><td>日本生まれ（まつもとゆきひろ氏）。書いて楽しいことを大事にする</td><td>Webアプリ（Ruby on Rails）</td></tr>
+<tr><td>Go</td><td>コンパイル</td><td>静的</td><td>Googleが作った。シンプルで、同時に動かす処理が得意</td><td>サーバー、クラウドの道具（TypeScript 7.0のコンパイラもGo）</td></tr>
+<tr><td>R</td><td>インタプリタ</td><td>動的</td><td>統計解析のための言語。グラフが得意</td><td>統計、研究、データ分析</td></tr>
+<tr><td>Fortran</td><td>コンパイル</td><td>静的</td><td>1957年ごろ生まれの、最古の高水準言語の1つ。数値計算が速い</td><td>気象・物理などの科学技術計算</td></tr>
+<tr><td>Julia</td><td>JITコンパイル</td><td>動的（型を書くこともできる）</td><td>2012年ごろ公開。書きやすさとFortran並みの速さを目指す</td><td>科学技術計算、データ分析</td></tr>
+</table>
+<div class="box"><p><strong>言葉メモ</strong> JITコンパイル：Just-In-Time＝ちょうどその時に。実行しながら、よく使う部分をその場で機械語にして速くする方式／中間コード：機械語の手前の、仮想マシン用の命令（Pythonのバイトコードと同じ考え。第1章）</p></div>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 662 856 303" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図18-1 言語を「何に使うか」で並べた地図（主な用途で分類。実際には1つの言語" style="--mw:702px"><rect x="36" y="669" width="252" height="124" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="162" y="697" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">Web</text><text x="162" y="737.0" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">JavaScript・TypeScript</text><text x="162" y="756.5" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">PHP・Ruby</text><text x="162" y="776.0" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">（Python・Go）</text><rect x="36" y="813" width="252" height="126" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="162" y="851" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">機械の近く（OS・組込み）</text><text x="162" y="891" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">C・C++</text><text x="162" y="911" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">（Go）</text><rect x="301" y="669" width="252" height="124" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="427" y="706" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">業務システム</text><text x="427" y="746.0" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">Java・C#</text><text x="427" y="765.5" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">COBOL</text><rect x="301" y="813" width="252" height="126" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="427" y="851" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">科学技術計算</text><text x="427" y="891" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">Fortran・Julia</text><text x="427" y="911" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">（C++・Python）</text><rect x="566" y="669" width="252" height="124" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="692" y="706" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">データ・AI</text><text x="692" y="746.0" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">Python・R</text><text x="692" y="765.5" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">Julia</text><rect x="566" y="813" width="252" height="126" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="692" y="851" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">クラウドの道具</text><text x="692" y="891" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">Go</text><text x="692" y="911" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">（Python）</text></svg></div><figcaption>図18-1 言語を「何に使うか」で並べた地図（主な用途で分類。実際には1つの言語が複数の分野で使われる）</figcaption></figure>
+<div class="tip">
+<p><strong>● 今の会社では：CRMやSaaSが出力するCSVやJSON</strong></p>
+<ul>
+<li>電話システムの通話記録、資産管理ソフトのの一覧、各SaaSのアカウントの一覧は、CSVで出力できることが多いです。開くとき・取り込むときは、文字コードと区切り文字と、電話番号の先頭の0を確認します。</li>
+<li>内製CRMの言語（第1章の「職場で確認」）が分かったら、この地図のどこにあるかを書き込みます。Web API（JSON）でほかのシステムとつながっているかも<strong>職場で確認</strong>（第20章）。</li>
+</ul>
+</div>
+<p><strong>★ 試験ではこう出る</strong></p>
+<ul>
+<li>科目Aに向けて、「JSONの説明」「XMLとHTMLの違い」「言語と用途の組合せ」を区別できるようにしておく。科目Bの擬似言語の問題を解くのに、言語ごとの細かい文法は必要ない。</li>
+</ul>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+
+<pre><code>{"name": "山田", "calls": 3, "tags": ["VIP"], "memo": null}</code></pre>
+<div class="qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong> 次のJSONの説明として、正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> tags の値はリストで、要素は1つである</li><li data-k="イ"><strong>イ</strong> calls の値は文字列である</li><li data-k="ウ"><strong>ウ</strong> memo の値は、文字列の "null" である</li><li data-k="エ"><strong>エ</strong> JSONでは、キーを引用符で囲まなくてもよい</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong> 項目の中にカンマを含むデータをCSVで正しく表す方法として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> カンマを削除する</li><li data-k="イ"><strong>イ</strong> CSVではカンマを含むデータは扱えない</li><li data-k="ウ"><strong>ウ</strong> 行の最後にカンマを足す</li><li data-k="エ"><strong>エ</strong> その項目を <code>"</code> で囲む</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ウ">
+<p class="qz-stem"><strong>問3</strong> 字下げで入れ子を表し、サーバーや開発の道具の設定ファイルによく使われるデータ記述言語はどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> CSV</li><li data-k="イ"><strong>イ</strong> XML</li><li data-k="ウ"><strong>ウ</strong> YAML</li><li data-k="エ"><strong>エ</strong> COBOL</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="エ">
+<p class="qz-stem"><strong>問4</strong> 言語と主な用途の組合せとして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> COBOL ― スマートフォンのゲーム</li><li data-k="イ"><strong>イ</strong> PHP ― 家電の組込み制御</li><li data-k="ウ"><strong>ウ</strong> Fortran ― Webページの画面</li><li data-k="エ"><strong>エ</strong> R ― 統計解析</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong> 電話システムから出力したCSVをExcelで開いたら、氏名が文字化けし、電話番号の先頭の0が消えた。原因の組合せとして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 文字化けは区切り文字の違い、0が消えたのはファイルが大きすぎるため</li><li data-k="イ"><strong>イ</strong> 文字化けも0が消えたのも、CSVに型の情報があるため</li><li data-k="ウ"><strong>ウ</strong> 文字化けは文字コードの違い（UTF-8とShift_JISなど）、0が消えたのはExcelが電話番号を数として読んだため</li><li data-k="エ"><strong>エ</strong> どちらも、CSVをJSONで書いたため</li></ol>
+</div>
+<div class="pager"><span><a href="ch17.html">← 第17章　読みやすく、直しやすいコード</a></span><span><a href="ch19.html">第19章　社内CRMのコードを読む入口 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch18" data-qid="問1">
+<p><strong>問 1答えア</strong></p>
+<p><code>[ ]</code> はリストで、 "VIP" が 1 つ（ 18-2 ）。検算： <code>json.loads</code> で読み、 <code>len(data["tags"])</code> が 1 、</p>
+<p><code>type(data["calls"])</code> が int、 <code>data["memo"]</code> が None であることを確認。イは引用符がないので数。ウは null（Pythonでは None）で、文字列ではない。エはJSONではキーを必ず <code>"</code> で囲む。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch18" data-qid="問2">
+<p><strong>問2 答え エ</strong>項目を <code>"</code> で囲むと、中のカンマは区切りとして扱われない（18-1の注意、18-2のコード）。アはデータが変わってしまう。ウは列が増えてずれる。イは囲めば扱える。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch18" data-qid="問3">
+<p><strong>問3 答え ウ</strong> YAMLは字下げで階層を表し、設定ファイルに多い（18-1）。アは表だけ。イはタグで囲む。エは事務処理のプログラム言語で、データ記述言語ではない。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch18" data-qid="問4">
+<p><strong>問4 答え エ</strong> Rは統計解析のための言語（18-3の表）。アのCOBOLは銀行などの事務処理。ウのFortranは科学技術計算で、Webの画面はJavaScript。イのPHPはWebのサーバー側で、組込みはCなど。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch18" data-qid="ボス">
+<p><strong>まとめ問題 答え ウ</strong>文字コードを取り違えると文字化けする（第2巻（コンピューターとOS）2-6）。CSVには型の情報がないので、Excelが数字だけの列を数として読み、先頭の0を消す（18-1の注意、第2章）。アは区切り文字の違いなら列がずれる（文字化けではない）、0が消えるのはファイルの大きさとは関係ない。イはCSVには型の情報がない（だからこそExcelが推測する）。エはCSVとJSONは別の形。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol4.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

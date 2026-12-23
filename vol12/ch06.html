@@ -1,0 +1,521 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第12巻 第6章 AI・分析とその他のサービス | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第12巻 第6章 AI・分析とその他のサービス。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol12/ch06.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第12巻 AWSクラウド入門（CLF-C02）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 AWSクラウドの価値と設計原則</a><a class="" href="ch02.html">第2章 AWSクラウドへの移行</a><a class="" href="ch03.html">第3章 AWSのセキュリティとアクセス管理</a><a class="" href="ch04.html">第4章 AWSの使い方・世界の拠点・コンピューティング</a><a class="" href="ch05.html">第5章 データベース・ネットワーク・ストレージ</a><a class="cur" href="ch06.html">第6章 AI・分析とその他のサービス</a><a class="" href="ch07.html">第7章 料金・請求・サポート</a></nav><main>
+<h1>第6章 AI・分析とその他のサービス</h1>
+<p class="subtitle">― 「この仕事にはこのサービス」を名前で選べるようにする</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 6</p>
+<p>AWSには、声を文字にする、文字を声にする、データを集めて分析する、システムどうしをつなぐ、仮想のパソコンを配る、といった目的別のサービスがたくさんあります。この章では、試験の対象になっているサービスを「入力と出力」「何を解決するか」で整理し、名前を聞いたら役割が言える状態を目指します。コールセンターの仕事とつながりが深い Amazon Connect（クラウドのコンタクトセンター）は、1節を使ってくわしく見ます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>4日　1日目 6-1、2日目 6-2〜6-3、3日目 6-4〜6-5、4日目 用語カードの見直し〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆（この本の目安） コンテンツ分野3「クラウドテクノロジーとサービス」（採点対象コンテンツの<span data-src="aws-clf-c02-guide-ja">34%</span>）のうちのタスク3.7と3.8。サービスの数は多いが、問われるのは「この目的に合うサービスはどれか」。サービス名と「入力→出力」「解決する困りごと」を1対1で結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>AIのサービスは2種類。自分で機械学習のモデルを作って学習させ、動かす場所が Amazon SageMaker AI。できあがったAIの機能をすぐ使えるのが Lex・Polly・Transcribe・Translate・Comprehend・Rekognition・Textract。</li>
+<li>入力と出力で覚える：音声→文字は Transcribe、文字→音声は Polly、文字→別の言語は Translate、文章→感情やキーワードは Comprehend、画像・動画→何が写っているかは Rekognition、書類→文字や表は Textract、会話ボットは Lex。生成AIのアシスタントは Amazon Q。</li>
+<li>分析のサービスは「集める・整える・ためる・調べる・見せる」の流れで並べる。流れてくるデータを集める Kinesis、整える Glue、S3 のデータに SQL で問い合わせる Athena、データウェアハウスの Redshift、大量処理の EMR、検索とログ分析の OpenSearch Service、ダッシュボードの Quick Sight。</li>
+<li>アプリケーション統合：決まった出来事で次の処理を動かす EventBridge、多くの宛先へ一斉に知らせる SNS、順番待ちの列に入れておく SQS、手順の流れを組み立てる Step Functions。</li>
+<li>Amazon Connect はクラウドのコンタクトセンター、Amazon SES はメールの送受信の土台。</li>
+<li>開発の道具は CodeBuild（ビルドとテスト）・CodePipeline（リリースの流れの自動化）・X-Ray（リクエストを追って問題を見つける）。仮想のデスクトップは WorkSpaces、アプリだけを届けるのは AppStream 2.0、ブラウザだけを届けるのは WorkSpaces Secure Browser。Webとスマホのアプリは Amplify、IoT 機器は IoT Core。</li>
+</ul>
+</div>
+<p>範囲は、AWS『AWS Certified Cloud Practitioner (CLF-C02) 試験ガイド』版1.3（2026年10月29日）の、コンテンツ分野3「クラウドテクノロジーとサービス」のタスク3.7「<span data-src="aws-clf-c02-guide-ja">AWS の人工知能および機械学習 (AI/ML) サービスと分析サービスを特定する。</span>」とタスク3.8「<span data-src="aws-clf-c02-guide-ja">試験対象内のその他の AWS のサービスカテゴリを特定する。</span>」です。AIそのものの仕組み（機械学習・深層学習・生成AI）は<a href="../vol10/ch01.html">第10巻 第1章 AIの仕組み</a>で、データを集めて管理する考え方は<a href="../vol9/ch01.html">第9巻 第1章 データマネジメント</a>で学びました。この章はその上に、AWSでの道具の名前を積みます。</p>
+<p class="memo"><strong>言葉メモ</strong> この章では、試験ガイドの日本語版の表記でサービス名を書きます。AWSの公式ドキュメントでは、名前が新しくなったサービスがいくつかあります（6-5の最後にまとめました）。試験では試験ガイドの名前で出ると考え、新しい名前は「同じものの別名」として知っておきます。</p>
+
+<h2 id="s6-1">6-1 AIと機械学習のサービス ― 自分で作るか、できあがりを使うか</h2>
+<h3>2つの使い方</h3>
+<p>機械学習（ML：Machine Learning）は、大量のデータから決まりを学ばせ、新しいデータについて予想や判断をさせる技術です。学ばせた結果できあがる「予想する仕組み」をモデルと呼びます（くわしくは<a href="../vol10/ch01.html">第10巻 第1章</a>）。</p>
+<p>AWSのAIサービスは、大きく2つの使い方に分けると整理しやすくなります。</p>
+<ul>
+<li><strong>自分でモデルを作る</strong>：自社のデータで、自社の目的に合うモデルを作り、学習させ（トレーニング）、実際に使える場所に置く（デプロイ）。そのための場所が Amazon SageMaker AI です。</li>
+<li><strong>できあがったAIの機能を使う</strong>：「声を文字にする」「画像に何が写っているかを調べる」のように、目的がはっきりした機能を、APIを呼ぶだけで使う。API（Application Programming Interface）は、プログラムから別のサービスの機能を呼び出すための窓口です。Lex・Polly・Transcribe・Translate・Comprehend・Rekognition・Textract がこちらです。たとえば Rekognition の公式ドキュメントは<span data-src="aws-rekognition">「機械学習の専門知識がなくても利用できます」</span>と説明しています。</li>
+</ul>
+<figure id="fig6-1"><svg viewBox="0 0 380 400" role="img" aria-label="AWSのAIサービスの2つの使い方。左は自分でモデルを作るSageMaker AI、右はできあがった機能を使うLexやTranscribeなど" style="max-width:100%;height:auto">
+<rect x="5" y="5" width="370" height="390" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="32" font-size="17" fill="#1f4e9c" text-anchor="middle" font-weight="bold">AWSのAI・機械学習サービス</text>
+<rect x="18" y="48" width="160" height="200" rx="8" fill="#1f4e9c"/>
+<text x="98" y="76" font-size="16" fill="#fff" text-anchor="middle">自分でモデルを作る</text>
+<text x="98" y="110" font-size="15" fill="#fff" text-anchor="middle">Amazon</text>
+<text x="98" y="132" font-size="15" fill="#fff" text-anchor="middle">SageMaker AI</text>
+<text x="98" y="168" font-size="14" fill="#fff" text-anchor="middle">データを用意</text>
+<text x="98" y="190" font-size="14" fill="#fff" text-anchor="middle">→ 構築・学習</text>
+<text x="98" y="212" font-size="14" fill="#fff" text-anchor="middle">→ デプロイ</text>
+<rect x="196" y="48" width="166" height="200" rx="8" fill="#6b8fc9"/>
+<text x="279" y="76" font-size="16" fill="#fff" text-anchor="middle">できあがりを使う</text>
+<text x="279" y="104" font-size="14" fill="#fff" text-anchor="middle">Lex（会話ボット）</text>
+<text x="279" y="126" font-size="14" fill="#fff" text-anchor="middle">Polly（文字→音声）</text>
+<text x="279" y="148" font-size="14" fill="#fff" text-anchor="middle">Transcribe（音声→文字）</text>
+<text x="279" y="170" font-size="14" fill="#fff" text-anchor="middle">Translate（翻訳）</text>
+<text x="279" y="192" font-size="14" fill="#fff" text-anchor="middle">Comprehend（文章分析）</text>
+<text x="279" y="214" font-size="14" fill="#fff" text-anchor="middle">Rekognition（画像）</text>
+<text x="279" y="236" font-size="14" fill="#fff" text-anchor="middle">Textract（書類）</text>
+<rect x="18" y="264" width="344" height="60" rx="8" fill="#a9c0e4"/>
+<text x="190" y="290" font-size="16" fill="#1a1a1a" text-anchor="middle">Amazon Q（生成AIのアシスタント）</text>
+<text x="190" y="313" font-size="14" fill="#1a1a1a" text-anchor="middle">質問に答える・開発や運用を手伝う</text>
+<text x="18" y="350" font-size="14" fill="#555">左：自由度が高いが、データと専門知識が要る</text>
+<text x="18" y="374" font-size="14" fill="#555">右：目的が合えば、すぐ使える</text>
+</svg><figcaption>図6-1 AWSのAIサービスの2つの使い方（分け方はこの本の整理。サービス名は試験ガイドの対象サービス一覧の「機械学習」から）</figcaption></figure>
+
+<h3>Amazon SageMaker AI ― 自分のモデルを作る場所</h3>
+<p><span data-src="aws-sagemaker">公式ドキュメントによると、Amazon SageMaker AI はフルマネージド型の機械学習サービスで、データサイエンティストや開発者が機械学習モデルを構築・トレーニングし、稼働の準備が整ったホスト環境にデプロイできます。自分でサーバーを構築・管理しなくても、データを保存して共有できます。</span>フルマネージドとは、サーバーの準備や保守をAWSが受け持ち、使う側は中身の作業に集中できる、という意味です。</p>
+<p><span data-src="aws-sagemaker">2024年12月3日に、Amazon SageMaker の名前が Amazon SageMaker AI に変わりました。名前が変わっても、それまでの機能に影響はないと公式ドキュメントに書かれています。</span>古い資料で「SageMaker」と書かれていたら、同じものと考えてかまいません。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Amazon SageMaker AI</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：自分で機械学習のモデルを作り、学習させ、使える場所に置く（デプロイする）ためのフルマネージドのサービス</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：設備のそろった貸しキッチン。食材（データ）とレシピ（作り方）は自分で用意し、コンロや冷蔵庫（サーバー）は借りる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>sage は「賢者」、maker は「作る人」。賢いもの（モデル）を作る道具、という名前。2024年12月に名前の末尾に AI が付いた</dd>
+<dt>② 仕組み</dt><dd>データを用意 → モデルを構築・トレーニング → ホスト環境にデプロイ、という機械学習の流れを1つのサービスで進められる。マネージドのアルゴリズム（学習の手順）も用意されている</dd>
+<dt>③ なぜ生まれたか</dt><dd>機械学習には、大きな計算力のあるサーバーの準備と管理が必要で、それが重荷だった。その部分を引き受け、モデルづくりに集中させるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-clf-c02-guide-ja">試験ガイドのタスク3.7の対象スキルに、AI/MLサービスの例として Amazon Lex と並んで名前が挙がっている</span></dd>
+<dt>⑤ 会社では</dt><dd>「過去の通話件数から来月の件数を予想したい」のように、自社のデータで自社専用の予想をしたいときに出てくる選択肢。会社がAWSを使っているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Transcribe や Rekognition などは、目的の決まった機能を呼ぶだけ。SageMaker AI は、何を予想させるかから自分で決めて作る</dd>
+<dt>⑦ よくある誤解</dt><dd>「SageMaker AI を入れればAIが勝手に答えを出す」は誤解。何を予想させるか、どのデータで学ばせるかは使う側が決める</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 自分だけのかしこい予想マシンを作って、育てて、使える道具</li><li><strong>中学生</strong> 自分のデータでAIを学習させ、アプリから使えるようにする場所</li><li><strong>高校生</strong> 機械学習モデルの構築・学習・デプロイをまとめて行うサービス</li><li><strong>IT未経験の社会人</strong> サーバーを用意せず、自社専用の予想AIを作って動かせるサービス</li><li><strong>専門家</strong> ML開発の構築・学習・推論ホスティングを一括提供するマネージド基盤</li></ol></div>
+<p class="drift">たとえのずれ：貸しキッチンは料理が終われば返すだけだが、モデルはデプロイした後も、データが変われば学習し直す手入れが続く</p>
+</div>
+</div>
+
+<h3>できあがったAIの機能 ― 入力と出力で覚える</h3>
+<p>できあがったAIの機能は、「何を入れると、何が出てくるか」で覚えるのがいちばん確実です。試験でも「〇〇したい。どのサービスか」という形で問われます。</p>
+<p class="tabcap">表6-1 できあがったAIのサービス（入力と出力）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>サービス</th><th>入力 → 出力</th><th>公式ドキュメントの説明（要約）</th></tr></thead>
+<tbody>
+<tr><td>Amazon Lex</td><td>話しかけ・文字 → 会話の返事</td><td><span data-src="aws-lex">音声とテキストでアプリの会話型インターフェースを作るサービス。深層学習の専門知識なしでチャットボットを作れる</span></td></tr>
+<tr><td>Amazon Polly</td><td>文字 → 音声</td><td><span data-src="aws-polly">テキストを肉声に近い音声に変えるクラウドサービス。複数の言語に対応</span></td></tr>
+<tr><td>Amazon Transcribe</td><td>音声 → 文字</td><td><span data-src="aws-transcribe">機械学習モデルを使って音声をテキストに変える自動音声認識サービス</span></td></tr>
+<tr><td>Amazon Translate</td><td>文字 → 別の言語の文字</td><td><span data-src="aws-translate">機械学習を使って、高品質な翻訳をオンデマンドで提供するテキスト翻訳サービス</span></td></tr>
+<tr><td>Amazon Comprehend</td><td>文章 → 感情・キーワード・個人情報など</td><td><span data-src="aws-comprehend">自然言語処理（NLP）で、文書の中のエンティティ（人や場所の名前）、キーフレーズ、言語、感情などを見つける</span></td></tr>
+<tr><td>Amazon Rekognition</td><td>画像・動画 → 写っているもの</td><td><span data-src="aws-rekognition">画像とビデオの分析サービス。物体やシーン、文字、顔などを検出できる</span></td></tr>
+<tr><td>Amazon Textract</td><td>書類の画像 → 文字・フォーム・表</td><td><span data-src="aws-textract">ドキュメントの画像やスキャンから、印刷された文字、手書き、フォーム、テーブルなどを検出して取り出す</span></td></tr>
+</tbody></table></div>
+<p>まぎらわしい組み合わせは、向きで区別します。<strong>Transcribe は「音声→文字」、Polly は「文字→音声」</strong>で、逆向きです。<strong>Rekognition は写真の中の文字も見つけられますが、請求書や申込書のような書類から、項目や表の形を保ったまま取り出すのは Textract</strong>の得意分野です。<strong>Comprehend は文字を読んで「意味」を取り出す</strong>サービスで、翻訳はしません（翻訳は Translate）。</p>
+<p>Comprehend が見つけられるものには、<span data-src="aws-comprehend">感情（肯定的・中立・否定的・混在）や、住所・電話番号などの個人を特定できる情報（PII）</span>も含まれます。PII（Personally Identifiable Information）は「個人を特定できる情報」のことです。</p>
+
+<h3>Amazon Lex ― 会話するボットを作る</h3>
+<p>チャットボットは、文字や声で話しかけると自動で返事をする仕組みです。<span data-src="aws-lex">Amazon Lex V2 は、自然言語理解（NLU）と自動音声認識（ASR）の機能を持ち、コンソールで基本的な会話の流れを指定すると、Lex が会話を管理して応答を調整します。作ったボットは、モバイル、Webアプリ、チャットのサービスに組み込めます。</span>NLU（Natural Language Understanding）は「人の言葉の意味をくみ取る技術」、ASR（Automatic Speech Recognition）は「声を文字として聞き取る技術」です。</p>
+<p>コールセンターとのつながりでは、<span data-src="aws-connect-lex">Amazon Connect の公式ドキュメントに、Lex のボットを Amazon Connect に追加する手順があり、自然な会話型の対話（ボット）を作れること、チャットの対話型メッセージにも使えることが書かれています</span>（6-4）。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Amazon Lex</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：声や文字で会話できるボット（会話型インターフェース）を作るサービス</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：受付の案内係を育てる研修。「よくある用件」と「聞き返す項目」を教えると、あとは案内係が会話を回す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>英語の固有のサービス名。今の公式ドキュメントは「Amazon Lex V2」という版で説明している。古い資料の Lex と V2 は版の違い</dd>
+<dt>② 仕組み</dt><dd>コンソールで会話の流れを指定する。声なら ASR で聞き取り、NLU で意味をくみ取り、Lex が会話を管理して返事を調整する</dd>
+<dt>③ なぜ生まれたか</dt><dd>会話するボットを一から作るには、音声認識や言葉の理解の専門知識が必要だった。それを持たない開発者でも作れるようにするため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-clf-c02-guide-ja">試験ガイドのタスク3.7の対象スキルで、AI/MLサービスの例として名前が挙がっている</span></dd>
+<dt>⑤ 会社では</dt><dd>営業時間や手続きの案内など、よくある問い合わせの一次対応を自動にする話が出たときの選択肢の1つ。今の電話の自動応答が何で動いているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Polly は文字を声にするだけ、Transcribe は声を文字にするだけ。Lex は「意味をくみ取って会話を進める」ところまでを受け持つ</dd>
+<dt>⑦ よくある誤解</dt><dd>「Lex を入れればオペレーターは要らない」は誤解。ボットが答えられない用件は、人のオペレーターにつなぐ設計が必要</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 話しかけるとお返事してくれるロボットを作れる道具</li><li><strong>中学生</strong> 声や文字の質問に、会話で答えるボットを作るサービス</li><li><strong>高校生</strong> 音声認識と自然言語理解で会話型ボットを作るAWSのサービス</li><li><strong>IT未経験の社会人</strong> よくある問い合わせに自動で答える会話ボットを作るサービス</li><li><strong>専門家</strong> ASRとNLUを備え、対話管理まで担う会話型インターフェース構築基盤</li></ol></div>
+<p class="drift">たとえのずれ：研修を受けた案内係は想定外の質問にも機転で答えるが、ボットは設定した用件の範囲で動くのが基本</p>
+</div>
+</div>
+
+<h3>Amazon Q ― 生成AIのアシスタント</h3>
+<p>生成AIは、文章や画像などを新しく作り出すAIです（<a href="../vol10/ch01.html">第10巻 第1章</a>）。<span data-src="aws-q">AWSの製品ページは、Amazon Q を、ソフトウェア開発を速め、企業の内部データを活用するための、生成AIを活用したアシスタントと説明しています。</span>試験の対象サービス一覧では「Amazon Q」という1つの名前で載っていますが、用途別にいくつかの形があります。</p>
+<ul>
+<li><strong>Amazon Q Developer</strong>：<span data-src="aws-qdev">AWSのアプリケーションの理解、構築、拡張、運用に役立つ、生成AIを活用した会話アシスタント</span>。</li>
+<li><strong>Amazon Q Business</strong>：<span data-src="aws-qbiz">企業のデータにもとづいて質問に答えたり、要約したり、文章を作ったりするよう設定できるアシスタント。ただし公式ドキュメントには、新しい顧客の受け付けをやめていて、似た機能は Amazon Quick を見るように、という案内が出ています</span>（2026年12月確認）。</li>
+<li><strong>Amazon Q in Connect</strong>：<span data-src="aws-q">製品ページでは、Amazon Connect に生成AIの機能を加えて、コンタクトセンターのエージェント（オペレーター）とお客様を支える機能として紹介されています</span>。</li>
+</ul>
+<div class="tip"><p><strong>会社の場面：「録音を文字にして、怒っている電話を見つけたい」と相談されたら</strong></p>
+<ul>
+<li>入力と出力に分けて考えます。録音（音声）→文字は Transcribe、文字→感情は Comprehend。2つを組み合わせる形になります。</li>
+<li>コールセンター向けには、<span data-src="aws-transcribe-ca">Transcribe に「コール分析」という機能があり、コールセンターの音声専用に作られていて、通話の最初と最後でお客様の感情を比べる、といった使い方が公式ドキュメントに例として載っています</span>。</li>
+<li>ただし録音は個人情報を含みます。外部のサービスに送ってよいか、どの範囲で使ってよいかは、データの責任者（<a href="../vol9/ch01.html">第9巻 第1章</a>のデータオーナー）が決めることです。会社がAWSを使っているか、録音を外に出すルールがあるかは、すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s6-2">6-2 分析のサービス ― 集める・整える・ためる・調べる・見せる</h2>
+<h3>分析の流れで並べる</h3>
+<p>試験ガイドの対象サービス一覧の「分析」には、<span data-src="aws-clf-inscope">Amazon Athena、Amazon EMR、AWS Glue、Amazon Kinesis、Amazon OpenSearch Service、Amazon Quick Sight、Amazon Redshift</span>の7つがあります。ばらばらに覚えるより、データが分析に使われるまでの流れのどこを受け持つかで並べると、区別がつきます。データウェアハウス（DWH：分析用にデータを集めて整理した保管庫）やETL（取り出し・変換・書き込み）の考え方は、<a href="../vol9/ch01.html">第9巻 第1章</a>（データライフサイクル）とつなげて読んでください。</p>
+<figure id="fig6-2"><svg viewBox="0 0 380 540" role="img" aria-label="分析の流れ。集めるKinesis、ためるS3、整えるGlue、調べるAthenaとRedshiftとEMR、見せるQuick Sight。横に検索とログ分析のOpenSearch Service" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="110" height="64" rx="8" fill="#a9c0e4"/>
+<text x="65" y="38" font-size="15" fill="#1a1a1a" text-anchor="middle">データが</text>
+<text x="65" y="60" font-size="15" fill="#1a1a1a" text-anchor="middle">生まれる</text>
+<text x="132" y="38" font-size="14" fill="#555">ログ、Webのクリック、</text>
+<text x="132" y="60" font-size="14" fill="#555">業務システムの記録など</text>
+<line x1="65" y1="74" x2="65" y2="92" stroke="#1a1a1a" stroke-width="2"/><polygon points="58,90 72,90 65,98" fill="#1a1a1a"/>
+<rect x="10" y="98" width="110" height="64" rx="8" fill="#1f4e9c"/>
+<text x="65" y="136" font-size="17" fill="#fff" text-anchor="middle">① 集める</text>
+<text x="132" y="126" font-size="16" fill="#1f4e9c">Amazon Kinesis</text>
+<text x="132" y="148" font-size="14" fill="#555">流れてくるデータをリアルタイムで</text>
+<line x1="65" y1="162" x2="65" y2="180" stroke="#1a1a1a" stroke-width="2"/><polygon points="58,178 72,178 65,186" fill="#1a1a1a"/>
+<rect x="10" y="186" width="110" height="64" rx="8" fill="#2f5ea8"/>
+<text x="65" y="224" font-size="17" fill="#fff" text-anchor="middle">② 整える</text>
+<text x="132" y="214" font-size="16" fill="#1f4e9c">AWS Glue</text>
+<text x="132" y="236" font-size="14" fill="#555">準備・移動・統合（ETL）</text>
+<line x1="65" y1="250" x2="65" y2="268" stroke="#1a1a1a" stroke-width="2"/><polygon points="58,266 72,266 65,274" fill="#1a1a1a"/>
+<rect x="10" y="274" width="110" height="108" rx="8" fill="#3d6bb3"/>
+<text x="65" y="322" font-size="17" fill="#fff" text-anchor="middle">③ ためて</text>
+<text x="65" y="346" font-size="17" fill="#fff" text-anchor="middle">調べる</text>
+<text x="132" y="298" font-size="16" fill="#1f4e9c">Amazon Athena</text>
+<text x="132" y="318" font-size="14" fill="#555">S3 のデータに直接 SQL</text>
+<text x="132" y="342" font-size="16" fill="#1f4e9c">Amazon Redshift</text>
+<text x="132" y="362" font-size="14" fill="#555">データウェアハウス</text>
+<text x="132" y="386" font-size="16" fill="#1f4e9c">Amazon EMR</text>
+<text x="132" y="406" font-size="14" fill="#555">Hadoop・Spark で大量処理</text>
+<line x1="65" y1="382" x2="65" y2="420" stroke="#1a1a1a" stroke-width="2"/><polygon points="58,418 72,418 65,426" fill="#1a1a1a"/>
+<rect x="10" y="426" width="110" height="64" rx="8" fill="#6b8fc9"/>
+<text x="65" y="464" font-size="17" fill="#fff" text-anchor="middle">④ 見せる</text>
+<text x="132" y="454" font-size="16" fill="#1f4e9c">Amazon Quick Sight</text>
+<text x="132" y="476" font-size="14" fill="#555">ダッシュボードで見える化</text>
+<rect x="10" y="500" width="360" height="34" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="190" y="523" font-size="14" fill="#1a1a1a" text-anchor="middle">別枠：Amazon OpenSearch Service（検索・ログ分析）</text>
+</svg><figcaption>図6-2 分析の流れと担当するサービス（考え方の図。実際の組み合わせは目的によって変わり、この順番が決まりではない）</figcaption></figure>
+<p class="tabcap">表6-2 分析のサービス</p>
+<div class="tablewrap"><table>
+<thead><tr><th>サービス</th><th>ひとことで</th><th>公式ドキュメントの説明（要約）</th></tr></thead>
+<tbody>
+<tr><td>Amazon Kinesis</td><td>流れてくるデータを集める</td><td><span data-src="aws-kinesis">Kinesis Data Streams は、大量のデータレコードのストリームをリアルタイムで集めて処理する。ログ、ソーシャルメディア、Webのクリックストリームなどのデータに使う</span></td></tr>
+<tr><td>AWS Glue</td><td>データを整えてつなぐ</td><td><span data-src="aws-glue">複数のソースのデータを見つけ、準備し、移動し、統合するサーバーレスのデータ統合サービス。ETL の流れを視覚的に作れ、データカタログでデータを管理できる</span></td></tr>
+<tr><td>Amazon Athena</td><td>S3 のデータに SQL で問い合わせる</td><td><span data-src="aws-athena">標準的な SQL で Amazon S3 のデータを直接分析するインタラクティブなクエリサービス。サーバーレスで、実行したクエリにのみ課金される</span></td></tr>
+<tr><td>Amazon Redshift</td><td>データウェアハウス</td><td><span data-src="aws-redshift">フルマネージド型、ペタバイト規模のデータウェアハウスサービス。Redshift Serverless なら、データウェアハウスを設定しなくても分析できる</span></td></tr>
+<tr><td>Amazon EMR</td><td>大量データを分散して処理</td><td><span data-src="aws-emr">Apache Hadoop や Apache Spark などのビッグデータのフレームワークを動かし、大量のデータを処理・分析するマネージドのクラスタープラットフォーム（以前の名前は Amazon Elastic MapReduce）</span></td></tr>
+<tr><td>Amazon OpenSearch Service</td><td>検索とログ分析</td><td><span data-src="aws-opensearch">OpenSearch のクラスターのデプロイ・運用・スケーリングを楽にするマネージドサービス。OpenSearch は、ログ分析、リアルタイムのアプリケーション監視、クリックストリーム分析などに使うオープンソースの検索・分析エンジン</span></td></tr>
+<tr><td>Amazon Quick Sight</td><td>ダッシュボードで見せる</td><td><span data-src="aws-quick">インタラクティブなデータの可視化とビジネスインテリジェンス。データソースにつなぎ、ダッシュボードを作り、分析をアプリに埋め込む</span></td></tr>
+</tbody></table></div>
+<p class="memo"><strong>言葉メモ</strong> サーバーレスは「サーバーがない」ではなく、「サーバーの準備や管理を使う側がしなくてよい」という意味です。クエリは「データベースへの問い合わせ」、SQL はその問い合わせを書く言葉です（<a href="../vol5/ch01.html">第5巻 第1章</a>）。ストリームは、途切れずに流れてくるデータのことです。クラスターは、何台ものコンピューターを1つのまとまりとして動かす仕組みです。ビジネスインテリジェンス（BI）は、会社のデータを集計・可視化して、判断に役立てることです。</p>
+
+<h3>まぎらわしい3つ ― Athena・Redshift・EMR</h3>
+<p>どれも「データを調べる」サービスなので、試験でまぎらわしくなります。違いは<strong>どこにあるデータを、どう調べるか</strong>です。</p>
+<ul>
+<li><strong>Athena</strong>：S3 に置いたままのデータに、その場で SQL を投げる。サーバーの準備がいらず、実行したクエリにだけお金がかかる。「たまに、S3 のログを SQL で調べたい」に合う。</li>
+<li><strong>Redshift</strong>：分析用に整理したデータを集めておく倉庫（データウェアハウス）。くり返し使う大きな集計や、BI のもとになるデータを置く。</li>
+<li><strong>EMR</strong>：Hadoop や Spark といった、大量のデータを多数のコンピューターで分けて処理する仕組み（フレームワーク）を動かす場所。</li>
+</ul>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Amazon Athena</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：Amazon S3 に置いたデータに、標準的な SQL で直接問い合わせられるサーバーレスのサービス</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：倉庫の棚の前に立って、箱を運び出さずに「赤いラベルの箱は何個？」と数えてもらう係</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Athena はギリシャ神話の知恵の女神の名前。サービス名の由来は公式に説明されていないので、「データから知恵を引き出す」という覚え方として使う</dd>
+<dt>② 仕組み</dt><dd>S3 にあるデータに対して SQL を書いて実行する。サーバーレスなので、使う側はサーバーを用意・管理しない。課金は実行したクエリの分</dd>
+<dt>③ なぜ生まれたか</dt><dd>S3 にためたログなどを調べるたびに、データベースへ移し替えたりサーバーを用意したりするのは手間がかかる。置いたまま調べられるようにするため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-clf-c02-guide-ja">試験ガイドのタスク3.7の対象スキルで、データ分析のサービスの例として最初に名前が挙がっている</span></dd>
+<dt>⑤ 会社では</dt><dd>もし S3 に機器のログや書き出したデータをためているなら、それを SQL で調べる道具になる。S3 を使っているかどうかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Redshift は分析用の倉庫を用意してデータを入れておく。Athena は S3 のデータに置いたまま問い合わせる。Quick Sight は結果を見せる側</dd>
+<dt>⑦ よくある誤解</dt><dd>「Athena はデータを保存するデータベース」は誤解。データは S3 にあり、Athena は問い合わせを受け持つ</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> しまってあるデータに、しつもんの言葉で数をきける道具</li><li><strong>中学生</strong> S3にためたデータを、SQLという言葉でその場で調べるサービス</li><li><strong>高校生</strong> S3上のデータを移さずに標準SQLで分析できるサーバーレスの道具</li><li><strong>IT未経験の社会人</strong> 保存したログを、取り出さずにSQLで集計できて、使った分だけ払う</li><li><strong>専門家</strong> S3のデータにSQLを直接実行する、クエリ課金のサーバーレスのクエリ基盤</li></ol></div>
+<p class="drift">たとえのずれ：倉庫の係は箱の中身を一目で見るが、Athena では、データの形（どの列に何があるか）をあらかじめ決めておく必要がある</p>
+</div>
+</div>
+
+<h3>名前が変わった Quick Sight</h3>
+<p><span data-src="aws-quick">公式ドキュメントには「Amazon Quick は Amazon QuickSight から進化しました。QuickSight は、Quick の機能である Amazon Quick Sight として継続されます」と書かれ、これまでの API や連携はそのまま動くとされています。</span>試験ガイドの日本語版の対象サービス一覧では「Amazon Quick Sight」、英語版では「Amazon Quick」と書かれています（どちらも2026年12月確認）。古い資料の「QuickSight」も含めて、ダッシュボードで見える化するBIのサービス、と覚えておけば十分です。</p>
+
+<h2 id="s6-3">6-3 アプリケーション統合 ― つなぐ・知らせる・待たせる</h2>
+<h3>なぜ「つなぐ」サービスが要るのか</h3>
+<p>1つの大きなシステムを、注文を受ける部品、在庫を確かめる部品、メールを送る部品、のように小さく分けて作ると、部品ごとに直したり増やしたりしやすくなります。ただし部品どうしが直接つながっていると、1つが止まるとほかも止まります。そこで、部品の間に「伝言の受け渡し役」を置き、それぞれが自分のペースで動けるようにします。これを疎結合（そけつごう：結びつきをゆるくすること）と言います。試験ガイドで「アプリケーション統合サービス」と呼ばれているのは、この受け渡し役です。</p>
+<p class="tabcap">表6-3 アプリケーション統合のサービス</p>
+<div class="tablewrap"><table>
+<thead><tr><th>サービス</th><th>ひとことで</th><th>公式ドキュメントの説明（要約）</th></tr></thead>
+<tbody>
+<tr><td>Amazon EventBridge</td><td>出来事をきっかけに次を動かす</td><td><span data-src="aws-eventbridge">イベントを使ってアプリケーションの部品どうしをつなぐサーバーレスのサービス。イベントバスは、イベントを受け取って0個以上の宛先（ターゲット）に届けるルーター。EventBridge スケジューラで、決まった時刻の実行も管理できる</span></td></tr>
+<tr><td>Amazon SNS</td><td>多くの宛先へ一斉に知らせる</td><td><span data-src="aws-sns">パブリッシャー（送る側）からサブスクライバー（受け取る側）へメッセージを届けるフルマネージドのサービス。送る側は「トピック」に送り、トピックが複数の受け取り手へ届ける。受け取り方には、SQS、Lambda、HTTP/HTTPS、Eメール、モバイルプッシュ通知、SMS などがある</span></td></tr>
+<tr><td>Amazon SQS</td><td>順番待ちの列に入れておく</td><td><span data-src="aws-sqs">分散したシステムや部品どうしを、つないだり切り離したりできる、安全で耐久性のあるホスト型のキュー。標準キューは少なくとも1回の配信、FIFOキューは1回だけの処理に対応する</span></td></tr>
+<tr><td>AWS Step Functions</td><td>手順の流れを組み立てる</td><td><span data-src="aws-stepfunctions">ステートマシンとも呼ばれるワークフローを作り、処理の自動化やマイクロサービスのとりまとめを行う。ワークフローの各ステップを「ステート」と呼び、コンソールで流れを視覚化してデバッグできる</span></td></tr>
+</tbody></table></div>
+<p class="memo"><strong>言葉メモ</strong> イベントは「起きた出来事」（例：ファイルが置かれた、注文が入った）。キューは「先に入ったものから順に取り出す待ち行列」。FIFO は First In, First Out（先入れ先出し）の略です。ワークフローは「仕事の手順の流れ」、マイクロサービスは「小さく分けて作ったサービスの部品」のことです。</p>
+
+<h3>SNS と SQS の違い ― 「配る」と「ためる」</h3>
+<p>試験でいちばんまぎらわしいのが SNS と SQS です。<strong>SNS は「1つのメッセージを、登録している相手全員に押し出して配る」</strong>、<strong>SQS は「メッセージを列にためておき、受け取る側が自分の都合で取りに行く」</strong>と考えると区別できます。試験ガイドの対象スキル「<span data-src="aws-clf-c02-guide-ja">メッセージの配信やアラートと通知の送信に適切なサービスの選択</span>」は、まさにこの見分けです。担当者へのメールやSMSで警告（アラート）を一斉に送りたいなら SNS、処理が追いつかないときに仕事をためておきたいなら SQS です。</p>
+<figure id="fig6-3"><svg viewBox="0 0 380 440" role="img" aria-label="SNSとSQSの違い。SNSは送る側からトピックを通して、メール、SMS、SQS、Lambdaへ一斉に配る。SQSは送る側がキューにメッセージをため、受け取る側が順に取り出す" style="max-width:100%;height:auto">
+<text x="10" y="24" font-size="17" fill="#1f4e9c" font-weight="bold">SNS：押し出して配る</text>
+<rect x="10" y="40" width="90" height="56" rx="8" fill="#a9c0e4"/>
+<text x="55" y="74" font-size="15" fill="#1a1a1a" text-anchor="middle">送る側</text>
+<line x1="100" y1="68" x2="130" y2="68" stroke="#1a1a1a" stroke-width="2"/><polygon points="128,61 128,75 136,68" fill="#1a1a1a"/>
+<rect x="136" y="40" width="96" height="56" rx="8" fill="#1f4e9c"/>
+<text x="184" y="74" font-size="15" fill="#fff" text-anchor="middle">トピック</text>
+<line x1="232" y1="68" x2="262" y2="30" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="232" y1="68" x2="262" y2="58" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="232" y1="68" x2="262" y2="86" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="232" y1="68" x2="262" y2="114" stroke="#1a1a1a" stroke-width="2"/>
+<rect x="262" y="16" width="110" height="26" rx="5" fill="#fff" stroke="#3d6bb3"/><text x="317" y="34" font-size="14" fill="#1a1a1a" text-anchor="middle">Eメール</text>
+<rect x="262" y="45" width="110" height="26" rx="5" fill="#fff" stroke="#3d6bb3"/><text x="317" y="63" font-size="14" fill="#1a1a1a" text-anchor="middle">SMS</text>
+<rect x="262" y="74" width="110" height="26" rx="5" fill="#fff" stroke="#3d6bb3"/><text x="317" y="92" font-size="14" fill="#1a1a1a" text-anchor="middle">SQS のキュー</text>
+<rect x="262" y="103" width="110" height="26" rx="5" fill="#fff" stroke="#3d6bb3"/><text x="317" y="121" font-size="14" fill="#1a1a1a" text-anchor="middle">Lambda</text>
+<text x="10" y="160" font-size="14" fill="#555">1つのメッセージが、登録した全員に同時に届く</text>
+<line x1="10" y1="184" x2="370" y2="184" stroke="#ccc" stroke-width="1"/>
+<text x="10" y="216" font-size="17" fill="#1f4e9c" font-weight="bold">SQS：列にためて、取りに来てもらう</text>
+<rect x="10" y="236" width="80" height="56" rx="8" fill="#a9c0e4"/>
+<text x="50" y="270" font-size="15" fill="#1a1a1a" text-anchor="middle">送る側</text>
+<line x1="90" y1="264" x2="110" y2="264" stroke="#1a1a1a" stroke-width="2"/><polygon points="108,257 108,271 116,264" fill="#1a1a1a"/>
+<rect x="116" y="236" width="150" height="56" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<rect x="126" y="248" width="30" height="32" rx="4" fill="#6b8fc9"/>
+<rect x="161" y="248" width="30" height="32" rx="4" fill="#3d6bb3"/>
+<rect x="196" y="248" width="30" height="32" rx="4" fill="#1f4e9c"/>
+<text x="246" y="270" font-size="14" fill="#1a1a1a" text-anchor="middle">…</text>
+<line x1="266" y1="264" x2="286" y2="264" stroke="#1a1a1a" stroke-width="2"/><polygon points="284,257 284,271 292,264" fill="#1a1a1a"/>
+<rect x="292" y="236" width="80" height="56" rx="8" fill="#a9c0e4"/>
+<text x="332" y="260" font-size="14" fill="#1a1a1a" text-anchor="middle">受け取る</text>
+<text x="332" y="280" font-size="14" fill="#1a1a1a" text-anchor="middle">側</text>
+<text x="191" y="316" font-size="14" fill="#1a1a1a" text-anchor="middle">キュー（待ち行列）</text>
+<text x="10" y="350" font-size="14" fill="#555">受け取る側が止まっても、メッセージは列に残る</text>
+<text x="10" y="374" font-size="14" fill="#555">→ 受け取る側は、自分のペースで順に処理できる</text>
+<text x="10" y="412" font-size="14" fill="#555">SNS のトピックから SQS へ配る組み合わせもできる</text>
+</svg><figcaption>図6-3 SNS と SQS の違い（SNS の受け取り手の種類は公式ドキュメントの一覧から一部を選んだもの）</figcaption></figure>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Amazon SQS（Simple Queue Service）</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：システムの部品どうしの間に置く「待ち行列（キュー）」。メッセージをためておき、受け取る側が順に取り出す</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：銀行の番号札。来た人は札を取って待ち、窓口が空いたら順に呼ばれる。窓口が混んでも、客は帰らずに列に残る</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Simple（簡単な）＋Queue（待ち行列）＋Service。キューは英語で「行列に並ぶ」こと</dd>
+<dt>② 仕組み</dt><dd>送る側がキューにメッセージを入れ、受け取る側が取り出して処理する。標準キューは少なくとも1回の配信、FIFOキューは1回だけの処理に対応する</dd>
+<dt>③ なぜ生まれたか</dt><dd>部品どうしが直接つながっていると、受け取る側が止まったり遅れたりしたときに、送る側も止まってしまう。間に列を置いて切り離すため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-clf-c02-guide-ja">試験ガイドのタスク3.8で、EventBridge・SNS と並ぶアプリケーション統合サービスとして名前が挙がっている</span></dd>
+<dt>⑤ 会社では</dt><dd>コールセンターの「着信の待ち呼」と同じ発想。電話をすぐ取れないときに列で待ってもらうのと、処理をすぐできないときに仕事を列にためるのは似ている（たとえとして）</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>SNS は登録した相手全員へ押し出して一斉に配る。SQS は列にためて、受け取る側が取りに行く。EventBridge は出来事に応じて宛先を振り分ける</dd>
+<dt>⑦ よくある誤解</dt><dd>「SQS はメールを送るサービス」は誤解。人へのメールは SES や SNS の役目。SQS はプログラムどうしの受け渡しに使う</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> お仕事のメモを順番にならべて、あとで順に取り出せる箱</li><li><strong>中学生</strong> プログラム同士の伝言を、待ち行列にためておくサービス</li><li><strong>高校生</strong> 部品間にキューを置き、送受信のタイミングを切り離すサービス</li><li><strong>IT未経験の社会人</strong> 処理が追いつかない仕事を列にためて、順に片づけさせる仕組み</li><li><strong>専門家</strong> 分散システムの部品を疎結合にする、ホスト型のメッセージキュー</li></ol></div>
+<p class="drift">たとえのずれ：番号札の客は待ちくたびれて帰ることもあるが、キューのメッセージは決めた条件まで列に残り続ける</p>
+</div>
+</div>
+<h3>EventBridge と Step Functions</h3>
+<p><strong>EventBridge</strong> は「〇〇が起きたら、△△を動かす」という決まりで、出来事と次の処理をつなぎます。決まった時刻に処理を動かすスケジューラも持っています。<strong>Step Functions</strong> は、「受付 → 確認 → 承認 → 通知」のような何段階もの手順を、流れ図（ワークフロー）として組み立て、どこまで進んだかを画面で見られるようにします。1回のきっかけで動くのが EventBridge、いくつもの手順の順番と分かれ道を管理するのが Step Functions、と考えると区別できます。</p>
+
+<h2 id="s6-4">6-4 ビジネスアプリケーション ― Amazon Connect と Amazon SES</h2>
+<p>試験ガイドは、<span data-src="aws-clf-c02-guide-ja">Amazon Connect と Amazon Simple Email Service (Amazon SES) をビジネスアプリケーションサービス</span>として挙げ、対象スキルに「<span data-src="aws-clf-c02-guide-ja">ビジネスアプリケーションのニーズを満たす適切なサービスの選択</span>」を入れています。電話やチャットの窓口なら Connect、メールの送受信なら SES です。</p>
+
+<h3>Amazon Connect ― クラウドのコンタクトセンター</h3>
+<p>コンタクトセンターは、電話だけでなく、チャット、メール、SMSなど、いろいろな窓口でお客様の問い合わせを受ける部署のことです。コールセンター（電話中心）を広げた呼び方です。これまでのコールセンターは、PBX（構内交換機：社内の電話をつなぎ分ける機械）や、電話とパソコンを連携させる CTI（Computer Telephony Integration）の機器を社内に置いて動かすのが一般的でした。Amazon Connect は、その仕組みをクラウドのサービスとして使えるようにしたものです。</p>
+<p><span data-src="aws-connect">公式ドキュメントでは、Amazon Connect（現在の名前は Amazon Connect Customer）を、お客様とのやりとりの体験を作って管理し、お客様をエージェント（オペレーター）につなぎ、賢い振り分け（ルーティング）を行い、成績をリアルタイムで追えるサービスと説明しています。また、サービスとしてのコンタクトセンター（contact center as a service）とも書かれています。</span></p>
+<p class="memo"><strong>名前の注意</strong> <span data-src="aws-connect">公式ドキュメントによると、これまで Amazon Connect と呼ばれていた製品は、今は Amazon Connect Customer という名前になり、「Amazon Connect」は業務ごとのAIソリューションのまとまりを指す名前になりました</span>（2026年12月確認）。試験ガイドでは「Amazon Connect」と書かれているので、試験ではこの名前で「クラウドのコンタクトセンター」と覚えます。</p>
+<figure id="fig6-4"><svg viewBox="0 0 380 560" role="img" aria-label="Amazon Connectの流れの例。お客様が電話やチャットで問い合わせ、フローで自動応答やボットが用件を聞き、キューで待ち、エージェントにつながる。スーパーバイザーはリアルタイムと履歴のレポートを見る" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="360" height="64" rx="8" fill="#a9c0e4"/>
+<text x="190" y="38" font-size="17" fill="#1a1a1a" text-anchor="middle">お客様</text>
+<text x="190" y="62" font-size="14" fill="#1a1a1a" text-anchor="middle">電話・チャット・SMS・メールなど</text>
+<line x1="190" y1="74" x2="190" y2="96" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,94 197,94 190,102" fill="#1a1a1a"/>
+<rect x="10" y="102" width="360" height="300" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="24" y="128" font-size="17" fill="#1f4e9c" font-weight="bold">Amazon Connect（クラウド）</text>
+<rect x="24" y="142" width="332" height="74" rx="8" fill="#1f4e9c"/>
+<text x="38" y="170" font-size="16" fill="#fff">① フロー（応対の流れ）</text>
+<text x="38" y="196" font-size="14" fill="#fff">自動応答・会話ボット（Lex）で用件を聞く</text>
+<line x1="190" y1="216" x2="190" y2="234" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,232 197,232 190,240" fill="#1a1a1a"/>
+<rect x="24" y="240" width="332" height="66" rx="8" fill="#3d6bb3"/>
+<text x="38" y="266" font-size="16" fill="#fff">② キューとルーティング</text>
+<text x="38" y="290" font-size="14" fill="#fff">用件に合う待ち行列へ振り分けて待ってもらう</text>
+<line x1="190" y1="306" x2="190" y2="324" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,322 197,322 190,330" fill="#1a1a1a"/>
+<rect x="24" y="330" width="332" height="58" rx="8" fill="#6b8fc9"/>
+<text x="38" y="354" font-size="16" fill="#fff">③ エージェントの画面</text>
+<text x="38" y="376" font-size="14" fill="#fff">応対・お客様情報の表示・記録</text>
+<line x1="190" y1="402" x2="190" y2="424" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,422 197,422 190,430" fill="#1a1a1a"/>
+<rect x="10" y="430" width="360" height="64" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="190" y="456" font-size="16" fill="#1a1a1a" text-anchor="middle">スーパーバイザー（SV）</text>
+<text x="190" y="480" font-size="14" fill="#555" text-anchor="middle">リアルタイムと履歴のレポート・ダッシュボード</text>
+<text x="10" y="524" font-size="14" fill="#555">エージェント：応対する人（オペレーター）</text>
+<text x="10" y="548" font-size="14" fill="#555">スーパーバイザー：応対を管理・指導する人</text>
+</svg><figcaption>図6-4 Amazon Connect の流れの一例（要素の名前は公式ドキュメントの「フロー」「キュー」「ルーティング」「エージェントの画面」「レポートとダッシュボード」から。実際の組み方は設定しだい）</figcaption></figure>
+<p class="tabcap">表6-4 Amazon Connect でできること（公式ドキュメントの、使う人ごとの整理から）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>使う人</th><th>主な機能</th></tr></thead>
+<tbody>
+<tr><td>お客様</td><td><span data-src="aws-connect">音声、会話型の自動音声応答（IVR）とチャットボット、チャット、SMS、アプリやWebからの通話・ビデオ、発信キャンペーン、声による本人確認、タスク管理、Eメール</span></td></tr>
+<tr><td>エージェント</td><td><span data-src="aws-connect">エージェントの作業画面、ナレッジと応対の支援、お客様情報の一元表示、ケース管理、手順のガイド</span></td></tr>
+<tr><td>スーパーバイザー</td><td><span data-src="aws-connect">リアルタイムと履歴のレポートやダッシュボード、会話のリアルタイム分析、品質と成績の管理、予測・人員計画・シフト作成</span></td></tr>
+<tr><td>管理者</td><td><span data-src="aws-connect">数分で変更できるセルフサービスの画面、APIとSDK</span></td></tr>
+</tbody></table></div>
+<p>料金の考え方は、<span data-src="aws-connect-product">製品ページのよくある質問で「使った分だけ払う料金で、最低料金や長期契約はない」と説明されています</span>（2026年12月確認）。これは<a href="ch01.html">第1章</a>で学んだクラウドの利点（先に大きな設備を買わず、使った分だけ払う）の、コンタクトセンター版です。具体的な単価は変わりやすいので、この本では書きません。</p>
+<p>6-1 の AI サービスと組み合わせると、コンタクトセンターでの使い方が見えてきます。Lex でボットに用件を聞かせる（自己解決・振り分け）、Transcribe のコール分析で通話を文字にして感情を調べる、Polly で案内の音声を作る、Amazon Q in Connect でエージェントを支援する、といった形です。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Amazon Connect</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：電話・チャットなどの窓口をまとめて受け、エージェントにつなぐクラウドのコンタクトセンターのサービス（現在の製品名は Amazon Connect Customer）</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：電話交換機と受付の仕組みを、建物ごと買うのではなく、必要な分だけ借りる「レンタルのコールセンター設備」</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>connect（つなぐ）。お客様と担当者をつなぐ、という名前。2026年12月時点の公式ドキュメントでは、元の製品は Amazon Connect Customer と呼ばれている</dd>
+<dt>② 仕組み</dt><dd>フロー（応対の流れ）で自動応答やボットが用件を聞き、キューとルーティングで振り分け、エージェントの画面につなぐ。SVはリアルタイムと履歴のレポートで状況を見る</dd>
+<dt>③ なぜ生まれたか</dt><dd>電話の設備を社内に置くと、買う費用、保守、席数を増やす手間がかかる。クラウドで、使った分だけ払い、画面から設定を変えられるようにするため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-clf-c02-guide-ja">試験ガイドのタスク3.8で、Amazon SES と並ぶビジネスアプリケーションサービスとして名前が挙がっている</span></dd>
+<dt>⑤ 会社では</dt><dd>今の電話の仕組み（PBXやCTI、通話録音）が社内の機器か、クラウドのサービスか、何を使っているかを知ることが入口。会社が Amazon Connect を使っているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Lex はボットを作る部品、Transcribe は声を文字にする部品。Connect は窓口全体（受ける・振り分ける・つなぐ・見る）を受け持ち、それらの部品と組み合わせられる</dd>
+<dt>⑦ よくある誤解</dt><dd>「AWS の Connect は、AWS のサーバーどうしをネットワークでつなぐサービス」は誤解。名前は似ていても、お客様とエージェントをつなぐ窓口のサービス</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> お客さんの電話を、話せる人に順番につないでくれるしくみ</li><li><strong>中学生</strong> 電話やチャットの問い合わせ窓口を、ネットで借りられるサービス</li><li><strong>高校生</strong> 着信の受付・振り分け・応対・集計をクラウドで行うサービス</li><li><strong>IT未経験の社会人</strong> 電話交換機やCTIの機器を置かずに、窓口を作れるクラウドの仕組み</li><li><strong>専門家</strong> オムニチャネルのルーティングと分析を備えたCCaaS型のサービス</li></ol></div>
+<p class="drift">たとえのずれ：レンタル設備は借りた物をそのまま使うが、Connect は応対の流れ（フロー）を自分たちで組み立てて変えていく</p>
+</div>
+</div>
+<div class="tip"><p><strong>会社の場面：「クラウドのコンタクトセンターってどうなの？」と聞かれたら</strong></p>
+<ul>
+<li>まず今の仕組みを整理します。電話の交換機（PBX）、CTI、通話録音、CRMとの連携が、それぞれ社内の機器か、クラウドのサービスか。契約の期間や更新時期はいつか。すべて職場で確認します。</li>
+<li>比べるときは「機器を買う費用と保守」対「使った分だけの料金」という見方になります（<a href="ch01.html">第1章</a>、<a href="ch07.html">第7章</a>）。</li>
+<li>Amazon Connect はいくつかある選択肢の1つです。どのサービスにするかを決めるのは社内SE1人ではなく、現場の責任者や上司を含めた検討になります。この章で覚えるのは「Amazon Connect＝クラウドのコンタクトセンター」という対応までで十分です。</li>
+</ul>
+</div>
+
+<h3>Amazon SES ― メールの送受信の土台</h3>
+<p><span data-src="aws-ses">公式ドキュメントによると、Amazon SES（Simple Email Service）は、自分のEメールアドレスとドメインを使って、Eメールを送ったり受け取ったりするための、簡単でコスト効率の高いEメールのプラットフォームです。特価販売のようなマーケティングのメール、注文確認のような取引のメール、ニュースレターなどの送信に使えます。</span>ドメインは、メールアドレスの「@」の後ろにある、会社などの名前の部分です。</p>
+<p>SNS もEメールを送れますが、SNS は「トピックに登録した相手へ通知を一斉に送る」仕組みです。<strong>自社のアドレスで、お客様向けの案内メールや確認メールを送る土台が欲しいなら SES</strong>、<strong>システムの警告を担当者へ一斉に知らせたいなら SNS</strong>、と使い分けを覚えます。</p>
+
+<h2 id="s6-5">6-5 開発の道具・仮想デスクトップ・Webとスマホ・IoT</h2>
+<h3>デベロッパーツール ― 作る・届ける・直す</h3>
+<p>試験ガイドの対象スキルには「<span data-src="aws-clf-c02-guide-ja">アプリケーションの開発、デプロイ、トラブルシューティング向けツールの特定</span>」があります。トラブルシューティングは「問題の原因を探して直すこと」です。3つの道具を、この3つの言葉に当てはめて覚えます。</p>
+<ul>
+<li><strong>AWS CodeBuild（作る）</strong>：<span data-src="aws-codebuild">クラウドのフルマネージドのビルドサービス。ソースコードをコンパイルし、単体テストを実行して、すぐにデプロイできる成果物（アーティファクト）を作る</span>。ビルドは、プログラムの元の文章（ソースコード）を、動かせる形にまとめる作業です。</li>
+<li><strong>AWS CodePipeline（届ける）</strong>：<span data-src="aws-codepipeline">ソフトウェアのリリースに必要な手順をモデル化し、視覚化し、自動化する継続的な配信のサービス</span>。「コードが更新されたら、ビルドして、テストして、本番に出す」流れを自動で回します。</li>
+<li><strong>AWS X-Ray（直す）</strong>：<span data-src="aws-xray">アプリケーションが処理するリクエストのデータを集め、それを表示・絞り込みして、問題や改善の機会を見つける道具を提供するサービス</span>。どこで遅くなっているか、どこでエラーが出ているかを追いかけます。</li>
+</ul>
+<p>対象サービス一覧のデベロッパーツールには、<span data-src="aws-clf-inscope">AWS CLI</span>も入っています。コマンドで AWS を操作する道具で、AWS の使い方の1つとして<a href="ch04.html">第4章</a>で扱います。</p>
+
+<h3>エンドユーザーコンピューティング ― 画面だけを手元に届ける</h3>
+<p>エンドユーザーは、システムを実際に使う人（社員など）のことです。試験ガイドには「<span data-src="aws-clf-c02-guide-ja">エンドユーザーのマシン上の仮想マシン (VM) の出力を表示できるサービスの特定</span>」という対象スキルがあります。仮想マシン（VM）は、1台の物理的なコンピューターの中に作る、ソフトウェアのコンピューターです（<a href="../vol6/ch10.html">第6巻 第10章</a>）。計算はクラウド側でして、手元のパソコンには画面だけを届ける、という考え方です。届けるものの大きさで3つに分けると区別できます。上から順に、届ける範囲が広い順です。</p>
+<p class="tabcap">表6-5 エンドユーザーコンピューティングのサービス</p>
+<div class="tablewrap"><table>
+<thead><tr><th>サービス</th><th>届けるもの</th><th>公式ページの説明（要約）</th></tr></thead>
+<tbody>
+<tr><td>Amazon WorkSpaces</td><td>デスクトップ全体</td><td><span data-src="aws-workspaces">クラウドの仮想デスクトップを利用者に用意できる。Windows や Linux を動かせ、ハードウェアの調達がいらず、利用者は複数のデバイスやWebブラウザからアクセスできる。個人専用で永続的な WorkSpaces Personal と、永続的でない WorkSpaces Pools がある</span></td></tr>
+<tr><td>Amazon AppStream 2.0</td><td>アプリだけ</td><td><span data-src="aws-appstream">フルマネージドのアプリケーションストリーミングサービスで、利用者はどこからでもデスクトップアプリにすぐアクセスできる。アプリを書き換えずに届けられ、HTML5 に対応したWebブラウザでも使える</span></td></tr>
+<tr><td>Amazon WorkSpaces Secure Browser</td><td>ブラウザだけ</td><td><span data-src="aws-wsb">社内のWebサイトや SaaS へのブラウザでのアクセスを安全にするための、フルマネージドの Linux ベースのサービス。会社の大事なデータが利用者の端末に残らない</span></td></tr>
+</tbody></table></div>
+<p class="memo"><strong>名前と提供状況の注意</strong> <span data-src="aws-appstream">AppStream 2.0 は、公式ドキュメントでは Amazon WorkSpaces Applications という名前で説明されています</span>。<span data-src="aws-wsb">WorkSpaces Secure Browser は、製品ページに「2026年10月29日から新しい顧客の受け付けをやめる」と書かれています</span>。どちらも2026年12月確認。試験ガイド（版1.3）では今も対象サービスに入っているので、役割は覚えておきます。SaaS（Software as a Service）は、ネット経由で使うソフトウェアのサービスです。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Amazon WorkSpaces</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：クラウドに置いた仮想のデスクトップ（パソコンの画面全体）を、利用者の手元の端末やブラウザから使えるようにするサービス</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：自分の机とパソコンを会社の金庫室に置いたまま、どこからでも窓越しに操作できるようにしたもの</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>work（仕事）＋spaces（場所）。仕事をする場所をクラウドに作る、という名前</dd>
+<dt>② 仕組み</dt><dd>計算やデータはクラウド側の仮想デスクトップにあり、手元には画面が届く。個人専用で中身が残る Personal と、使い終わると戻る Pools がある</dd>
+<dt>③ なぜ生まれたか</dt><dd>パソコンを1台ずつ買って設定し、配って管理するのは手間がかかる。利用者の追加や削除をすばやくし、ハードウェアの調達をなくすため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-clf-c02-guide-ja">試験ガイドのタスク3.8で、AppStream 2.0・WorkSpaces Secure Browser と並ぶエンドユーザーコンピューティングサービスとして名前が挙がっている</span></dd>
+<dt>⑤ 会社では</dt><dd>キッティング（パソコンを使える状態に準備する作業）や在宅勤務の端末の話とつながる。今の会社で仮想デスクトップを使っているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>AppStream 2.0 はアプリだけ、Secure Browser はブラウザだけを届ける。WorkSpaces はデスクトップ全体を届ける</dd>
+<dt>⑦ よくある誤解</dt><dd>「WorkSpaces はグループウェア（チャットや予定表）」は誤解。名前は似ていても、仮想のパソコンを配るサービス</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 遠くにある自分のパソコンを、手元の画面から使えるしくみ</li><li><strong>中学生</strong> クラウドの中のパソコンを、どの端末からでも使えるサービス</li><li><strong>高校生</strong> 仮想デスクトップをクラウドで用意し、画面を端末へ届ける仕組み</li><li><strong>IT未経験の社会人</strong> パソコンを配らずに、クラウドの仮想パソコンを社員に使わせる方法</li><li><strong>専門家</strong> 永続型と非永続型を選べる、クラウドの仮想デスクトップの提供基盤</li></ol></div>
+<p class="drift">たとえのずれ：金庫室の机は1つしかないが、WorkSpaces は利用者を必要に応じてすばやく増やしたり減らしたりできる</p>
+</div>
+</div>
+
+<h3>Webとスマホのアプリ、IoT、サポート</h3>
+<ul>
+<li><strong>AWS Amplify</strong>（フロントエンドのウェブとモバイル）：<span data-src="aws-amplify">クラウドを使うモバイルアプリやWebアプリのための、継続的な配信とホスティングのサービス。Git をもとにした流れで、フルスタックのサーバーレスなWebアプリをホストできる</span>。フロントエンドは利用者が直接見て操作する画面の側、ホスティングはアプリを置いて公開すること、Git はプログラムの変更の履歴を管理する道具です。試験ガイドの対象スキル「<span data-src="aws-clf-c02-guide-ja">フロントエンドサービスとモバイルサービスを作成してデプロイできるサービスの特定</span>」の答えがこれです。</li>
+<li><strong>AWS IoT Core</strong>（IoT）：<span data-src="aws-iot">IoT デバイスを、ほかのデバイスや AWS のクラウドサービスにつなぐサービス。メッセージブローカーは MQTT という通信の決まりに対応し、コンソールでは機器（モノ）、証明書、ルールなどを設定・管理できる</span>。IoT（Internet of Things：モノのインターネット）は、センサーや家電などの機器がネットにつながること、MQTT は小さな機器どうしでメッセージをやりとりするための軽い通信の決まりです。対象スキル「<span data-src="aws-clf-c02-guide-ja">IoT デバイスを管理するサービスの特定</span>」に対応します。</li>
+<li><strong>AWS サポート</strong>（カスタマーイネーブルメント）：<span data-src="aws-clf-inscope">対象サービス一覧の「カスタマーイネーブルメント」に入っている</span>サービスで、タスク3.8の「ビジネスサポートを支援する適切なオプションの選択」にあたります。プランの違いは料金とあわせて<a href="ch07.html">第7章</a>で扱います。</li>
+</ul>
+
+<h3 id="s6-5-names">名前が変わったサービスのまとめ</h3>
+<p>試験ガイド（日本語版）の名前と、公式ドキュメントでの新しい名前・状況です（2026年12月確認）。</p>
+<ul>
+<li><strong>Amazon SageMaker AI</strong>：<span data-src="aws-sagemaker">2024年12月3日に Amazon SageMaker から改名</span></li>
+<li><strong>Amazon Quick Sight</strong>：<span data-src="aws-quick">Amazon QuickSight から進化した Amazon Quick の機能</span>。試験ガイドの英語版では Amazon Quick</li>
+<li><strong>Amazon Connect</strong>：<span data-src="aws-connect">元の製品は Amazon Connect Customer という名前に</span></li>
+<li><strong>Amazon AppStream 2.0</strong>：<span data-src="aws-appstream">Amazon WorkSpaces Applications として説明されている</span></li>
+<li><strong>Amazon WorkSpaces Secure Browser</strong>：<span data-src="aws-wsb">2026年10月29日から新しい顧客の受け付けをやめる、と製品ページに記載</span></li>
+<li><strong>Amazon Q（の中の Q Business）</strong>：<span data-src="aws-qbiz">Q Business は新しい顧客の受け付けをやめていると記載</span></li>
+</ul>
+<p>AWS のサービスの名前や提供状況は、よく変わります。試験の前には、試験ガイドの対象サービス一覧をもう一度見ておくと安心です。<span data-src="aws-clf-inscope">対象サービス一覧のページ自体にも、一覧はすべてを網羅したものではなく、変わることがあると書かれています。</span></p>
+
+<h2 id="s6-q">6-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。本試験は択一選択と複数選択ですが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-clf.html">試験の地図：AWS CLF-C02</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong>　自社がためてきたデータを使って、自社専用の機械学習モデルを構築・トレーニングし、アプリから使えるようにデプロイしたい。最も適切な AWS のサービスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon Polly</li><li data-k="イ">イ Amazon SageMaker AI</li><li data-k="ウ">ウ Amazon Translate</li><li data-k="エ">エ Amazon Quick Sight（可視化）</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ウ">
+<p class="qz-stem"><strong>問2</strong>　録音した会議の音声ファイルから、発言を文字に起こしたい。最も適切な AWS のサービスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon Rekognition</li><li data-k="イ">イ Amazon Polly</li><li data-k="ウ">ウ Amazon Transcribe</li><li data-k="エ">エ Amazon Textract</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　Amazon S3 にためたログファイルを、データベースへ移さずに、標準的な SQL でそのまま調べたい。サーバーの準備はしたくない。最も適切な AWS のサービスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon Kinesis</li><li data-k="イ">イ Amazon EMR</li><li data-k="ウ">ウ Amazon Comprehend</li><li data-k="エ">エ Amazon Athena</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ア">
+<p class="qz-stem"><strong>問4</strong>　システムで異常が起きたとき、1つの通知を、登録している複数の担当者へ Eメールと SMS で同時に送りたい。最も適切な AWS のサービスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon SNS</li><li data-k="イ">イ Amazon SQS</li><li data-k="ウ">ウ AWS Glue</li><li data-k="エ">エ AWS CodeBuild</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ウ">
+<p class="qz-stem"><strong>問5</strong>　電話交換機などの機器を社内に置かずに、電話やチャットの問い合わせを受け、用件に応じてエージェントへ振り分けるクラウドのコンタクトセンターを作りたい。最も適切な AWS のサービスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon SES</li><li data-k="イ">イ AWS IoT Core</li><li data-k="ウ">ウ Amazon Connect</li><li data-k="エ">エ Amazon EventBridge</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="イ">
+<p class="qz-stem"><strong>問6</strong>　新しく入る社員に、パソコンを1台ずつ準備して配る代わりに、クラウド上の仮想デスクトップ（Windows のデスクトップ全体）を手元の端末から使わせたい。最も適切な AWS のサービスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS Amplify</li><li data-k="イ">イ Amazon WorkSpaces</li><li data-k="ウ">ウ Amazon OpenSearch Service</li><li data-k="エ">エ AWS Step Functions</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="エ">
+<p class="qz-stem"><strong>問7</strong>　Webアプリの応答が遅いという苦情がある。アプリが処理するリクエストのデータを集めて、どこで遅くなっているか、どこでエラーが出ているかを調べたい。最も適切な AWS のサービスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon Lex</li><li data-k="イ">イ AWS CodePipeline</li><li data-k="ウ">ウ Amazon Redshift</li><li data-k="エ">エ AWS X-Ray</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ア">
+<p class="qz-stem"><strong>まとめ問題</strong>　あるコールセンター（架空）で、上司から「お客様との通話を文字にして、不満を持っていそうな通話を見つけ、その件数を毎週グラフで見られるようにしたい。AWS ならどの組み合わせになるか調べて」と頼まれた。録音を外部のサービスで扱ってよいことは、データの責任者がすでに認めているものとする。最も適切な組み合わせはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon Transcribe で通話を文字にし、Amazon Comprehend で感情を判定し、Amazon Quick Sight でグラフを見せる</li><li data-k="イ">イ Amazon Polly で通話を文字にし、Amazon Translate で感情を判定し、Amazon SES でグラフを見せる</li><li data-k="ウ">ウ Amazon Rekognition で通話を文字にし、Amazon Lex で感情を判定し、AWS X-Ray でグラフを見せる</li><li data-k="エ">エ Amazon Textract で通話を文字にし、Amazon SQS で感情を判定し、Amazon WorkSpaces でグラフを見せる</li></ol>
+</div>
+
+<h2 id="s6-c">6-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>自分でモデルを作る SageMaker AI と、できあがった機能を使う AI サービスの違い。</li>
+<li>Lex・Polly・Transcribe・Translate・Comprehend・Rekognition・Textract を、入力と出力で言い分けられる。Amazon Q が生成AIのアシスタントであること。</li>
+<li>分析のサービス（Kinesis・Glue・Athena・Redshift・EMR・OpenSearch Service・Quick Sight）が、集める・整える・ためる・調べる・見せるのどこを受け持つか。</li>
+<li>Athena・Redshift・EMR の違い。</li>
+<li>EventBridge・SNS・SQS・Step Functions の違い。特に SNS（配る）と SQS（ためる）の見分け。</li>
+<li>Amazon Connect がクラウドのコンタクトセンターであること、フロー・キュー・エージェントの画面・レポートという流れ、Lex や Transcribe との組み合わせ。SES がメールの送受信の土台であること。</li>
+<li>CodeBuild（作る）・CodePipeline（届ける）・X-Ray（直す）の役割。</li>
+<li>WorkSpaces（デスクトップ全体）・AppStream 2.0（アプリだけ）・WorkSpaces Secure Browser（ブラウザだけ）の違い。Amplify と IoT Core の役割。</li>
+<li>名前が変わったサービス（SageMaker AI、Quick Sight、Connect、AppStream 2.0）を、試験ガイドの名前で答えられる。</li>
+<li>今の会社の電話の仕組みについて、何を職場で確認すればよいか。</li>
+</ul>
+
+<h2 id="s6-r">出典</h2>
+<ul>
+<li>AWS「AWS Certified Cloud Practitioner (CLF-C02) 試験ガイド」コンテンツ分野 3: クラウドテクノロジーとサービス（日本語版ウェブページ）。https://docs.aws.amazon.com/ja_jp/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain3.html（2026年12月11日確認）</li>
+<li>AWS「Content Domain 3: Cloud Technology and Services」（試験ガイド英語版ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain3.html（2026年12月11日確認）</li>
+<li>AWS「試験対象の AWS のサービス」（試験ガイド日本語版ウェブページ）。https://docs.aws.amazon.com/ja_jp/aws-certification/latest/cloud-practitioner-02/clf-02-in-scope-services.html（2026年12月11日確認）</li>
+<li>AWS「In-scope AWS services」（試験ガイド英語版ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-in-scope-services.html（2026年12月11日確認）</li>
+<li>AWS「AWS Certified Cloud Practitioner (CLF-C02) Exam Guide」（試験ガイド英語版ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.html（2026年12月11日確認）</li>
+<li>AWS「Revisions」（試験ガイドの版の履歴、英語版ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-revisions.html（2026年12月11日確認）</li>
+<li>AWS「Amazon SageMaker AI とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/sagemaker/latest/dg/whatis.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Lex V2 とは何でしょう？」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/lexv2/latest/dg/what-is.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Polly とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/polly/latest/dg/what-is.html（2026年12月11日確認）</li>
+<li>AWS「とは Amazon Transcribe」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/transcribe/latest/dg/what-is.html（2026年12月11日確認）</li>
+<li>AWS「コール分析によるコールセンターの音声の分析」（Amazon Transcribe、ウェブページ）。https://docs.aws.amazon.com/ja_jp/transcribe/latest/dg/call-analytics.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Translate とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/translate/latest/dg/what-is.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Comprehend とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/comprehend/latest/dg/what-is.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Rekognition とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/rekognition/latest/dg/what-is.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Textract とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/textract/latest/dg/what-is.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Q」（製品ページ）。https://aws.amazon.com/jp/q/（2026年12月11日確認）</li>
+<li>AWS「Amazon Q Developer とは?」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/amazonq/latest/qdeveloper-ug/what-is.html（2026年12月11日確認）</li>
+<li>AWS「What is Amazon Q Business?」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/amazonq/latest/qbusiness-ug/what-is.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Quick とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/quicksight/latest/user/welcome.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Athena とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/athena/latest/ug/what-is.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Kinesis Data Streams とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/streams/latest/dev/introduction.html（2026年12月11日確認）</li>
+<li>AWS「AWS Glue とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/glue/latest/dg/what-is-glue.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Redshift とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/redshift/latest/mgmt/welcome.html（2026年12月11日確認）</li>
+<li>AWS「Amazon EMR とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/emr/latest/ManagementGuide/emr-what-is-emr.html（2026年12月11日確認）</li>
+<li>AWS「Amazon OpenSearch Service とは？」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/opensearch-service/latest/developerguide/what-is.html（2026年12月11日確認）</li>
+<li>AWS「Amazon EventBridge とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/eventbridge/latest/userguide/eb-what-is.html（2026年12月11日確認）</li>
+<li>AWS「Amazon SNS とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/sns/latest/dg/welcome.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Simple Queue Serviceとは?」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html（2026年12月11日確認）</li>
+<li>AWS「Step Functions とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/step-functions/latest/dg/welcome.html（2026年12月11日確認）</li>
+<li>AWS「What is Connect Customer?」（ウェブページ、英語版）。https://docs.aws.amazon.com/connect/latest/adminguide/what-is-amazon-connect.html（2026年12月11日確認）</li>
+<li>AWS「Connect Customer とは」（ウェブページ、日本語版）。https://docs.aws.amazon.com/ja_jp/connect/latest/adminguide/what-is-amazon-connect.html（2026年12月11日確認）</li>
+<li>AWS「Connect Customer に Amazon Lex ボットを追加する」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/connect/latest/adminguide/amazon-lex.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Connect」（製品ページ）。https://aws.amazon.com/jp/connect/（2026年12月11日確認）</li>
+<li>AWS「Amazon SESとは？」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/ses/latest/dg/Welcome.html（2026年12月11日確認）</li>
+<li>AWS「とは AWS CodeBuild」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/codebuild/latest/userguide/welcome.html（2026年12月11日確認）</li>
+<li>AWS「とは AWS CodePipeline」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/codepipeline/latest/userguide/welcome.html（2026年12月11日確認）</li>
+<li>AWS「とは AWS X-Ray」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/xray/latest/devguide/aws-xray.html（2026年12月11日確認）</li>
+<li>AWS「Amazon WorkSpaces アプリケーションとは」（AppStream 2.0 のドキュメント、ウェブページ）。https://docs.aws.amazon.com/ja_jp/appstream2/latest/developerguide/what-is-appstream.html（2026年12月11日確認）</li>
+<li>AWS「What Is Amazon WorkSpaces Applications?」（ウェブページ、英語版）。https://docs.aws.amazon.com/appstream2/latest/developerguide/what-is-appstream.html（2026年12月11日確認）</li>
+<li>AWS「Amazon WorkSpaces とは」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/workspaces/latest/adminguide/amazon-workspaces.html（2026年12月11日確認）</li>
+<li>AWS「Amazon WorkSpaces secure browser」（製品ページ）。https://aws.amazon.com/workspaces/secure-browser/（2026年12月11日確認）</li>
+<li>AWS「AWS Amplify ホスティングへようこそ」（ウェブページ）。https://docs.aws.amazon.com/ja_jp/amplify/latest/userguide/welcome.html（2026年12月11日確認）</li>
+<li>AWS「とは AWS IoT」（AWS IoT Core、ウェブページ）。https://docs.aws.amazon.com/ja_jp/iot/latest/developerguide/what-is-aws-iot.html（2026年12月11日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch06" data-qid="問1"><p>問1 正解 <strong>イ</strong>　自社のデータでモデルを構築・トレーニングし、デプロイするのは SageMaker AI（6-1、図6-1）。アの Polly は文字を音声にする、できあがりのサービスで、モデルを作る場所ではない。ウの Translate は翻訳のサービス。エの Quick Sight はデータをダッシュボードで見せるBIのサービス（6-2）。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch06" data-qid="問2"><p>問2 正解 <strong>ウ</strong>　音声→文字は Transcribe（6-1、表6-1）。イの Polly は逆向きの文字→音声。アの Rekognition は画像と動画の分析。エの Textract は書類の画像やスキャンから文字や表を取り出すサービスで、音声は扱わない。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch06" data-qid="問3"><p>問3 正解 <strong>エ</strong>　S3 のデータに標準 SQL で直接問い合わせる、サーバーレスのサービスは Athena（6-2、表6-2）。アの Kinesis は流れてくるデータをリアルタイムで集めるサービス。イの EMR は Hadoop や Spark を動かすクラスターの基盤で、サーバーのまとまりを使う。ウの Comprehend は文章から感情などを取り出す AI サービス（6-1）。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch06" data-qid="問4"><p>問4 正解 <strong>ア</strong>　トピックに登録した複数の相手へ、Eメールや SMS で一斉に押し出して届けるのは SNS（6-3、図6-3）。イの SQS はメッセージを列にためて受け取る側が取りに行く仕組みで、人へ直接メールや SMS を送るものではない。ウの Glue はデータを整える分析のサービス（6-2）。エの CodeBuild はソースコードをビルドしてテストする開発の道具（6-5）。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch06" data-qid="問5"><p>問5 正解 <strong>ウ</strong>　電話やチャットを受け、ルーティングしてエージェントにつなぐクラウドのコンタクトセンターは Amazon Connect（6-4、図6-4）。アの SES はEメールの送受信の土台で、電話の窓口ではない。イの IoT Core は IoT 機器をクラウドにつなぐサービス（6-5）。エの EventBridge はイベントで部品どうしをつなぐアプリケーション統合のサービス（6-3）。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch06" data-qid="問6"><p>問6 正解 <strong>イ</strong>　クラウドの仮想デスクトップ（デスクトップ全体）を利用者の端末から使わせるのは WorkSpaces（6-5、表6-5）。アの Amplify は Web やモバイルのアプリを配信・ホスティングするサービス。エの Step Functions は手順の流れ（ワークフロー）を組み立てるサービス（6-3）。ウの OpenSearch Service は検索とログ分析のサービス（6-2）。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch06" data-qid="問7"><p>問7 正解 <strong>エ</strong>　アプリが処理するリクエストのデータを集めて、問題や改善点を見つけるのは X-Ray（6-5）。イの CodePipeline はリリースの手順を自動化するサービスで、遅い原因を調べるものではない。ウの Redshift はデータウェアハウス（6-2）。アの Lex は会話ボットを作る AI サービス（6-1）。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch06" data-qid="ボス"><p>まとめ問題 正解 <strong>ア</strong>　入力と出力に分けると、音声→文字は Transcribe、文字→感情は Comprehend、集計結果→グラフは Quick Sight（6-1、6-2、会社の場面）。イは Polly が逆向き（文字→音声）で、Translate は翻訳、SES はメールのサービス。ウは Rekognition が画像・動画、Lex が会話ボット、X-Ray がアプリのリクエストを追う道具で、どれも役割が違う。エは Textract が書類の画像、SQS が待ち行列、WorkSpaces が仮想デスクトップで、どれも役割が違う。なお実際には、録音を外部で扱ってよいかを先にデータの責任者に確かめる必要がある（この問題では認められている前提）。</p></div></template>
+
+<div class="pager"><span><a href="ch05.html">← 第5章 データベース・ネットワーク・ストレージ</a></span><span><a href="ch07.html">第7章 料金・請求・サポート →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

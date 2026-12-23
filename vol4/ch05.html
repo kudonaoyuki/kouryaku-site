@@ -1,0 +1,387 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 第5章　関数 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 第5章　関数。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch05.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="cur" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第5章　関数 -->
+<h1>第5章　関数</h1>
+<p>― 処理に名前をつける</p>
+<p><strong>よく使う処理に名前をつけて、部品にする。値がどう渡され、どう返ってくるかを追えるようにする。</strong></p>
+<h3>この章でできるようになること</h3>
+<ul>
+<li>関数の定義と呼出し、引数と戻り値の流れを追える</li>
+<li>スコープと、値渡し・参照渡しの違いを、例で説明できる</li>
+<li>モジュール分割・独立性・再入可能などのプログラムの特性を言える</li>
+</ul>
+<table>
+<tr><th><strong>目安日数（1日30分の場合）</strong><strong>3日</strong><br>1日目 5-1〜5-2、2日目 5-3〜5-4、3日目 5-5〜確認問題</th><th><strong>試験での重要度</strong><strong>★★★</strong><br>出題数・配点は公式資料に記載なし。科目Bの問題は、ほぼすべて「関数」の形で出題される</th></tr>
+</table>
+<div class="point">
+<p><strong>■ この章のポイント</strong></p>
+<ul>
+<li><strong>関数</strong>は、処理のまとまりに名前をつけたもの。<strong>定義</strong>（作る）してから、<strong>呼出し</strong>（使う）で何度でも使える。</li>
+<li>関数に渡す値が<strong>引数</strong>、関数が返す答えが<strong>戻り値</strong>。値を返さない処理のまとまりを、擬似言語では<strong>手続</strong>と呼ぶ。</li>
+<li>関数の中で作った変数は、その関数の中でしか使えない（<strong>スコープ</strong>）。</li>
+<li>引数の渡し方には<strong>値渡し</strong>（コピーを渡す）と<strong>参照渡し</strong>（実物の場所を渡す）がある。Pythonでは、リストを渡して中身を変えると、呼び出した側にも変更が見える。</li>
+<li>大きなプログラムは、<strong>独立性</strong>の高い部品（モジュール）に分けて作る。何度呼ばれても正しく動く性質に、<strong>再使用可能・再入可能・再配置可能</strong>がある。</li>
+</ul>
+</div>
+<h2>5-1 関数 ― 処理に名前をつける</h2>
+<p>同じ処理を何か所にも書くと、直すときに全部を直さなければならず、直し忘れが起きます。そこで、処理のまとまりに名前をつけて、名前で呼べるようにしたものが<strong>関数</strong>（function）です。</p>
+<p>すでに使ってきた <code>print()</code> 、 <code>len()</code> 、 <code>int()</code> も関数です。これらは最初から用意されている関数（<strong>組込み関数</strong>）でした。ここでは、自分で関数を作ります。</p>
+<p><strong>コード5-1 税込み金額を計算する関数</strong> <small>（Python）</small></p>
+<pre><code>def with_tax(price):
+    tax = price * 10 // 100
+    return price + tax
+
+print(with_tax(1200))
+print(with_tax(980))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>1320
+1078</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>with_tax という関数を<strong>定義</strong>する。price という値を受け取る</td><td>def＝define（定義する）。関数名のあとの <code>( )</code> に、受け取る値の名前（引数）を書く</td></tr>
+<tr><td><strong>2</strong></td><td>受け取った price の10％を計算して tax に入れる</td><td>字下げしている2〜3行目が、関数の中身。定義しただけでは、まだ実行されない</td></tr>
+<tr><td><strong>3</strong></td><td>price＋tax を、この関数の答えとして<strong>返す</strong></td><td>return＝返す。関数はここで終わり、呼び出した所へ値を持って戻る</td></tr>
+<tr><td><strong>4</strong></td><td>空行</td><td>関数の定義と、それを使う部分を分ける</td></tr>
+<tr><td><strong>5</strong></td><td>with_tax に 1200 を渡して<strong>呼び出し</strong>、返ってきた 1320 を表示する</td><td>呼び出すと、1行目の price に 1200 が入って、2〜3行目が実行される</td></tr>
+<tr><td><strong>6</strong></td><td>980 を渡して呼び出し、返ってきた 1078 を表示する</td><td>同じ処理を、1行で何度でも使える。980×10//100＝98</td></tr>
+</table>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 1162 856 189" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図5-1 関数の呼出しと戻り。①呼び出すと関数の中へ飛び、②引数に値が入り、③r" style="--mw:702px"><defs><marker id="v4f5_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker><marker id="v4f5_1a1e8a7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e8a7a"/></marker></defs><text x="420" y="1180" font-size="15.1" fill="#1c2f5e" font-weight="700" text-anchor="middle">① 呼び出す（price ← 1200）</text><path d="M350,1212 Q425,1180 500,1196" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f5_1a1c2f5e)"/><rect x="48" y="1199" width="300" height="47" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="198" y="1228" font-size="15.1" fill="#1c2f5e" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">print(with_tax(1200))</text><text x="198" y="1277" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">戻ってきた値で print が動く</text><rect x="505" y="1181" width="299" height="122" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="655" y="1207" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">def with_tax(price):</text><text x="655" y="1236" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">tax = price * 10 // 100</text><text x="655" y="1265" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">return price + tax</text><text x="655" y="1290" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">② 中身を上から実行</text><path d="M500,1276 Q410,1300 356,1236" fill="none" stroke="#1e8a7a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f5_1a1e8a7a)"/><text x="430" y="1310" font-size="15.1" fill="#1e8a7a" font-weight="700" text-anchor="middle">③ 1320 を持って戻る</text></svg></div><figcaption>図5-1 関数の呼出しと戻り。①呼び出すと関数の中へ飛び、②引数に値が入り、③returnで答えを持って戻る</figcaption></figure>
+<div class="tc">
+<h3 class="term tc-name">関数<small>　function</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>処理のまとまりに名前をつけ、値を受け取って答えを返す部品</p>
+<p class="tc-ana"><strong>たとえ：</strong>自動販売機。お金とボタン（引数）を入れると、飲み物（戻り値）が出てくる。中の仕組みは知らなくても使える</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>function＝機能・はたらき。数学の関数 f(x) から。中国語の訳語「函数（はこのかず）」を日本で「関数」と書きかえた</dd>
+<dt><strong>② 仕組み</strong></dt><dd>定義では、名前・引数・中身を決める。呼び出すと、引数に値が入り、中身を実行し、return の値を持って呼び出し元へ戻る（呼出しの記録はスタックに積まれる。第10章）</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>同じ処理を何度も書かずにすみ、直す場所を1か所にできる。大きなプログラムを部品に分けて、分担して作るために生まれた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>電卓アプリの√ボタン、Excelの SUM 関数、地図アプリの「経路を計算する」機能。どれも中身は関数</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>CRMの「電話番号を正規化する」「税込み金額を計算する」のような処理は、関数として1か所にまとめると、直すときに1か所で済む</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>関数</strong>は値を返す。<strong>手続</strong>（擬似言語）は値を返さない処理のまとまり。<strong>メソッド</strong>（第16章）は、クラスに属する関数</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「定義すれば実行される」は誤解。def の行は「作る」だけで、呼び出すまで中身は動かない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　名前をよぶと、決まった仕事をしてくれるまとまり</li>
+<li><strong>中学生</strong>　値を渡すと、決まった計算をして答えを返してくれる部品</li>
+<li><strong>高校生</strong>　引数を受け取り、処理を行い、戻り値を返す名前つきの手続き</li>
+<li><strong>IT未経験の社会人</strong>　「この書類を渡せば、この結果を返す」と決めた、社内の定型業務</li>
+<li><strong>専門家</strong>　引数から戻り値への写像を実装するサブルーチン。副作用を持ちうる</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：自動販売機はいつも同じ物を出すが、関数は中で外の変数を読み書きすると（副作用）、同じ引数でも違う答えになることがある</p>
+</div>
+</div>
+</div>
+<h2>5-2 引数と戻り値</h2>
+<table>
+<tr><th><strong>言葉</strong></th><th><strong>意味</strong></th><th><strong>5-1の例</strong></th></tr>
+<tr><td>仮引数（パラメータ）</td><td>関数の定義に書く、受け取る側の名前</td><td><code>def with_tax(price):</code> の price</td></tr>
+<tr><td>実引数（アーギュメント）</td><td>呼び出すときに、実際に渡す値</td><td><code>with_tax(1200)</code> の 1200</td></tr>
+<tr><td>戻り値（返り値）</td><td>関数が return で返す値</td><td>1320</td></tr>
+</table>
+<p>引数は「受け取る箱の名前（仮引数）」と「実際に入れる値（実引数）」を区別すると、読みやすくなります。ふだんは、どちらも「引数」と呼びます。</p>
+<h3>■ 値を返さない手続</h3>
+<p>画面に表示するだけで答えを返さない処理もあります。擬似言語では、値を返すものを<strong>関数</strong>、返さないものを<strong>手続</strong>（procedure）と区別します。Pythonでは、どちらも <code>def</code> で書き、return がない関数は <code>None</code> を返します。</p>
+<p><strong>コード5-2 関数と手続を3つの書き方で</strong> <small>（同じ意味の行を横にそろえて並べています）</small></p>
+<table>
+<tr><th>擬似言語</th><th>Python</th><th>TypeScript</th></tr>
+<tr><td><code style="white-space:pre">○ 整数型: withTax(整数型: price)</code></td><td><code style="white-space:pre">def with_tax(price):</code></td><td><code style="white-space:pre"> function withTax(price: number): number {</code></td></tr>
+<tr><td><code style="white-space:pre"> return price ＋ price ÷  10</code></td><td><code style="white-space:pre">    return price + price // 10</code></td><td><code style="white-space:pre">   return price + Math.floor(price / 10);</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre"></code></td><td><code style="white-space:pre"> }</code></td></tr>
+<tr><td><code style="white-space:pre">○ show(整数型: price)</code></td><td><code style="white-space:pre">def show(price):</code></td><td><code style="white-space:pre"> function show(price: number): void {</code></td></tr>
+<tr><td><code style="white-space:pre"> （price を表示する）</code></td><td><code style="white-space:pre">    print(price, "円")</code></td><td><code style="white-space:pre">   console.log(price, "円");</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre"></code></td><td><code style="white-space:pre"> }</code></td></tr>
+<tr><td><code style="white-space:pre">show(withTax(1200))</code></td><td><code style="white-space:pre">show(with_tax(1200))</code></td><td><code style="white-space:pre"> show(withTax(1200));</code></td></tr>
+</table>
+<p><strong>▶ Python列の実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>1320 円</code></pre>
+<p><strong>▶ TypeScript列の実行結果（TypeScript 7.0＋Node.jsで動作確認済み）</strong></p>
+<pre><code>1320 円</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>3つの違い</strong></th></tr>
+<tr><td>1〜2</td><td>擬似言語は <code>○戻り値の型: 関数名(引数の型: 引数名) 。税は</code>「値段÷10」（10％）として、円未満を切り捨てている。TypeScriptは <code>function 名前(引数: 型): 戻り値の型 {</code> 。Pythonは型を書かない</td></tr>
+<tr><td>4</td><td>手続は戻り値の型がない。擬似言語は <code>○</code> のあとに型を書かず、TypeScriptは戻り値の型を <code>void</code> （空っぽ）と書く</td></tr>
+<tr><td>7</td><td>関数の戻り値（1320）を、そのまま手続 show の引数にしている。内側の呼出しが先に実行される</td></tr>
+</table>
+<h2>5-3 変数の有効範囲（スコープ）</h2>
+<p>関数の中で作った変数は、<strong>その関数の中でしか使えません</strong>。変数が使える範囲を<strong>スコープ</strong>（scope＝見える範囲）と呼びます。</p>
+<ul>
+<li><strong>ローカル変数</strong>（局所変数）：関数の中で作った変数。関数が終わると消える。</li>
+<li><strong>グローバル変数</strong>（大域変数）：関数の外（プログラムの一番外側）で作った変数。どこからでも読める。</li>
+</ul>
+<p><strong>コード5-3 関数の中の変数は、外からは見えない</strong> <small>（Python）</small></p>
+<pre><code>rate = 10
+
+def calc(price):
+    tax = price * rate // 100
+    return tax
+
+print(calc(500))
+print(tax)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で実行。わざとエラーを出しています）</strong></p>
+<pre><code>50
+Traceback (most recent call last):
+  File "main.py", line 8, in &lt;module&gt;
+    print(tax)
+          ^^^
+NameError: name 'tax' is not defined. Did you mean: 'max'?</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>関数の外で rate を作る</td><td>グローバル変数。どこからでも読める</td></tr>
+<tr><td><strong>2</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>3</strong></td><td>calc 関数を定義する</td><td></td></tr>
+<tr><td><strong>4</strong></td><td>price と、外の rate を使って tax を計算する</td><td>関数の中から、外の変数 rate を<strong>読む</strong>ことはできる</td></tr>
+<tr><td><strong>5</strong></td><td>tax を返す</td><td>tax はこの関数の中で作ったローカル変数</td></tr>
+<tr><td><strong>6</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>7</strong></td><td>calc(500) の結果 50 を表示する</td><td></td></tr>
+<tr><td><strong>8</strong></td><td>関数の外で tax を表示しようとする</td><td>わざと間違えている。tax は calc の中だけの変数で、calc が終わると消えているので NameError（その名前は定義されていない）</td></tr>
+</table>
+<div class="warn">
+<p><strong>▲ 注意：グローバル変数を書きかえるのは、なるべく避ける</strong></p>
+<p>関数の中からグローバル変数を書きかえると（Pythonでは <code>global</code> と宣言すれば書きかえられる）、「どこで値が変わったのか」が分かりにくくなります。コーディング標準でグローバル変数の使用を制限するのは、このためです（第17章）。必要な値は引数で渡し、結果は戻り値で返すのが基本です。</p>
+</div>
+<div class="tc">
+<h3 class="term tc-name">スコープ<small>　scope</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>変数などの名前が、使える（見える）範囲</p>
+<p class="tc-ana"><strong>たとえ：</strong>部署の中だけで通じる呼び名。総務部の「例の書類」は、営業部では通じない</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>scope＝見渡せる範囲（ギリシャ語 skopos＝見張り。telescope＝望遠鏡と同じ語源）。日本語では「有効範囲」</dd>
+<dt><strong>② 仕組み</strong></dt><dd>名前を使うと、まず今いる関数の中（ローカル）を探し、なければ外側（グローバル）、最後に組込みの名前を探す。関数が終わるとローカル変数は消える</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>大きなプログラムで、すべての変数がどこからでも見えると、名前がぶつかり、勝手に書きかえられる。範囲を区切って安全にするために生まれた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>スマホの複数のアプリが同じ「設定」という名前を使っても混ざらないのも、範囲（名前空間）を分けているから</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>AIが書いたコードで「この変数はどこで作られたか」を探すときは、まず同じ関数の中、次に外側、の順に探す（第19章）</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>ローカル変数</strong>は関数の中だけ。<strong>グローバル変数</strong>はどこからでも。<strong>名前空間</strong>は名前をまとめる入れ物（モジュールごとなど）</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「関数の中では外の変数が一切使えない」は誤解。読むことはできる。書きかえるには特別な宣言が要る（Python）</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　その名前を使ってよい、はんい</li>
+<li><strong>中学生</strong>　変数が使える範囲。関数の中で作ったものは、外では使えない</li>
+<li><strong>高校生</strong>　識別子が参照可能な範囲。ローカル・グローバルなどの階層がある</li>
+<li><strong>IT未経験の社会人</strong>　部署内の用語のように、その名前が通じる範囲</li>
+<li><strong>専門家</strong>　名前束縛の有効範囲。Pythonは LEGB 規則で解決する静的スコープ</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：部署の呼び名は人が覚えているが、ローカル変数は関数が終わった瞬間に消え、次の呼出しでは何も残っていない</p>
+</div>
+</div>
+</div>
+<h2>5-4 値渡しと参照渡し</h2>
+<p>引数を渡すとき、<strong>値そのもののコピーを渡す</strong>方法（<strong>値渡し</strong> call by value）と、<strong>値が置いてある場所（参照）を渡す</strong>方法（<strong>参照渡し</strong> call by reference）があります。</p>
+<ul>
+<li>値渡し：関数の中で引数を変えても、呼び出した側の変数は変わらない（コピーを変えただけ）。</li>
+<li>参照渡し：関数の中で引数を変えると、呼び出した側の変数も変わる（実物を変えた）。</li>
+</ul>
+<p>Pythonの渡し方は、正確には「参照（値の置き場所）を値渡しする」方式です。そのため、<strong>整数や文字列を関数の中で入れ直しても、呼び出した側は変わらないが、リストの中身を書きかえると、呼び出した側にも見える</strong>、という動きになります。</p>
+<p><strong>コード5-4 Pythonでの渡し方の違いを確かめる</strong> <small>（Python）</small></p>
+<pre><code>def add_one(n, items):
+    n = n + 1
+    items.append("追加")
+
+count = 5
+names = ["山田"]
+add_one(count, names)
+print(count, names)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>5 ['山田', '追加']</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>n と items を受け取る関数を定義する</td><td>整数とリストを1つずつ受け取って、違いを比べる</td></tr>
+<tr><td><strong>2</strong></td><td>n に1を足して、n に入れ直す</td><td>関数の中の n だけが新しい値 6 を指すようになる。外のcount は変わらない</td></tr>
+<tr><td><strong>3</strong></td><td>items（リスト）の後ろに "追加" を加える</td><td>append＝末尾に加える（第7章）。リストの<strong>中身そのも</strong><strong>の</strong>を変えるので、外の names からも見える</td></tr>
+<tr><td><strong>4</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>5</strong></td><td>count に 5 を入れる</td><td></td></tr>
+<tr><td><strong>6</strong></td><td>names に、"山田" だけが入ったリストを入れる</td><td></td></tr>
+<tr><td><strong>7</strong></td><td>add_one を呼び出す</td><td>count の値5と、names のリストの参照（置き場所）が渡る</td></tr>
+<tr><td><strong>8</strong></td><td>count と names を表示する</td><td>count は 5 のまま、names には "追加" が増えている</td></tr>
+</table>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 24 856 183" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図5-2 Pythonの引数の渡し方。整数は「入れ直し」で別の値を指すだけ。リス" style="--mw:702px"><defs><marker id="v4f5_2a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><rect x="48" y="31" width="144" height="41" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="120.0" y="56.7" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">count（外）</text><rect x="48" y="122" width="144" height="41" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="120.0" y="147.7" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">n（関数の中）</text><rect x="264" y="31" width="72" height="41" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="300.0" y="56.7" font-size="15.7" fill="#222" font-weight="400" text-anchor="middle">5</text><rect x="264" y="122" width="72" height="41" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="300.0" y="147.7" font-size="15.7" fill="#222" font-weight="400" text-anchor="middle">6</text><path d="M192,51 L261,51" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f5_2a1c2f5e)"/><path d="M192,143 L261,143" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f5_2a1c2f5e)"/><path d="M192,133 L260,67" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#v4f5_2a1c2f5e)"/><text x="272" y="101" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">はじめは同じ5を指す</text><rect x="456" y="31" width="144" height="41" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="528.0" y="56.7" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">names（外）</text><rect x="456" y="122" width="144" height="41" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="528.0" y="147.7" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">items（関数の中）</text><rect x="672" y="65" width="144" height="62" rx="4" fill="#e6f4f1" stroke="#1e8a7a" stroke-width="1.6"/><text x="744" y="91" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">["山田",</text><text x="744" y="112" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">"追加"]</text><path d="M603,55 L668,80" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f5_2a1c2f5e)"/><path d="M603,140 L668,113" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f5_2a1c2f5e)"/><text x="744" y="156" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">実物は1つだけ</text></svg></div><figcaption>図5-2 Pythonの引数の渡し方。整数は「入れ直し」で別の値を指すだけ。リストは、同じ実物を2つの名前が指しているので、中身の</figcaption></figure>
+<p>変更が外にも見える</p>
+<div class="tc">
+<h3 class="term tc-name">値渡しと参照渡し<small>　call by value / call by reference</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>引数として、値のコピーを渡すか、値の置き場所（実物）を渡すかの違い</p>
+<p class="tc-ana"><strong>たとえ：</strong>書類の「コピー」を渡すか、「原本の保管場所」を教えるか。原本の場所を教えると、相手が原本に書き込める</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>call＝呼出し、by value＝値によって、by reference＝参照（refer＝指し示す）によって。参照はメモリの番地（第2巻第4章）の考え方</dd>
+<dt><strong>② 仕組み</strong></dt><dd>値渡しは呼出し時に値を複写するので、関数の中で変えても外は変わらない。参照渡しは同じ場所を共有するので、中の変更が外に反映される</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>大きなデータを毎回コピーすると遅く、メモリも使う。場所だけ渡せば速い。一方で、勝手に変えられないようにコピーで渡す安全さも要る。両方が使い分けられてきた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>共有フォルダのファイルのリンクを送る（参照）か、添付ファイルで送る（値）か、の違いに近い</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>AIが書いた関数が、引数のリスト（顧客一覧など）を中で並べ替えたり消したりしていないか、読むときに確かめる（呼び出し側のデータが変わってしまう）</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>値渡し</strong>はコピー。<strong>参照渡し</strong>は実物の場所。Pythonは「参照の値渡し」で、入れ直しは外に見えず、中身の変更は見える</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「Pythonは参照渡し」と言い切るのは不正確。関数の中で <code>n = n + 1</code> と入れ直しても、外の変数は変わらない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　こたえを「うつし」でわたすか、「ほんもの」をわたすか</li>
+<li><strong>中学生</strong>　値のコピーを渡すか、値がある場所を渡すかの違い</li>
+<li><strong>高校生</strong>　実引数を複写して渡すか、記憶場所への参照を渡すかの違い</li>
+<li><strong>IT未経験の社会人</strong>　書類のコピーを渡すか、原本の置き場所を教えるかの違い</li>
+<li><strong>専門家</strong>　引数評価戦略。Pythonはオブジェクト参照の値渡し（共有渡し）</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：原本の場所を教えても相手は書き込まないかもしれないが、プログラムは書き込む命令があれば必ず書き込む</p>
+</div>
+</div>
+</div>
+<h2>5-5 モジュール分割と独立性</h2>
+<p>大きなプログラムは、いくつもの部品に分けて作ります。この部品を<strong>モジュール</strong>（module＝構成単位）と呼び、分けることを<strong>モジュール分割</strong>と呼びます。Pythonでは1つのファイルが1つのモジュールです（第1章1-6）。</p>
+<p>よい分け方の目安は、<strong>独立性</strong>が高いことです。独立性は、次の2つで考えます。</p>
+<table>
+<tr><th><strong>観点</strong></th><th><strong>よい状態</strong></th><th><strong>悪い状態</strong></th></tr>
+<tr><td><strong>モジュール強度</strong>（凝集度）</td><td>1つのモジュールが、1つの機能だけに集中している（強い）</td><td>関係のない処理が1つに詰め込まれている（弱い）</td></tr>
+<tr><td><strong>モジュール結合度</strong></td><td>他のモジュールとのつながりが少なく、引数だけでやりとりする（弱い）</td><td>他のモジュールの中身やグローバル変数を直接さわる（強い）</td></tr>
+</table>
+<p>「<strong>強度は強く、結合度は弱く</strong>」が独立性の高いモジュールです。そうすると、1つを直しても、ほかに影響が広がりにくくなります。科目Bの「変更時は他の処理への影響を考慮する」（シラバス）は、この考え方です。</p>
+<h2>5-6 メインルーチンとサブルーチン</h2>
+<p>プログラム全体の流れをまとめる部分を<strong>メインルーチン</strong>（main routine＝主な手順）、そこから呼ばれる部品を<strong>サブルーチン</strong>（subroutine＝下位の手順）と呼びます。関数や手続は、サブルーチンの一種です。</p>
+<p><strong>コード5-5 メインルーチンから、サブルーチンを呼ぶ</strong> <small>（Python）</small></p>
+<pre><code>def normalize(phone):
+    return phone.replace("-", "")
+
+def is_mobile(phone):
+    return phone[:3] in ("070", "080", "090")
+
+def main():
+    phone = normalize("090-1234-5678")
+    print(phone, is_mobile(phone))
+
+main()</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>09012345678 True</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>電話番号のハイフンを取り除く関数を定義する</td><td>サブルーチン1。1つの仕事だけをする（強度が強い）</td></tr>
+<tr><td><strong>2</strong></td><td>"-" を "" に置き換えた文字列を返す</td><td><code>replace(古い, 新しい)</code> は置換（第7章）</td></tr>
+<tr><td><strong>3</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>4</strong></td><td>携帯電話の番号かを判定する関数を定義する</td><td>サブルーチン2</td></tr>
+<tr><td><strong>5</strong></td><td>先頭3文字が 070・080・090 のどれかなら True を返す</td><td><code>phone[:3]</code> は先頭から3文字（第7章）。 <code>in</code> は「この中のどれかか」を調べる</td></tr>
+<tr><td><strong>6</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>7</strong></td><td>プログラム全体の流れを書く main 関数を定義する</td><td>メインルーチン。ここを読めば全体の流れが分かる</td></tr>
+<tr><td><strong>8</strong></td><td>ハイフンを取り除いた番号を phone に入れる</td><td>サブルーチン1を呼ぶ</td></tr>
+<tr><td><strong>9</strong></td><td>番号と、携帯かどうかを表示する</td><td>サブルーチン2を呼ぶ</td></tr>
+<tr><td><strong>10</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>11</strong></td><td>main を呼び出して、プログラムを始める</td><td>Pythonでは、最後にメインルーチンを呼ぶ書き方がよく使われる</td></tr>
+</table>
+<div class="warn">
+<p><strong>▲ 注意：「携帯電話の番号の判定」は簡略化した例</strong></p>
+<p>実際には、060で始まる番号や、IP電話（050）など、ほかにも種類があります。番号の種類の正しい判定方法は、総務省の電話番号の決まりや、電話システムの仕様を<strong>職場で確認</strong>してください。</p>
+</div>
+<h2>5-7 プログラムの特性 ― 何度呼ばれても大丈夫か</h2>
+<p>シラバスには、プログラムの性質として、次の3つが挙がっています。</p>
+<table>
+<tr><th><strong>特性</strong></th><th><strong>英語</strong></th><th><strong>意味</strong></th></tr>
+<tr><td><strong>再使用可能</strong></td><td>reusable</td><td>一度実行したあと、<strong>読み込み直さずに</strong>、もう一度実行しても正しく動く。順番に使い回せる（逐次再使用可能 serially reusable）</td></tr>
+<tr><td><strong>再入可能</strong></td><td>reentrant（リエントラント）</td><td>実行の途中で、<strong>同時に別の呼出しから入られても</strong>、正しく動く。複数の処理が同時に1つのプログラムを使える</td></tr>
+<tr><td><strong>再配置可能</strong></td><td>relocatable（リロケータブル）</td><td>メモリの<strong>どの番地に置いても</strong>、正しく動く</td></tr>
+</table>
+<p><strong>再入可能</strong>にするには、<strong>呼出しごとに変わるデータ（変数）を、呼出しごとに別の場所（スタック。第10章）に持つ</strong>ことです。命令の部分は共有し、データの部分を呼出しごとに分けます。逆に、関数がグローバル変数に途中の値を書きこむと、同時に呼ばれたとき、お互いの値を上書きしてしまいます。</p>
+<div class="tc">
+<h3 class="term tc-name">再入可能<small>　reentrant</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>実行の途中で、同時に別の所から呼ばれても、正しく動くプログラムの性質</p>
+<p class="tc-ana"><strong>たとえ：</strong>何人でも同時に使える計算ドリル。各自が自分のノートに答えを書くので、混ざらない</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>re（再び）＋enter（入る）。「実行中のプログラムに、もう一度入れる」という意味。リエントラント</dd>
+<dt><strong>② 仕組み</strong></dt><dd>命令の部分は書きかえず、呼出しごとのデータを、呼出しごとに別の場所（スタック）に持つ。グローバル変数に途中の値を置かない</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>1つのプログラムを、複数の利用者・複数の処理（マルチタスク。第2巻第8章）で同時に使うと、データが混ざる問題があった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>Webサーバーが、同時に何千人ものアクセスを1つのプログラムで処理できるのは、再入可能に作られているから</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>内製CRMを、複数のオペレーターが同時に使っても、他人の入力内容と混ざらないのも、同じ考え方</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>再入可能</strong>は同時に入っても大丈夫。<strong>再使用可能</strong>は順番に使い回せる（同時はだめでもよい）。<strong>再配置</strong><strong>可能</strong>はメモリのどこに置いても動く</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「再使用可能なら再入可能」は誤解。逆で、再入可能なら再使用可能。再使用可能でも、同時に使うとデータが混ざることがある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　みんなが同時につかっても、まざらないプログラム</li>
+<li><strong>中学生</strong>　同時にいくつもの所から使われても、正しく動くプログラムの性質</li>
+<li><strong>高校生</strong>　共有コードに対し、呼出しごとにデータ領域を分けて並行実行可能な性質</li>
+<li><strong>IT未経験の社会人</strong>　同時に何人がかけてきても、電話ごとに別の伝票で受け付ける仕組み</li>
+<li><strong>専門家</strong>　データを呼出し単位のスタック等に局所化し、並行・再帰呼出しに安全な性質</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：ドリルは紙が別々だが、プログラムは命令を共有したまま、データの置き場所だけを呼出しごとに分けている</p>
+</div>
+</div>
+</div>
+<div class="tip">
+<p><strong>● 今の会社では：「1か所直せば済む」形かを見る</strong></p>
+<ul>
+<li>CRMで「電話番号の形式をそろえる」処理が、画面ごとにコピーされて何か所にもあると、決まりが変わったとき全部を直す必要があります。5-6のように関数1つにまとまっているかは、コードを読むときの大事な観点です。</li>
+<li>実際のCRMで、共通の処理をどこ（どのファイル・モジュール）にまとめているかは<strong>職場で確認</strong>します。</li>
+</ul>
+</div>
+<div class="box">
+<p><strong>★ 試験ではこう出る</strong></p>
+<ul>
+<li>科目Bの問題は「○整数型: 関数名(…)」の関数として出題され、<strong>引数に値を入れたとき、何を返すか</strong>を答える形が多い。再入可能・再使用可能・再配置可能は、科目Aで説明を選ぶ問題になる。</li>
+</ul>
+</div>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong> 次のコードで、表示される値はどれか。</p>
+<div class="box">
+
+<pre><code>def f(x):
+    return x * 2 + 1
+
+print(f(f(3)))</code></pre>
+</div>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 7</li><li data-k="イ"><strong>イ</strong> 14</li><li data-k="ウ"><strong>ウ</strong> 15</li><li data-k="エ"><strong>エ</strong> 8</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong> 関数の中で作った変数（ローカル変数）の説明として、正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> その関数の中でだけ使え、関数が終わると消える</li><li data-k="イ"><strong>イ</strong> 関数が終わっても、次に呼ぶときまで値が残る変数</li><li data-k="ウ"><strong>ウ</strong> 関数の外から、いつでも読み書きできる</li><li data-k="エ"><strong>エ</strong> プログラム全体で1つだけ存在する</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="イ">
+<p class="qz-stem"><strong>問3</strong> 次のコードで、表示されるものはどれか。</p>
+<div class="box">
+
+<pre><code>def change(nums, k):
+    nums[0] = 99
+    k = 99
+
+a = [1, 2]
+b = 1
+change(a, b)
+print(a[0], b)</code></pre>
+</div>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 1 1</li><li data-k="イ"><strong>イ</strong> 99 1</li><li data-k="ウ"><strong>ウ</strong> 1 99</li><li data-k="エ"><strong>エ</strong> 99 99</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="エ">
+<p class="qz-stem"><strong>問4</strong> 再入可能（リエントラント）なプログラムの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> メモリのどの番地に置いても、そのまま実行できる</li><li data-k="イ"><strong>イ</strong> 実行が終わったあと、読み込み直さずに再び実行できるが、同時には使えない</li><li data-k="ウ"><strong>ウ</strong> 一度しか実行できないので、実行のたびに読み込み直す</li><li data-k="エ"><strong>エ</strong> 実行中に別の呼出しが入っても、呼出しごとにデータを分けるので正しく動く</li></ol>
+</div>
+<div class="box">
+<div class="qz" data-qid="ボス" data-ans="エ">
+<p class="qz-stem"><strong>まとめ問題</strong> 次のコードを実行したとき、表示される値の組合せとして正しいものはどれか。</p>
+<div class="box">
+
+<pre><code>total = 0
+
+def add(n):
+    total = n + 10
+    return total
+
+x = add(5)
+print(x, total)</code></pre>
+</div>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 15 15</li><li data-k="イ"><strong>イ</strong> エラーになる</li><li data-k="ウ"><strong>ウ</strong> 0 15</li><li data-k="エ"><strong>エ</strong> 15 0</li></ol>
+</div>
+</div>
+<div class="pager"><span><a href="ch04.html">← 第4章　選択と繰返し</a></span><span><a href="ch06.html">第6章　擬似言語とトレース →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch05" data-qid="問1">
+<p><strong>問1 答え ウ</strong>内側の f(3) が先に実行されて 3×2＋1＝7、それを外側に渡して f(7)＝7×2＋1＝15（5-2の「内側の呼出しが先」）。検算：Python 3.14で実行し 15 を確認。アは f を1回だけ呼んだ値。イは外側で +1 を忘れた誤り。エは外側で ×2 を忘れ、7＋1 とした誤り。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch05" data-qid="問2">
+<p><strong>問2 答え ア</strong>ローカル変数のスコープは関数の中だけで、関数が終わると消える（5-3）。ウはグローバル変数の説明に近い。イは呼出しのたびに新しく作られるので残らない。エはグローバル変数の説明。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch05" data-qid="問3">
+<p><strong>問3 答え イ</strong>リストの中身の書きかえ（nums[0] = 99）は外の a にも見えるが、整数の入れ直し（k = 99）は外の b を変えない（5-4）。検算：Python 3.14で実行し「99 1」を確認。アはリストも変わらないと考えた誤り。ウとエは整数も参照渡しで変わると考えた誤り。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch05" data-qid="問4">
+<p><strong>問4 答え エ</strong>再入可能は、同時に複数から呼ばれても正しく動く性質で、呼出しごとにデータを分ける（5-7）。アは再配置可能。イは（逐次）再使用可能。ウは再使用不可能なプログラムの説明。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch05" data-qid="ボス">
+<p><strong>まとめ問題 答え エ</strong> add の中の <code>total = n + 10</code> は、関数の中で新しく作ったローカル変数 total への代入で、外の total（0）とは別物（5-3）。戻り値 15 が x に入り、外の total は 0 のまま。検算：Python 3.14で実行し「15 0」を確認。アは中の total が外の total を書きかえると考えた誤り（そうするには <code>global total</code> が必要）。ウは戻り値とグローバル変数を取り違えている。イは、関数の中で外と同じ名前に代入するのは文法上正しく、エラーにならない。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol4.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

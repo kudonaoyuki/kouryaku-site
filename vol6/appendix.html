@@ -1,0 +1,96 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第6巻 巻末 解答・解説編 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第6巻 巻末 解答・解説編。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol6/appendix.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第6巻 Linuxとサーバー・クラウド</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch00b.html">序章 この巻の地図</a><a class="" href="ch01.html">第1章 サーバーとクライアント ― 頼む側と応える側</a><a class="" href="ch02.html">第2章 サーバーの体と置き場所 ― ハードウェアとデータセンター</a><a class="" href="ch03.html">第3章 サーバーの役割いろいろ ― Web・メール・ファイル・DNS</a><a class="" href="ch04.html">第4章 Linuxとは何か ― UNIX・カーネル・ディストリビューション</a><a class="" href="ch05.html">第5章 ファイルとディレクトリ ― Linuxの「地図」</a><a class="" href="ch06.html">第6章 ユーザーと権限 ― 誰が何をしてよいか</a><a class="" href="ch07.html">第7章 シェルとコマンド ― 黒い画面の正体</a><a class="" href="ch08.html">第8章 プロセスとサービス ― 動き続けるプログラム</a><a class="" href="ch09.html">第9章 ソフトの入れ方と更新 ― ダウンロード・インストール・パッケージ</a><a class="" href="ch10.html">第10章 仮想化 ― 1台を何台にも見せる</a><a class="" href="ch11.html">第11章 コンテナ ― アプリを箱に詰めて運ぶ</a><a class="" href="ch12.html">第12章 クラウドとは何か ― IaaS・PaaS・SaaS</a><a class="" href="ch13.html">第13章 クラウドの中身と会社での使われ方</a><a class="" href="ch14.html">第14章 安全につなぐ ― リモート接続と守り方</a><a class="" href="ch15.html">第15章 止めない・見張る ― 冗長化と監視</a><a class="" href="ch16.html">終章 職場で確認するチェックリスト</a><a class="cur" href="appendix.html">巻末 解答・解説編</a><a class="" href="appendix2.html">巻末 シラバス対応表</a><a class="" href="appendix3.html">巻末 用語集 ― 「やさしく言うと」つき</a><a class="" href="appendix4.html">巻末 出典一覧</a></nav><main><!-- title: 巻末 解答・解説編 -->
+<h1>巻末　解答・解説編</h1>
+<p>各章の確認問題とまとめ問題の答えです。正解だけでなく「なぜ他の選択肢が違うか」まで読むと、言葉の区別がはっきりします。</p>
+<h2>第1章 サーバーとクライアント</h2>
+<div class="ans-item" data-ch="ch01" data-qid="問1"><p><strong>問1</strong>　正解：エ　serve（仕える・給仕する）が語源で、意味は「役目」です。アは性能の話で、ノートPCでもサーバーの役目はできます。ウはインターネットと無関係（社内だけのサーバーもあるがそれは条件ではない）。イは人が触る側なのでクライアントに近い説明です。</p></div>
+<div class="ans-item" data-ch="ch01" data-qid="問2"><p><strong>問2</strong>　正解：ウ　必ずクライアントから始まります。アは逆。イは誤りで、画像や部品ごとに何十往復も起きることが多いです。エはレスポンス（返事）の向きが逆です。</p></div>
+<div class="ans-item" data-ch="ch01" data-qid="問3"><p><strong>問3</strong>　正解：エ　ホストは「もてなす主人」。サーバーソフトが乗っている機械の側を指すことが多い言葉です。イはクライアント。ウは日常語のホスト（主催者）とは関係しますがITの意味ではありません。アは無関係です。</p></div>
+<div class="ans-item" data-ch="ch01" data-qid="問4"><p><strong>問4</strong>　正解：ア　集めることの利点がアです。ウはデータがちらばるのはピアツーピアの特徴で、管理は難しくなります。イもピアツーピアの説明。エは誤りで、サーバーが止まると使えなくなるのが弱点です（第15章の冗長化で備えます）。</p></div>
+<div class="ans-item" data-ch="ch01" data-qid="ボス"><p><strong>まとめ問題</strong>　正解：ウ　まず「自分の側か向こう側か」を切り分けるのが基本です。ほかの人も開けないならサーバー側（またはその間のネットワーク）、中村さんだけならクライアント側の可能性が高い、と調べる順番が決まります。アは原因が分からないまま止めると、ほかの人の作業中のデータに影響するおそれがあります。イ・エは影響が大きく、原因が分かる前にすることではありません。</p></div>
+<h2>第2章 サーバーの体と置き場所</h2>
+<div class="ans-item" data-ch="ch02" data-qid="問1"><p><strong>問1</strong>　正解：エ　1U＝約4.45cm。アのインチはラックの幅（19インチ）で使いますが、高さの単位はUです。ウは容量、イは電力の単位です。</p></div>
+<div class="ans-item" data-ch="ch02" data-qid="問2"><p><strong>問2</strong>　正解：ウ　RAID5はパリティの分として1台分を使うので、4−1＝3Tバイトです。アは全台ミラーの考え、イはRAID6<ins class="fix" title="修正 6-042: 文が途中で段落に分かれて崩れていたのでつなげた">（n−2）やRAID1/10</ins>（半分）、エはRAID0（パリティなし）の値です。</p></div>
+<div class="ans-item" data-ch="ch02" data-qid="問3"><p><strong>問3</strong>　正解：エ　UPSは無停電電源装置。アは関係なし。ウは空調の役目です。イはバックアップの役目で、UPSやRAIDでは戻せません。</p></div>
+<div class="ans-item" data-ch="ch02" data-qid="問4"><p><strong>問4</strong>　正解：ウ　冷気と排気を混ぜないことで効率よく冷やします。イは逆で、混ぜないことが大事です。アは誤り。エはMDF/IDFの説明です。</p></div>
+<div class="ans-item" data-ch="ch02" data-qid="ボス"><p><strong>まとめ問題</strong>　正解：イ　オンプレミスでは、機械・電源・空調・故障対応はすべて自社の仕事になります（ア・ウ・エ）。イは、クラウドを使う場合にクラウドの会社が受け持つ仕事で、利用者が自分で点検するものではありません。この「どこまでが誰の仕事か」は、第12章の責任共有モデルで整理します。</p></div>
+<h2>第3章 サーバーの役割いろいろ</h2>
+<div class="ans-item" data-ch="ch03" data-qid="問1"><p><strong>問1</strong>　正解：イ　データの保管と問い合わせへの応答はデータ層（DBサーバー）です。アは画面の表示、ウはプログラムの処理（APサーバー）。エは第1巻のOSI参照モデルの層の名前で、3層クライアントサーバシステムの層ではありません。</p></div>
+<div class="ans-item" data-ch="ch03" data-qid="問2"><p><strong>問2</strong>　正解：エ　IMAPはメールをサーバーに置いたまま見るので、どの機械からでも同じ受信箱です。アは送信・中継用。イは手元に取り出すのが基本で、ほかの機械では見えなくなることがあります。ウはIPアドレスを配る仕組みです。</p></div>
+<div class="ans-item" data-ch="ch03" data-qid="問3"><p><strong>問3</strong>　正解：ア　オンラインストレージはクラウドのサービスです。イは社内のファイルサーバーの特徴。ウは機械の管理はサービス会社が行います。エは逆で、社外から使えるぶん共有リンクの出しすぎに注意が要ります。</p></div>
+<div class="ans-item" data-ch="ch03" data-qid="問4"><p><strong>問4</strong>　正解：ウ　プロキシ＝代理人で、社員側の代理です。イは向きが逆で、外からの客をサーバー側の代理で受け付けます。アはドメインの正しい答えを持つ係、エは時刻を配る係です。</p></div>
+<div class="ans-item" data-ch="ch03" data-qid="ボス"><p><strong>まとめ問題</strong>　正解：イ　IPアドレスなら通じるので、回線は生きています。名前から住所を調べる段階で失敗している、つまりDNSが疑わしいと分かります。アは全員同時に起きるとは考えにくい。ウは、Webもメールもすべての相手が同時に止まるとは考えにくい。エはファイル共有には影響しますが、Webやメールが全部つながらない理由にはなりません。</p></div>
+<h2>第4章 Linuxとは何か</h2>
+<div class="ans-item" data-ch="ch04" data-qid="問1"><p><strong>問1</strong>　正解：エ　kernel＝芯。アはシェルや端末（第7章）、ウはディストリビューション、イはオープンソースのライセンスの説明です。</p></div>
+<div class="ans-item" data-ch="ch04" data-qid="問2"><p><strong>問2</strong>　正解：ウ　Linuxは「UNIXに似たOS（UNIX系）」で、考え方は受け継いでいますが、ソースコードは別に書かれています。アは誤り、イは順番が逆（UNIXは1969年、Linuxは1991年）、エは考え方を受け継いでいるので誤りです。</p></div>
+<div class="ans-item" data-ch="ch04" data-qid="問3"><p><strong>問3</strong>　正解：ア　ウは無料でもソースコードが非公開のソフトはOSSではありません。イは著作権はあり、ライセンスの条件を守る必要があります。エは誤りで、企業のサーバーで広く使われています。</p></div>
+<div class="ans-item" data-ch="ch04" data-qid="問4"><p><strong>問4</strong>　正解：イ　カーネルとソフト一式を組み合わせて配るものがディストリビューションです。アは芯の部分、ウは命令の窓口、エはアプリがカーネルに頼む呼び出し方です。</p></div>
+<div class="ans-item" data-ch="ch04" data-qid="ボス"><p><strong>まとめ問題</strong>　正解：イ　EOL後も動きはしますが、新しく見つかった弱点が直されなくなり、狙われやすくなります。だから移行の計画が必要です。アは危険を見落としています。ウは誤りで、自動で消えることはありません。エも誤りで、オープンソースのディストリビューションにも版ごとのサポート期限があります。</p></div>
+<h2>第5章 ファイルとディレクトリ</h2>
+<div class="ans-item" data-ch="ch05" data-qid="問1"><p><strong>問1</strong>　正解：エ　Linuxはルートディレクトリ / から始まる1本の木です。アはWindows。ウは入れ子にできます。イは誤りで、Linuxでは区別されます。</p></div>
+<div class="ans-item" data-ch="ch05" data-qid="問2"><p><strong>問2</strong>　正解：イ　/etc（et cetera）に設定ファイルが集まります。アはユーザーの部屋、ウは一時置き場、エはログ置き場です。</p></div>
+<div class="ans-item" data-ch="ch05" data-qid="問3"><p><strong>問3</strong>　正解：エ　.. は1つ上なので /home に戻り、そこから sato/report.txt へ。答えは /home/sato/report.txt です。アは ..を無視しています。ウは2つ上まで戻っています。<ins class="fix" title="修正 6-043: エの誤りは、satoが抜けていて、しかも .. を含んだままで絶対パスになっていないこと">イは sato が抜けており、しかも .. が残ったままで、絶対パスの形になっていません。</ins></p></div>
+<div class="ans-item" data-ch="ch05" data-qid="問4"><p><strong>問4</strong>　正解：ウ　mount＝取り付ける。中身はディスクにあるまま、見える場所をつなぎます。アはコピーではありません。イ・エは別の操作です。</p></div>
+<div class="ans-item" data-ch="ch05" data-qid="ボス"><p><strong>まとめ問題</strong>　正解：ア　絶対パスで場所を示し、「変更せずに確認」とやってほしいことも書いているので、誤解が少ないです。イは「いつもの」が人によって違います。ウの「ルート」はルートディレクトリか、rootユーザーかがあいまいです。エは相対パスで、相手が今どこにいるかで指す場所が変わり、しかも「直して」と変更まで頼んでいます。</p></div>
+<h2>第6章 ユーザーと権限</h2>
+<div class="ans-item" data-ch="ch06" data-qid="問1"><p><strong>問1</strong>　正解：ウ　先頭の-は種類（ファイル）。次の3文字rw-が所有者、r--がグループ、---がその他です。イは-rw-rw-rw-のような表記。ア・エは並び順を取り違えています。</p></div>
+<div class="ans-item" data-ch="ch06" data-qid="問2"><p><strong>問2</strong>　正解：エ　3桁は所有者・グループ・その他の順。グループは4＝r（読む）だけです。アは6、ウは0、イは7の意味です。</p></div>
+<div class="ans-item" data-ch="ch06" data-qid="問3"><p><strong>問3</strong>　正解：エ　sudoは最小特権を実現する道具です。アは逆で、sudoはrootのパスワードを共有しなくて済むようにします。ウはrm、イはcd（第7章）です。</p></div>
+<div class="ans-item" data-ch="ch06" data-qid="問4"><p><strong>問4</strong>　正解：イ　最小特権の考え方です。rootで動いていると、乗っ取られたときにサーバー全体が奪われます。ア・ウ・エは理由になりません。</p></div>
+<div class="ans-item" data-ch="ch06" data-qid="ボス"><p><strong>まとめ問題</strong>　正解：イ　グループにつける・必要な部署だけ・定期的な棚卸し、の3つがそろっています。アは最小特権に反します。ウは手間が大きく、直し忘れが起きやすい。エは共有アカウントで、誰が何をしたか分からなくなり、漏れたときの被害も大きくなります。</p></div>
+<h2>第7章 シェルとコマンド</h2>
+<div class="ans-item" data-ch="ch07" data-qid="問1"><p><strong>問1</strong>　正解：イ　shell＝殻。カーネルを包む通訳役です。アは端末（ターミナル）、ウはカーネル、エはrmです。</p></div>
+<div class="ans-item" data-ch="ch07" data-qid="問2"><p><strong>問2</strong>　正解：ウ　$は一般ユーザー、#はrootであることが多いです。イのコメントは、ファイルの中の # の意味で、プロンプトとは別です。エのパイプは | です。</p></div>
+<div class="ans-item" data-ch="ch07" data-qid="問3"><p><strong>問3</strong>　正解：ア　cat の出力をパイプで grep に渡し、error を含む行だけを残します。イ・ウは誤り。エはリダイレクト（&gt;error.txt）の書き方です。</p></div>
+<div class="ans-item" data-ch="ch07" data-qid="問4"><p><strong>問4</strong>　正解：ウ　rm（remove）にはごみ箱がありません。アはWindowsやMacの画面での削除の話。イは ls、エは mv です。</p></div>
+<div class="ans-item" data-ch="ch07" data-qid="ボス"><p><strong>まとめ問題</strong>　正解：ア　sudo（管理者の力）＋ rm -rf（中身ごと確認なしで消す）は、場所を誤ると取り返しがつきません。だから消す場所と、戻せる手段（バックアップ）を確かめるのが最優先です。イはLinuxのサーバーの話なので関係が薄い。ウは判断に関係なし。エは知識としては正しいですが、実行してよいかの判断にはなりません。</p></div>
+<h2>第8章 プロセスとサービス</h2>
+<div class="ans-item" data-ch="ch08" data-qid="問1"><p><strong>問1</strong>　正解：ア　プログラムは手順書、プロセスはそれを動かしている担当者です。同じマニュアルで何人も応対できるように、複数のプロセスを作れます。エはプログラムの説明です。</p></div>
+<div class="ans-item" data-ch="ch08" data-qid="問2"><p><strong>問2</strong>　正解：イ　デーモンは「陰で働く精霊」。<ins class="fix" title="修正 6-021: daemonはdemonの古いつづり。「別の言葉」は不正確">悪魔（demon）と同じ語源ですが、コンピューターの世界では悪いものを指しません。</ins>アはマルウェアの説明です。</p></div>
+<div class="ans-item" data-ch="ch08" data-qid="問3"><p><strong>問3</strong>　正解：イ　左から 分・時・日・月・曜日です。0分・3時・毎日・毎月・毎曜日で、毎日3:00になります。</p></div>
+<div class="ans-item" data-ch="ch08" data-qid="問4"><p><strong>問4</strong>　正解：ア　start＝今動かす、enable＝出勤表に名前を書く、です。startだけだと再起動後に動かないことがあります。</p></div>
+<div class="ans-item" data-ch="ch08" data-qid="ボス"><p><strong>まとめ問題</strong>　正解：ア　全員が開けない→サーバー側。pingが返る→サーバーは生きている。だから次は「中の係（サービス）が動いているか」と「ログ」です。イ・エは一人だけの不具合やネットワークを疑う手で、順番が合いません。ウは原因が分かる前の対策で、早すぎます。</p></div>
+<h2>第9章 ソフトの入れ方と更新</h2>
+<div class="ans-item" data-ch="ch09" data-qid="問1"><p><strong>問1</strong>　正解：エ　ダウンロード＝運ぶ（段ボールが届く）、インストール＝据え付ける（家具を組み立てて置く）です。イは誤り。届いたファイルがあればインストールできます。</p></div>
+<div class="ans-item" data-ch="ch09" data-qid="問2"><p><strong>問2</strong>　正解：エ　依存関係（dependency）です。アは第6章の権限、ウは第7章の書き出し、イは第5章のつなぎ込み。</p></div>
+<div class="ans-item" data-ch="ch09" data-qid="問3"><p><strong>問3</strong>　正解：イ　update はカタログを新しくするだけ。実際に入れ替えるのは upgrade です。言葉の罠に注意。</p></div>
+<div class="ans-item" data-ch="ch09" data-qid="問4"><p><strong>問4</strong>　正解：エ　EOLを過ぎても動きます。だから気づかれにくく、穴がふさがれないまま使われ続けるのが問題です。ウはLTSの説明で、それもEOLまでです。</p></div>
+<div class="ans-item" data-ch="ch09" data-qid="ボス"><p><strong>まとめ問題</strong>　正解：ア　クラウドのサービスやWindowsは更新の仕組みがありますが、自分たちで置いたCRMのサーバーは、<ins class="fix" title="修正 6-027: 「更新されません」は言い過ぎ（自動更新が有効なOSもある）">更新の担当と方法を誰かが決めておかないと行き届きません</ins>。イは不要（クラウドのサービスは<ins class="fix" title="修正 6-044: 「会社側」が自社とも読めるため">サービスを提供する事業者側</ins>が更新）。ウは話がずれています。エは危険な手です（9-3）。</p></div>
+<h2>第10章 仮想化</h2>
+<div class="ans-item" data-ch="ch10" data-qid="問1"><p><strong>問1</strong>　正解：エ　集約（consolidation）です。イは動かしたまま引っ越すこと、ウは画面だけ届ける仕組み、アはその時点の丸ごとの記録です。</p></div>
+<div class="ans-item" data-ch="ch10" data-qid="問2"><p><strong>問2</strong>　正解：エ　アはホスト型、ウはコンテナ型（第11章）、イはVDIの説明です。</p></div>
+<div class="ans-item" data-ch="ch10" data-qid="問3"><p><strong>問3</strong>　正解：イ　live（動いたまま）migration（引っ越し）。アは故障したときに予備へ切り替えること（第15章）です。</p></div>
+<div class="ans-item" data-ch="ch10" data-qid="問4"><p><strong>問4</strong>　正解：ア　画面だけが届き、データはサーバー側にあります。イ・ウ・エはむしろVDIの弱点や誤りです。</p></div>
+<div class="ans-item" data-ch="ch10" data-qid="ボス"><p><strong>まとめ問題</strong>　正解：エ　役割を分けたまま（VM）、機械を減らす（集約）、点検でも止めない（ライブマイグレーション。引っ越し先の機械が要る。ふつうは共有ストレージも使う）。アは役割が分かれず、1つの不具合が全部に広がります。ウはVDIでもサーバーは要ります。イは手間と電気が増えます。</p></div>
+<h2>第11章 コンテナ</h2>
+<div class="ans-item" data-ch="ch11" data-qid="問1"><p><strong>問1</strong>　正解：ア　コンテナはカーネルを共有し、部屋だけを分けます。イはハイパーバイザー型、ウはVDI、エはライブマイグレーション（第10章）です。</p></div>
+<div class="ans-item" data-ch="ch11" data-qid="問2"><p><strong>問2</strong>　正解：ウ　OSを丸ごと持たないぶん軽く速いのが特徴です。イ・エは誤りです。</p></div>
+<div class="ans-item" data-ch="ch11" data-qid="問3"><p><strong>問3</strong>　正解：ア　イメージ＝焼き型、コンテナ＝焼き上がったたい焼きです。第8章のプログラムとプロセスの関係に似ています。</p></div>
+<div class="ans-item" data-ch="ch11" data-qid="問4"><p><strong>問4</strong>　正解：エ　代表はKubernetesです。イは第10章の集約、ウは第9章、アは第7章です。</p></div>
+<div class="ans-item" data-ch="ch11" data-qid="ボス"><p><strong>まとめ問題</strong>　正解：ア　同じ型（イメージ）から動かせば、部品の版がずれません。イは原因に手を打っていません。ウは分けても版のずれは残り、手間が増えます。エは開発環境の置き場所の話で、版のずれは解決しません。</p></div>
+<h2>第12章 クラウドとは何か</h2>
+<div class="ans-item" data-ch="ch12" data-qid="問1"><p><strong>問1</strong>　正解：イ　IaaSは機械（基盤）まで。アはSaaS、ウはPaaS、エはオンプレミスです。</p></div>
+<div class="ans-item" data-ch="ch12" data-qid="問2"><p><strong>問2</strong>　正解：イ　アプリそのものを借りて使うのでSaaSです。</p></div>
+<div class="ans-item" data-ch="ch12" data-qid="問3"><p><strong>問3</strong>　正解：ア　SaaSでは、建物・機械・OS・アプリは事業者の受け持ちですが、誰に使わせるか（アカウント・権限）とデータの扱いは利用者に残ります。</p></div>
+<div class="ans-item" data-ch="ch12" data-qid="問4"><p><strong>問4</strong>　正解：ウ　クラウドでは、データは事業者のデータセンターに置かれます。どの国のどこにあるかは契約で確かめます。</p></div>
+<div class="ans-item" data-ch="ch12" data-qid="ボス"><p><strong>まとめ問題</strong>　正解：ウ　責任共有モデルでは、SaaSでもアカウント・権限は利用者の責任です。第6章の権限の棚卸しが効きます。イはオンプレミスでも同じ問題が起きます。エは原因と関係がありません。</p></div>
+<h2>第13章 クラウドの中身と会社での使われ方</h2>
+<div class="ans-item" data-ch="ch13" data-qid="問1"><p><strong>問1</strong>　正解：エ　AZと略します。複数のAZに分けて置くと、建物1つの停電でも止まりにくくなります。</p></div>
+<div class="ans-item" data-ch="ch13" data-qid="問2"><p><strong>問2</strong>　正解：ウ　auto（自動の）scaling（規模を変える）。アは第10章、イは第9章、エは第10章の言葉です。</p></div>
+<div class="ans-item" data-ch="ch13" data-qid="問3"><p><strong>問3</strong>　正解：ウ　サーバーは事業者の側にあります。利用者が見なくてよい、という意味です。</p></div>
+<div class="ans-item" data-ch="ch13" data-qid="問4"><p><strong>問4</strong>　正解：イ　社内とクラウドの組み合わせがハイブリッドです。アは複数のクラウド事業者を使うこと、ウは1社専用のクラウドです。</p></div>
+<div class="ans-item" data-ch="ch13" data-qid="ボス"><p><strong>まとめ問題</strong>　正解：イ　従量課金では、止め忘れ・自動で増えた台数・為替が請求増の典型的な原因です（13-5）。アは別のサービス（SaaS）の話です。ウは関係がありません。エは原因が分かる前の判断で、早すぎます。</p></div>
+<h2>第14章 安全につなぐ</h2>
+<div class="ans-item" data-ch="ch14" data-qid="問1"><p><strong>問1</strong>　正解：イ　Telnetは暗号にしません。DHCPは住所を配る仕組み（第3章）、SMTPはメールを送る仕組みです。</p></div>
+<div class="ans-item" data-ch="ch14" data-qid="問2"><p><strong>問2</strong>　正解：エ　サーバーには公開鍵を置きます。秘密鍵は手元から出しません。イは誤りで、秘密鍵そのものは送りません。</p></div>
+<div class="ans-item" data-ch="ch14" data-qid="問3"><p><strong>問3</strong>　正解：ウ　HTTPSは443番です。22番（SSH）や3306番（DB）は外に開けないのが基本です。</p></div>
+<div class="ans-item" data-ch="ch14" data-qid="問4"><p><strong>問4</strong>　正解：ウ　入口と記録を1か所にまとめるのが踏み台（bastion）です。プロキシは代わりに外へ取りに行く仕組み（第3章）です。</p></div>
+<div class="ans-item" data-ch="ch14" data-qid="ボス"><p><strong>まとめ問題</strong>　正解：ア　退職者の公開鍵が残っていると、その人の秘密鍵でまだ入れます（14-3・14-6）。イは守りの中心ではありません。ウは秘密鍵を手元から出すので逆効果です。エは守りを外すので危険です。</p></div>
+<h2>第15章 止めない・見張る</h2>
+<div class="ans-item" data-ch="ch15" data-qid="問1"><p><strong>問1</strong>　正解：ア　直列は両方が動いて初めて使えるので、0.9×0.9＝0.81です。並列なら1−0.1×0.1＝0.99です。</p></div>
+<div class="ans-item" data-ch="ch15" data-qid="問2"><p><strong>問2</strong>　正解：イ　台数を増やすのがスケールアウト、1台の部品を強くするのがスケールアップです。<ins class="fix" title="修正 6-040: 選択肢のスケールダウン・フェールバックの説明を追加">ウのスケールダウンは1台の性能を下げること、エのフェールバックは、故障から復旧したあとに元の機械へ処理を戻すことで、どちらも台数を増やす話ではありません。</ins></p></div>
+<div class="ans-item" data-ch="ch15" data-qid="問3"><p><strong>問3</strong>　正解：ア　ホットサイトは速いが費用が高く、コールドサイトは安いが切り替えに時間がかかります。</p></div>
+<div class="ans-item" data-ch="ch15" data-qid="問4"><p><strong>問4</strong>　正解：ウ　生きているか（死活）を見張るのが死活監視です。</p></div>
+<div class="ans-item" data-ch="ch15" data-qid="ボス"><p><strong>まとめ問題</strong>　正解：ウ　1台だけなので単一障害点です（15-1）。控えが同じ機械にあると、機械ごと失ったときに一緒に消えます（15-5）。控えは別の場所に置き、止まったときに気づく監視も要ります（15-6）。</p></div>
+<div class="pager"><span><a href="ch16.html">← 終章 職場で確認するチェックリスト</a></span><span><a href="appendix2.html">巻末 シラバス対応表 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

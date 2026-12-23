@@ -1,0 +1,366 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 補章 数理・データサイエンス・AIを題材にしたプログラム | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 補章 数理・データサイエンス・AIを題材にしたプログラム。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch19a.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="cur" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main>
+<h1>補章 数理・データサイエンス・AIを題材にしたプログラム</h1>
+<p class="subtitle">― 計算式を、擬似言語のプログラムに読みかえる</p>
+<div class="stagehead"><p class="stage">SUPPLEMENT</p><p>平均・標準偏差、件数の集計、移動平均、ベクトルと行列、最小二乗法、k-means、ニューロンの計算を、擬似言語のプログラムで書き、小さな数でトレースします。計算式の記号（Σ や添字）と、プログラムの繰返し・配列との対応が読めるようになることが目標です。考え方そのものは<a href="ch15.html">第15章</a>と<a href="../vol10/ch01.html">第10巻 第1章</a>で学び、この補章は「プログラムで書くとどうなるか」に集中します。</p></div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>4日　1日目 S-1〜S-2、2日目 S-3、3日目 S-4、4日目 S-5〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆（この本の目安）　出題数・配点は公式資料に記載なし。計算式の記号と、プログラムの「入れ物を0にする → 繰返しで足す → 個数で割る」という形を結びつけて覚える</p></div>
+</div>
+<p data-src="ipa-fe-syllabus-0.1">この補章の範囲は、IPA「基本情報技術者試験 シラバス（案）Ver.0.1（2026年9月30日掲載）」の【目標とする技能】（科目Bの出題範囲の細目）のうち、大項目4「プログラミングの諸分野への適用に関すること」の小項目4-1「数理・データサイエンス・AI などの分野を題材としたプログラム」です。シラバス案は、この分野の基本的な処理として、統計量の算出、データの集計・加工、行列やベクトルの演算などを挙げ、その考え方を理解してプログラムとして実装すること、題材となる分野で示された処理の手順や計算式を読み解いてプログラムの処理内容と対応付けることを求めています。IPAは内容を変更する可能性があると明記しています。</p>
+<div class="point"><h3>この章のポイント</h3><ul><li>計算式の Σ（合計）は、プログラムでは「入れ物の変数を0にしてから、繰返しで1つずつ足す」形になる。添字 a<sub>i</sub> は配列の a[i]。</li><li>平均は合計÷個数。分散は「平均との差の2乗」の平均で、標準偏差はその平方根。平均を先に求めるので、繰返しが2回いる。</li><li>集計は「分類の番号を要素番号に使って、件数の配列を1増やす」。移動平均は、少しずつずらした範囲の平均。</li><li>内積は「同じ位置どうしを掛けて足す」。コサイン類似度は内積を2つの大きさで割ったもの。行列の積は、行と列の内積を3重の繰返しで求める。</li><li>最小二乗法の傾き、k-means の中心の更新、ニューロンの出力も、Σ と繰返しの組合せで書ける。0で割る場合と、等号（≦ と ＜）の扱いが、トレースで確かめる境目になる。</li></ul></div>
+<h2 id="sS-1">S-1 計算式をプログラムに読みかえる ― 合計と平均</h2>
+<p>データサイエンスやAIの説明には、Σ（シグマ）や a<sub>i</sub> のような記号を使った計算式がよく出てきます。シラバス案は、こうした「題材の分野で示された計算式」を読み、プログラムのどの部分に当たるかを対応付ける力を挙げています。まず、式の記号とプログラムの書き方の対応をつかみます。擬似言語の書き方そのものは<a href="ch06.html">第6章</a>、配列は<a href="ch07.html">第7章</a>、関数は<a href="ch05.html">第5章</a>で学んだとおりです。</p>
+<p class="tabcap">表S-1　計算式の記号と、擬似言語での書き方</p>
+<div class="tablewrap"><table>
+<thead><tr><th>式の記号</th><th>読み方・意味</th><th>擬似言語では</th></tr></thead>
+<tbody><tr><td>a<sub>i</sub></td><td>a の i 番目の値（i は添字）</td><td><code>a[i]</code>（要素番号）</td></tr><tr><td>n</td><td>データの個数</td><td><code>aの要素数</code>、または引数 n</td></tr><tr><td>Σ a<sub>i</sub>（i ＝ 1〜n）</td><td>a<sub>1</sub> から a<sub>n</sub> までの合計。Σ はギリシャ文字のシグマで、Sum（合計）の S にあたる</td><td>合計の変数を 0 にして、<code>for (i を 1 から n まで 1 ずつ増やす)</code> の中で足す</td></tr><tr><td>x̄（エックス・バー）</td><td>x の平均</td><td>平均を入れる変数（この章では m や mx）</td></tr><tr><td>x<sup>2</sup></td><td>x の2乗</td><td><code>x × x</code></td></tr><tr><td>√x</td><td>x の0以上の平方根</td><td><code>sqrt(x)</code>（この章の約束。下の注意を参照）</td></tr><tr><td>a<sub>i,j</sub></td><td>行列 a の i 行 j 列の値</td><td><code>a[i, j]</code>（二次元配列）</td></tr></tbody></table></div>
+<div class="warn"><p><strong>▲ 注意：この章の約束</strong></p><p data-src="ipa-yougo-5.1">IPAの「試験で使用する情報技術に関する用語・プログラム言語など Ver.5.1」の別紙2（擬似言語の記述形式）は、演算子として ＋ － × ÷ mod などを定めていますが、平方根を求める関数はありません。また、別紙2は、問題文中に注記がない限りこの記述形式が適用される、としています。記述形式にない約束は、問題文の注記で確かめます。この章では、次のように約束します。</p><ul><li><code>÷</code> は、小数まで求める普通の割り算とする（<a href="ch06.html">第6章</a>の digitSum の ÷ とは約束が違う）。</li><li><code>sqrt(x)</code> は、x の0以上の平方根を返す関数とする。</li><li><code>{ }</code> の中に式を書くと、その値を並べた配列になる（関数は配列を返してよい）。</li><li>配列の要素番号は 1 から始まる。</li></ul></div>
+<p>いちばん基本の「合計」と「平均」を、式からプログラムにします。平均の式は、平均 ＝（a<sub>1</sub> ＋ a<sub>2</sub> ＋ … ＋ a<sub>n</sub>）÷ n です。</p>
+<figure id="figS-1"><svg viewBox="0 0 380 326" role="img" aria-label="平均の式と擬似言語の対応。合計の変数を0にし、繰返しで足し、最後に個数で割る" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif"><defs><marker id="ahS1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6b80"/></marker></defs><text x="190" y="26" font-size="14" fill="#5a6b80" text-anchor="middle" font-weight="normal">式で書くと</text><text x="190" y="52" font-size="16" fill="#1f4e9c" text-anchor="middle" font-weight="bold">平均 ＝（a₁ ＋ a₂ ＋ … ＋ aₙ）÷ n</text><line x1="135" y1="62" x2="135" y2="82" stroke="#5a6b80" stroke-width="2" marker-end="url(#ahS1)"/><rect x="20" y="84" width="230" height="44" rx="6" fill="#eaf0fa" stroke="#1f4e9c" stroke-width="2"/><text x="34" y="112" font-size="15" fill="#1f4e9c" text-anchor="start" font-weight="normal" font-family="Consolas,monospace">total ← 0</text><text x="262" y="106" font-size="14" fill="#5a6b80" text-anchor="start" font-weight="normal">① 合計の入れ物を</text><text x="262" y="124" font-size="14" fill="#5a6b80" text-anchor="start" font-weight="normal">　 0 にする</text><line x1="135" y1="128" x2="135" y2="148" stroke="#5a6b80" stroke-width="2" marker-end="url(#ahS1)"/><rect x="20" y="150" width="230" height="66" rx="6" fill="#eaf0fa" stroke="#1f4e9c" stroke-width="2"/><text x="34" y="176" font-size="14" fill="#1f4e9c" text-anchor="start" font-weight="normal" font-family="Consolas,monospace">for (i を 1 から n まで)</text><text x="48" y="202" font-size="14" fill="#1f4e9c" text-anchor="start" font-weight="normal" font-family="Consolas,monospace">total ← total ＋ a[i]</text><text x="262" y="178" font-size="14" fill="#5a6b80" text-anchor="start" font-weight="normal">② 1つずつ</text><text x="262" y="196" font-size="14" fill="#5a6b80" text-anchor="start" font-weight="normal">　 足す（Σ）</text><line x1="135" y1="216" x2="135" y2="236" stroke="#5a6b80" stroke-width="2" marker-end="url(#ahS1)"/><rect x="20" y="238" width="230" height="44" rx="6" fill="#fff" stroke="#a8551b" stroke-width="2.5"/><text x="34" y="266" font-size="15" fill="#a8551b" text-anchor="start" font-weight="bold" font-family="Consolas,monospace">return total ÷ n</text><text x="262" y="260" font-size="14" fill="#5a6b80" text-anchor="start" font-weight="normal">③ 個数で割る</text><text x="190" y="312" font-size="15" fill="#222" text-anchor="middle" font-weight="bold">Σ は「繰返しで足していく変数」になる</text></svg><figcaption>図S-1　平均の式をプログラムに読みかえる。Σ（合計）は、0から始めて繰返しで足していく変数になる</figcaption></figure>
+<div class="codeblock"><div class="codecap">コードS-1　平均を求める関数 average</div><pre><code> 1  ○ 実数型: average(整数型の配列: a)
+ 2    整数型: total ← 0
+ 3    整数型: i
+ 4    for (i を 1 から aの要素数 まで 1 ずつ増やす)
+ 5      total ← total ＋ a[i]
+ 6    endfor
+ 7    return total ÷ aの要素数</code></pre></div>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody><tr><td>1</td><td>整数の配列 a を受け取り、実数を返す関数 average を宣言する</td><td>平均は割り切れないこともあるので、戻り値は実数型にする</td></tr><tr><td>2</td><td>合計を入れる変数 total を 0 で始める</td><td>式の Σ にあたる入れ物。0にしておかないと、前の値に足してしまう</td></tr><tr><td>3</td><td>数える変数 i を宣言する</td><td>擬似言語は使う変数を先に宣言する</td></tr><tr><td>4</td><td>i を 1 から要素数まで 1 ずつ増やしてくり返す</td><td>式の「i ＝ 1〜n」にあたる</td></tr><tr><td>5</td><td>total に i 番目の値を足す</td><td>式の a<sub>1</sub> ＋ a<sub>2</sub> ＋ … を1つずつ行う</td></tr><tr><td>7</td><td>合計を要素数で割って返す</td><td>式の「÷ n」。割り算は繰返しの外で1回だけ</td></tr></tbody></table></div>
+<p>1日の応対件数（たとえば）17、15、13、11、14 の5日分を {17, 15, 13, 11, 14} として渡したときのトレース表です。</p>
+<p class="tabcap">表S-2　average({17, 15, 13, 11, 14}) のトレース</p>
+<div class="tablewrap"><table>
+<thead><tr><th>手順</th><th>i</th><th>a[i]</th><th>total</th><th>メモ</th></tr></thead>
+<tbody><tr><td>1</td><td>−</td><td>−</td><td>0</td><td>2行目：total ← 0</td></tr><tr><td>2</td><td>1</td><td>17</td><td>17</td><td>5行目：0 ＋ 17</td></tr><tr><td>3</td><td>2</td><td>15</td><td>32</td><td>5行目：17 ＋ 15</td></tr><tr><td>4</td><td>3</td><td>13</td><td>45</td><td>5行目：32 ＋ 13</td></tr><tr><td>5</td><td>4</td><td>11</td><td>56</td><td>5行目：45 ＋ 11</td></tr><tr><td>6</td><td>5</td><td>14</td><td>70</td><td>5行目：56 ＋ 14</td></tr><tr><td>7</td><td>−</td><td>−</td><td>70</td><td>繰返しが終わり、70 ÷ 5 ＝ 14 を返す</td></tr></tbody></table></div>
+<p class="runnote">▶ 戻り値：14（同じ処理を Python 3.14 に写して動かし、確かめた値）</p>
+<p>この「0で始める → 繰返しで足す → 最後に割る」という形は、多くのプログラムに出てきます。式に Σ が出てきたら、どの変数が入れ物になっているか、何から何まで足しているかを、まず確かめます。</p>
+<h2 id="sS-2">S-2 統計量の計算 ― 分散と標準偏差</h2>
+<p>統計量の意味（平均・中央値・分散・標準偏差など）は<a href="ch15.html">第15章</a>で学びました。ここでは、ばらつきを表す<strong>分散</strong>と<strong>標準偏差</strong>をプログラムにします。式は次のとおりです。</p>
+<ul><li>分散 v ＝ Σ（a<sub>i</sub> － 平均）<sup>2</sup> ÷ n（各値と平均の差を2乗して、その平均をとる）</li><li>標準偏差 ＝ √v（分散の0以上の平方根。単位が元のデータと同じに戻る）</li></ul>
+<p>式の中に「平均」があるので、先に平均を求めてからでないと、差を計算できません。そのため、平均を求める繰返し（S-1 の average を呼ぶ）と、差の2乗を足す繰返しの、2回の繰返しになります。</p>
+<div class="codeblock"><div class="codecap">コードS-2　標準偏差を求める関数 stdDev</div><pre><code> 1  ○ 実数型: stdDev(整数型の配列: a)
+ 2    整数型: n ← aの要素数
+ 3    実数型: m ← average(a)
+ 4    実数型: v ← 0
+ 5    整数型: i
+ 6    for (i を 1 から n まで 1 ずつ増やす)
+ 7      v ← v ＋ (a[i] － m) × (a[i] － m)
+ 8    endfor
+ 9    v ← v ÷ n
+10    return sqrt(v)</code></pre></div>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody><tr><td>2</td><td>要素数を n に入れる</td><td>何度も使うので、変数に入れておく</td></tr><tr><td>3</td><td>S-1 の関数 average を呼び、平均を m に入れる</td><td>差を求める前に、平均が決まっている必要がある（1回目の繰返しは average の中）</td></tr><tr><td>4</td><td>差の2乗の合計を入れる v を 0 で始める</td><td>Σ の入れ物</td></tr><tr><td>6〜8</td><td>各値と平均の差を2乗して、v に足していく</td><td>2乗は「同じものを掛ける」。プラスとマイナスの差が打ち消し合わないようにするため</td></tr><tr><td>9</td><td>合計を n で割って、分散にする</td><td>ここで v は「差の2乗の合計」から「分散」に意味が変わる</td></tr><tr><td>10</td><td>分散の平方根を返す</td><td>標準偏差。sqrt はこの章の約束の関数</td></tr></tbody></table></div>
+<p class="tabcap">表S-3　stdDev({17, 15, 13, 11, 14}) のトレース（m ＝ 14）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>手順</th><th>i</th><th>a[i]</th><th>a[i] － m</th><th>（a[i] － m）<sup>2</sup></th><th>v</th></tr></thead>
+<tbody><tr><td>1</td><td>1</td><td>17</td><td>3</td><td>9</td><td>9</td></tr><tr><td>2</td><td>2</td><td>15</td><td>1</td><td>1</td><td>10</td></tr><tr><td>3</td><td>3</td><td>13</td><td>−1</td><td>1</td><td>11</td></tr><tr><td>4</td><td>4</td><td>11</td><td>−3</td><td>9</td><td>20</td></tr><tr><td>5</td><td>5</td><td>14</td><td>0</td><td>0</td><td>20</td></tr></tbody></table></div>
+<p>繰返しが終わった時点で v ＝ 20。9行目で v ＝ 20 ÷ 5 ＝ 4（分散）、10行目で √4 ＝ 2 を返します（Python 3.14 で確かめた値）。</p>
+<p class="tabcap">表S-4　n で割るか、n－1 で割るか（同じデータで比べる）</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>母分散（この章のコード）</th><th>不偏分散（n−1で割る）</th></tr></thead>
+<tbody><tr><td>割る数</td><td>n（ここでは 5）</td><td>n － 1（ここでは 4）</td></tr><tr><td>使う場面</td><td>手元のデータが、調べたい全体そのもののとき</td><td>手元のデータが全体の一部（標本）で、全体のばらつきを見積もるとき</td></tr><tr><td>このデータの分散</td><td>4</td><td>5</td></tr><tr><td>標準偏差</td><td>2</td><td>約2.236</td></tr><tr><td>プログラムの違い</td><td>9行目が <code>v ← v ÷ n</code></td><td>9行目が <code>v ← v ÷ (n － 1)</code></td></tr></tbody></table></div>
+<p>どちらで割るかは、問題文の式を見て決めます。式の分母が n か n－1 かを確かめ、プログラムの割り算の行と対応付けるのが、シラバス案のいう「計算式を読み解いて、プログラムの処理内容と対応付ける」作業そのものです。</p>
+<h2 id="sS-3">S-3 データの集計・加工 ― 件数の集計と移動平均</h2>
+<p><strong>集計</strong>は、データを分類ごとにまとめて件数や合計を出すこと、<strong>加工</strong>は、使いやすい形に直すことです（<a href="ch15.html">第15章</a>）。第15章では Python の辞書で集計しました。擬似言語では、<strong>分類の番号を、そのまま配列の要素番号に使う</strong>という書き方ができます。</p>
+<div class="codeblock"><div class="codecap">コードS-3　分類ごとの件数を数える関数 countByType</div><pre><code> 1  ○ 整数型の配列: countByType(整数型の配列: t)
+ 2    整数型の配列: count ← {0, 0, 0}
+ 3    整数型: i
+ 4    for (i を 1 から tの要素数 まで 1 ずつ増やす)
+ 5      count[t[i]] ← count[t[i]] ＋ 1
+ 6    endfor
+ 7    return count</code></pre></div>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody><tr><td>1</td><td>分類の番号の配列 t を受け取り、件数の配列を返す</td><td>t の値は 1（料金）・2（解約）・3（故障）のどれか、と決めた例</td></tr><tr><td>2</td><td>件数の配列 count を、3つとも 0 で始める</td><td>count[1] が料金、count[2] が解約、count[3] が故障の件数</td></tr><tr><td>5</td><td>t[i] の値を要素番号にして、その分類の件数を 1 増やす</td><td>t[i] が 2 なら count[2] が増える。if を3つ書かずに済む</td></tr><tr><td>7</td><td>件数の配列を返す</td><td></td></tr></tbody></table></div>
+<p class="tabcap">表S-5　countByType({2, 1, 3, 1, 1, 2}) のトレース</p>
+<div class="tablewrap"><table>
+<thead><tr><th>手順</th><th>i</th><th>t[i]</th><th>count</th><th>メモ</th></tr></thead>
+<tbody><tr><td>1</td><td>−</td><td>−</td><td>{0, 0, 0}</td><td>2行目</td></tr><tr><td>2</td><td>1</td><td>2</td><td>{0, 1, 0}</td><td>count[2] を 1 増やす</td></tr><tr><td>3</td><td>2</td><td>1</td><td>{1, 1, 0}</td><td>count[1] を 1 増やす</td></tr><tr><td>4</td><td>3</td><td>3</td><td>{1, 1, 1}</td><td>count[3] を 1 増やす</td></tr><tr><td>5</td><td>4</td><td>1</td><td>{2, 1, 1}</td><td>count[1] を 1 増やす</td></tr><tr><td>6</td><td>5</td><td>1</td><td>{3, 1, 1}</td><td>count[1] を 1 増やす</td></tr><tr><td>7</td><td>6</td><td>2</td><td>{3, 2, 1}</td><td>count[2] を 1 増やす</td></tr></tbody></table></div>
+<p class="runnote">▶ 戻り値：{3, 2, 1}（料金 3 件、解約 2 件、故障 1 件。Python 3.14 で確かめた値）</p>
+<p>t の中に 0 や 4 のような、決めた範囲の外の値があると、count[0] や count[4] という存在しない要素を指してしまいます。集計の前に、ありえない値を取り除いたり直したりする加工が必要です（データをきれいにする作業は<a href="../vol5/ch19.html">第5巻 第19章</a>）。</p>
+<h3>移動平均 ― 日々の数のでこぼこをならす</h3>
+<p><strong>移動平均</strong>は、「直近 k 日分の平均」を、1日ずつずらしながら求めたものです。日ごとの数のでこぼこがならされ、増えているのか減っているのかという流れが見やすくなります。t 日目の k 日移動平均は、（a<sub>t－k＋1</sub> ＋ … ＋ a<sub>t</sub>）÷ k です。</p>
+<div class="codeblock"><div class="codecap">コードS-4　t 日目の k 日移動平均を求める関数 movingAverage</div><pre><code> 1  ○ 実数型: movingAverage(整数型の配列: a, 整数型: t, 整数型: k)
+ 2    整数型: s ← 0
+ 3    整数型: j
+ 4    for (j を t － k ＋ 1 から t まで 1 ずつ増やす)
+ 5      s ← s ＋ a[j]
+ 6    endfor
+ 7    return s ÷ k</code></pre></div>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody><tr><td>1</td><td>日ごとの数の配列 a、何日目か t、何日分か k を受け取る</td><td>a[t] が t 日目の値</td></tr><tr><td>2</td><td>合計の入れ物 s を 0 で始める</td><td>呼ばれるたびに 0 から</td></tr><tr><td>4</td><td>j を t－k＋1 から t までくり返す</td><td>t 日目を含めて、さかのぼって k 日分。k ＝ 3、t ＝ 5 なら 3・4・5 日目</td></tr><tr><td>5</td><td>j 日目の値を s に足す</td><td></td></tr><tr><td>7</td><td>合計を k で割って返す</td><td>k 日分の平均</td></tr></tbody></table></div>
+<p>1日の応対件数（たとえば）を、a ＝ {120, 135, 150, 105, 90, 141, 129}（1日目〜7日目）とします。3日移動平均は、3日目から求められます。</p>
+<figure id="figS-2"><svg viewBox="0 0 380 310" role="img" aria-label="3日移動平均。3日分の枠を1日ずつ右へずらし、枠の中の平均を求める" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif"><text x="29.0" y="22" font-size="14" fill="#5a6b80" text-anchor="middle" font-weight="normal">1日</text><text x="67.0" y="22" font-size="14" fill="#5a6b80" text-anchor="middle" font-weight="normal">2日</text><text x="105.0" y="22" font-size="14" fill="#5a6b80" text-anchor="middle" font-weight="normal">3日</text><text x="143.0" y="22" font-size="14" fill="#5a6b80" text-anchor="middle" font-weight="normal">4日</text><text x="181.0" y="22" font-size="14" fill="#5a6b80" text-anchor="middle" font-weight="normal">5日</text><text x="219.0" y="22" font-size="14" fill="#5a6b80" text-anchor="middle" font-weight="normal">6日</text><text x="257.0" y="22" font-size="14" fill="#5a6b80" text-anchor="middle" font-weight="normal">7日</text><rect x="10" y="30" width="38" height="30" rx="0" fill="#fff" stroke="#5a6b80" stroke-width="1.5"/><text x="29.0" y="51" font-size="14" fill="#222" text-anchor="middle" font-weight="normal">120</text><rect x="48" y="30" width="38" height="30" rx="0" fill="#fff" stroke="#5a6b80" stroke-width="1.5"/><text x="67.0" y="51" font-size="14" fill="#222" text-anchor="middle" font-weight="normal">135</text><rect x="86" y="30" width="38" height="30" rx="0" fill="#fff" stroke="#5a6b80" stroke-width="1.5"/><text x="105.0" y="51" font-size="14" fill="#222" text-anchor="middle" font-weight="normal">150</text><rect x="124" y="30" width="38" height="30" rx="0" fill="#fff" stroke="#5a6b80" stroke-width="1.5"/><text x="143.0" y="51" font-size="14" fill="#222" text-anchor="middle" font-weight="normal">105</text><rect x="162" y="30" width="38" height="30" rx="0" fill="#fff" stroke="#5a6b80" stroke-width="1.5"/><text x="181.0" y="51" font-size="14" fill="#222" text-anchor="middle" font-weight="normal">90</text><rect x="200" y="30" width="38" height="30" rx="0" fill="#fff" stroke="#5a6b80" stroke-width="1.5"/><text x="219.0" y="51" font-size="14" fill="#222" text-anchor="middle" font-weight="normal">141</text><rect x="238" y="30" width="38" height="30" rx="0" fill="#fff" stroke="#5a6b80" stroke-width="1.5"/><text x="257.0" y="51" font-size="14" fill="#222" text-anchor="middle" font-weight="normal">129</text><text x="284" y="51" font-size="14" fill="#5a6b80" text-anchor="start" font-weight="normal">← 件数</text><rect x="10" y="80" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="48" y="80" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="86" y="80" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="124" y="80" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="162" y="80" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="200" y="80" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="238" y="80" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="10" y="80" width="114" height="26" rx="4" fill="#d6e2f5" stroke="#1f4e9c" stroke-width="2.5"/><text x="284" y="99" font-size="14" fill="#1f4e9c" text-anchor="start" font-weight="bold">t＝3：135</text><rect x="10" y="120" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="48" y="120" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="86" y="120" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="124" y="120" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="162" y="120" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="200" y="120" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="238" y="120" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="48" y="120" width="114" height="26" rx="4" fill="#d6e2f5" stroke="#1f4e9c" stroke-width="2.5"/><text x="284" y="139" font-size="14" fill="#1f4e9c" text-anchor="start" font-weight="bold">t＝4：130</text><rect x="10" y="160" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="48" y="160" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="86" y="160" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="124" y="160" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="162" y="160" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="200" y="160" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="238" y="160" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="86" y="160" width="114" height="26" rx="4" fill="#d6e2f5" stroke="#1f4e9c" stroke-width="2.5"/><text x="284" y="179" font-size="14" fill="#1f4e9c" text-anchor="start" font-weight="bold">t＝5：115</text><rect x="10" y="200" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="48" y="200" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="86" y="200" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="124" y="200" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="162" y="200" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="200" y="200" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="238" y="200" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="124" y="200" width="114" height="26" rx="4" fill="#d6e2f5" stroke="#1f4e9c" stroke-width="2.5"/><text x="284" y="219" font-size="14" fill="#1f4e9c" text-anchor="start" font-weight="bold">t＝6：112</text><rect x="10" y="240" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="48" y="240" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="86" y="240" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="124" y="240" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="162" y="240" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="200" y="240" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="238" y="240" width="38" height="26" rx="0" fill="#f4f6f9" stroke="#c5ccd6" stroke-width="1"/><rect x="162" y="240" width="114" height="26" rx="4" fill="#d6e2f5" stroke="#1f4e9c" stroke-width="2.5"/><text x="284" y="259" font-size="14" fill="#1f4e9c" text-anchor="start" font-weight="bold">t＝7：120</text><text x="190" y="296" font-size="15" fill="#a8551b" text-anchor="middle" font-weight="bold">件数の差 60 → 移動平均の差 23</text></svg><figcaption>図S-2　3日移動平均。青い枠（3日分）を1日ずつずらして平均をとる。最大と最小の差は、元の件数では 60 件、移動平均では 23 件にならされる</figcaption></figure>
+<p class="tabcap">表S-6　movingAverage(a, 5, 3) のトレース（j は 5－3＋1 ＝ 3 から 5 まで）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>手順</th><th>j</th><th>a[j]</th><th>s</th><th>メモ</th></tr></thead>
+<tbody><tr><td>1</td><td>−</td><td>−</td><td>0</td><td>2行目：s ← 0</td></tr><tr><td>2</td><td>3</td><td>150</td><td>150</td><td></td></tr><tr><td>3</td><td>4</td><td>105</td><td>255</td><td></td></tr><tr><td>4</td><td>5</td><td>90</td><td>345</td><td></td></tr><tr><td>5</td><td>−</td><td>−</td><td>345</td><td>345 ÷ 3 ＝ 115 を返す</td></tr></tbody></table></div>
+<p class="tabcap">表S-7　t を 3 から 7 まで変えて呼んだ結果</p>
+<div class="tablewrap"><table>
+<thead><tr><th>t</th><th>足す日</th><th>3日移動平均</th></tr></thead>
+<tbody><tr><td>3</td><td>1〜3日目</td><td>135</td></tr><tr><td>4</td><td>2〜4日目</td><td>130</td></tr><tr><td>5</td><td>3〜5日目</td><td>115</td></tr><tr><td>6</td><td>4〜6日目</td><td>112</td></tr><tr><td>7</td><td>5〜7日目</td><td>120</td></tr></tbody></table></div>
+<p>この関数は、呼ばれるたびに k 個の値を足し直します。1つ前の合計 s から「新しく入る日の値を足し、抜ける日の値を引く」と、足し算の回数を減らせます（練習問題の問3）。</p>
+<p class="tabcap">表S-8　データの加工の代表例</p>
+<div class="tablewrap"><table>
+<thead><tr><th>加工</th><th>すること</th><th>式・例</th></tr></thead>
+<tbody><tr><td>絞り込み</td><td>条件に合うデータだけを残す</td><td>範囲の外の分類番号を除く（コードS-3 の前に行う）</td></tr><tr><td>並べ替え</td><td>値の順に並べる</td><td>中央値を求める前に小さい順にする（<a href="ch11.html">第11章</a>の整列）</td></tr><tr><td>移動平均</td><td>でこぼこをならす</td><td>表S-7</td></tr><tr><td>最小最大正規化</td><td>値を 0〜1 の範囲にそろえる</td><td>（x － 最小）÷（最大 － 最小）。a の最小 90、最大 150 なら、120 は 0.5</td></tr><tr><td>標準化</td><td>平均 0、標準偏差 1 にそろえる</td><td>（x － 平均）÷ 標準偏差。S-2 のデータなら、17 は 1.5、11 は −1.5</td></tr></tbody></table></div>
+<p>正規化や標準化は、単位や大きさの違う項目（件数と通話時間など）を同じ物差しで比べたいときや、機械学習の入力をそろえるときに使います。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 移動平均 moving average</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：直近の決まった数（k 個）の値の平均を、1つずつずらしながら求めたもの</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：1日ごとの体重ではなく、「最近1週間の平均」を毎日書く。日々の上下に振り回されず、増減の流れが見える</p>
+<dl class="tc-seven seven"><dt>① 言葉の成り立ち</dt><dd>moving（動く）＋ average（平均）。平均をとる範囲（窓）が、時間とともに動いていくことから</dd><dt>② 仕組み</dt><dd>t 番目の k 個移動平均は、t－k＋1 番目から t 番目までの合計 ÷ k。合計は毎回足し直すか、前の合計に新しい値を足し、抜ける値を引いて求める</dd><dt>③ なぜ生まれたか</dt><dd>毎日の数は、曜日や偶然で上下する。その上下に隠れた流れ（増えている、減っている）を見つけるため</dd><dt>④ 世の中では</dt><dd>株価のチャートの移動平均線、日ごとの感染者数の推移のグラフ</dd><dt>⑤ 会社では</dt><dd>日ごとの着信数や応対件数を、7日移動平均で見ると、曜日による上下がならされ、全体の増減が見やすくなる（たとえば）。実際にどの数をどの期間で見ているかは職場で確認</dd><dt>⑥ 似た言葉との違い</dt><dd>移動平均は直近 k 個だけの平均で、窓がずれる。累積平均は最初から今までの全部の平均で、範囲が広がっていく。単純な平均は全体で1つの数</dd><dt>⑦ よくある誤解</dt><dd>「移動平均は、その日の本当の値」は誤解。過去 k 日分をならした値なので、急な変化には遅れて反応する</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> さいきんの数日ぶんのへいきんを、毎日出していくこと</li><li><strong>中学生</strong> 直近の何日分かの平均を、1日ずつずらしながら求めたもの</li><li><strong>高校生</strong> 一定の幅の区間平均を、区間をずらして順に求めた系列</li><li><strong>IT未経験の社会人</strong> 日々の上下をならして、増減の流れを見やすくする平均</li><li><strong>専門家</strong> 窓幅 k の区間平均。平滑化に使い、変化には遅れが生じる</li></ol></div>
+<p class="drift">たとえのずれ：体重は毎日1回の測定だが、移動平均の窓の大きさ（何日分か）は自分で選ぶもので、選び方で見え方が変わる</p>
+</div>
+</div>
+<h2 id="sS-4">S-4 ベクトルと行列の計算 ― 内積・コサイン類似度・行列の積</h2>
+<p>ベクトル（数を1列に並べたもの）と行列（数を縦横の表に並べたもの）の意味は<a href="ch15.html">第15章</a>で学びました。プログラムでは、ベクトルは配列、行列は二次元配列で持ちます。</p>
+<h3>内積とコサイン類似度 ― 2つの文の似ている度合い</h3>
+<p>文の内容を、単語の出てくる回数を並べたベクトルで表すことがあります。たとえば、単語「料金」「請求」「支払い」がそれぞれ何回出てくるかを数えて、問い合わせ文1を (1, 2, 2)、問い合わせ文2を (2, 1, 2) のように表します。2つのベクトルの<strong>内積</strong>は、同じ位置どうしを掛けて足した値です。<strong>コサイン類似度</strong>は、内積を2つのベクトルの大きさ（長さ）で割った値で、向きがどれだけそろっているかを表します。</p>
+<ul><li>内積 ＝ Σ a<sub>i</sub> × b<sub>i</sub></li><li>大きさ |a| ＝ √（Σ a<sub>i</sub><sup>2</sup>）</li><li>コサイン類似度 ＝ 内積 ÷（|a| × |b|）</li></ul>
+<div class="codeblock"><div class="codecap">コードS-5　コサイン類似度を求める関数 cosSim</div><pre><code> 1  ○ 実数型: cosSim(整数型の配列: a, 整数型の配列: b)
+ 2    整数型: dot ← 0
+ 3    整数型: na ← 0
+ 4    整数型: nb ← 0
+ 5    整数型: i
+ 6    for (i を 1 から aの要素数 まで 1 ずつ増やす)
+ 7      dot ← dot ＋ a[i] × b[i]
+ 8      na ← na ＋ a[i] × a[i]
+ 9      nb ← nb ＋ b[i] × b[i]
+10    endfor
+11    return dot ÷ (sqrt(na) × sqrt(nb))</code></pre></div>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody><tr><td>1</td><td>同じ要素数の2つの配列を受け取る</td><td>要素数が違うと、同じ位置どうしを掛けられない</td></tr><tr><td>2〜4</td><td>内積 dot、a の2乗の和 na、b の2乗の和 nb を 0 で始める</td><td>3つの Σ を、1回の繰返しでまとめて求める</td></tr><tr><td>7</td><td>同じ位置どうしを掛けて dot に足す</td><td>内積の式 Σ a<sub>i</sub> × b<sub>i</sub></td></tr><tr><td>8〜9</td><td>それぞれの値の2乗を足す</td><td>大きさの式の √ の中身</td></tr><tr><td>11</td><td>内積を、2つの大きさの積で割って返す</td><td>na や nb が 0（全部の値が 0）だと 0 で割ることになるので、使う前に確かめる</td></tr></tbody></table></div>
+<p class="tabcap">表S-9　cosSim({1, 2, 2}, {2, 1, 2}) のトレース</p>
+<div class="tablewrap"><table>
+<thead><tr><th>手順</th><th>i</th><th>a[i]</th><th>b[i]</th><th>dot</th><th>na</th><th>nb</th></tr></thead>
+<tbody><tr><td>1</td><td>−</td><td>−</td><td>−</td><td>0</td><td>0</td><td>0</td></tr><tr><td>2</td><td>1</td><td>1</td><td>2</td><td>2</td><td>1</td><td>4</td></tr><tr><td>3</td><td>2</td><td>2</td><td>1</td><td>4</td><td>5</td><td>5</td></tr><tr><td>4</td><td>3</td><td>2</td><td>2</td><td>8</td><td>9</td><td>9</td></tr></tbody></table></div>
+<p>11行目で 8 ÷（√9 × √9）＝ 8 ÷（3 × 3）＝ 約0.889 を返します（Python 3.14 で確かめた値）。もう1つ、「料金」だけが3回出てくる問い合わせ文3 (3, 0, 0) と比べると、次のようになります。</p>
+<p class="tabcap">表S-10　3つの問い合わせ文の、コサイン類似度</p>
+<div class="tablewrap"><table>
+<thead><tr><th>組</th><th>コサイン類似度</th><th>読み方</th></tr></thead>
+<tbody><tr><td>文1 と 文2</td><td>約0.889</td><td>向きがよくそろっている（似ている）</td></tr><tr><td>文1 と 文3</td><td>約0.333</td><td>あまり似ていない</td></tr><tr><td>文2 と 文3</td><td>約0.667</td><td>その中間</td></tr></tbody></table></div>
+<p>回数は 0 以上なので、コサイン類似度は 0〜1 の範囲になり、1 に近いほど似ています（値が負になりうるデータでは −1〜1）。</p>
+<p class="tabcap">表S-11　似ている度合いの、3つの測り方の違い</p>
+<div class="tablewrap"><table>
+<thead><tr><th>測り方</th><th>計算</th><th>文1 (1, 2, 2) と、文1の回数を全部2倍にした (2, 4, 4) では</th><th>特徴</th></tr></thead>
+<tbody><tr><td>内積</td><td>Σ a<sub>i</sub> × b<sub>i</sub></td><td>18（文1 と 文2 の 8 より大きい）</td><td>長い文ほど回数が増え、値が大きくなる</td></tr><tr><td>コサイン類似度</td><td>内積 ÷（|a| × |b|）</td><td>1（いちばん似ている）</td><td>向きだけを見るので、文の長さの違いに左右されにくい</td></tr><tr><td>距離（の2乗）</td><td>Σ（a<sub>i</sub> － b<sub>i</sub>）<sup>2</sup></td><td>9（文1 と 文2 の 2 より遠い）</td><td>小さいほど似ている。大きさの違いも差として数える。S-5 の k-means で使う</td></tr></tbody></table></div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 内積 inner product / dot product</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：2つのベクトルの、同じ位置の数どうしを掛けて、全部足した1つの数</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：買い物の合計金額。「個数の並び」と「単価の並び」を、品物ごとに掛けて足すと合計金額になる</p>
+<dl class="tc-seven seven"><dt>① 言葉の成り立ち</dt><dd>inner（内側の）＋ product（積）。結果が1つの数（スカラ）になる積。dot product は、a・b と点（dot）で書くことから</dd><dt>② 仕組み</dt><dd>a と b の要素数をそろえ、Σ a<sub>i</sub> × b<sub>i</sub> を求める。プログラムでは、0で始めた変数に繰返しで足していく</dd><dt>③ なぜ生まれたか</dt><dd>2つの量の「向きのそろい方」と「大きさ」を1つの数で表すために、数学と物理（力と移動（変位）のベクトルから仕事を求めるなど）で使われてきた</dd><dt>④ 世の中では</dt><dd>検索で、質問と文書の近さを測る計算。ニューラルネットワークの、入力と重みの掛け算の合計</dd><dt>⑤ 会社では</dt><dd>問い合わせ文の単語の回数のベクトルどうしの内積から、似た問い合わせを探す、など（たとえば）。実際にそうした仕組みを使っているかは職場で確認</dd><dt>⑥ 似た言葉との違い</dt><dd>内積は1つの数になる。行列の積は、行と列の内積を並べた行列になる。同じ位置を掛けて並べるだけ（足さない）なら要素ごとの積</dd><dt>⑦ よくある誤解</dt><dd>「内積が大きいほど似ている」とは限らない。数が大きい（文が長い）だけでも大きくなるので、似ている度合いにはコサイン類似度を使う</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 2つのならびの、おなじばしょどうしをかけて、たしたもの</li><li><strong>中学生</strong> 2つの数の並びの、同じ位置どうしを掛けて足した値</li><li><strong>高校生</strong> ベクトルの対応成分の積の和。向きがそろうほど大きくなる</li><li><strong>IT未経験の社会人</strong> 個数と単価を掛けて合計するような、掛けて足す計算</li><li><strong>専門家</strong> 双線形形式。|a||b|cosθ に等しく、射影や類似度の基礎になる</li></ol></div>
+<p class="drift">たとえのずれ：買い物の合計は単価も個数も0以上だが、内積の数は負にもなり、打ち消し合って0になることもある</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> コサイン類似度 cosine similarity</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：2つのベクトルの向きがどれだけそろっているかを、−1〜1（回数のように負がなければ0〜1）の数で表したもの</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：2本の矢印の、開き具合。長さは違っても、同じ方向を向いていれば「似ている」とする</p>
+<dl class="tc-seven seven"><dt>① 言葉の成り立ち</dt><dd>cosine（コサイン、余弦）＋ similarity（似ていること）。2つのベクトルがつくる角度 θ の cos を使うことから</dd><dt>② 仕組み</dt><dd>内積 ÷（|a| × |b|）。大きさで割るので、ベクトルの長さが消えて、向きだけが残る。同じ向きなら1、直角なら0</dd><dt>③ なぜ生まれたか</dt><dd>文書の長さが違っても、内容の近さを比べられるようにするため</dd><dt>④ 世の中では</dt><dd>文書検索、似た商品のおすすめ、文章をベクトルにしたもの（埋め込み）どうしの近さの計算</dd><dt>⑤ 会社では</dt><dd>新しい問い合わせ文と、過去の問い合わせやFAQの文との似ている度合いを測り、近い回答を探す、など（たとえば）。使っているか、何をベクトルにしているかは職場で確認</dd><dt>⑥ 似た言葉との違い</dt><dd>コサイン類似度は向きだけを見る。内積は大きさも入る。距離は位置の差を見て、小さいほど似ている</dd><dt>⑦ よくある誤解</dt><dd>「コサイン類似度が1なら同じ文」は誤解。単語の回数の比が同じなら1になり、語順や意味の違いは、このベクトルの作り方では見えない</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 2つのやじるしが、どれだけ同じほうこうをむいているか</li><li><strong>中学生</strong> 2つのベクトルの向きのそろい方を、1に近いほど似ていると表す数</li><li><strong>高校生</strong> 内積を両ベクトルのノルムの積で割った値。なす角の余弦</li><li><strong>IT未経験の社会人</strong> 文の長さに関係なく、内容がどれだけ似ているかを表す数</li><li><strong>専門家</strong> 正規化した内積。大きさに不変で、高次元の疎なベクトルでよく使う</li></ol></div>
+<p class="drift">たとえのずれ：矢印は2次元の絵で描けるが、実際の文のベクトルは単語の数だけ次元があり、目で見ることはできない</p>
+</div>
+</div>
+<h3>行列の積 ― 3重の繰返し</h3>
+<p data-src="ipa-yougo-5.1">擬似言語の二次元配列では、要素を <code>A[i, j]</code> のように、行番号、列番号の順に「,」で区切って指定します。内容を書くときは、<code>{{3, 1, 2}, {1, 4, 0}}</code> のように、内側の { } が1行分を表します（IPA 別紙2）。</p>
+<p>例として、2つの拠点（行）が受けた3つの分類（列）の件数を行列 A、分類ごとの「1件あたりの通話の分数・後処理の分数」を行列 B とします（どちらも説明のための架空の数）。A × B の i 行 j 列は、「A の i 行目」と「B の j 列目」の内積です。</p>
+<figure id="figS-3"><svg viewBox="0 0 380 404" role="img" aria-label="行列の積。Aの1行目とBの1列目を対応する位置どうし掛けて足すと、答えの1行1列になる" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif"><text x="190" y="22" font-size="15" fill="#222" text-anchor="middle" font-weight="bold">A（拠点 × 分類の件数）</text><rect x="124" y="32" width="44" height="30" rx="0" fill="#d6e2f5" stroke="#1f4e9c" stroke-width="2"/><text x="146.0" y="53" font-size="15" fill="#1f4e9c" text-anchor="middle" font-weight="bold">3</text><rect x="168" y="32" width="44" height="30" rx="0" fill="#d6e2f5" stroke="#1f4e9c" stroke-width="2"/><text x="190.0" y="53" font-size="15" fill="#1f4e9c" text-anchor="middle" font-weight="bold">1</text><rect x="212" y="32" width="44" height="30" rx="0" fill="#d6e2f5" stroke="#1f4e9c" stroke-width="2"/><text x="234.0" y="53" font-size="15" fill="#1f4e9c" text-anchor="middle" font-weight="bold">2</text><rect x="124" y="62" width="44" height="30" rx="0" fill="#fff" stroke="#5a6b80" stroke-width="1"/><text x="146.0" y="83" font-size="15" fill="#222" text-anchor="middle" font-weight="normal">1</text><rect x="168" y="62" width="44" height="30" rx="0" fill="#fff" stroke="#5a6b80" stroke-width="1"/><text x="190.0" y="83" font-size="15" fill="#222" text-anchor="middle" font-weight="normal">4</text><rect x="212" y="62" width="44" height="30" rx="0" fill="#fff" stroke="#5a6b80" stroke-width="1"/><text x="234.0" y="83" font-size="15" fill="#222" text-anchor="middle" font-weight="normal">0</text><text x="118" y="53" font-size="14" fill="#1f4e9c" text-anchor="end" font-weight="normal">拠点1</text><text x="190" y="118" font-size="20" fill="#5a6b80" text-anchor="middle" font-weight="bold">×</text><text x="190" y="146" font-size="15" fill="#222" text-anchor="middle" font-weight="bold">B（分類ごとの 通話・後処理 の分）</text><rect x="146" y="156" width="44" height="30" rx="0" fill="#d6e2f5" stroke="#1f4e9c" stroke-width="2"/><text x="168.0" y="177" font-size="15" fill="#1f4e9c" text-anchor="middle" font-weight="bold">5</text><rect x="190" y="156" width="44" height="30" rx="0" fill="#fff" stroke="#5a6b80" stroke-width="1"/><text x="212.0" y="177" font-size="15" fill="#222" text-anchor="middle" font-weight="normal">2</text><rect x="146" y="186" width="44" height="30" rx="0" fill="#d6e2f5" stroke="#1f4e9c" stroke-width="2"/><text x="168.0" y="207" font-size="15" fill="#1f4e9c" text-anchor="middle" font-weight="bold">8</text><rect x="190" y="186" width="44" height="30" rx="0" fill="#fff" stroke="#5a6b80" stroke-width="1"/><text x="212.0" y="207" font-size="15" fill="#222" text-anchor="middle" font-weight="normal">3</text><rect x="146" y="216" width="44" height="30" rx="0" fill="#d6e2f5" stroke="#1f4e9c" stroke-width="2"/><text x="168.0" y="237" font-size="15" fill="#1f4e9c" text-anchor="middle" font-weight="bold">6</text><rect x="190" y="216" width="44" height="30" rx="0" fill="#fff" stroke="#5a6b80" stroke-width="1"/><text x="212.0" y="237" font-size="15" fill="#222" text-anchor="middle" font-weight="normal">1</text><text x="168.0" y="268" font-size="14" fill="#1f4e9c" text-anchor="middle" font-weight="normal">通話</text><text x="190" y="296" font-size="20" fill="#5a6b80" text-anchor="middle" font-weight="bold">＝</text><rect x="146" y="308" width="44" height="30" rx="0" fill="#d6e2f5" stroke="#a8551b" stroke-width="2"/><text x="168.0" y="329" font-size="15" fill="#a8551b" text-anchor="middle" font-weight="bold">35</text><rect x="190" y="308" width="44" height="30" rx="0" fill="#fff" stroke="#5a6b80" stroke-width="1"/><text x="212.0" y="329" font-size="15" fill="#222" text-anchor="middle" font-weight="normal">11</text><rect x="146" y="338" width="44" height="30" rx="0" fill="#fff" stroke="#5a6b80" stroke-width="1"/><text x="168.0" y="359" font-size="15" fill="#222" text-anchor="middle" font-weight="normal">37</text><rect x="190" y="338" width="44" height="30" rx="0" fill="#fff" stroke="#5a6b80" stroke-width="1"/><text x="212.0" y="359" font-size="15" fill="#222" text-anchor="middle" font-weight="normal">14</text><text x="190" y="392" font-size="16" fill="#a8551b" text-anchor="middle" font-weight="bold">35 ＝ 3×5 ＋ 1×8 ＋ 2×6</text></svg><figcaption>図S-3　行列の積 A × B。A の1行目（青）と B の1列目（青）の内積が、答えの1行1列（35：拠点1の通話の合計の分数）になる</figcaption></figure>
+<div class="codeblock"><div class="codecap">コードS-6　2行3列 × 3行2列 の行列の積を求める関数 matMul</div><pre><code> 1  ○ 整数型の二次元配列: matMul(整数型の二次元配列: A, 整数型の二次元配列: B)
+ 2    整数型の二次元配列: C ← {{0, 0}, {0, 0}}
+ 3    整数型: i, j, k
+ 4    for (i を 1 から 2 まで 1 ずつ増やす)
+ 5      for (j を 1 から 2 まで 1 ずつ増やす)
+ 6        for (k を 1 から 3 まで 1 ずつ増やす)
+ 7          C[i, j] ← C[i, j] ＋ A[i, k] × B[k, j]
+ 8        endfor
+ 9      endfor
+10    endfor
+11    return C</code></pre></div>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody><tr><td>1</td><td>2つの二次元配列を受け取り、二次元配列を返す</td><td>説明を短くするため、大きさを2行3列と3行2列に決めて書いている</td></tr><tr><td>2</td><td>答えの C（2行2列）を、全部 0 で始める</td><td>{ } の中の { } が1行分。C[i, j] がそれぞれ Σ の入れ物になる</td></tr><tr><td>4</td><td>i：答えの何行目か（A の何行目か）</td><td>答えの行の数は A の行の数（2）</td></tr><tr><td>5</td><td>j：答えの何列目か（B の何列目か）</td><td>答えの列の数は B の列の数（2）</td></tr><tr><td>6</td><td>k：掛け合わせる位置</td><td>A の列の数と B の行の数（3）がそろっていないと、掛けられない</td></tr><tr><td>7</td><td>A の i 行 k 列と、B の k 行 j 列を掛けて、C[i, j] に足す</td><td>k が A では列、B では行に入るのがポイント。i 行目と j 列目の内積を作っている</td></tr></tbody></table></div>
+<p class="tabcap">表S-12　matMul(A, B) のトレース（A ＝ {{3, 1, 2}, {1, 4, 0}}、B ＝ {{5, 2}, {8, 3}, {6, 1}}）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>手順</th><th>i</th><th>j</th><th>k</th><th>A[i, k]</th><th>B[k, j]</th><th>C[i, j]</th></tr></thead>
+<tbody><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>3</td><td>5</td><td>15</td></tr><tr><td>2</td><td>1</td><td>1</td><td>2</td><td>1</td><td>8</td><td>23</td></tr><tr><td>3</td><td>1</td><td>1</td><td>3</td><td>2</td><td>6</td><td>35</td></tr><tr><td>4</td><td>1</td><td>2</td><td>1</td><td>3</td><td>2</td><td>6</td></tr><tr><td>5</td><td>1</td><td>2</td><td>2</td><td>1</td><td>3</td><td>9</td></tr><tr><td>6</td><td>1</td><td>2</td><td>3</td><td>2</td><td>1</td><td>11</td></tr><tr><td>7</td><td>2</td><td>1</td><td>1</td><td>1</td><td>5</td><td>5</td></tr><tr><td>8</td><td>2</td><td>1</td><td>2</td><td>4</td><td>8</td><td>37</td></tr><tr><td>9</td><td>2</td><td>1</td><td>3</td><td>0</td><td>6</td><td>37</td></tr><tr><td>10</td><td>2</td><td>2</td><td>1</td><td>1</td><td>2</td><td>2</td></tr><tr><td>11</td><td>2</td><td>2</td><td>2</td><td>4</td><td>3</td><td>14</td></tr><tr><td>12</td><td>2</td><td>2</td><td>3</td><td>0</td><td>1</td><td>14</td></tr></tbody></table></div>
+<p class="runnote">▶ 戻り値：{{35, 11}, {37, 14}}（拠点1は通話 35 分・後処理 11 分、拠点2は通話 37 分・後処理 14 分。Python 3.14 で確かめた値）</p>
+<p>7行目は全部で 2 × 2 × 3 ＝ 12 回実行されます。n 行 n 列どうしの積なら n × n × n 回で、行列が大きくなると計算の量が急に増えます（計算量は<a href="ch12.html">第12章</a>）。S-5 で書くニューロンの重み付き和を、たくさんのニューロンの分だけ並べると、入力のベクトルと重みの行列の積の形で書けます（行列の積の意味は<a href="ch15.html">第15章</a>）。</p>
+<h2 id="sS-5">S-5 機械学習の基本的な処理 ― 最小二乗法・k-means・ニューロン</h2>
+<p>機械学習の考え方（線形回帰、クラスタリングと k-means、ニューラルネットワーク）は<a href="../vol10/ch01.html">第10巻 第1章</a>で説明しています。ここでは、その中の基本的な計算を、擬似言語で書いてトレースします。</p>
+<h3>最小二乗法 ― 直線の傾きと切片</h3>
+<p>線形回帰の直線 y ＝ a x ＋ b の傾き a と切片 b は、最小二乗法で次のように求められます（x̄・ȳ は平均）。</p>
+<ul><li>傾き a ＝ Σ（x<sub>i</sub> － x̄）（y<sub>i</sub> － ȳ）÷ Σ（x<sub>i</sub> － x̄）<sup>2</sup></li><li>切片 b ＝ ȳ － a × x̄</li></ul>
+<div class="codeblock"><div class="codecap">コードS-7　最小二乗法で傾きと切片を求める関数 leastSquares</div><pre><code> 1  ○ 実数型の配列: leastSquares(実数型の配列: x, 実数型の配列: y)
+ 2    整数型: n ← xの要素数
+ 3    実数型: mx ← 0
+ 4    実数型: my ← 0
+ 5    実数型: sxy ← 0
+ 6    実数型: sxx ← 0
+ 7    実数型: a, b
+ 8    整数型: i
+ 9    for (i を 1 から n まで 1 ずつ増やす)
+10      mx ← mx ＋ x[i]
+11      my ← my ＋ y[i]
+12    endfor
+13    mx ← mx ÷ n
+14    my ← my ÷ n
+15    for (i を 1 から n まで 1 ずつ増やす)
+16      sxy ← sxy ＋ (x[i] － mx) × (y[i] － my)
+17      sxx ← sxx ＋ (x[i] － mx) × (x[i] － mx)
+18    endfor
+19    a ← sxy ÷ sxx
+20    b ← my － a × mx
+21    return {a, b}</code></pre></div>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody><tr><td>1</td><td>x と y の配列を受け取り、傾きと切片を並べた配列を返す</td><td>x[i] と y[i] が1組のデータ</td></tr><tr><td>3〜6</td><td>平均の入れ物 mx・my と、2つの Σ の入れ物 sxy・sxx を 0 で始める</td><td>式に出てくる Σ の数だけ入れ物がいる</td></tr><tr><td>9〜14</td><td>1回目の繰返しで合計を求め、n で割って平均にする</td><td>S-2 と同じく、差を求める前に平均が要る</td></tr><tr><td>15〜18</td><td>2回目の繰返しで、平均との差の積と、x の差の2乗を足す</td><td>式の分子が sxy、分母が sxx</td></tr><tr><td>19</td><td>傾き a ＝ sxy ÷ sxx</td><td>x が全部同じ値だと sxx が 0 になり、割れない（直線が決まらない）</td></tr><tr><td>20</td><td>切片 b ＝ y の平均 － a × x の平均</td><td>直線は、必ず点（x̄, ȳ）を通る</td></tr><tr><td>21</td><td>{a, b} の配列を返す</td><td>1番目が傾き、2番目が切片</td></tr></tbody></table></div>
+<p>第10巻 第1章と同じ架空のデータ（はがきの数 x ＝ {1, 2, 3, 4, 5}（千通）、問い合わせ件数 y ＝ {12, 19, 29, 37, 43}）でトレースします。1回目の繰返しと13〜14行目の後、mx ＝ 3、my ＝ 28 です。</p>
+<p class="tabcap">表S-13　leastSquares の2回目の繰返しのトレース</p>
+<div class="tablewrap"><table>
+<thead><tr><th>手順</th><th>i</th><th>x[i] － mx</th><th>y[i] － my</th><th>積</th><th>sxy</th><th>sxx</th></tr></thead>
+<tbody><tr><td>1</td><td>1</td><td>−2</td><td>−16</td><td>32</td><td>32</td><td>4</td></tr><tr><td>2</td><td>2</td><td>−1</td><td>−9</td><td>9</td><td>41</td><td>5</td></tr><tr><td>3</td><td>3</td><td>0</td><td>1</td><td>0</td><td>41</td><td>5</td></tr><tr><td>4</td><td>4</td><td>1</td><td>9</td><td>9</td><td>50</td><td>6</td></tr><tr><td>5</td><td>5</td><td>2</td><td>15</td><td>30</td><td>80</td><td>10</td></tr></tbody></table></div>
+<p class="runnote">▶ a ＝ 80 ÷ 10 ＝ 8、b ＝ 28 － 8 × 3 ＝ 4。戻り値は {8, 4} で、直線は y ＝ 8x ＋ 4（Python 3.14 で確かめた値。第10巻 第1章の結果と同じ）</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 最小二乗法 least squares method</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データの点と直線（式）の差を2乗して足した値が、いちばん小さくなるように、直線の傾きや切片を決める方法</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：何本もの釘（データの点）の間に、1本の棒を、どの釘からもなるべく離れないように置く</p>
+<dl class="tc-seven seven"><dt>① 言葉の成り立ち</dt><dd>least（最も小さい）＋ squares（2乗）。「2乗の和を最小にする」の意味</dd><dt>② 仕組み</dt><dd>実際の y と、直線で予測した y の差（残差）を2乗して足す。それが最小になる傾き a は「平均との差の積の和 ÷ x の平均との差の2乗の和」で、切片 b は ȳ － a x̄ で求まる</dd><dt>③ なぜ生まれたか</dt><dd>測った値には誤差があり、点が1本の直線にぴったり乗ることはまずない。たくさんの点から、直線を計算で1つに決めるため</dd><dt>④ 世の中では</dt><dd>売上や需要の予測、実験データへの直線の当てはめ、表計算ソフトの近似曲線</dd><dt>⑤ 会社では</dt><dd>案内の数と問い合わせ件数の関係を直線で表して、件数を見積もる、など（たとえば）。実際の予測のやり方や使うデータは職場で確認</dd><dt>⑥ 似た言葉との違い</dt><dd>最小二乗法は直線などを決める計算の方法。線形回帰は、その直線で予測するモデル。相関係数は、関係の強さを −1〜1 で表す数</dd><dt>⑦ よくある誤解</dt><dd>「2乗せずに差を足して最小にすればよい」は誤解。プラスとマイナスの差が打ち消し合い、合計が0でも、点から大きく外れた直線になりうる</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 点のあいだを、いちばんうまくとおる、まっすぐな線のきめ方</li><li><strong>中学生</strong> 点と直線のずれの2乗の合計が、最小になる直線を求める方法</li><li><strong>高校生</strong> 残差平方和を最小にするよう、回帰式の係数を定める方法</li><li><strong>IT未経験の社会人</strong> 過去のデータに、いちばんよく合う直線を計算で決める方法</li><li><strong>専門家</strong> 残差平方和の最小化。線形モデルでは正規方程式で解が求まる</li></ol></div>
+<p class="drift">たとえのずれ：棒は人が目で見て置くが、最小二乗法は式で1つに決まり、外れた点が1つあると、その点に大きく引っぱられる</p>
+</div>
+</div>
+<h3>k-means の1回の更新</h3>
+<p>k-means（k平均法）は、①中心を k 個置く、②各データを一番近い中心のグループに入れる、③グループごとの平均の位置に中心を動かす、を中心が動かなくなるまでくり返す方法です（<a href="../vol10/ch01.html">第10巻 第1章</a>）。ここでは k ＝ 2、データは1つの数（たとえば通話時間の分数）として、②と③の1回分を書きます。近さは、差の2乗で比べます。</p>
+<div class="codeblock"><div class="codecap">コードS-8　k-means の1回分の更新を行う関数 kmeansStep（k ＝ 2）</div><pre><code> 1  ○ 実数型の配列: kmeansStep(実数型の配列: x, 実数型の配列: c)
+ 2    実数型の配列: s ← {0, 0}
+ 3    整数型の配列: cnt ← {0, 0}
+ 4    整数型: i, g
+ 5    for (i を 1 から xの要素数 まで 1 ずつ増やす)
+ 6      if ((x[i] － c[1]) × (x[i] － c[1]) ≦ (x[i] － c[2]) × (x[i] － c[2]))
+ 7        g ← 1
+ 8      else
+ 9        g ← 2
+10      endif
+11      s[g] ← s[g] ＋ x[i]
+12      cnt[g] ← cnt[g] ＋ 1
+13    endfor
+14    return {s[1] ÷ cnt[1], s[2] ÷ cnt[2]}</code></pre></div>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody><tr><td>1</td><td>データの配列 x と、2つの中心の配列 c を受け取り、新しい中心を返す</td><td>c[1] がグループ1、c[2] がグループ2の中心</td></tr><tr><td>2〜3</td><td>グループごとの合計 s と件数 cnt を 0 で始める</td><td>S-3 の集計と同じく、グループの番号を要素番号に使う</td></tr><tr><td>6</td><td>中心1との差の2乗が、中心2との差の2乗以下か調べる</td><td>2乗で比べるので、差がマイナスでもよい。≦ なので、同じ距離ならグループ1に入る</td></tr><tr><td>7〜9</td><td>近いほうのグループの番号を g に入れる</td><td>②の「一番近い中心のグループに入れる」</td></tr><tr><td>11〜12</td><td>そのグループの合計と件数を増やす</td><td>③の平均のための集計</td></tr><tr><td>14</td><td>グループごとの平均を、新しい中心として返す</td><td>どちらかのグループが0件だと 0 で割ることになるので、実際の処理では対策が要る</td></tr></tbody></table></div>
+<p>x ＝ {2, 3, 4, 10, 11, 15}、はじめの中心 c ＝ {1, 6} で1回分をトレースします。</p>
+<p class="tabcap">表S-14　kmeansStep のトレース（c[1] ＝ 1、c[2] ＝ 6）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>手順</th><th>i</th><th>x[i]</th><th>（x[i] － c[1]）<sup>2</sup></th><th>（x[i] － c[2]）<sup>2</sup></th><th>g</th></tr></thead>
+<tbody><tr><td>1</td><td>1</td><td>2</td><td>1</td><td>16</td><td>1</td></tr><tr><td>2</td><td>2</td><td>3</td><td>4</td><td>9</td><td>1</td></tr><tr><td>3</td><td>3</td><td>4</td><td>9</td><td>4</td><td>2</td></tr><tr><td>4</td><td>4</td><td>10</td><td>81</td><td>16</td><td>2</td></tr><tr><td>5</td><td>5</td><td>11</td><td>100</td><td>25</td><td>2</td></tr><tr><td>6</td><td>6</td><td>15</td><td>196</td><td>81</td><td>2</td></tr></tbody></table></div>
+<p class="runnote">▶ s ＝ {5, 40}、cnt ＝ {2, 4} なので、新しい中心は {5 ÷ 2, 40 ÷ 4} ＝ {2.5, 10}（Python 3.14 で確かめた値）</p>
+<p class="tabcap">表S-15　kmeansStep をくり返したときの中心の動き</p>
+<div class="tablewrap"><table>
+<thead><tr><th>回</th><th>渡した中心</th><th>返った中心</th><th>メモ</th></tr></thead>
+<tbody><tr><td>1回目</td><td>{1, 6}</td><td>{2.5, 10}</td><td>4 がグループ2に入っている</td></tr><tr><td>2回目</td><td>{2.5, 10}</td><td>{3, 12}</td><td>4 がグループ1に移る</td></tr><tr><td>3回目</td><td>{3, 12}</td><td>{3, 12}</td><td>変わらないので、ここで終わり</td></tr></tbody></table></div>
+<figure id="figS-4"><svg viewBox="0 0 380 334" role="img" aria-label="k-meansの1回目の更新。中心1と6から、グループごとの平均2.5と10に中心が動き、分け直すと4がグループ1に移る" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif"><text x="14" y="30" font-size="15" fill="#222" text-anchor="start" font-weight="bold">更新の前：中心 1 と 6</text><line x1="24" y1="70" x2="360" y2="70" stroke="#5a6b80" stroke-width="1.5"/><line x1="24" y1="66" x2="24" y2="74" stroke="#5a6b80" stroke-width="1.5"/><text x="24" y="92" font-size="14" fill="#5a6b80" text-anchor="middle" font-weight="normal">0</text><line x1="108" y1="66" x2="108" y2="74" stroke="#5a6b80" stroke-width="1.5"/><text x="108" y="92" font-size="14" fill="#5a6b80" text-anchor="middle" font-weight="normal">4</text><line x1="192" y1="66" x2="192" y2="74" stroke="#5a6b80" stroke-width="1.5"/><text x="192" y="92" font-size="14" fill="#5a6b80" text-anchor="middle" font-weight="normal">8</text><line x1="276" y1="66" x2="276" y2="74" stroke="#5a6b80" stroke-width="1.5"/><text x="276" y="92" font-size="14" fill="#5a6b80" text-anchor="middle" font-weight="normal">12</text><line x1="360" y1="66" x2="360" y2="74" stroke="#5a6b80" stroke-width="1.5"/><text x="360" y="92" font-size="14" fill="#5a6b80" text-anchor="middle" font-weight="normal">16</text><circle cx="66" cy="58" r="7" fill="#1f4e9c"/><circle cx="87" cy="58" r="7" fill="#1f4e9c"/><rect x="101" y="51" width="14" height="14" fill="#a8551b"/><rect x="227" y="51" width="14" height="14" fill="#a8551b"/><rect x="248" y="51" width="14" height="14" fill="#a8551b"/><rect x="332" y="51" width="14" height="14" fill="#a8551b"/><path d="M45,100 l-8,14 l16,0 z" fill="#fff" stroke="#1f4e9c" stroke-width="2.5"/><text x="45" y="132" font-size="14" fill="#1f4e9c" text-anchor="middle" font-weight="bold">中心1</text><path d="M150,100 l-8,14 l16,0 z" fill="#fff" stroke="#a8551b" stroke-width="2.5"/><text x="150" y="132" font-size="14" fill="#a8551b" text-anchor="middle" font-weight="bold">中心2</text><text x="14" y="160" font-size="15" fill="#222" text-anchor="start" font-weight="bold">更新の後：中心 2.5 と 10</text><line x1="24" y1="200" x2="360" y2="200" stroke="#5a6b80" stroke-width="1.5"/><line x1="24" y1="196" x2="24" y2="204" stroke="#5a6b80" stroke-width="1.5"/><text x="24" y="222" font-size="14" fill="#5a6b80" text-anchor="middle" font-weight="normal">0</text><line x1="108" y1="196" x2="108" y2="204" stroke="#5a6b80" stroke-width="1.5"/><text x="108" y="222" font-size="14" fill="#5a6b80" text-anchor="middle" font-weight="normal">4</text><line x1="192" y1="196" x2="192" y2="204" stroke="#5a6b80" stroke-width="1.5"/><text x="192" y="222" font-size="14" fill="#5a6b80" text-anchor="middle" font-weight="normal">8</text><line x1="276" y1="196" x2="276" y2="204" stroke="#5a6b80" stroke-width="1.5"/><text x="276" y="222" font-size="14" fill="#5a6b80" text-anchor="middle" font-weight="normal">12</text><line x1="360" y1="196" x2="360" y2="204" stroke="#5a6b80" stroke-width="1.5"/><text x="360" y="222" font-size="14" fill="#5a6b80" text-anchor="middle" font-weight="normal">16</text><circle cx="66" cy="188" r="7" fill="#1f4e9c"/><circle cx="87" cy="188" r="7" fill="#1f4e9c"/><circle cx="108" cy="188" r="7" fill="#1f4e9c"/><rect x="227" y="181" width="14" height="14" fill="#a8551b"/><rect x="248" y="181" width="14" height="14" fill="#a8551b"/><rect x="332" y="181" width="14" height="14" fill="#a8551b"/><path d="M76.5,230 l-8,14 l16,0 z" fill="#fff" stroke="#1f4e9c" stroke-width="2.5"/><text x="76.5" y="262" font-size="14" fill="#1f4e9c" text-anchor="middle" font-weight="bold">中心1</text><path d="M234.0,230 l-8,14 l16,0 z" fill="#fff" stroke="#a8551b" stroke-width="2.5"/><text x="234.0" y="262" font-size="14" fill="#a8551b" text-anchor="middle" font-weight="bold">中心2</text><text x="14" y="320" font-size="14" fill="#222" text-anchor="start" font-weight="normal">● グループ1　■ グループ2　△ 中心</text></svg><figcaption>図S-4　k-means の1回目の更新。各点を近い中心のグループに分け（●と■）、グループの平均の位置に中心（△）を動かす。下の段の点の色は、動いた中心で分け直した結果で、4 がグループ1に移る。目盛りは通話時間の分数（たとえば）</figcaption></figure>
+<h3>ニューロン1つの計算 ― 重み付き和と活性化関数</h3>
+<p>ニューラルネットワークの1つのニューロンは、①入力にそれぞれの重みを掛けて足し（重み付き和）、②バイアスを足し、③活性化関数に通して出力します（<a href="../vol10/ch01.html">第10巻 第1章</a>）。①は内積と同じ形です。ここでは、活性化関数に ReLU（z が 0 より大きければ z、そうでなければ 0）を使います。</p>
+<div class="codeblock"><div class="codecap">コードS-9　ニューロン1つの出力を求める関数 neuron（活性化関数は ReLU）</div><pre><code> 1  ○ 実数型: neuron(実数型の配列: x, 実数型の配列: w, 実数型: bias)
+ 2    実数型: z ← bias
+ 3    整数型: i
+ 4    for (i を 1 から xの要素数 まで 1 ずつ増やす)
+ 5      z ← z ＋ w[i] × x[i]
+ 6    endfor
+ 7    if (z ＞ 0)
+ 8      return z
+ 9    else
+10      return 0
+11    endif</code></pre></div>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody><tr><td>1</td><td>入力の配列 x、重みの配列 w、バイアス bias を受け取る</td><td>x と w は同じ要素数</td></tr><tr><td>2</td><td>z をバイアスの値で始める</td><td>0 から始めて最後に bias を足しても、結果は同じ</td></tr><tr><td>4〜6</td><td>入力と重みを掛けて、z に足していく</td><td>重み付き和。内積 Σ w<sub>i</sub> × x<sub>i</sub> と同じ形</td></tr><tr><td>7〜11</td><td>z が 0 より大きければ z を、そうでなければ 0 を返す</td><td>活性化関数 ReLU。if 文1つで書ける</td></tr></tbody></table></div>
+<p class="tabcap">表S-16　neuron のトレース（w ＝ {0.8, －0.4}、bias ＝ 0.1。例1は x ＝ {1.0, 0.5}、例2は x ＝ {0.2, 1.0}）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>例</th><th>手順</th><th>i</th><th>x[i]</th><th>w[i]</th><th>z</th></tr></thead>
+<tbody><tr><td>例1</td><td>1</td><td>−</td><td>−</td><td>−</td><td>0.1</td></tr><tr><td>例1</td><td>2</td><td>1</td><td>1.0</td><td>0.8</td><td>0.9</td></tr><tr><td>例1</td><td>3</td><td>2</td><td>0.5</td><td>−0.4</td><td>0.7</td></tr><tr><td>例2</td><td>1</td><td>−</td><td>−</td><td>−</td><td>0.1</td></tr><tr><td>例2</td><td>2</td><td>1</td><td>0.2</td><td>0.8</td><td>0.26</td></tr><tr><td>例2</td><td>3</td><td>2</td><td>1.0</td><td>−0.4</td><td>−0.14</td></tr></tbody></table></div>
+<p class="runnote">▶ 例1は z ＝ 0.7 ＞ 0 なので 0.7 を返す。例2は z ＝ −0.14 で 0 以下なので 0 を返す（Python 3.14 で確かめた値。値は小数第3位までで表示）</p>
+<figure id="figS-5"><svg viewBox="0 0 380 358" role="img" aria-label="ニューロン1つの計算。入力に重みを掛けて足し、バイアスを足して0.7、ReLUを通して出力0.7" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif"><defs><marker id="ahS5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6b80"/></marker></defs><circle cx="100" cy="44" r="30" fill="#fff" stroke="#1f4e9c" stroke-width="2"/><text x="100" y="42" font-size="14" fill="#1f4e9c" text-anchor="middle" font-weight="bold">x[1]</text><text x="100" y="60" font-size="14" fill="#222" text-anchor="middle" font-weight="normal">1.0</text><circle cx="280" cy="44" r="30" fill="#fff" stroke="#1f4e9c" stroke-width="2"/><text x="280" y="42" font-size="14" fill="#1f4e9c" text-anchor="middle" font-weight="bold">x[2]</text><text x="280" y="60" font-size="14" fill="#222" text-anchor="middle" font-weight="normal">0.5</text><line x1="112" y1="72" x2="176" y2="134" stroke="#5a6b80" stroke-width="2" marker-end="url(#ahS5)"/><line x1="268" y1="72" x2="204" y2="134" stroke="#5a6b80" stroke-width="2" marker-end="url(#ahS5)"/><text x="96" y="112" font-size="14" fill="#a8551b" text-anchor="middle" font-weight="bold">w[1]＝0.8</text><text x="290" y="112" font-size="14" fill="#a8551b" text-anchor="middle" font-weight="bold">w[2]＝－0.4</text><rect x="60" y="138" width="260" height="64" rx="6" fill="#eaf0fa" stroke="#1f4e9c" stroke-width="2"/><text x="190" y="162" font-size="15" fill="#1f4e9c" text-anchor="middle" font-weight="bold">重み付き和 ＋ バイアス</text><text x="190" y="188" font-size="14" fill="#222" text-anchor="middle" font-weight="normal">0.8×1.0 ＋（－0.4）×0.5 ＋ 0.1 ＝ 0.7</text><line x1="190" y1="202" x2="190" y2="228" stroke="#5a6b80" stroke-width="2" marker-end="url(#ahS5)"/><rect x="60" y="230" width="260" height="64" rx="6" fill="#fff" stroke="#a8551b" stroke-width="2.5"/><text x="190" y="254" font-size="15" fill="#a8551b" text-anchor="middle" font-weight="bold">活性化関数 ReLU</text><text x="190" y="280" font-size="14" fill="#222" text-anchor="middle" font-weight="normal">z ＞ 0 なら z、それ以外は 0</text><line x1="190" y1="294" x2="190" y2="320" stroke="#5a6b80" stroke-width="2" marker-end="url(#ahS5)"/><text x="190" y="344" font-size="17" fill="#a8551b" text-anchor="middle" font-weight="bold">出力 0.7</text></svg><figcaption>図S-5　ニューロン1つの計算（例1）。重み付き和にバイアスを足した z を、活性化関数に通して出力する</figcaption></figure>
+<p class="tabcap">表S-17　活性化関数をプログラムで書くと</p>
+<div class="tablewrap"><table>
+<thead><tr><th>活性化関数</th><th>計算</th><th>擬似言語での書き方の例</th></tr></thead>
+<tbody><tr><td>ステップ関数</td><td>z が 0 より大きければ 1、そうでなければ 0</td><td>if (z ＞ 0) で 1 か 0 を返す</td></tr><tr><td>ReLU</td><td>z が 0 より大きければ z、そうでなければ 0</td><td>コードS-9 の 7〜11 行目</td></tr><tr><td>シグモイド関数</td><td>1 ÷（1 ＋ e<sup>－z</sup>）。0〜1 の値</td><td>e の累乗を求める関数が要る。問題文で関数が約束される（例1の z ＝ 0.7 なら約0.668）</td></tr></tbody></table></div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 活性化関数 activation function</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：ニューロンの重み付き和（z）を、次へ渡す出力の値に変える関数</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：お風呂の湯沸かしの「設定温度」。たまった熱（重み付き和）が決まった所を超えたら、お知らせ（出力）が出る</p>
+<dl class="tc-seven seven"><dt>① 言葉の成り立ち</dt><dd>activation（活性化、働き出すこと）＋ function（関数）。入力の合計に応じて、ニューロンがどれだけ「働く」（出力する）かを決める関数</dd><dt>② 仕組み</dt><dd>重み付き和 z を入力にとり、ReLU なら z と 0 の大きいほう、シグモイド関数なら 0〜1 の値を返す。プログラムでは if 文や数式1つで書ける</dd><dt>③ なぜ生まれたか</dt><dd>入力の合計に応じて出力を決める仕組みとして生まれた。層を重ねたときに直線的な計算にならないよう、直線でない関数が使われる</dd><dt>④ 世の中では</dt><dd>画像認識や文章の生成など、ディープラーニングを使う仕組みの、多くの層で使われている</dd><dt>⑤ 会社では</dt><dd>問い合わせの自動分類などのAIの中で使われている計算の1つ（たとえば）。会社でAIの中身まで扱うかは職場で確認。ふだん意識することは少ない</dd><dt>⑥ 似た言葉との違い</dt><dd>活性化関数は1つのニューロンの出口の関数。損失関数は、モデル全体の出力と正解のずれを測る関数。重みは、入力に掛ける数で、学習で直される</dd><dt>⑦ よくある誤解</dt><dd>「活性化関数は、ニューロンを動かすかどうかのスイッチだけ」は誤解。ReLU やシグモイド関数のように、0と1以外の値も出力する関数が多い</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> たしざんした数を、きまりにしたがって、べつの数にかえるしかけ</li><li><strong>中学生</strong> ニューロンの計算の最後に、値を決まった形に変える関数</li><li><strong>高校生</strong> 重み付き和に適用する非線形関数。ReLUやシグモイドがある</li><li><strong>IT未経験の社会人</strong> AIの部品の中で、合計した値を次に渡す形に整える関数</li><li><strong>専門家</strong> 非線形変換。勾配の性質が学習の進み方を左右する</li></ol></div>
+<p class="drift">たとえのずれ：湯沸かしのお知らせは出るか出ないかだけだが、ReLU やシグモイド関数は、大きさの違う値を出力する</p>
+</div>
+</div>
+<div class="tip"><p><strong>今の会社では：数を扱うプログラムを読む・頼むときに確かめること</strong></p><ul><li>コールセンターの日ごとの応対件数を移動平均で見る場合（たとえば）：何日分の平均か、休日を含めるか、データの欠けた日をどう扱うか。</li><li>問い合わせ文どうしの似ている度合いをコサイン類似度で測る場合（たとえば）：文をどうやってベクトルにしているか（単語の回数か、AIで作った埋め込みか）、どのくらいの値から「似ている」とするか。</li><li>平均や標準偏差の式の分母が n か n－1 か。集計の前に、範囲の外の値や欠けた値を取り除いているか。</li><li>0 で割る場合（件数が0のグループ、全部同じ値のデータ）に、プログラムがどう動くか。</li><li>問い合わせの本文は個人情報を含むことがある。こうした計算に、会社の実際のデータを使ってよいか、どこで扱うかを含めて、すべて職場で確認します。</li></ul></div>
+<h2 id="sS-q">S-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。新制度の出題形式は公式資料に記載がないため、形式は本試験と同じとは限りません。範囲は<a href="../shikaku/map-fe.html">試験の地図：基本情報</a>で確かめられます。</p>
+<p>どの問題も、配列の要素番号は 1 から始まり、÷ は小数まで求める割り算、sqrt(x) は x の0以上の平方根を返すものとします。</p>
+<div class="qz" data-qid="問1" data-ans="イ"><p class="qz-stem"><strong>問1</strong>　次の関数 average は、整数の配列 a の平均を返す。空欄に入れる字句として適切なものはどれか。たとえば a ＝ {6, 9, 3, 6} なら 6 を返す。</p><pre><code>○ 実数型: average(整数型の配列: a)
+  整数型: total ← 0
+  整数型: i
+  for (i を 1 から aの要素数 まで 1 ずつ増やす)
+    [    空欄    ]
+  endfor
+  return total ÷ aの要素数</code></pre><ol class="qz-ch"><li data-k="ア">ア <code>total ← a[i]</code></li><li data-k="イ">イ <code>total ← total ＋ a[i]</code></li><li data-k="ウ">ウ <code>total ← total ＋ i</code></li><li data-k="エ">エ <code>total ← total × a[i]</code></li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ"><p class="qz-stem"><strong>問2</strong>　S-2 の関数 stdDev の10行目を <code>return v</code> に変えた関数（分散を返す）に、{4, 8, 6, 2} を渡した。戻り値はどれか。</p><ol class="qz-ch"><li data-k="ア">ア 2.24</li><li data-k="イ">イ 6.67</li><li data-k="ウ">ウ 20</li><li data-k="エ">エ 5</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ"><p class="qz-stem"><strong>問3</strong>　次のプログラムは、整数の配列 a の k 日移動平均を、k 日目から最後の日まで順に表示する（a と k には値が入っているものとし、「〜を表示する」は値を画面に出す処理とする）。1つ前の合計 s を使って計算を減らしている。空欄に入れる字句として適切なものはどれか。</p><pre><code>  整数型: s ← 0
+  整数型: j, t
+  for (j を 1 から k まで 1 ずつ増やす)
+    s ← s ＋ a[j]
+  endfor
+  s ÷ k を表示する
+  for (t を k ＋ 1 から aの要素数 まで 1 ずつ増やす)
+    s ← s ＋ a[t] － a[ 空欄 ]
+    s ÷ k を表示する
+  endfor</code></pre><ol class="qz-ch"><li data-k="ア">ア <code>k</code></li><li data-k="イ">イ <code>t － k ＋ 1</code></li><li data-k="ウ">ウ <code>t － 1</code></li><li data-k="エ">エ <code>t － k</code></li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ウ"><p class="qz-stem"><strong>問4</strong>　S-4 の関数 cosSim に、a ＝ {3, 4}、b ＝ {4, 3} を渡した。戻り値はどれか。</p><ol class="qz-ch"><li data-k="ア">ア 24</li><li data-k="イ">イ 0.48</li><li data-k="ウ">ウ 0.96</li><li data-k="エ">エ 1</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ウ"><p class="qz-stem"><strong>問5</strong>　次の関数は、2行2列の行列 A と B の積を返す。空欄に入れる字句として適切なものはどれか。</p><pre><code>○ 整数型の二次元配列: mul2(整数型の二次元配列: A, 整数型の二次元配列: B)
+  整数型の二次元配列: C ← {{0, 0}, {0, 0}}
+  整数型: i, j, k
+  for (i を 1 から 2 まで 1 ずつ増やす)
+    for (j を 1 から 2 まで 1 ずつ増やす)
+      for (k を 1 から 2 まで 1 ずつ増やす)
+        C[i, j] ← C[i, j] ＋ A[i, k] × [ 空欄 ]
+      endfor
+    endfor
+  endfor
+  return C</code></pre><ol class="qz-ch"><li data-k="ア">ア <code>B[j, k]</code></li><li data-k="イ">イ <code>B[i, j]</code></li><li data-k="ウ">ウ <code>B[k, j]</code></li><li data-k="エ">エ <code>B[k, i]</code></li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="ア"><p class="qz-stem"><strong>問6</strong>　S-5 の関数 leastSquares に、x ＝ {1, 2, 3, 4}、y ＝ {3, 5, 9, 11} を渡した。戻り値 {a, b} はどれか。</p><ol class="qz-ch"><li data-k="ア">ア {2.8, 0}</li><li data-k="イ">イ {2.8, 7}</li><li data-k="ウ">ウ {14, −28}</li><li data-k="エ">エ {2.5, 7}</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="エ"><p class="qz-stem"><strong>問7</strong>　S-5 の関数 neuron に、x ＝ {1, 2, 3}、w ＝ {0.5, －1, 0.5}、bias ＝ －0.5 を渡した。戻り値はどれか。</p><ol class="qz-ch"><li data-k="ア">ア 3.5</li><li data-k="イ">イ －0.5</li><li data-k="ウ">ウ 0.5</li><li data-k="エ">エ 0</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ア"><p class="qz-stem"><strong>まとめ問題</strong>　S-5 の関数 kmeansStep に、x ＝ {2, 3, 4, 9, 10, 11}、c ＝ {2, 6} を渡した。戻り値はどれか。</p><ol class="qz-ch"><li data-k="ア">ア {3, 10}</li><li data-k="イ">イ {2, 6}</li><li data-k="ウ">ウ {2.5, 8.5}</li><li data-k="エ">エ {3, 8.5}</li></ol>
+</div>
+<h2 id="sS-c">S-c チェックリスト</h2>
+<p>説明できるようになったことに印をつけましょう。</p>
+<ul><li>計算式の Σ・添字・平均の記号を、擬似言語の繰返し・配列・変数に対応付けられる。</li><li>平均・分散・標準偏差のプログラムを読み、なぜ繰返しが2回いるか、分母が n か n－1 かを説明できる。</li><li>分類の番号を要素番号に使う集計と、移動平均のプログラムをトレースできる。</li><li>内積・コサイン類似度・行列の積のプログラムを書き、内積・コサイン類似度・距離の違いを説明できる。</li><li>最小二乗法の傾きと切片を、小さなデータでトレースして求められる。</li><li>k-means の1回の更新と、ニューロン1つの出力（重み付き和と ReLU）をトレースできる。</li><li>0で割る場合や、≦ と ＜ の違いのような境目を、トレースで確かめられる。</li></ul>
+<h2 id="sS-r">出典</h2>
+<ul><li data-src="ipa-fe-syllabus-0.1">IPA（情報処理推進機構）「基本情報技術者試験 シラバス（案）」Ver.0.1（2026年9月30日掲載）【目標とする技能】大項目4「プログラミングの諸分野への適用に関すること」小項目4-1。<a href="https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi00000068ss-att/syllabus_fe_ver0_1.pdf">https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi00000068ss-att/syllabus_fe_ver0_1.pdf</a>（案の段階の資料で、IPAは変更の可能性を明記）</li><li data-src="ipa-yougo-5.1">IPA「試験で使用する情報技術に関する用語・プログラム言語など」Ver.5.1（改訂日 2023年11月6日）別紙2「擬似言語の記述形式（基本情報技術者試験，応用情報技術者試験用）」。<a href="https://www.ipa.go.jp/shiken/syllabus/doe3um0000002djj-att/shiken_yougo_ver5_1.pdf">https://www.ipa.go.jp/shiken/syllabus/doe3um0000002djj-att/shiken_yougo_ver5_1.pdf</a>（2026年12月10日確認。新しい制度で記述形式が変わるかは公式資料に記載なし）</li></ul>
+<p>この章の数の例（応対件数、問い合わせ文の単語の回数、拠点と分類の件数、はがきの数と問い合わせ件数、通話時間、ニューロンの重み）は、すべて説明のための架空のデータです。トレース表と練習問題の値は、同じ処理を Python 3.14 に写して動かし、確かめました。</p>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch19a" data-qid="問1"><p>問1 正解 <strong>イ</strong>　合計の入れ物 total に、i 番目の値を足していく（S-1、図S-1）。例の配列なら 6 を返す。アは最後の値しか残らず 1.5。ウは要素番号を足してしまい 2.5。エは 0 から掛けるので、ずっと 0 のまま。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch19a" data-qid="問2"><p>問2 正解 <strong>エ</strong>　平均は 5、差は −1・3・1・−3、差の2乗の合計は 20、n ＝ 4 で割って 5（S-2）。アは標準偏差（√5）、イは n－1 で割った不偏分散、ウは割る前の合計。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch19a" data-qid="問3"><p>問3 正解 <strong>エ</strong>　t 日目の窓は t－k＋1 〜 t 日目。1つ前（t－1 日目）の窓は t－k 〜 t－1 日目なので、新しく a[t] を足し、窓から外れる a[t－k] を引く（S-3、図S-2）。イは窓に残る日を引いてしまう。ウは前の日、アはいつも k 日目を引くので、正しい合計にならない（a ＝ {120, 135, 150, 105, 90, 141, 129}、k ＝ 3 で、エだけが表S-7 と同じ結果になることを Python で確かめた）。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch19a" data-qid="問4"><p>問4 正解 <strong>ウ</strong>　内積は 3×4 ＋ 4×3 ＝ 24、大きさはどちらも √25 ＝ 5 なので、24 ÷（5 × 5）＝ 0.96（S-4）。アは内積そのもの。イは 2乗の和を足した 50 で割っている。エは同じ向きのときの値で、(3, 4) と (4, 3) は向きが少し違う。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch19a" data-qid="問5"><p>問5 正解 <strong>ウ</strong>　C[i, j] は「A の i 行目」と「B の j 列目」の内積なので、k は A では列、B では行に入る（S-4、コードS-6 の7行目）。A ＝ {{1, 2}, {3, 4}}、B ＝ {{5, 6}, {7, 8}} なら {{19, 22}, {43, 50}} になり、ア・イ・エではこの結果にならない（Python で確かめた）。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch19a" data-qid="問6"><p>問6 正解 <strong>ア</strong>　mx ＝ 2.5、my ＝ 7、sxy ＝ 14、sxx ＝ 5 なので、a ＝ 14 ÷ 5 ＝ 2.8、b ＝ 7 － 2.8 × 2.5 ＝ 0（S-5、コードS-7）。イは切片を y の平均にしている。ウは sxx で割らずに sxy を傾きにしている。エは平均を並べただけ。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch19a" data-qid="問7"><p>問7 正解 <strong>エ</strong>　z ＝ －0.5 ＋ 0.5×1 ＋（－1）×2 ＋ 0.5×3 ＝ −0.5。0 以下なので ReLU は 0 を返す（S-5、コードS-9）。イは ReLU を通す前の z。ウはバイアスを ＋0.5 として足した値。アは重み －1 の符号を無視した値。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch19a" data-qid="ボス"><p>まとめ問題 正解 <strong>ア</strong>　x ＝ 4 は、中心 2 とも 6 とも差の2乗が 4 で同じ。6行目の条件は ≦ なので、グループ1に入る。グループ1 は {2, 3, 4} で平均 3、グループ2 は {9, 10, 11} で平均 10（S-5、コードS-8）。ウは ≦ を ＜ と読んで 4 をグループ2に入れた場合。イは中心を更新していない。エは 4 を両方のグループに入れた場合。</p></div></template>
+
+<div class="pager"><span><a href="ch19.html">← 第19章　社内CRMのコードを読む入口</a></span><span><a href="ch20.html">第20章　職場で確認すること →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

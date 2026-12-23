@@ -1,0 +1,567 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第9巻 第2章 データ基盤とデータの下ごしらえ ― ためる・集める・整える | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第9巻 第2章 データ基盤とデータの下ごしらえ ― ためる・集める・整える。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol9/ch02.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第9巻 データ分析とデータ活用</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データマネジメント ― データを会社の資産として扱う</a><a class="cur" href="ch02.html">第2章 データ基盤とデータの下ごしらえ ― ためる・集める・整える</a><a class="" href="ch03.html">第3章 分析の手法と統計 ― 確率・分布・回帰・検定</a><a class="" href="ch04.html">第4章 見せる・予測する・計画する ― 可視化と業務分析</a></nav><main>
+<h1>第2章 データ基盤とデータの下ごしらえ</h1>
+<p class="subtitle">― ためる・集める・整える</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 2</p>
+<p>分析を始める前の「準備」の章です。データをためる場所（データレイク・データウェアハウス・データマート）と運び方（ETL・ELT）、見る道具（BIツールと多次元分析）を比べ、データの種類と集め方、分析の前に整える方法（名寄せ・外れ値や欠損値の処理・標準化など）を、通話記録とCRMのデータで確かめます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>4日　1日目 2-1〜2-2、2日目 2-3〜2-4、3日目 2-5〜2-6の前半（名寄せ・外れ値・欠損値）、4日目 2-6の後半〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆（この本の目安） 出題数・配点は公式資料に記載なし。データレイク・DWH・データマートの違い（ためるデータの形と、形を決める時期）、ETLとELTの順番、ドリルダウンとドリルアップの向き、尺度の4種類とできる計算、集め方（クローリング・スクレイピング・バッチ・ポーリング）と下ごしらえ（名寄せ・欠損値・標準化・二値化・離散化・アノテーション）の名前と中身を結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>データ基盤：データを集め、ため、整え、分析する人に渡す仕組みの全体。生のままためるデータレイク、整った表をためるデータウェアハウス（DWH）、部門ごとに切り出すデータマート。</li>
+<li>ETLは「抽出→変換→書き込み」、ELTは「抽出→書き込み→変換」。整えるのが入れる前か、入れた後かの違い。</li>
+<li>BIツールで、ダッシュボードやレポートを作り、多次元分析で切り口を変えて見る。細かく掘り下げるのがドリルダウン、まとめ上げるのがドリルアップ。</li>
+<li>データの種類：量的データと質的データ。尺度は名義・順序・間隔・比例の4つで、できる計算が違う。自分で集めたのが1次データ、他の人が編集したのが2次データ。</li>
+<li>集め方：リンクをたどって自動で集めるクローリング、ページから必要な部分を取り出すスクレイピング、まとめて処理するバッチ、定期的に問い合わせるポーリング。</li>
+<li>整え方：同じものをまとめる名寄せ、外れ値・異常値・欠損値の処理、尺度をそろえる標準化、0と1に分ける二値化、区間に分ける離散化、意味のラベルを付けるアノテーション。</li>
+<li>どの下ごしらえでも、元のデータを残し、何をしたかを記録する。</li>
+</ul>
+</div>
+<p>範囲は、IPA「基本情報技術者試験 シラバス（案）Ver.0.1」（2026年9月30日掲載）の、大分類2「データ・AIの利活用」中分類9「データ分析・データ利活用」です。そのうち、<span data-src="ipa-fe-syllabus-0.1">小分類「データ基盤」（項目「データ基盤の特徴」「データ分析・データ管理ツールの活用」）の全部と、小分類「データ分析・データ利活用」の項目「データの種類と特徴」「データの加工・分析」</span>のうち、分析の前の準備にあたる部分を扱います（季節調整・移動平均は第4章、アソシエーション分析・シミュレーションなどの分析の手法は第3章）。IPAは内容を変更する可能性があると明記しています。土台は、<a href="../vol5/ch18.html">第5巻第18章（大きなデータを扱う）</a>、<a href="../vol5/ch19.html">第5巻第19章（データを活かす入口）</a>、<a href="ch01.html">第1章（データマネジメント）</a>です。クラウドで実際に組む方法は<a href="../vol14/ch08.html">第14巻第8章（データの取り込みと変換）</a>で扱います。この章は、試験の言葉で「何が違い、どう選ぶか」を深めます。</p>
+
+<h2 id="s2-1">2-1 データ基盤 ― ためる場所を使い分ける</h2>
+<h3>データ基盤とは</h3>
+<p>データ基盤は、会社のあちこちで生まれるデータを集め、ためて、整え、分析する人に渡すための仕組みの全体です。<span data-src="ipa-fe-syllabus-0.1">シラバス案は、データ基盤の用語例として、データレイク、データウェアハウス（DWH）、データマート、ETL/ELT、BIツール、多次元分析（ドリルダウン、ドリルアップ）を挙げています。</span></p>
+<p>出発点は、「業務で入力・更新するデータベース」と「分析のためにためる場所」は役目が違う、ということです。CRMのデータベースは、オペレーターが1件ずつ応対を記録するのに向くように作られています。そこへ「3年分の応対を、月別・種別ごとに集計する」という重い処理を何度もかけると、入力の画面が遅くなるおそれがあります。そこで、分析用の置き場所を別に用意します。</p>
+<figure id="fig2-1"><svg viewBox="0 0 380 570" role="img" aria-label="データ基盤の全体図。データの発生元から集めてデータレイクにため、ETLやELTで整えてデータウェアハウスに入れ、部門ごとにデータマートへ切り出し、BIツールで見る" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="360" height="90" rx="8" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="38" font-size="17" fill="#1f4e9c" text-anchor="middle">データの発生元</text>
+<text x="190" y="62" font-size="15" fill="#1a1a1a" text-anchor="middle">通話ログ・CRMの応対記録・</text>
+<text x="190" y="84" font-size="15" fill="#1a1a1a" text-anchor="middle">アンケート・外部の統計</text>
+<line x1="190" y1="100" x2="190" y2="118" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,116 197,116 190,124" fill="#1a1a1a"/>
+<text x="204" y="117" font-size="14" fill="#1a1a1a">集める（2-5）</text>
+<rect x="10" y="124" width="360" height="76" rx="8" fill="#a9c0e4"/>
+<text x="190" y="154" font-size="18" fill="#1a1a1a" text-anchor="middle">データレイク</text>
+<text x="190" y="182" font-size="15" fill="#1a1a1a" text-anchor="middle">生のまま、形を問わずためる</text>
+<line x1="190" y1="200" x2="190" y2="218" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,216 197,216 190,224" fill="#1a1a1a"/>
+<text x="204" y="217" font-size="14" fill="#1a1a1a">ETL・ELTで整える（2-2）</text>
+<rect x="10" y="224" width="360" height="76" rx="8" fill="#3d6bb3"/>
+<text x="190" y="254" font-size="18" fill="#fff" text-anchor="middle">データウェアハウス（DWH）</text>
+<text x="190" y="282" font-size="15" fill="#fff" text-anchor="middle">全社で使う、整った表をためる</text>
+<line x1="190" y1="300" x2="190" y2="318" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,316 197,316 190,324" fill="#1a1a1a"/>
+<text x="204" y="317" font-size="14" fill="#1a1a1a">部門ごとに切り出す</text>
+<rect x="10" y="324" width="360" height="76" rx="8" fill="#6b8fc9"/>
+<text x="190" y="354" font-size="18" fill="#fff" text-anchor="middle">データマート</text>
+<text x="190" y="382" font-size="15" fill="#fff" text-anchor="middle">センターの集計用など、目的別</text>
+<line x1="190" y1="400" x2="190" y2="418" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,416 197,416 190,424" fill="#1a1a1a"/>
+<text x="204" y="417" font-size="14" fill="#1a1a1a">見る・掘り下げる（2-3）</text>
+<rect x="10" y="424" width="360" height="76" rx="8" fill="#1f4e9c"/>
+<text x="190" y="454" font-size="18" fill="#fff" text-anchor="middle">BIツール</text>
+<text x="190" y="482" font-size="15" fill="#fff" text-anchor="middle">ダッシュボード・レポート・多次元分析</text>
+<text x="10" y="534" font-size="14" fill="#555">ELTでは、レイクやDWHに入れてから整える。</text>
+<text x="10" y="556" font-size="14" fill="#555">実際の組み方は会社ごとに違う。</text>
+</svg><figcaption>図2-1 データ基盤の全体図（流れの一例。発生元の例は架空）</figcaption></figure>
+
+<h3>データレイク・データウェアハウス・データマート</h3>
+<p><strong>データレイク</strong>（data lake＝データの湖）は、<span data-src="aws-data-lake">構造化データ（表の形に整ったデータ）も非構造化データ（文章・音声・画像など、決まった形のないデータ）も、規模を問わずためておける中央の保管場所です。データを取り込むときには、データの構造（スキーマ：どんな列があり、どんな型か）を決めません。</span>川から流れ込む水を、そのまま湖にためるイメージです。</p>
+<p><strong>データウェアハウス（DWH）</strong>（data warehouse＝データの倉庫）は、<span data-src="aws-compare-dwh-lake-mart">分析とBI（2-3）のために前処理したデータをためる中央の保管場所です。データを保存する前に、スキーマを設計しておく必要があります。</span>倉庫の棚の区切りを先に決め、決まった箱に入れたものだけを並べるイメージです。</p>
+<p><strong>データマート</strong>（data mart＝データの小売店）は、<span data-src="aws-compare-dwh-lake-mart">特定の部門の必要に応えるためのデータウェアハウスです。すでにあるDWHから、情報を絞り込んだり要約したりして作ることが多いとされています。</span>倉庫から、自分の店で売る分だけを仕入れて並べるイメージです。</p>
+<p>大事な違いは、「形を決めるのが、書き込むときか、読むときか」です。DWHは書き込む前に形を決めます（スキーマ・オン・ライト）。<span data-src="aws-compare-dwh-lake-mart">データレイクは、読むときに形を決める「スキーマ・オン・リード」（schema-on-read）</span>です。だからレイクには、使い道がまだ決まっていないデータもためておけます。<span data-src="aws-data-lake">AWSの説明では、データレイクでは、将来どんな問いに答えたくなるかを前もって知らなくても、データを保存できるとしています。</span></p>
+<p class="tabcap">表2-1 データレイク・データウェアハウス・データマートの違い</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>データレイク</th><th>データウェアハウス（DWH）</th><th>データマート</th></tr></thead>
+<tbody>
+<tr><td>ためるデータ</td><td>生のデータ。表の形も、文章・音声・画像も</td><td>前処理して整えたデータ（表の形）</td><td>DWHのデータのうち、ある部門の目的に必要な分</td></tr>
+<tr><td>形（スキーマ）を決める時</td><td>読むとき（スキーマ・オン・リード）</td><td>書き込む前</td><td>書き込む前（DWHと同じ）</td></tr>
+<tr><td>使う人</td><td>データを掘り下げて調べる人（分析の担当など）</td><td>組織全体</td><td>1つの部門・グループ</td></tr>
+<tr><td>主な使い道</td><td><span data-src="aws-compare-dwh-lake-mart">機械学習、探索的な分析（まず眺めて手がかりを探す分析）</span>など</td><td><span data-src="aws-compare-dwh-lake-mart">定期的なレポート、BI、可視化</span></td><td>1つのテーマにしぼった集計</td></tr>
+<tr><td>コールセンターの例（架空）</td><td>通話録音・通話ログ・応対メモをそのままためる</td><td>応対記録・通話ログ・顧客を、共通の顧客番号でつないだ表</td><td>センター長向けの「時間帯別の着信数と放棄呼」の表</td></tr>
+</tbody></table></div>
+<p>データレイクにも弱点があります。<span data-src="aws-data-lake">AWSの説明では、データをカタログ化（どこに何があるかの目録を作ること）し、守る仕組みがないと、データレイクは「データスワンプ（data swamp＝データの沼）」になり、データを見つけることも信頼することもできなくなる、と注意しています。</span>何でも入れられるからこそ、第1章で学んだメタデータ管理（<a href="ch01.html#s1-2">1-2</a>）が欠かせません。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> データレイク data lake</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：表の形のデータも、文章・音声・画像も、生のまま規模を問わずためておく中央の保管場所。形は読むときに決める</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：大きな物置。とりあえず全部入れておき、使うときに探して、使い方を決める</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>data（データ）＋lake（湖）。いろいろな川（発生元）から流れ込む水を、そのままためる湖にたとえた</dd>
+<dt>② 仕組み</dt><dd>取り込むときにスキーマを決めず、元の形のまま保存する。分析するときに、必要な部分を読み出して形を決める（スキーマ・オン・リード）</dd>
+<dt>③ なぜ生まれたか</dt><dd>音声・画像・ログなど、表の形に収まらないデータが増えた。使い道が決まる前に捨ててしまうと、あとで分析できないため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-compare-dwh-lake-mart">機械学習や探索的な分析の材料置き場として使われる</span>。クラウドのストレージを使って作ることが多い（<a href="../vol14/ch08.html">第14巻第8章</a>）</dd>
+<dt>⑤ 会社では</dt><dd>通話録音や通話ログを、加工せずにどこへためているか。それをデータレイクと呼んで管理しているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>DWHは整えた表を、形を決めてからためる。データレイクは生のまま、形を決めずにためる（表2-1）</dd>
+<dt>⑦ よくある誤解</dt><dd>「入れておけば、あとで何でも分かる」は誤解。目録（カタログ）と守る仕組みがないと、見つけられず信用できない「沼」になる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> いろんなデータを、そのままどんどんためておく大きな入れもの</li><li><strong>中学生</strong> 表も写真も音声も、加工しないでまとめてためておく保管場所</li><li><strong>高校生</strong> 構造化・非構造化を問わず、生データを形を決めずに保存する場所</li><li><strong>IT未経験の社会人</strong> 通話録音もログも、とりあえず全部そのまま入れておく会社の物置</li><li><strong>専門家</strong> スキーマ・オン・リードで多様な生データを一元的に蓄積する基盤</li></ol></div>
+<p class="drift">たとえのずれ：物置は入れた物が見えるが、データレイクの中身は目録がないと何が入っているか分からない。だからカタログが要る</p>
+</div>
+</div>
+
+<h2 id="s2-2">2-2 運んで整える ― ETLとELT</h2>
+<p>発生元のシステムからデータを取り出し、形を整えて、DWHなどへ入れる流れを、3つの英語の頭文字で表します。E は Extract（抽出：取り出す）、T は Transform（変換：形を整える）、L は Load（書き込み：入れる）です。並べる順番で2つに分かれます。</p>
+<ul>
+<li><strong>ETL（抽出→変換→書き込み）</strong>：<span data-src="aws-etl-elt">取り出したデータを、別の処理サーバの上で変換してから、入れる先へ書き込みます。</span></li>
+<li><strong>ELT（抽出→書き込み→変換）</strong>：<span data-src="aws-etl-elt">取り出したデータを、元の形のままDWHやデータレイクへ書き込み、その後でDWHの中で整えます。</span></li>
+</ul>
+<p>「変換」の中身は、日付や電話番号の書き方をそろえる、コードを統一する、同じ顧客をまとめる（名寄せ）、欠けた値を扱う、集計する、などです。1つ1つの方法は2-6で学びます。</p>
+<figure id="fig2-2"><svg viewBox="0 0 380 480" role="img" aria-label="ETLとELTの比較。ETLは抽出、変換、書き込みの順で、別の処理サーバで変換する。ELTは抽出、書き込み、変換の順で、DWHの中で変換する" style="max-width:100%;height:auto">
+<text x="97" y="28" font-size="19" fill="#1f4e9c" text-anchor="middle" font-weight="bold">ETL</text>
+<text x="283" y="28" font-size="19" fill="#1f4e9c" text-anchor="middle" font-weight="bold">ELT</text>
+<rect x="10" y="44" width="175" height="84" rx="8" fill="#a9c0e4"/>
+<text x="97" y="70" font-size="17" fill="#1a1a1a" text-anchor="middle">① 抽出</text>
+<text x="97" y="94" font-size="14" fill="#1a1a1a" text-anchor="middle">元のシステムから</text>
+<text x="97" y="114" font-size="14" fill="#1a1a1a" text-anchor="middle">取り出す</text>
+<line x1="97" y1="128" x2="97" y2="146" stroke="#1a1a1a" stroke-width="2"/><polygon points="90,144 104,144 97,152" fill="#1a1a1a"/>
+<rect x="10" y="152" width="175" height="84" rx="8" fill="#3d6bb3"/>
+<text x="97" y="178" font-size="17" fill="#fff" text-anchor="middle">② 変換</text>
+<text x="97" y="202" font-size="14" fill="#fff" text-anchor="middle">別の処理サーバで</text>
+<text x="97" y="222" font-size="14" fill="#fff" text-anchor="middle">形を整える</text>
+<line x1="97" y1="236" x2="97" y2="254" stroke="#1a1a1a" stroke-width="2"/><polygon points="90,252 104,252 97,260" fill="#1a1a1a"/>
+<rect x="10" y="260" width="175" height="84" rx="8" fill="#1f4e9c"/>
+<text x="97" y="286" font-size="17" fill="#fff" text-anchor="middle">③ 書き込み</text>
+<text x="97" y="310" font-size="14" fill="#fff" text-anchor="middle">整った形で</text>
+<text x="97" y="330" font-size="14" fill="#fff" text-anchor="middle">DWHへ入れる</text>
+<rect x="195" y="44" width="175" height="84" rx="8" fill="#a9c0e4"/>
+<text x="283" y="70" font-size="17" fill="#1a1a1a" text-anchor="middle">① 抽出</text>
+<text x="283" y="94" font-size="14" fill="#1a1a1a" text-anchor="middle">元のシステムから</text>
+<text x="283" y="114" font-size="14" fill="#1a1a1a" text-anchor="middle">取り出す</text>
+<line x1="283" y1="128" x2="283" y2="146" stroke="#1a1a1a" stroke-width="2"/><polygon points="276,144 290,144 283,152" fill="#1a1a1a"/>
+<rect x="195" y="152" width="175" height="84" rx="8" fill="#1f4e9c"/>
+<text x="283" y="178" font-size="17" fill="#fff" text-anchor="middle">② 書き込み</text>
+<text x="283" y="202" font-size="14" fill="#fff" text-anchor="middle">生のまま</text>
+<text x="283" y="222" font-size="14" fill="#fff" text-anchor="middle">DWH・レイクへ入れる</text>
+<line x1="283" y1="236" x2="283" y2="254" stroke="#1a1a1a" stroke-width="2"/><polygon points="276,252 290,252 283,260" fill="#1a1a1a"/>
+<rect x="195" y="260" width="175" height="84" rx="8" fill="#3d6bb3"/>
+<text x="283" y="286" font-size="17" fill="#fff" text-anchor="middle">③ 変換</text>
+<text x="283" y="310" font-size="14" fill="#fff" text-anchor="middle">DWHの中で</text>
+<text x="283" y="330" font-size="14" fill="#fff" text-anchor="middle">形を整える</text>
+<rect x="190" y="140" width="185" height="214" rx="10" fill="none" stroke="#6b8fc9" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="283" y="372" font-size="14" fill="#555" text-anchor="middle">点線の中：DWHの中で行う</text>
+<text x="10" y="408" font-size="15" fill="#1a1a1a">ETL：入れる前に整える</text>
+<text x="10" y="430" font-size="14" fill="#555">形の決まった表のデータに向く</text>
+<text x="10" y="456" font-size="15" fill="#1a1a1a">ELT：先に入れて、あとで整える</text>
+<text x="10" y="476" font-size="14" fill="#555">文書や画像など形の決まらないデータも扱える</text>
+</svg><figcaption>図2-2 ETLとELT（違いは、変換する順番と場所）</figcaption></figure>
+<p class="tabcap">表2-2 ETLとELTの違い</p>
+<div class="tablewrap"><table>
+<thead><tr><th>観点</th><th>ETL</th><th>ELT</th></tr></thead>
+<tbody>
+<tr><td>順番</td><td>抽出 → 変換 → 書き込み</td><td>抽出 → 書き込み → 変換</td></tr>
+<tr><td>変換する場所</td><td><span data-src="aws-etl-elt">別の処理サーバ</span></td><td><span data-src="aws-etl-elt">入れた先のDWHの中</span></td></tr>
+<tr><td>向くデータ</td><td><span data-src="aws-etl-elt">構造化データ（表の形）に最も向く</span></td><td><span data-src="aws-etl-elt">画像や文書のような非構造化データも含め、あらゆる種類を扱える</span></td></tr>
+<tr><td>仕組みの数</td><td>変換用のサーバが別に要る</td><td><span data-src="aws-etl-elt">変換がDWHの中で済むので、ETLより仕組みが少ない</span></td></tr>
+<tr><td>コールセンターの例（架空）</td><td>夜のうちに通話ログの時刻の書き方をそろえ、顧客番号を付けてからDWHへ入れる</td><td>通話ログを丸ごとDWHに入れ、集計したい人がDWHの中で必要な形に整える</td></tr>
+</tbody></table></div>
+<p>どちらがよいかは場面で決まります。<span data-src="aws-etl-elt">AWSの説明では、今はELTが現代的な分析の標準的な選び方になっている一方、古いデータベースとつなぐときや、センサーのデータを流し続けるIoT（モノのインターネット）の多くの場面では、ETLのほうがよいことがあるとしています。</span>ELTは生のデータを先に入れておくので、あとから別の整え方を試せます。そのかわり、整える前の、個人情報を含んだ生のデータがDWHやレイクに入るので、見てよい人を絞る必要があります（<a href="ch01.html#s1-4">第1章 1-4 データガバナンス</a>）。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ETL・ELT Extract, Transform, Load ／ Extract, Load, Transform</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データを取り出し、整え、分析用の場所へ入れる流れ。整えてから入れるのがETL、入れてから整えるのがELT</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：引っ越しの荷物。ETLは仕分けして箱に詰めてから運ぶ。ELTはとりあえず全部運び込み、新居で仕分ける</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Extract（抽出）・Transform（変換）・Load（書き込み、「積み込む」の意味）の頭文字を、行う順に並べた</dd>
+<dt>② 仕組み</dt><dd>ETLは別の処理サーバで変換してからDWHへ書き込む。ELTは生のまま書き込み、DWHの中で変換する（図2-2）</dd>
+<dt>③ なぜ生まれたか</dt><dd>システムごとに書き方やコードがばらばらなデータを、そのまま混ぜると集計が合わない。そろえる手順を決まった流れにするため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-etl-elt">AWSの説明では、ETLは1970年代からある方法で、今はELTが標準的になっている</span></dd>
+<dt>⑤ 会社では</dt><dd>電話システムのログをCSV（カンマ区切りの文字のファイル）で書き出し、Excelで直してからCRMや集計表に入れているなら、手作業のETL。誰がどの手順でしているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>データ移行は、システムを入れ替えるときに一度だけデータを移す作業。ETL・ELTは、分析のために毎日・毎週くり返し流す仕組み</dd>
+<dt>⑦ よくある誤解</dt><dd>「ELTは整えないで使う」は誤解。整える場所と時期が後ろにずれるだけで、変換は必ずある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データを取り出して、きれいにして、しまう流れ。順番が2通りある</li><li><strong>中学生</strong> 取り出す・整える・入れるの3つ。整える順番でETLとELTに分かれる</li><li><strong>高校生</strong> 抽出・変換・書き込みの処理。変換を書き込みの前と後のどちらで行うか</li><li><strong>IT未経験の社会人</strong> 電話ログを取り出し、書き方をそろえて分析用の場所に入れる流れ</li><li><strong>専門家</strong> 変換をロード前の中間層で行うETLと、DWH内で行うELTの二方式</li></ol></div>
+<p class="drift">たとえのずれ：引っ越しの荷物は運んだら元の家から消えるが、ETL・ELTで取り出しても、元のシステムのデータはそのまま残る</p>
+</div>
+</div>
+
+<h2 id="s2-3">2-3 見る道具 ― BIツールと多次元分析</h2>
+<h3>BIツール</h3>
+<p>BIは Business Intelligence（ビジネス・インテリジェンス）の略で、intelligence は「情報・知恵」という意味です。<span data-src="aws-bi">AWSの説明では、BIは、データにアクセスし、分析し、行動に結びつく気づきを得るための、一連の手順と技術のことです。BIツールは、大事な指標をグラフや図にしたダッシュボード（計器盤のように1画面にまとめた表示）やレポートで見せます。分析の担当者を待たずに、業務の担当者が自分でレポートを見たり、問い合わせを作ったりできる「セルフサービスBI」もあります。</span></p>
+<h3>業務の処理と分析の処理 ― OLTPとOLAP</h3>
+<p>業務のデータベースと、分析の置き場所を分ける理由を、2つの言葉で整理します。</p>
+<ul>
+<li><strong>OLTP</strong>（Online Transaction Processing＝オンライン・トランザクション処理）：<span data-src="ms-olap">1件ずつの記録の入力に向くように作られたデータベースの処理です。大事なデータを持っていますが、分析のために作られてはいないので、分析のためにデータを取り出すのは時間がかかり、難しくなります。</span>CRMで応対を1件ずつ記録するのがこれです。</li>
+<li><strong>OLAP</strong>（Online Analytical Processing＝オンライン分析処理）：<span data-src="ms-olap">大きな業務データを、複雑な計算や傾向の分析ができるように整理する技術です。読み出しが多く書き込みが少ない処理に向くように作られ、業務の処理のじゃまをせずに複雑な問い合わせができます。</span></li>
+</ul>
+<h3>多次元分析 ― 切り口を変えて見る</h3>
+<p>多次元分析は、データを「いくつもの切り口（次元）」から見る分析です。<span data-src="aws-olap">AWSの説明では、OLAPは2つより多い次元（分類の切り口）でデータを表し、売上の例では、商品の種類・場所・時間を次元にしています。次元を組み合わせたデータのかたまりを、OLAPキューブ（立方体）と呼びます。</span>コールセンターなら、「時間（年・月・日・時間帯）」「組織（センター・チーム・オペレーター）」「問い合わせの種別」が次元、「着信数」「応対時間」が集計する値です。</p>
+<figure id="fig2-3"><svg viewBox="0 0 400 520" role="img" aria-label="ドリルダウンとドリルアップ。時間の軸は年、月、日、時間帯。組織の軸はセンター全体、拠点、チーム、オペレーター。下へ細かくするのがドリルダウン、上へまとめるのがドリルアップ" style="max-width:100%;height:auto">
+<text x="115" y="30" font-size="17" fill="#1f4e9c" text-anchor="middle">時間の軸</text>
+<text x="285" y="30" font-size="17" fill="#1f4e9c" text-anchor="middle">組織の軸</text>
+<rect x="40" y="46" width="150" height="50" rx="8" fill="#1f4e9c"/><text x="115" y="77" font-size="17" fill="#fff" text-anchor="middle">年</text>
+<rect x="40" y="116" width="150" height="50" rx="8" fill="#3d6bb3"/><text x="115" y="147" font-size="17" fill="#fff" text-anchor="middle">月</text>
+<rect x="40" y="186" width="150" height="50" rx="8" fill="#6b8fc9"/><text x="115" y="217" font-size="17" fill="#fff" text-anchor="middle">日</text>
+<rect x="40" y="256" width="150" height="50" rx="8" fill="#a9c0e4"/><text x="115" y="287" font-size="17" fill="#1a1a1a" text-anchor="middle">時間帯</text>
+<rect x="210" y="46" width="150" height="50" rx="8" fill="#1f4e9c"/><text x="285" y="77" font-size="17" fill="#fff" text-anchor="middle">センター全体</text>
+<rect x="210" y="116" width="150" height="50" rx="8" fill="#3d6bb3"/><text x="285" y="147" font-size="17" fill="#fff" text-anchor="middle">拠点</text>
+<rect x="210" y="186" width="150" height="50" rx="8" fill="#6b8fc9"/><text x="285" y="217" font-size="17" fill="#fff" text-anchor="middle">チーム</text>
+<rect x="210" y="256" width="150" height="50" rx="8" fill="#a9c0e4"/><text x="285" y="287" font-size="17" fill="#1a1a1a" text-anchor="middle">オペレーター</text>
+<line x1="20" y1="50" x2="20" y2="296" stroke="#1a1a1a" stroke-width="2"/><polygon points="13,294 27,294 20,304" fill="#1a1a1a"/>
+<text x="6" y="110" font-size="14" fill="#1a1a1a" writing-mode="tb">ドリルダウン（細かく）</text>
+<line x1="380" y1="304" x2="380" y2="58" stroke="#1a1a1a" stroke-width="2"/><polygon points="373,60 387,60 380,50" fill="#1a1a1a"/>
+<text x="388" y="110" font-size="14" fill="#1a1a1a" writing-mode="tb">ドリルアップ（まとめる）</text>
+<rect x="10" y="330" width="380" height="180" rx="8" fill="#f4f7fc" stroke="#6b8fc9" stroke-width="2"/>
+<text x="22" y="356" font-size="15" fill="#1a1a1a">例（架空）：今月は放棄呼が多い</text>
+<text x="22" y="382" font-size="15" fill="#1a1a1a">→ 日ごとに見ると、月曜が多い</text>
+<text x="22" y="408" font-size="15" fill="#1a1a1a">→ 時間帯で見ると、朝9時台が多い</text>
+<text x="22" y="434" font-size="15" fill="#1a1a1a">→ チームで見ると、朝の人数が少ない班</text>
+<text x="22" y="464" font-size="14" fill="#555">ここまでが、下へ掘るドリルダウン。</text>
+<text x="22" y="488" font-size="14" fill="#555">報告用に月や拠点へまとめるのがドリルアップ。</text>
+</svg><figcaption>図2-3 ドリルダウンとドリルアップ（放棄呼：つながる前にお客様が切った電話。例は架空）</figcaption></figure>
+<p>多次元分析の主な操作を、表にまとめます。<span data-src="ipa-fe-syllabus-0.1">シラバス案の用語例はドリルダウンとドリルアップ</span>です。ドリルアップは、<span data-src="aws-olap">AWSの説明ではロールアップ（roll-up）と呼ばれ、特定の切り口でデータをまとめる操作として説明されています。</span></p>
+<p class="tabcap">表2-3 多次元分析の操作</p>
+<div class="tablewrap"><table>
+<thead><tr><th>操作</th><th>すること</th><th>コールセンターの例（架空）</th></tr></thead>
+<tbody>
+<tr><td>ドリルダウン</td><td><span data-src="aws-olap">切り口の階層を下へ進み、細かい中身を見る（年ごと→月ごと）</span></td><td>月別の着信数 → 日別 → 時間帯別</td></tr>
+<tr><td>ドリルアップ（ロールアップ）</td><td><span data-src="aws-olap">特定の切り口でデータをまとめる</span>。階層を上へ戻る</td><td>オペレーター別 → チーム別 → 拠点別</td></tr>
+<tr><td>スライス</td><td><span data-src="aws-olap">キューブから2次元の表を切り出す</span></td><td>今月の「種別×時間帯」の表</td></tr>
+<tr><td>ダイス</td><td><span data-src="aws-olap">キューブから、より小さなキューブを作る</span></td><td>第1四半期・A拠点・請求の問い合わせだけに絞る</td></tr>
+<tr><td>ピボット</td><td><span data-src="aws-olap">キューブを回して、別の見方にする</span></td><td>行と列を入れ替え、「時間帯×種別」を「種別×時間帯」にする</td></tr>
+</tbody></table></div>
+<p>シラバス案の項目には「データ分析・データ管理ツールの活用」もあります。BIツールが「見る道具」なら、データ管理ツールは「探して、信用できるか確かめる道具」です。代表がデータカタログ（どこに、どんな意味のデータがあり、誰が責任者かの目録）で、第1章のメタデータ管理（<a href="ch01.html#s1-2">1-2</a>）を道具にしたものです。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ドリルダウン／ドリルアップ drill down / drill up</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：多次元分析で、切り口の階層を下へ進んで細かく見るのがドリルダウン、上へ戻ってまとめて見るのがドリルアップ</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：地図アプリの拡大・縮小。県全体から市、町、番地へ寄るのがダウン、引いて広く見るのがアップ</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>drill は「穴をあける・掘る」。下へ掘り進むのがdown、掘った穴から上へ戻るのがup</dd>
+<dt>② 仕組み</dt><dd>次元に「年＞月＞日」のような階層を持たせておき、BIツールの画面で、ひとつ下（または上）の階層の単位で集計し直す</dd>
+<dt>③ なぜ生まれたか</dt><dd>全体の数字だけでは原因が分からず、細かい数字だけでは全体が見えない。行き来しながら原因を探すため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-olap">AWSの説明では、ドリルダウンは年ごとから月ごとへ見るような操作。まとめ上げる操作はロールアップと呼んでいる</span></dd>
+<dt>⑤ 会社では</dt><dd>放棄呼が多い月に、日別・時間帯別・チーム別へ掘り下げ、シフトの手当てを考える。使える集計の道具は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>スライスとダイスは「範囲を切り出す」操作で、階層の細かさは変えない。ドリルは細かさ（まとめる単位）を変える</dd>
+<dt>⑦ よくある誤解</dt><dd>「ドリルダウン＝絞り込み（フィルター）」は誤解。細かい単位で集計し直すのがドリルダウン。条件で絞るのはスライス・ダイスに近い</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 大きなまとまりから細かく見るのがダウン、まとめて見るのがアップ</li><li><strong>中学生</strong> 年→月→日と細かくするのがダウン、日→月→年とまとめるのがアップ</li><li><strong>高校生</strong> 次元の階層を下って詳細を見る操作と、上って集約する操作</li><li><strong>IT未経験の社会人</strong> 月の着信数を日別・時間帯別に掘り、また月単位に戻して報告すること</li><li><strong>専門家</strong> OLAPで次元階層に沿い集計粒度を細かくする操作と粗くする操作</li></ol></div>
+<p class="drift">たとえのずれ：地図は拡大しても同じ道が見えるだけだが、ドリルダウンでは数字が集計し直され、全体では見えなかった偏りが現れる</p>
+</div>
+</div>
+<div class="tip"><p><strong>今の会社では：ためる場所と見る道具で確認すること</strong></p>
+<ul>
+<li>通話ログ（CTI＝Computer Telephony Integration、電話とコンピュータをつなぐ仕組みや、電話システムの記録）、CRMの応対記録、アンケートの結果が、それぞれどこにたまっているか。分析用に別の場所へ集めているか。</li>
+<li>日報・月報の数字は、どのデータから、誰が、どんな手順で作っているか（手作業のETLになっていないか。BIツールかExcelか）。</li>
+<li>内製CRMにレポートの機能を作るとき、入力に使うデータベースへ重い集計を直接かけて、入力の画面を遅くしないか（OLTPとOLAPの分け方）。</li>
+<li>すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s2-4">2-4 データの種類 ― 量的・質的、尺度、1次・2次</h2>
+<h3>量的データと質的データ</h3>
+<p>データの種類によって、使える計算やグラフが変わります。総務省統計局の学習ページは、次のように分けています。</p>
+<ul>
+<li><strong>量的データ</strong>：<span data-src="stat-naruhodo-data">枚数、身長、金額など、数値で推し測ることができ、数字の大小に意味をもつデータ。途切れずどこまでも細かく測れる連続データ（身長・時間・気温など）と、整数で表す離散データ（人数・回数など）がある。</span></li>
+<li><strong>質的データ</strong>：<span data-src="stat-naruhodo-data">好きなスポーツ、血液型など、分類や種類を区別するためだけのデータや、順位、学年など順序に意味があるデータ。</span></li>
+</ul>
+<p>コールセンターなら、通話時間（秒）は量的データの連続データ、1日の着信数は量的データの離散データ、問い合わせの種別（請求・解約・故障など）は質的データです。</p>
+<h3>尺度 ― 数字が何を意味しているか</h3>
+<p>尺度（しゃくど）は、データの数字が「何を表しているか」による分け方です。同じ「3」でも、種別コードの3と、通話時間の3分とでは、できる計算が違います。総務省統計局のデータサイエンス講座の説明をもとに、4つの尺度を表2-4にまとめます（この講座では、比例尺度を「比尺度」と呼んでいます）。</p>
+<p>同じ講座は、<span data-src="stat-dstart-scale">名義尺度と順序尺度のデータをカテゴリデータ（あてはまる区分の人数を数えて分析する）、間隔尺度と比尺度のデータを数量データ（中心の位置やばらつきをもとに計算して分析する）</span>と呼んでいます。この本では、名義・順序を質的データ、間隔・比例を量的データにあたるものとして整理します。</p>
+<figure id="fig2-4"><svg viewBox="0 0 380 470" role="img" aria-label="データの種類と尺度。質的データの下に名義尺度と順序尺度、量的データの下に間隔尺度と比例尺度" style="max-width:100%;height:auto">
+<rect x="130" y="10" width="120" height="44" rx="8" fill="#1f4e9c"/>
+<text x="190" y="38" font-size="17" fill="#fff" text-anchor="middle">データ</text>
+<polyline points="190,54 190,70 97,70 97,86" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+<polyline points="190,70 283,70 283,86" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+<rect x="10" y="86" width="175" height="64" rx="8" fill="#3d6bb3"/>
+<text x="97" y="112" font-size="17" fill="#fff" text-anchor="middle">質的データ</text>
+<text x="97" y="136" font-size="14" fill="#fff" text-anchor="middle">分類・順序を表す</text>
+<rect x="195" y="86" width="175" height="64" rx="8" fill="#3d6bb3"/>
+<text x="283" y="112" font-size="17" fill="#fff" text-anchor="middle">量的データ</text>
+<text x="283" y="136" font-size="14" fill="#fff" text-anchor="middle">数値で量を表す</text>
+<line x1="97" y1="150" x2="97" y2="166" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="283" y1="150" x2="283" y2="166" stroke="#1a1a1a" stroke-width="2"/>
+<rect x="10" y="166" width="175" height="104" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="97" y="194" font-size="17" fill="#1f4e9c" text-anchor="middle">名義尺度</text>
+<text x="97" y="220" font-size="14" fill="#1a1a1a" text-anchor="middle">区別するだけ</text>
+<text x="97" y="244" font-size="14" fill="#555" text-anchor="middle">例：問い合わせ種別</text>
+<text x="97" y="262" font-size="14" fill="#555" text-anchor="middle">（1請求 2解約 3故障）</text>
+<rect x="195" y="166" width="175" height="104" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="283" y="194" font-size="17" fill="#3d6bb3" text-anchor="middle">間隔尺度</text>
+<text x="283" y="220" font-size="14" fill="#1a1a1a" text-anchor="middle">差に意味がある</text>
+<text x="283" y="244" font-size="14" fill="#555" text-anchor="middle">例：気温（摂氏）</text>
+<text x="283" y="262" font-size="14" fill="#555" text-anchor="middle">0℃でも温度はある</text>
+<line x1="97" y1="270" x2="97" y2="286" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="283" y1="270" x2="283" y2="286" stroke="#1a1a1a" stroke-width="2"/>
+<rect x="10" y="286" width="175" height="104" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="97" y="314" font-size="17" fill="#1f4e9c" text-anchor="middle">順序尺度</text>
+<text x="97" y="340" font-size="14" fill="#1a1a1a" text-anchor="middle">順番に意味がある</text>
+<text x="97" y="364" font-size="14" fill="#555" text-anchor="middle">例：満足度</text>
+<text x="97" y="382" font-size="14" fill="#555" text-anchor="middle">（1満足〜5不満）</text>
+<rect x="195" y="286" width="175" height="104" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="283" y="314" font-size="17" fill="#3d6bb3" text-anchor="middle">比例尺度</text>
+<text x="283" y="340" font-size="14" fill="#1a1a1a" text-anchor="middle">0が「ない」。比に意味</text>
+<text x="283" y="364" font-size="14" fill="#555" text-anchor="middle">例：通話時間・着信数</text>
+<text x="283" y="382" font-size="14" fill="#555" text-anchor="middle">6分は3分の2倍</text>
+<text x="10" y="426" font-size="15" fill="#1a1a1a">名義 → 順序 → 間隔 → 比例 の順に、</text>
+<text x="10" y="450" font-size="15" fill="#1a1a1a">数字にこめた意味と、できる計算が増える</text>
+</svg><figcaption>図2-4 データの種類と尺度（例は架空。できる計算は表2-4）</figcaption></figure>
+<p class="tabcap">表2-4 尺度の4種類と、できること</p>
+<div class="tablewrap"><table>
+<thead><tr><th>尺度</th><th>数字の意味（統計局の講座の説明）</th><th>できること</th><th>コールセンターの例</th></tr></thead>
+<tbody>
+<tr><td>名義尺度</td><td><span data-src="stat-dstart-scale">意味の違いを区別するための数字。順序の情報は含まない</span></td><td>同じか違うか。区分ごとの件数を数える</td><td>問い合わせ種別コード、着信した都道府県、会員番号</td></tr>
+<tr><td>順序尺度</td><td><span data-src="stat-dstart-scale">順序関係を表している数字。選択肢の間の距離が等しいとは限らないので、得点として扱うことは許されない</span></td><td>大小・順位の比較。区分ごとの件数を数える</td><td>満足度（5段階）、優先度（高・中・低）</td></tr>
+<tr><td>間隔尺度</td><td><span data-src="stat-dstart-scale">等間隔に並ぶ得点になっている数字。値の差を計算できる</span></td><td>上に加えて、差（何度上がったか）</td><td>気温（摂氏）、0〜100の好感度の目盛り</td></tr>
+<tr><td>比例尺度（比尺度）</td><td><span data-src="stat-dstart-scale">等間隔に並ぶ得点で、かつ絶対的な原点（0）がある数字。差に加え、何倍かという比も計算できる</span></td><td>上に加えて、比（何倍か）</td><td>通話時間、待ち時間、着信数、料金</td></tr>
+</tbody></table></div>
+<p>よくあるまちがいは、名義尺度の番号で計算してしまうことです。種別コード（1請求・2解約・3故障）の平均が「2.1」になっても、意味はありません。満足度の5段階の平均点も、<span data-src="stat-dstart-scale">選択肢の間の距離が等しいとは限らないため得点として扱えない</span>、という考え方を知っておきます。気温は、0℃が「温度がない」ことを表さないので、20℃は10℃の「2倍暑い」とは言えません。これが間隔尺度と比例尺度の違いです。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 尺度 scale of measurement</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データの数字が何を表すかによる分け方。名義・順序・間隔・比例の4つがあり、許される計算が違う</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：背番号・順位・気温・お金。背番号は足しても意味がなく、順位は差が一定でなく、気温は2倍と言えず、お金は2倍と言える</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>尺は長さの単位、度は目盛り。「ものさしの種類」という意味。英語では scale（目盛り）of measurement（測定）</dd>
+<dt>② 仕組み</dt><dd>名義＝区別だけ、順序＝順番も、間隔＝差も、比例＝比も意味を持つ。上の尺度ほど、できる計算が増える（表2-4）</dd>
+<dt>③ なぜ生まれたか</dt><dd>どんなデータも数字にすると計算できてしまう。意味のない計算で誤った結論を出さないよう、数字の性質を区別するため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="stat-dstart-scale">総務省統計局のデータサイエンス講座で、アンケートの集計の前提として4つの尺度が説明されている</span></dd>
+<dt>⑤ 会社では</dt><dd>CRMの項目を設計するとき、種別はコード（名義）、満足度は段階（順序）、通話時間は秒（比例）と決める。今の項目の決め方は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>量的・質的は大きな2分け。尺度はそれを4つに細かく分けたもの。名義・順序が質的、間隔・比例が量的にあたる</dd>
+<dt>⑦ よくある誤解</dt><dd>「数字で書いてあれば量的データ」は誤解。種別コードや会員番号は数字でも名義尺度で、平均に意味はない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 数字が「名前」「順番」「目もり」「量」のどれかで、計算のしかたが変わる</li><li><strong>中学生</strong> 区別・順番・差・比のどこまで意味があるかで、数字を4つに分けたもの</li><li><strong>高校生</strong> 名義・順序・間隔・比例の4水準。上位ほど可能な演算が増える</li><li><strong>IT未経験の社会人</strong> 種別コードは平均できず、通話時間は平均も何倍も言える、という区別</li><li><strong>専門家</strong> 測定値の性質による分類。許容される演算と統計量を決める</li></ol></div>
+<p class="drift">たとえのずれ：背番号や順位はスポーツの話だが、会社のデータでは、同じ列に数字とコードが混ざるなど、尺度が一目で分からないことが多い</p>
+</div>
+</div>
+<h3>1次データと2次データ</h3>
+<p>誰が集めたかによる分け方です。<span data-src="ipa-dsa-social-data">IPAの学習資料「社会におけるデータ」は、1次データを情報源から直接取得したデータ（エラーデータなどを含む場合がある）、2次データを他者が情報を編集したりクレンジング（誤りや重複を取り除いて整えること）したりした使いやすいデータ、と説明しています。</span></p>
+<ul>
+<li><strong>1次データの例</strong>：自社の通話ログ、自社で取ったアンケート、オペレーターの応対記録。</li>
+<li><strong>2次データの例</strong>：国や業界団体がまとめて公開している統計、他社が整えて提供するデータ。</li>
+</ul>
+<p>どちらがよいかではなく、使い分けです。<span data-src="ipa-dsa-social-data">同じ資料は、1次データは整理されていないので処理に手間がかかるが、間に入った人が省きがちなエラーの原因や少数の意見を含むことがある、としています。また、2次データには、元データの編集の方法・取得の方法・間に関わった人の情報（プロビナンス情報＝出どころの情報）が求められるとし、2次データを使いながら、必要に応じて1次データを参照するなど、目的に応じて使い分けるよう勧めています。</span></p>
+
+<h2 id="s2-5">2-5 データを集める ― クローリング・スクレイピング・バッチ・ポーリング</h2>
+<p><span data-src="ipa-fe-syllabus-0.1">シラバス案は、データの収集方法の例として、クローリング、バッチ、ポーリングを挙げ、スクレイピングをデータの加工・分析の用語例に挙げています。</span>ここでは4つをまとめて比べます。</p>
+<h3>クローリングとスクレイピング</h3>
+<p><strong>クローリング</strong>（crawling）は、crawl（はい回る）から来た言葉で、プログラムがWebページのリンクを次々にたどって、自動でページを集めることです。集めるプログラムをクローラ（crawler）と呼びます。<span data-src="rfc9309">IETF（インターネットの技術標準を決める団体）の RFC 9309 は、クローラを「自動化されたクライアント」と定義し、検索エンジンがリンクをたどって索引を作るためにクローラを使う例を挙げています。</span></p>
+<p><strong>スクレイピング</strong>（scraping）は、scrape（こすり取る）から来た言葉で、取ってきたページ（HTML：Webページを書くための言葉）の中から、必要な部分だけを取り出して、表の形などに整えることです。クローリングが「集める」、スクレイピングが「中身を取り出す」と分けて覚えます。</p>
+<p>Webのデータを自動で集めるときには、守ることがあります。</p>
+<ul>
+<li><strong>robots.txt</strong>：<span data-src="rfc9309">サイトの持ち主がクローラにどこまで集めてよいかを示すルールのファイルで、サイトのいちばん上の場所に「/robots.txt」という名前で置くと定められています。RFC 9309 は、このルールはアクセスの許可（認可）の仕組みではなく、正しいセキュリティ対策の代わりにはならない、とも書いています。</span>持ち主が示した意思なので、集める側は読んで従います。</li>
+<li><strong>相手のサーバに負担をかけない</strong>：短い間隔で大量に取りに行くと、相手のサービスを止めてしまうおそれがあります。間隔をあけ、必要な分だけ集めます。</li>
+<li><strong>著作権</strong>：<span data-src="egov-chosakuken">著作権法 第30条の4は、情報解析（多数の著作物などの大量の情報から、要素の情報を取り出して比較・分類などの解析をすること）の用に供する場合など、著作物に表現された思想や感情を味わうことを目的としない利用を、必要と認められる限度で認めています。ただし、著作物の種類や用途、利用のしかたに照らして、著作権者の利益を不当に害することとなる場合は除かれます。</span>知的財産権の全体は<a href="../vol8/ch11.html">第8巻第11章</a>で学びました。</li>
+<li><strong>サイトの利用規約と個人情報</strong>：自動での取得を利用規約で禁じているサイトもあります。人の名前や連絡先が含まれるなら、個人情報の扱いになります（<a href="../vol3/ch15.html">第3巻第15章</a>）。仕事で集めてよいかは、職場のルールと担当者に確認します。</li>
+</ul>
+<h3>バッチ</h3>
+<p><strong>バッチ処理</strong>（batch＝ひとまとまり）は、<span data-src="aws-batch">大量のくり返しのデータ処理を、定期的にまとめて行う方法です。AWSの説明では、週ごと・月ごとの請求や給与計算、1日の終わりや夜間にその日の注文をまとめて処理すること、レポートの作成などが例に挙げられています。コンピュータの力に余裕がある時間に動かすことで、システムへの負担を減らせます。</span></p>
+<p><span data-src="aws-batch">これに対して、ストリーム処理は、システムや機器の間を流れるデータを、流れてくるそばから分析し続ける方法です。</span>データの集め方としては、「前日分の通話ログを、毎晩まとめてDWHへ取り込む」のがバッチ、「通話が終わるたびに、その記録をすぐ取り込む」のがストリーム処理の考え方です。</p>
+<h3>ポーリング</h3>
+<p><strong>ポーリング</strong>（polling）は、poll（投票・世論調査）から来た言葉で、「新しいデータはありますか」と、こちらから定期的に問い合わせに行く方法です。<span data-src="ms-async-reply">Microsoft の設計パターンの説明では、HTTP（Webでデータをやりとりする決まり）のポーリングを、クライアント（問い合わせる側）が状態を確かめるために、定期的に新しい要求を出すことと説明しています。相手から知らせてもらう仕組み（コールバックやWebhook）が使えないときに、ポーリングがうまく働くとしています。</span></p>
+<p>ポーリングでは、問い合わせの間隔の決め方が大事です。間隔が短いと、新しいデータはすぐ取れますが、何もないのに何度も問い合わせることになり、相手にも自分にも負担がかかります。間隔が長いと負担は減りますが、取り込みが遅れます。<span data-src="ms-async-reply">同じ説明では、サーバが「Retry-After」（次に問い合わせるまでの目安）を返すことで、ポーリングする側が要求を送りすぎないようにできる、としています。</span></p>
+<p class="tabcap">表2-5 データの集め方の比べ</p>
+<div class="tablewrap"><table>
+<thead><tr><th>集め方</th><th>何をするか</th><th>向く場面（例）</th><th>気をつけること</th></tr></thead>
+<tbody>
+<tr><td>クローリング</td><td>リンクをたどって、自動でページを集める</td><td>公開されているページを広く集める</td><td>robots.txt、相手の負担、利用規約</td></tr>
+<tr><td>スクレイピング</td><td>集めたページから必要な部分を取り出す</td><td>表の数字や項目だけを抜き出す</td><td>ページの作りが変わると取れなくなる。著作権・個人情報</td></tr>
+<tr><td>バッチ</td><td>一定期間分をまとめて処理する</td><td>前日分の通話ログを夜にまとめて取り込む</td><td>次の処理までデータが古いまま。失敗したときのやり直し</td></tr>
+<tr><td>ポーリング</td><td>定期的に「新しいデータは？」と問い合わせる</td><td>相手から知らせる仕組みがないシステムの状態を見る</td><td>間隔が短いと負担、長いと遅れ</td></tr>
+<tr><td>（参考）ストリーム処理</td><td>流れてくるデータを、そばから処理し続ける</td><td>通話中の待ち人数を画面に出し続ける</td><td>仕組みが複雑になりやすい</td></tr>
+</tbody></table></div>
+<p>選ぶときは、「どのくらい新しいデータが要るか」と「相手にどのくらい負担をかけてよいか」で考えます。</p>
+
+<h2 id="s2-6">2-6 データを整える ― 名寄せ・外れ値・欠損値・変換・アノテーション</h2>
+<p>集めたデータは、そのままでは分析に使えないことがほとんどです。同じ人が二重に登録されていたり、ありえない値や空欄が混じっていたり、単位がばらばらだったりします。分析の前に整えることを、この本では「下ごしらえ」と呼びます（前処理とも言います）。<span data-src="stat-dss-mid">総務省統計局のデータサイエンス講座も、データを集める段階で、収集・管理・クリーニングを行い、欠測値（欠損値）の問題や回答の誤りに適切に対応する必要がある、としています。</span></p>
+<figure id="fig2-5"><svg viewBox="0 0 380 560" role="img" aria-label="下ごしらえの流れ。名寄せ、誤りと外れ値を調べる、欠損値の処理、変換、アノテーションの順。どの段階でも元データを残し手順を記録する" style="max-width:100%;height:auto">
+<rect x="14" y="10" width="112" height="80" rx="8" fill="#1f4e9c"/>
+<text x="70" y="56" font-size="17" fill="#fff" text-anchor="middle">① 名寄せ</text>
+<text x="138" y="40" font-size="15" fill="#1a1a1a">同じ顧客の重複をまとめる</text>
+<text x="138" y="64" font-size="14" fill="#555">電話番号の書き方をそろえる</text>
+<line x1="70" y1="90" x2="70" y2="104" stroke="#1a1a1a" stroke-width="2"/><polygon points="63,102 77,102 70,110" fill="#1a1a1a"/>
+<rect x="14" y="110" width="112" height="80" rx="8" fill="#2f5ea8"/>
+<text x="70" y="146" font-size="16" fill="#fff" text-anchor="middle">② 外れ値・</text>
+<text x="70" y="168" font-size="16" fill="#fff" text-anchor="middle">異常値</text>
+<text x="138" y="140" font-size="15" fill="#1a1a1a">離れた値・ありえない値を</text>
+<text x="138" y="164" font-size="15" fill="#1a1a1a">見つけ、原因を確かめる</text>
+<line x1="70" y1="190" x2="70" y2="204" stroke="#1a1a1a" stroke-width="2"/><polygon points="63,202 77,202 70,210" fill="#1a1a1a"/>
+<rect x="14" y="210" width="112" height="80" rx="8" fill="#3d6bb3"/>
+<text x="70" y="256" font-size="17" fill="#fff" text-anchor="middle">③ 欠損値</text>
+<text x="138" y="240" font-size="15" fill="#1a1a1a">空欄を、消す・埋める・</text>
+<text x="138" y="264" font-size="15" fill="#1a1a1a">印を付ける</text>
+<line x1="70" y1="290" x2="70" y2="304" stroke="#1a1a1a" stroke-width="2"/><polygon points="63,302 77,302 70,310" fill="#1a1a1a"/>
+<rect x="14" y="310" width="112" height="80" rx="8" fill="#577fc0"/>
+<text x="70" y="356" font-size="17" fill="#fff" text-anchor="middle">④ 変換</text>
+<text x="138" y="340" font-size="15" fill="#1a1a1a">標準化・二値化・離散化</text>
+<text x="138" y="364" font-size="14" fill="#555">ものさしや形をそろえる</text>
+<line x1="70" y1="390" x2="70" y2="404" stroke="#1a1a1a" stroke-width="2"/><polygon points="63,402 77,402 70,410" fill="#1a1a1a"/>
+<rect x="14" y="410" width="112" height="80" rx="8" fill="#6b8fc9"/>
+<text x="70" y="446" font-size="15" fill="#fff" text-anchor="middle">⑤ アノテー</text>
+<text x="70" y="468" font-size="15" fill="#fff" text-anchor="middle">ション</text>
+<text x="138" y="440" font-size="15" fill="#1a1a1a">意味のラベルを付ける</text>
+<text x="138" y="464" font-size="14" fill="#555">AIの学習用など</text>
+<rect x="6" y="504" width="368" height="50" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="535" font-size="15" fill="#1f4e9c" text-anchor="middle">どの段階でも：元データを残し、手順を記録する</text>
+</svg><figcaption>図2-5 下ごしらえの流れ（順番は一例。目的によって入れ替わり、使わない段階もある）</figcaption></figure>
+
+<h3>名寄せ ― 同じものを1つにまとめる</h3>
+<p>名寄せ（なよせ）は、別々に登録された記録のうち、同じ人や同じ会社を指しているものを見つけて、1つにまとめる（または対応づける）ことです。コールセンターでは、同じお客様が「山田太郎」「ﾔﾏﾀﾞ ﾀﾛｳ」「山田 太郎」と別々に登録されていたり、電話番号が「090-1234-5678」と「09012345678」で別人扱いになっていたりします（例は架空）。名寄せをしないと、「1人のお客様から何回問い合わせがあったか」が正しく数えられません。</p>
+<p>名寄せは、おおむね次の手順で進めます。</p>
+<ol>
+<li>書き方をそろえる（全角・半角、空白、ハイフン、旧字体など）。</li>
+<li>同じかどうかを判断する手がかり（キー）を決める（電話番号＋生年月日、など）。</li>
+<li>同じらしい候補を出し、自信のないものは人が確かめる。</li>
+<li>まとめた結果と、どれとどれをまとめたかの対応表を残す。</li>
+</ol>
+<p>機械学習で名寄せを手伝う道具もあります。<span data-src="aws-glue-findmatches">たとえば AWS Glue の FindMatches 変換は、共通の番号がなく、項目がぴったり一致しなくても、重複したり一致したりする記録を見つけられるとしています。名前のつづりや住所の違い、欠けた値や不正確な値があっても、別々の顧客データベースの記録を結びつける例が挙げられています。使う人が「一致する／しない」の見本にラベルを付けて教え、道具がそれを学ぶ仕組みです。</span></p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 名寄せ record matching</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：別々に登録された記録のうち、同じ人や会社を指すものを見つけて、1つにまとめたり対応づけたりすること</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：クラスの名簿づくり。あだ名・旧姓・ふりがなで別々に書かれた同じ子を見つけ、1行にまとめる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>「名」を「寄せる」。同じ名義の記録を1か所に寄せ集めることから。英語では record matching、entity resolution などと呼ぶ</dd>
+<dt>② 仕組み</dt><dd>書き方をそろえ、判断のキーを決め、一致の候補を出し、あやしいものは人が確かめ、対応表を残す</dd>
+<dt>③ なぜ生まれたか</dt><dd>システムごと・窓口ごとに顧客が登録されると、同じ人が何人分にも数えられ、件数や対応の履歴が正しく見えないため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-glue-findmatches">AWS Glue の FindMatches のように、共通の番号がなくても一致する記録を機械学習で見つける道具がある</span></dd>
+<dt>⑤ 会社では</dt><dd>CRMと電話システムで同じお客様が別の番号になっていないか。誰がどの基準でまとめているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>重複削除は、まったく同じ行を消すこと。名寄せは、書き方が違っても同じものだと判断してまとめる、もっと広い作業</dd>
+<dt>⑦ よくある誤解</dt><dd>「名前が同じなら同じ人」は誤解。同姓同名の別人もいる。名前だけでまとめると、別のお客様の履歴が混ざる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> べつべつに書かれた同じ人を見つけて、ひとつにまとめること</li><li><strong>中学生</strong> 書き方がちがう同じ人の記録を見つけて、1人分にまとめる作業</li><li><strong>高校生</strong> 表記ゆれや重複を判定して、同一の実体の記録を統合すること</li><li><strong>IT未経験の社会人</strong> CRMで二重登録された同じお客様を見つけて、1人分にまとめること</li><li><strong>専門家</strong> 共通キーのない複数レコードの同一性を判定し統合する処理</li></ol></div>
+<p class="drift">たとえのずれ：クラスの名簿なら顔を見れば分かるが、データでは確かめる手段が限られる。まちがえてまとめると、元に戻すのが難しい</p>
+</div>
+</div>
+
+<h3>外れ値・異常値・欠損値</h3>
+<p><strong>外れ値</strong>は、<span data-src="stat-dss-mid">ほかの観測値と比べて大きく外れた観測値</span>です。見つけ方の一つが箱ひげ図（第4章）で、<span data-src="stat-dss-mid">箱の両端から、箱の長さ（四分位範囲＝IQR：InterQuartile Range）の1.5倍よりも外側に離れている値を外れ値とします。</span>四分位範囲は、データを小さい順に並べたときの、下から4分の1の位置の値（第1四分位数）から4分の3の位置の値（第3四分位数）までの幅です。</p>
+<p>計算例（架空）：通話時間の第1四分位数が4分、第3四分位数が8分なら、四分位範囲は 8−4＝4分、その1.5倍は6分です。上の境目は 8＋6＝14分、下の境目は 4−6＝−2分です。15分の通話は外れ値、13分は外れ値ではありません。</p>
+<p><strong>異常値</strong>は、この本では「測定や入力の誤りなど、原因があって正しくない値」とします（外れ値と同じ意味で使う資料もあります）。通話時間が「−5秒」や「30日」、生年月日が「2099年」などです。外れ値は「離れている」という見た目の言葉、異常値は「まちがっている」という中身の言葉、と分けると整理しやすくなります。</p>
+<p>大事なのは、離れているだけで消さないことです。<span data-src="nist-outliers">NIST（米国国立標準技術研究所）の統計の手引きは、外れ値は悪いデータであることも多いが、調べている対象についての大事な情報を含むこともあるとし、取り除く前に、なぜ現れたかを注意深く調べるよう勧めています。</span>コールセンターなら、1時間を超える通話は入力の誤りかもしれませんし、本当に難しいご相談だったのかもしれません。</p>
+<p><strong>欠損値</strong>は、入っているはずの値が空になっているところです。<span data-src="sklearn-impute">scikit-learn（Pythonの機械学習ライブラリ）の説明では、欠損値は、測定の失敗、アンケートの無回答、そもそも記録されなかった情報などから生まれ、空欄やNaN（Not a Number＝数でないことを表す値）などで表されます。</span>扱い方は主に3つです。</p>
+<ul>
+<li><strong>消す</strong>：<span data-src="pandas-missing">pandas（Pythonの表データ用ライブラリ）の dropna は、欠損値を含む行や列を取り除きます。</span>ただし、<span data-src="sklearn-impute">欠損値を含む行や列を全部捨てると、その行の大事な情報が失われ、残ったデータが元の集団を代表しなくなる（かたよりが入る）ことが多い、と scikit-learn の説明は注意しています。</span></li>
+<li><strong>埋める</strong>：<span data-src="sklearn-impute">決めた値（定数）や、その列の平均・中央値・最頻値（いちばん多い値）で埋める方法があります。</span><span data-src="pandas-missing">pandas では、fillna で決めた値で埋めたり、前後の値で埋めたりできます。</span></li>
+<li><strong>印を付ける</strong>：<span data-src="sklearn-impute">埋めるときに、どこが欠けていたかの情報を別に残しておくと役に立つことがある、とされています（scikit-learn の MissingIndicator）。</span></li>
+</ul>
+<p>見落としやすい落とし穴もあります。<span data-src="pandas-missing">pandas で合計を出すとき、欠損値や空のデータは0として扱われます。</span>「着信0件」と「記録がない」が同じ0になってしまうので、合計の前に欠損値の数を確かめます。</p>
+
+<h3>標準化・二値化・離散化 ― ものさしと形をそろえる</h3>
+<p><strong>標準化</strong>は、<span data-src="stat-dss-mid">各値から平均を引き、標準偏差で割ること</span>です。式で書くと、標準化した値＝（値−平均）÷標準偏差。<span data-src="stat-dss-mid">標準化した値の平均は0、標準偏差は1になり、単位や大きさの違うデータを、そろった基準で比べられます。学校の成績で使う偏差値は、平均50、標準偏差10になるように変換したものです。</span>標準偏差は「平均からのばらつきの大きさ」で、詳しくは第3章で学びます。</p>
+<p>計算例（架空）：8人のオペレーターの、1件あたりの平均応対時間（分）が 2, 4, 4, 4, 5, 5, 7, 9 だったとします。</p>
+<ul>
+<li>平均＝合計÷個数＝40÷8＝5分</li>
+<li>平均との差（偏差）：−3, −1, −1, −1, 0, 0, 2, 4。それぞれの2乗：9, 1, 1, 1, 0, 0, 4, 16。合計は32</li>
+<li>ここでは、2乗の合計を個数で割って、32÷8＝4（分散）。その平方根で、標準偏差＝2分（個数ではなく「個数−1」で割る計算もあり、第3章で扱います）</li>
+<li>9分の人：（9−5）÷2＝2。2分の人：（2−5）÷2＝−1.5。5分の人：0</li>
+</ul>
+<p>「標準化した値が2」は「平均より標準偏差2つ分長い」という意味です。単位が「分」でも「点」でも同じ読み方ができます。</p>
+<p>範囲をそろえる方法もあります。<span data-src="sklearn-preprocessing">scikit-learn では、標準化の別のやり方として、値を決めた最小値と最大値の間（よく使うのは0から1）に収める方法（MinMaxScaler）が説明されています。</span>式は（値−最小）÷（最大−最小）。上の例なら、2分は0、9分は1、7分は（7−2）÷（9−2）＝5÷7≒0.71です。</p>
+<p>注意点は、外れ値の影響です。<span data-src="sklearn-preprocessing">平均と分散を使う変換は、外れ値が多いとうまく働かないことがあり、その場合は外れ値の影響を受けにくい変換（RobustScaler）を使える、と scikit-learn は説明しています。</span>外れ値を調べてから変換する、という順番（図2-5）には理由があります。</p>
+<p><strong>二値化</strong>は、<span data-src="sklearn-preprocessing">数値に「しきい値（境目の値）」を当てて、真か偽か（0か1か）に変えること</span>です。例：待ち時間が60秒以上なら1（長い）、未満なら0。</p>
+<p><strong>離散化</strong>は、<span data-src="sklearn-preprocessing">連続した値を、いくつかの区間（ビン）に分けて、とびとびの値にすること（量子化、ビニングとも呼ぶ）</span>です。例：通話時間を「3分未満・3〜10分・10分以上」の3つに分ける。<span data-src="sklearn-preprocessing">区間の分け方には、幅を同じにする方法（uniform）と、各区間のデータの数を同じにする方法（quantile）などがあります。</span></p>
+<p class="tabcap">表2-6 値の変換の方法</p>
+<div class="tablewrap"><table>
+<thead><tr><th>方法</th><th>何をするか</th><th>計算・ルール</th><th>例（架空）</th></tr></thead>
+<tbody>
+<tr><td>標準化</td><td>平均0・標準偏差1にそろえる</td><td>（値−平均）÷標準偏差</td><td>応対時間9分 → 2（平均5分、標準偏差2分）</td></tr>
+<tr><td>範囲をそろえる（最小最大）</td><td>0〜1の間に収める</td><td>（値−最小）÷（最大−最小）</td><td>7分 → 5÷7≒0.71（最小2分、最大9分）</td></tr>
+<tr><td>二値化</td><td>しきい値で0と1に分ける</td><td>しきい値以上なら1、未満なら0</td><td>待ち時間60秒以上 → 1</td></tr>
+<tr><td>離散化</td><td>連続した値を区間に分ける</td><td>区間の境目を決める（幅をそろえる／数をそろえる）</td><td>通話時間 → 短い・普通・長い</td></tr>
+</tbody></table></div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 標準化 standardization</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：各値から平均を引いて標準偏差で割り、平均0・標準偏差1にそろえること。単位の違うデータを同じものさしで比べられる</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：テストの偏差値。国語と数学で平均点が違っても、偏差値にすれば「みんなの中でどのくらいか」を比べられる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>標準（standard）に化ける。<span data-src="stat-dss-mid">統計局の講座では「標準化又は基準化」と呼んでいる</span></dd>
+<dt>② 仕組み</dt><dd>標準化した値＝（値−平均）÷標準偏差。結果は「平均から標準偏差いくつ分離れているか」を表す</dd>
+<dt>③ なぜ生まれたか</dt><dd>単位も大きさも違うデータ（分と点数など）は、そのままでは比べられない。同じ基準にそろえるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="stat-dss-mid">偏差値は、平均50、標準偏差10になるように変換したもの</span>。<span data-src="sklearn-preprocessing">機械学習の多くの手法でも、前処理として求められる</span></dd>
+<dt>⑤ 会社では</dt><dd>応対時間と満足度のように単位の違う指標を並べて見るとき。どんな評価に使っているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>最小最大でそろえる方法は0〜1の範囲に収める。標準化は範囲を決めず、平均0・標準偏差1にそろえる</dd>
+<dt>⑦ よくある誤解</dt><dd>「標準化すれば外れ値の影響が消える」は誤解。平均と標準偏差自体が外れ値に引っぱられる。先に外れ値を調べる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> ちがう物さしの数を、同じ物さしで比べられるようにすること</li><li><strong>中学生</strong> 平均を引いて標準偏差で割る。偏差値の考え方と同じしくみ</li><li><strong>高校生</strong> 平均0・標準偏差1に変換し、単位の異なる変数を比較可能にする</li><li><strong>IT未経験の社会人</strong> 分と点数のように単位の違う数字を、平均との差で比べられる形にする</li><li><strong>専門家</strong> 平均を引き標準偏差で除すz変換。尺度を揃える前処理の基本</li></ol></div>
+<p class="drift">たとえのずれ：偏差値は平均を50にするが、標準化は平均を0にする。中身は同じ考え方で、目盛りの位置が違うだけ</p>
+</div>
+</div>
+
+<h3>アノテーション ― 意味のラベルを付ける</h3>
+<p>アノテーション（annotation＝注釈を付けること）は、データに、人が意味のラベル（正解の印）を付けることです。AIに学ばせる材料を作るときによく使います。<span data-src="aws-data-labeling">AWSの説明では、データのラベル付けは、画像・文章・動画などの生のデータを見分けて、モデル（学習したAI）が学べるようにラベルを加える作業です。ラベルの例として、写真に鳥が写っているか車が写っているか、録音でどの言葉が話されたか、X線の画像に腫瘍があるか、が挙げられています。</span></p>
+<p>コールセンターなら、応対メモに「請求」「解約」「クレーム」などの分類を付ける、通話の書き起こしに「お客様の要望」の部分の印を付ける、などがアノテーションです（例は架空）。</p>
+<p>ラベルの質が結果を決めます。<span data-src="aws-data-labeling">AWSの説明では、学習したモデルの正確さは、正解として使うデータの正確さによって決まるとしています。また、複数の人に同じデータのラベルを付けてもらい、その回答を合わせる方法も紹介されています。</span>人によって「クレーム」と「要望」の分け方がばらばらだと、学ぶ材料もばらばらになります。分け方の基準を文書にし、付ける人の間でそろえることが大事です。AIの学習の仕組みは<a href="../vol10/ch01.html">第10巻第1章</a>で学びました。</p>
+<div class="tip"><p><strong>今の会社では：下ごしらえで確認すること</strong></p>
+<ul>
+<li>CRMに同じお客様が二重に登録されていないか。電話番号の書き方（ハイフンの有無、全角・半角）はそろっているか。誰がどの基準で名寄せしているか。</li>
+<li>通話ログに、0秒や極端に長い通話、未来の日付など、原因を確かめるべき値がないか。見つけたとき、誰に確かめるか。</li>
+<li>CRMの項目の空欄がどのくらいあるか。集計のとき、空欄を0として数えていないか。</li>
+<li>応対メモに分類のラベルを付けるなら、分け方の基準が文書になっているか。外部のWebサイトから自動で集めるときの社内の決まりがあるか。</li>
+<li>整える前の元データを残しているか。どんな手順で整えたかを記録しているか。すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s2-q">2-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。新制度の出題形式は公式資料に記載がないため、形式は本試験と同じとは限りません。範囲は<a href="../shikaku/map-fe.html">試験の地図：基本情報</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　データレイクの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 分析のために整えたデータを、保存する前に設計した決まった形の表でためる、組織全体の保管場所として使われるもの</li><li data-k="イ">イ 特定の部門の目的に必要なデータだけを、データウェアハウスから切り出して要約したもの</li><li data-k="ウ">ウ 表の形のデータも、文章・音声・画像なども、生のまま規模を問わずためておき、形は読むときに決める保管場所</li><li data-k="エ">エ 組織や国の境を越えてデータを分け合い、データを出す側が権利を持ち続ける空間</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　ELTの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 元のシステムから取り出したデータを、まず生のままデータウェアハウスなどへ書き込み、その中で変換する</li><li data-k="イ">イ 元のシステムから取り出したデータを、別の処理サーバで変換してから、データウェアハウスへ書き込む方式である</li><li data-k="ウ">ウ データウェアハウスのデータを、切り口の階層に沿って細かい単位で集計し直す</li><li data-k="エ">エ 一定期間分のデータを、夜間などにまとめて処理する</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　BIツールで多次元分析をしている。ドリルダウンにあたる操作として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア オペレーター別の着信数を、チーム別、拠点別にまとめ直して表示する</li><li data-k="イ">イ 「時間帯×問い合わせ種別」の表の行と列を入れ替えて、「問い合わせ種別×時間帯」の表にする</li><li data-k="ウ">ウ 全期間のデータから、今月・A拠点・請求の問い合わせだけを取り出す</li><li data-k="エ">エ 月別の着信数を、日別、さらに時間帯別に集計し直して表示する</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　コールセンターのデータのうち、順序尺度にあたるものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 問い合わせ種別のコード（1：請求、2：解約、3：故障）</li><li data-k="イ">イ アンケートの満足度（1：満足、2：やや満足、3：普通、4：やや不満、5：不満）</li><li data-k="ウ">ウ 1件ごとの通話時間（秒）</li><li data-k="エ">エ お客様の会員番号</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ウ">
+<p class="qz-stem"><strong>問5</strong>　ポーリングの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Webページのリンクを次々にたどって、自動でページを集める</li><li data-k="イ">イ 集めたWebページのHTMLから、必要な部分だけを取り出して表にすることである</li><li data-k="ウ">ウ 新しいデータや状態の変化がないかを、受け取る側から定期的に問い合わせる</li><li data-k="エ">エ 流れてくるデータを、届いたそばから処理し続ける</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　ある月の、オペレーターの1件あたりの平均応対時間は、平均が5分、標準偏差が2分だった。応対時間が9分のオペレーターの値を標準化すると、いくつになるか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 0.5</li><li data-k="イ">イ 1</li><li data-k="ウ">ウ 4</li><li data-k="エ">エ 2</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ア">
+<p class="qz-stem"><strong>問7</strong>　通話時間のデータの第1四分位数が4分、第3四分位数が8分だった。箱の両端から四分位範囲の1.5倍より外側に離れた値を外れ値とするとき、外れ値と判定されるものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 15分</li><li data-k="イ">イ 13分</li><li data-k="ウ">ウ 11分</li><li data-k="エ">エ 9分</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　電話システムの通話ログとCRMの応対記録を合わせて、「お客様1人あたりの問い合わせ回数」を集計するよう頼まれた。調べると、CRMには同じお客様が書き方を変えて二重に登録されている例があり、電話番号の書き方もばらばらで、一部の応対記録は顧客番号が空欄だった。社内SEとして、最も適切な進め方はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 時間がかかるので、名前が同じ行は同じ人とみなしてまとめ、顧客番号が空欄の行は0番のお客様として数える</li><li data-k="イ">イ 元データを残したまま、電話番号などの書き方をそろえ、まとめる基準を決めて名寄せし、自信のない候補は人が確かめる。顧客番号が空欄の件数を数えて扱い方を決め、手順と対応表を記録する</li><li data-k="ウ">ウ 分析の前に、CRMの元データの中で重複していそうな行と空欄のある行をすべて削除し、きれいなデータだけを残す</li><li data-k="エ">エ データが整っていないので集計はできないと伝え、何もしない</li></ol>
+</div>
+
+<h2 id="s2-c">2-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>データ基盤とは何か。業務のデータベース（OLTP）と、分析の置き場所（OLAP）を分ける理由。</li>
+<li>データレイク・データウェアハウス・データマートの違い（ためるデータ、形を決める時期、使う人）と、データスワンプにしないための目録の役目。</li>
+<li>ETLとELTの順番と、変換する場所の違い。</li>
+<li>BIツールの役目と、多次元分析のドリルダウン・ドリルアップ（ロールアップ）・スライス・ダイス・ピボット。</li>
+<li>量的データと質的データ、尺度の4種類（名義・順序・間隔・比例）と、それぞれでできる計算。</li>
+<li>1次データと2次データの違いと、使い分け。</li>
+<li>クローリング・スクレイピング・バッチ・ポーリングの違いと、Webから集めるときに守ること（robots.txt、相手の負担、著作権、利用規約、個人情報）。</li>
+<li>名寄せの手順、外れ値・異常値・欠損値の違いと扱い方、四分位範囲を使った外れ値の判定。</li>
+<li>標準化・二値化・離散化の計算とルール、アノテーションの意味とラベルの質の大切さ。</li>
+<li>今の会社で、通話ログとCRMのデータの「ためる場所・集め方・整え方」を、誰に何を確認すればよいか。</li>
+</ul>
+
+<h2 id="s2-r">出典</h2>
+<ul>
+<li>IPA（独立行政法人情報処理推進機構）「基本情報技術者試験 シラバス（案）」Ver.0.1、2026年9月30日掲載。https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi00000068ss-att/syllabus_fe_ver0_1.pdf（中分類9 データ分析・データ利活用）。IPAは変更の可能性を明記。（2026年12月16日確認）</li>
+<li>IPA Data Spaces Academy「社会におけるデータ」（PDF）、2025年7月23日作成。https://www.ipa.go.jp/digital/data/tbl5kb0000009rep-att/data_literacy_guidebook_lesson_2-1.pdf（2026年12月16日確認）</li>
+<li>総務省統計局 なるほど統計学園「データ・データセットの種類」（ウェブページ）。https://www.stat.go.jp/naruhodo/4_graph/data.html（2026年12月16日確認）</li>
+<li>総務省統計局 Data StaRt（データ・スタート）ゼミナール編（2）3時限目「3-1 データと変数の尺度」（ウェブページ）。https://www.stat.go.jp/dstart/point/seminar/02/3-1.html（2026年12月16日確認）</li>
+<li>総務省統計局 データサイエンス・スクール「中級 第1部 データ分析の基礎知識」（PDF）。https://www.stat.go.jp/dss/getting/pdf/mid.pdf（2026年12月16日確認）</li>
+<li>NIST/SEMATECH e-Handbook of Statistical Methods「7.1.6. What are outliers in the data?」（ウェブページ）。https://www.itl.nist.gov/div898/handbook/prc/section1/prc16.htm（2026年12月16日確認）</li>
+<li>AWS「Data Lake vs Data Warehouse vs Data Mart - Difference Between Cloud Storage Solutions」（ウェブページ）。https://aws.amazon.com/compare/the-difference-between-a-data-warehouse-data-lake-and-data-mart/（2026年12月16日確認）</li>
+<li>AWS「What is a Data Lake?」（ウェブページ）。https://aws.amazon.com/what-is/data-lake/（2026年12月16日確認）</li>
+<li>AWS「ETL vs ELT - Difference Between Data-Processing Approaches」（ウェブページ）。https://aws.amazon.com/compare/the-difference-between-etl-and-elt/（2026年12月16日確認）</li>
+<li>AWS「What is Business Intelligence (BI)?」（ウェブページ）。https://aws.amazon.com/what-is/business-intelligence/（2026年12月16日確認）</li>
+<li>AWS「What is OLAP? - Online Analytical Processing Explained」（ウェブページ）。https://aws.amazon.com/what-is/olap/（2026年12月16日確認）</li>
+<li>Microsoft Learn「Online analytical processing」Azure Architecture Center（ウェブページ）。https://learn.microsoft.com/en-us/azure/architecture/data-guide/relational-data/online-analytical-processing（2026年12月16日確認）</li>
+<li>AWS「What is Batch Processing?」（ウェブページ）。https://aws.amazon.com/what-is/batch-processing/（2026年12月16日確認）</li>
+<li>Microsoft Learn「Asynchronous Request-Reply pattern」Azure Architecture Center（ウェブページ）。https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply（2026年12月16日確認）</li>
+<li>IETF「RFC 9309 Robots Exclusion Protocol」2022年9月（ウェブページ）。https://datatracker.ietf.org/doc/html/rfc9309（2026年12月16日確認）</li>
+<li>e-Gov法令検索「著作権法」（昭和45年法律第48号）第30条の4（法令API で本文を確認）。https://laws.e-gov.go.jp/api/1/lawdata/345AC0000000048（2026年12月16日確認）</li>
+<li>AWS Glue Developer Guide「Record matching with AWS Lake Formation FindMatches」（ウェブページ）。https://docs.aws.amazon.com/glue/latest/dg/machine-learning.html（2026年12月16日確認）</li>
+<li>pandas documentation「Working with missing data」User Guide（ウェブページ）。https://pandas.pydata.org/docs/user_guide/missing_data.html（2026年12月16日確認）</li>
+<li>scikit-learn documentation「Imputation of missing values」User Guide（ウェブページ）。https://scikit-learn.org/stable/modules/impute.html（2026年12月16日確認）</li>
+<li>scikit-learn documentation「Preprocessing data」User Guide（ウェブページ）。https://scikit-learn.org/stable/modules/preprocessing.html（2026年12月16日確認）</li>
+<li>AWS「What is Data Labeling?」（ウェブページ）。https://aws.amazon.com/what-is/data-labeling/（2026年12月16日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch02" data-qid="問1"><p>問1 正解 <strong>ウ</strong>　生のまま、形を問わずためて、形は読むときに決める（スキーマ・オン・リード）のがデータレイク（2-1、表2-1）。アは保存する前に形を決めるデータウェアハウス。イは部門ごとに切り出すデータマート。エは第1章で学んだデータスペースの説明。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch02" data-qid="問2"><p>問2 正解 <strong>ア</strong>　ELTは抽出→書き込み→変換の順で、生のまま入れてから、DWHの中で整える（2-2、図2-2、表2-2）。イは別の処理サーバで変換してから入れるETL。ウは多次元分析のドリルダウン（2-3）。エはバッチ処理（2-5）。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch02" data-qid="問3"><p>問3 正解 <strong>エ</strong>　切り口の階層を下へ進み、月→日→時間帯と細かい単位で集計し直すのがドリルダウン（2-3、図2-3、表2-3）。アは逆向きにまとめ上げるドリルアップ（ロールアップ）。イは軸を入れ替えるピボット。ウは条件で範囲を絞り、より小さなかたまりを作るダイスにあたり、集計の細かさは変えていない。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch02" data-qid="問4"><p>問4 正解 <strong>イ</strong>　満足度の段階は、順番に意味があるが、選択肢の間の距離が等しいとは限らない順序尺度（2-4、表2-4）。アとエは区別のための番号で、順番や大小に意味のない名義尺度。ウの通話時間は、0秒が「時間がない」を表し、何倍かを言える比例尺度。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch02" data-qid="問5"><p>問5 正解 <strong>ウ</strong>　受け取る側から、定期的に「新しいデータは？」と問い合わせるのがポーリング（2-5、表2-5）。アはクローリング、イはスクレイピング、エはストリーム処理の説明。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch02" data-qid="問6"><p>問6 正解 <strong>エ</strong>　標準化した値＝（値−平均）÷標準偏差＝（9−5）÷2＝2（2-6、表2-6）。平均より標準偏差2つ分長い、という意味。アは標準偏差を偏差で割った（2÷4）逆の計算。イは標準偏差ではなく分散（2×2＝4）で割った計算。ウは平均を引いただけで、標準偏差で割り忘れている。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch02" data-qid="問7"><p>問7 正解 <strong>ア</strong>　四分位範囲＝8−4＝4分、その1.5倍＝6分。上の境目は8＋6＝14分なので、14分より長い15分が外れ値（2-6）。イの13分、ウの11分、エの9分は、どれも14分以下で、下の境目（4−6＝−2分）よりも上にあるので、外れ値ではない。なお、外れ値と判定しても、すぐに消さずに原因を確かめる。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch02" data-qid="ボス"><p>まとめ問題 正解 <strong>イ</strong>　書き方をそろえ、基準を決めて名寄せし、あやしい候補は人が確かめ、欠損値は数を確かめてから扱いを決め、元データと手順・対応表を残すのが下ごしらえの基本（2-6、図2-5）。アは同姓同名の別人を混ぜるおそれがあり、空欄を1人のお客様として数えると回数がゆがむ。ウは元データを消してしまい、まちがいに気づいても戻せない。行を捨てると情報が失われ、かたよりも入る。エは、整え方を工夫すれば集計できる場面で、仕事を投げ出している。</p></div></template>
+
+<div class="pager"><span><a href="ch01.html">← 第1章 データマネジメント ― データを会社の資産として扱う</a></span><span><a href="ch03.html">第3章 分析の手法と統計 ― 確率・分布・回帰・検定 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

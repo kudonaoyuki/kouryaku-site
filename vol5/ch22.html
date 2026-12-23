@@ -1,0 +1,628 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5巻 巻末 解答・解説編 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第5巻 巻末 解答・解説編。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol5/ch22.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第5巻 データベースとCRM</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データベースとは何か</a><a class="" href="ch02.html">第2章 データモデル</a><a class="" href="ch03.html">第3章 表の基本</a><a class="" href="ch04.html">第4章 データベース設計</a><a class="" href="ch05.html">第5章 正規化</a><a class="" href="ch06.html">第6章 表を計算する</a><a class="" href="ch07.html">第7章 SQL（1）取り出す</a><a class="" href="ch08.html">第8章 SQL（2）まとめる</a><a class="" href="ch09.html">第9章 SQL（3）つなぐ</a><a class="" href="ch10.html">第10章 SQL（4）変える</a><a class="" href="ch11.html">第11章 表を作る・守る</a><a class="" href="ch12.html">第12章 誰が何をできるか</a><a class="" href="ch13.html">第13章 プログラムからSQLを使う</a><a class="" href="ch14.html">第14章 トランザクション</a><a class="" href="ch15.html">第15章 同時実行制御</a><a class="" href="ch16.html">第16章 速く探す</a><a class="" href="ch17.html">第17章 壊れても戻す</a><a class="" href="ch18.html">第18章 大きなデータを扱う</a><a class="" href="ch19.html">第19章 データを活かす入口</a><a class="" href="ch20.html">第20章 社内CRMのデータを読む入口</a><a class="" href="ch21.html">第21章 職場で確認すること</a><a class="cur" href="ch22.html">巻末 解答・解説編</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 巻末 解答・解説編 -->
+<h1>巻末 解答・解説編</h1>
+<p>確認問題・まとめ問題・「SQLを読む練習」の答えです。正解の理由に加えて、「なぜ他の選択肢が違うか」も書いています。SQLの結果・計算・行数を問う問題は、すべて制作時にSQLite（Pythonの標準ライブラリsqlite3）で実際に実行して確かめています（検算）。間違えた問題は、本文の該当する節をもう一度読んでから、解説を読み直してください。</p>
+<h3>第1章　データベースとは何か</h3>
+<div class="ans-item" data-ch="ch01" data-qid="問1">
+<p>問1 答え ウ　データベースは「共有」「決まった形で整理」「一元管理」がそろったデータの集まり（1-1）。アは個人のファイルで共有されていない。イはDBMSの説明（1-3）。エはSQLの説明。データベース・DBMS・SQLの3つを混同させる選択肢。</p>
+</div>
+<div class="ans-item" data-ch="ch01" data-qid="問2">
+<p>問2 答え ウ　同じデータが複数の場所にあることを重複、場所によって値が食い違うことを不整合という（1-2）。ア・イ・エはファイル管理の問題とは関係がない。</p>
+</div>
+<div class="ans-item" data-ch="ch01" data-qid="問3">
+<p>問3 答え エ　外部スキーマは利用者・プログラムから見た姿（1-4）。アの概念スキーマは全体の論理的な定義、イの内部スキーマは物理的な格納。ウの関係スキーマは、関係モデルで表の形（表名と列名の並び）を書いたもの（第2章）で、3層の名前ではない。</p>
+</div>
+<div class="ans-item" data-ch="ch01" data-qid="問4">
+<p>問4 答え イ　内部スキーマ（格納方法）を変えても上の層が影響を受けないのが物理的データ独立性（1-4）。アの論理的データ独立性は、概念スキーマを変えても外部スキーマとアプリが影響を受けない性質。ウ・エは独立性ではなく、データが食い違う・重複するという問題の名前。</p>
+</div>
+<div class="ans-item" data-ch="ch01" data-qid="ボス">
+<p>まとめ問題 答え エ　外部スキーマは利用者や画面ごとにいくつでも作れ、ある画面の見え方を変えても別の画面の見え方を保てる（1-4、論理的データ独立性）。アは「外部スキーマは1つ」が誤り。ウは逆で、内部スキーマ（格納方法）を変えても画面の項目は変わらない。イは誤りで、3層スキーマはデータベースのための枠組み。実際にどの画面がどのSQL・ビューを使っているかは職場で確認する。</p>
+</div>
+<p>練習答え下の表　SQL 1-2。operatorsのsiteが「石川」の行は、青木さくらと井上大輔の2行。列はSELECTに書いた name と site の2列。検算：制作時にSQLiteで実行し、次の結果を確認した。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>name</th><th>site</th></tr></thead>
+<tbody>
+<tr><td>青木 さくら</td><td>石川</td></tr>
+<tr><td>井上 大輔</td><td>石川</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（2行）</p>
+<h3>第2章　データモデル</h3>
+<div class="ans-item" data-ch="ch02" data-qid="問1">
+<p>問1 答え ア　タプル＝行、属性＝列、関係＝表（2-3、表2-1）。イ・エは行と列を逆にしている。ウはタプルを表と取り違えている。</p>
+</div>
+<div class="ans-item" data-ch="ch02" data-qid="問2">
+<p>問2 答え エ　階層モデルは木の形で、子から見た親は1つ（2-2）。アは関係モデル、イはネットワークモデル、ウはトリプルストアの説明。</p>
+</div>
+<div class="ans-item" data-ch="ch02" data-qid="問3">
+<p>問3 答え ウ　関係スキーマは 表名(属性, …) の形（2-3）。アは実現値、イはE-R図（第4章）、エは定義域。</p>
+</div>
+<div class="ans-item" data-ch="ch02" data-qid="問4">
+<p>問4 答え イ　プロパティグラフは、ノードにもエッジにもプロパティを持てる（2-4）。アはキーバリュー型、ウはトリプルの説明だが、トリプルストアは「表で保存しなければならない」わけではない。エは階層モデル。</p>
+</div>
+<div class="ans-item" data-ch="ch02" data-qid="ボス">
+<p>まとめ問題 答え ア　つながりを何段もたどる処理はグラフ型が得意（2-4）。関係データベースでも、紹介した人と紹介された人の番号を持つ表を作れば表せ、SQLで何段もたどる書き方（再帰的な問合せ）もあるが、段数が増えると重くなりやすい。イは誤りで、関係データベースは値でつながりを表せる。ウの階層モデルは逆で、親は1つに限られ、つながりの網には向かない。エの「必ず速く正確」は言い過ぎ。NoSQLにも苦手な仕事がある。</p>
+</div>
+<p>練習答え下の表　SQL 2-3。述語が「応対者」で目的語が「青木さくら」の行は、佐藤一郎と鈴木花子の2行。検算：制作時にSQLiteで実行して確認した。</p>
+<p>subject</p>
+<p>佐藤 一郎</p>
+<p>鈴木 花子</p>
+<p class="rowcount">（2行）</p>
+<h3>第3章　表の基本</h3>
+<div class="ans-item" data-ch="ch03" data-qid="問1">
+<p>問1 答え エ　NULLは値がないことを表し、= で比べると不明（UNKNOWN）になる（3-3）。アは誤りで、NULLは0とも空の文字とも違う。ウも誤りで、NULL = NULL も不明になる。イは誤りで、主キーにはNULLを入れられない（3-4）。</p>
+</div>
+<div class="ans-item" data-ch="ch03" data-qid="問2">
+<p>問2 答え エ　主キーは一意で、NULLを許さない（3-4）。アは「重複してもよい」が誤り。ウは「NULLは何個でも」が誤り。イは誤りで、複数の列の組（複合キー）でもよい。</p>
+</div>
+<div class="ans-item" data-ch="ch03" data-qid="問3">
+<p>問3 答え イ　外部キーの値は、参照先の主キーに存在する値か、NULL（3-5、図3-2）。アは逆。ウは主キー・一意性の話で、外部キーは同じ値が何度出てもよい（1人の顧客に何件も応対がある）。エは参照整合性に反する。</p>
+</div>
+<div class="ans-item" data-ch="ch03" data-qid="問4">
+<p>問4 答え ア　電話番号は計算に使わず、整数にすると先頭の0が消えるので文字型（3-2）。イ・ウは先頭の0が消え、ハイフンも入れられない。エは日付型の誤用。</p>
+</div>
+<div class="ans-item" data-ch="ch03" data-qid="ボス">
+<p>まとめ問題 答え ウ　NULLとの = は不明になり、WHEREは真の行だけを残すので、1行も出ない（3-3、SQL 3-4）。正しくは IS NULL（SQL 3-5）。アは、0-4の表で田中 美穂さん（104）の電話番号がNULLなので誤り。イ・エは、NULLを0や空の文字と混同している。会社の表で、未登録をNULLで表しているか空の文字で表しているかは職場で確認する（両方が混ざっていることもある）。</p>
+</div>
+<p>練習 答え 下の表　SQL 3-8。石川県の顧客は 101・103・107 の3人で、3人とも電話番号はNULLではないので3行。田中 美穂さん（104）は電話番号がNULLだが、栃木県なので、どちらにしても残らない。検算：制作時にSQLiteで実行して確認した。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>name</th><th>phone</th></tr></thead>
+<tbody>
+<tr><td>佐藤 一郎</td><td>090-0000-0001</td></tr>
+<tr><td>高橋 健太</td><td>080-0000-0003</td></tr>
+<tr><td>山本 拓海</td><td>080-0000-0007</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（3行）</p>
+<h3>第4章　データベース設計</h3>
+<div class="ans-item" data-ch="ch04" data-qid="問1">
+<p>問1 答え ウ　論理設計では、E-R図を関係スキーマに直し、キーと正規化を決める（4-1、表4-1）。アとエは物理設計の仕事。イは概念設計の仕事。</p>
+</div>
+<div class="ans-item" data-ch="ch04" data-qid="問2">
+<p>問2 答え イ　学生と科目は多対多なので、連関エンティティ「履修」（学生番号, 科目番号）を作る（4-3）。アは科目が4つ以上になると破綻し、空欄も増える。ウは1つの科目に学生が1人しか書けない。エは同じデータを何度も書くことになる（第5章の正規化に反する）。</p>
+</div>
+<div class="ans-item" data-ch="ch04" data-qid="問3">
+<p>問3 答え ア　1対多では、多の側（注文）に1の側（顧客）の主キーを外部キーとして置く（4-4、表4-3）。イは、注文が何件もある顧客で列が足りなくなる。ウは不要な重複で、食い違いの元。エは多対多のときの方法。</p>
+</div>
+<div class="ans-item" data-ch="ch04" data-qid="問4">
+<p>問4 答え イ　①1ブロックに入る件数＝4,000×0.8÷200＝16件（切り捨て）。②ブロック数＝100,000÷16＝6,250（割り切れる）。③容量＝6,250×4,000＝25,000,000バイト（4-5）。アは80％を考えずに計算した値（4,000÷200＝20件/ブロック → 5,000ブロック → 20,000,000）。ウは容量を80％で割ってしまった値。エは桁の間違い。検算：</p>
+<div class="codeblock"><div class="codecap">コード 4-5　問4の検算</div><pre><code>import math
+per_block = math.floor(4000 * 0.8 / 200)
+blocks = math.ceil(100000 / per_block)
+print(per_block, blocks, blocks * 4000)</code></pre></div>
+<p class="runnote">▶ 実行結果（Python 3.13.18＋SQLite 3.53.1で動作確認済み）</p>
+<pre class="out"><code>16 6250 25000000</code></pre>
+<div class="ans-item" data-ch="ch04" data-qid="ボス">
+<p>まとめ問題 答え ア　オペレーターと資格は多対多（4-2）。「資格1〜3」の列は、4つ目の資格で表の形を変えることにな
+り、空欄（NULL）も増え、「英語を持つ人」を探すのに3つの列を全部調べる必要がある。連関エンティティ
+（4-3、operator_skills と同じ形）なら行を足すだけで済む。イは「3つより多く持たない」と決めつけてい
+る。ウは1マスに複数の値を入れる形で、第5章の第1正規形に反し、検索も更新も難しい。エは同じオペレー
+ターの情報が何か所にもでき、不整合の元。</p>
+</div>
+<p>練習 答え 下の表　SQL 4-4。customer_id が 106 の応対は call_id 8（operator_id 1）と 9（operator_id 4）の2
+行。1人の顧客に2件、別々のオペレーター＝1対多と、顧客とオペレーターの多対多が、calls で分けられて
+いることが分かる。検算：制作時にSQLiteで実行して確認した。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>call_id</th><th>customer_id</th><th>operator_id</th></tr></thead>
+<tbody>
+<tr><td>8</td><td>106</td><td>1</td></tr>
+<tr><td>9</td><td>106</td><td>4</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（2行）</p>
+</div>
+<h3>第5章　正規化</h3>
+<div class="ans-item" data-ch="ch05" data-qid="問1">
+<p>問1 答え エ　第1正規形は、すべてのマスが単一の値で、くり返しのグループがない形（5-1）。アは第2正規形、ウは第3正規形の条件。イは正規形とは関係がない。</p>
+</div>
+<div class="ans-item" data-ch="ch05" data-qid="問2">
+<p>問2 答え イ　くり返しはないので第1正規形。しかし商品名は主キーの一部（商品番号）だけで決まる部分関数従属なので、第2正規形ではない（5-3、表5-1）。アは誤り（1マス1値なら非正規形ではない）。ウ・エは部分関数従属を見落としている。</p>
+</div>
+<div class="ans-item" data-ch="ch05" data-qid="問3">
+<p>問3答えア　部門名は社員番号→部門番号→部門名の推移関数従属なので、部門番号と部門名を「部門」に分け、社員には部門番号を外部キーとして残す（5-3）。イは部門番号を消したので、誰がどの部門か分からなくなる（情報が失われる）。ウは部門名が両方に残る重複。エは主キーの誤りで、正規化されていない。</p>
+</div>
+<div class="ans-item" data-ch="ch05" data-qid="問4">
+<p>問4 答え ア　同じ事実が複数の行にあり、一部だけ直して食い違うのが更新時異常（5-1、SQL 5-1）。ウは「入れたいのに入れられない」、イは「消したくない情報まで消える」。エは分けても元に戻せる分け方の名前で、異常ではない。</p>
+</div>
+<div class="ans-item" data-ch="ch05" data-qid="問5">
+<p>問5 答え ウ　非正規化は、正規化したあとで、性能のためにあえて重複を持たせる設計（5-5）。イは非正規形の説明（名前が似ているので注意）。アは情報が失われる分け方（無損失でない分解）。エは主キーの話で無関係。</p>
+</div>
+<div class="ans-item" data-ch="ch05" data-qid="ボス">
+<p>まとめ問題 答え ア　電話番号は顧客番号→電話番号の関係で顧客の表の事実。応対記録へのコピーは非正規化した重複で、更新時異常が起きている（5-1、5-5）。今の番号を表示したいなら結合で表示する（SQL 5-4の形）。ただし「応対したときの番号」を記録として残す必要がある業務なら、それは別の事実なので、列の意味をはっきりさせる（5-5の注意）。イは製品の問題ではない。ウは電話番号を主キーにする誤り（第3章）。エは逆で、正規化をやめると異常が増える。</p>
+</div>
+<p>練習 答え 下の表　SQL 5-6。6行のうち青木さん（1）の3行が1行にまとまり、4行になる。中身は第3正規形の「オペレーター」の表（図5-3の右下）と同じ。検算：制作時にSQLiteで実行して確認した。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>オペ番号</th><th>オペ名</th><th>拠点</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>青木</td><td>石川</td></tr>
+<tr><td>2</td><td>井上</td><td>石川</td></tr>
+<tr><td>3</td><td>上田</td><td>栃木</td></tr>
+<tr><td>4</td><td>江口</td><td>千葉</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（4行）</p>
+<h3>第6章　表を計算する</h3>
+<div class="ans-item" data-ch="ch06" data-qid="問1">
+<p>問1 答え ア　条件に合う行を取り出すのは選択（6-3）。イの射影は列を取り出す。ウの結合は2つの表をつなぐ。エの商は「すべてを持つもの」を求める。</p>
+</div>
+<div class="ans-item" data-ch="ch06" data-qid="問2">
+<p>問2 答え エ　直積の行数は掛け算で 3×4＝12（6-2）。ウの7は足し算と混同した値（UNION ALL の行数にあたる）。検算：3行と4行の表を作り、SQLiteで直積の行数を数えた。</p>
+<div class="codeblock"><div class="codecap">SQL 6-8　問2の検算</div><pre><code>WITH r(x) AS (VALUES (1), (2), (3)),
+s(y) AS (VALUES ('a'), ('b'), ('c'), ('d'))
+SELECT COUNT(*) AS rows
+FROM r CROSS JOIN s;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table class="result">
+<thead><tr><th>rows</th></tr></thead>
+<tbody>
+<tr><td>12</td></tr>
+</tbody></table></div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>3行の表 r を、その場で作る</td><td>WITH（〜として）で、このSQLの中だけで使う一時的な表を作れる。VALUES で行を並べる</td></tr>
+<tr><td>2</td><td>4行の表 s を、その場で作る</td><td class="blank"></td></tr>
+<tr><td>3</td><td>行の数を数える</td><td class="blank"></td></tr>
+<tr><td>4</td><td>r と s の直積から</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="ans-item" data-ch="ch06" data-qid="問3">
+<p>問3 答え イ　和・差・積は、列の数と対応する列の型がそろっていること（和両立）が条件（6-2）。アの行数は違ってよい。ウ・エは無関係。</p>
+</div>
+<div class="ans-item" data-ch="ch06" data-qid="問4">
+<p>問4 答え イ　商は「除数のすべてと組になっているもの」（6-3）。アは「どれか1つ」で、IN（選択）で求まる。ウは差で求まる。エは直積。</p>
+</div>
+<div class="ans-item" data-ch="ch06" data-qid="ボス">
+<p>まとめ問題 答え ウ　FROM に2つの表を並べ、つなぐ条件（WHERE calls.customer_id = customers.customer_id など）がないので直積になり、12×8＝96行（6-2の注意）。アの UNION は使っていない。イの射影は列を絞るだけで、行は増えない。エの商は行数を掛け算にしない。第9章の JOIN … ON で条件を書けば12行になる。</p>
+</div>
+<p>練習 答え 下の表　SQL 6-7。転送は応対5（顧客104）と応対12（顧客105）。どちらも着信なので、積は104と105の2行。検算：制作時にSQLiteで実行して確認した（結果の順番はSQLiteが返した順）。</p>
+<p>customer_id</p>
+<p>104</p>
+<p>105</p>
+<p class="rowcount">（2行）</p>
+<h3>第7章　SQL（1）取り出す</h3>
+<div class="ans-item" data-ch="ch07" data-qid="問1">
+<p>問1 答え ア　BETWEEN は両端（100と300）を含む（7-3）。イは100と300ちょうどを含まない（&gt; と &lt;）。ウは100か300ちょうどの行だけ。エのLIKEは文字のパターンで、数の範囲には使えない。</p>
+</div>
+<div class="ans-item" data-ch="ch07" data-qid="問2">
+<p>問2 答え エ　「佐藤」で始まるは '佐藤%'（7-3、表7-3）。アは = なので % が特別な意味を持たず、「佐藤%」という4文字と等しい行を探してしまう。イは「佐藤」で終わる。ウは「佐藤」のあとにちょうど1文字。</p>
+</div>
+<div class="ans-item" data-ch="ch07" data-qid="問3">
+<p>問3 答え ウ　考え方としての処理の順は FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY（7-2、図7-1）。アは書く順番。イ・エは順番が違う。</p>
+</div>
+<div class="ans-item" data-ch="ch07" data-qid="問4">
+<p>問4 答え イ　AND は OR より先に計算されるので、「石川」または「（栃木かつ3年以上）」になる（7-3、SQL 7-3）。アとウは「石川か栃木で、かつ3年以上」で意味が違う。エは無関係。</p>
+</div>
+<div class="ans-item" data-ch="ch07" data-qid="ボス">
+<p>まとめ問題 答え ウ　時刻つきの文字 '2026-10-06 09:05' は '2026-10-06' より後ろに並ぶので、BETWEEN の終わりを'2026-10-06' にすると6日の応対が入らない（7-3、図7-2、SQL 7-4・7-5）。アは「BETWEEN は終わりを含まない」が誤り（両端を含む）。'2026-10-07' に変えると、7日の0時ちょうどの応対が入ってしまう問題も残る。イは誤りで、使えるが区切り方に注意が要る。エは、0-4の表で6日の応対が4件あるので誤り。</p>
+</div>
+<p>練習 答え 下の表　SQL 7-11。着信で180〜420秒の行は、応対2（420秒）、11（360秒）、6（240秒）、1（180秒）の4行。420と180ちょうども入る（BETWEEN は両端を含む）。応対12（450秒）と5（610秒）・8（520秒）は範囲の外、応対4（300秒）と9は発信。検算：制作時にSQLiteで実行して確認した。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>call_id</th><th>customer_id</th><th>duration_sec</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>102</td><td>420</td></tr>
+<tr><td>11</td><td>103</td><td>360</td></tr>
+<tr><td>6</td><td>105</td><td>240</td></tr>
+<tr><td>1</td><td>101</td><td>180</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（4行）</p>
+<h3>第8章　SQL（2）まとめる</h3>
+<div class="ans-item" data-ch="ch08" data-qid="問1">
+<p>問1 答え イ　COUNT(*) は行の数で10、COUNT(電話番号) はNULLでない行の数で 10−3＝7（8-1、表8-1）。検算：10行のうち3行がNULLの表をSQLiteで作って確かめた。</p>
+<div class="codeblock"><div class="codecap">SQL 8-12　問1の検算</div><pre><code>WITH t(phone) AS (VALUES ('a'), ('b'), ('c'), ('d'), ('e'),
+ ('f'), ('g'), (NULL), (NULL), (NULL))
+SELECT COUNT(*), COUNT(phone) FROM t;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>COUNT(*)</th><th>COUNT(phone)</th></tr></thead>
+<tbody>
+<tr><td>10</td><td>7</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1〜2</td><td>10行の表 t をその場で作る。そのうち3行はNULL</td><td>WITH と VALUES で一時的な表を作る（第6章の検算と同じ）</td></tr>
+<tr><td>3</td><td>行の数と、NULLでない値の数を数える</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="ans-item" data-ch="ch08" data-qid="問2">
+<p>問2 答え ウ　WHERE はグループ化の前の行、HAVING はグループ化の後のグループを絞る（8-3）。アは逆。イも逆で、集約関数を書けるのは HAVING。エは誤りで、HAVING は SELECT・ORDER BY より前に処理される（第7章の図7-1）。</p>
+</div>
+<div class="ans-item" data-ch="ch08" data-qid="問3">
+<p>問3 答え イ　グループはA（3行）・B（2行）・C（1行）の3つ。HAVING COUNT(*) &gt;= 2 で残るのはAとBの2つで、結果は2行（8-3）。アはAだけと数えた誤り、ウはHAVINGを無視した誤り、エは元の行数。検算：</p>
+<div class="codeblock"><div class="codecap">SQL 8-13　問3の検算</div><pre><code>WITH 応対(担当者) AS (VALUES ('A'), ('A'), ('A'), ('B'), ('B'), ('C'))
+SELECT 担当者, COUNT(*)
+FROM 応対
+GROUP BY 担当者
+HAVING COUNT(*) &gt;= 2;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>担当者</th><th>COUNT(*)</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>3</td></tr>
+<tr><td>B</td><td>2</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（2行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>担当者A3行・B2行・C1行の表をその場で作る</td><td class="blank"></td></tr>
+<tr><td>2〜5</td><td>問題と同じSQL</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="ans-item" data-ch="ch08" data-qid="問4">
+<p>問4 答え ウ　ウィンドウ関数は行をまとめずに、区切った範囲での順位や合計を各行に付ける（8-5、図8-2）。アの「画面のウィンドウ」とは関係ない。イはGROUP BYの説明で、行がまとまる点が違う。エはDDL（第11章）。</p>
+</div>
+<div class="ans-item" data-ch="ch08" data-qid="ボス">
+<p>まとめ問題 答え エ　COUNT(*) はグループ化した後でないと計算できないので、WHERE には書けない（8-3）。行の条件result = '解決' は WHERE に残し、グループの条件は HAVING に書く（SQL 8-6の形）。アは、SELECTに条件は書けない。ウの ORDER BY は並べ方で、絞り込みではない。イは、グループがなくなり「オペレーターごと」の件数が出せない。検算：AIのSQLをSQLiteで実行すると、次のエラーになった。</p>
+<div class="codeblock"><div class="codecap">SQL 8-14　まとめ問題の検算（AIのSQLはエラーになる）</div><pre><code>SELECT operator_id, COUNT(*)
+FROM calls
+WHERE result = '解決' AND COUNT(*) &gt;= 2
+GROUP BY operator_id;</code></pre></div>
+<p class="runnote">▶ 実行結果（わざとエラーを出す例）（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済</p>
+<pre class="out"><code>み）
+sqlite3.OperationalError: misuse of aggregate: COUNT()</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1〜4</td><td>AIが書いたSQLそのまま</td><td>WHERE の中の集約関数はエラーになる（misuse＝誤用）</td></tr>
+</tbody></table>
+</div>
+</div>
+<p>練習 答え 下の表　SQL 8-11。解決8件（最長360秒）、折り返し2件（最長520秒）、転送2件（最長610秒）。折り返しと転送は件数が同じなので、result の文字の順で並ぶ。「折」の文字コードは「転」より小さいので、折り返しが先。検算：制作時にSQLiteで実行して確認した。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>result</th><th>calls</th><th>longest</th></tr></thead>
+<tbody>
+<tr><td>解決</td><td>8</td><td>360</td></tr>
+<tr><td>折り返し</td><td>2</td><td>520</td></tr>
+<tr><td>転送</td><td>2</td><td>610</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（3行）</p>
+<h3>第9章　SQL（3）つなぐ</h3>
+<div class="ans-item" data-ch="ch09" data-qid="問1">
+<p>問1 答え エ　応対12行は、どれも担当者の表に相手がいるので12行になる。さらに、応対0件の1人が、応対の列をNULLで埋めた1行として残るので、12＋1＝13行（9-2、図9-2）。アは担当者の数、ウは内部結合の行数、イは根拠のない数。検算：0-4の表（オペレーター5人・応対12件・大野さんは0件）で、SQLiteで行数を数えた。</p>
+<div class="codeblock"><div class="codecap">SQL 9-13　問1の検算</div><pre><code>SELECT COUNT(*) AS rows
+FROM operators AS o
+LEFT JOIN calls AS c ON o.operator_id = c.operator_id;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table class="result">
+<thead><tr><th>rows</th></tr></thead>
+<tbody>
+<tr><td>13</td></tr>
+</tbody></table></div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>結合の結果の行数を数える</td><td class="blank"></td></tr>
+<tr><td>2〜3</td><td>operators を左にした左外部結合</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="ans-item" data-ch="ch09" data-qid="問2">
+<p>問2 答え ア　相関副問合せは外側の行の値を使い、外側の行ごとに評価される（9-5）。イはふつうの副問合せ。ウは直積。エは列の別名（AS）。</p>
+</div>
+<div class="ans-item" data-ch="ch09" data-qid="問3">
+<p>問3 答え ウ　IN の副問合せは「注文のある顧客番号の一覧に含まれるか」を調べるだけなので、注文が何件あっても1人1行（9-4、SQL 9-8）。イは結合で書いた場合の結果。アは NOT IN（NULLに注意）か NOT EXISTS。エは条件を無視している。</p>
+</div>
+<div class="ans-item" data-ch="ch09" data-qid="問4">
+<p>問4 答え イ　同じ表を A と B の2つの相関名で使う自己結合（9-3）。A の上司番号と B の社員番号が等しい組なので、A が部下、B が上司。アの「複製」はしていない（相関名は呼び名だけ）。ウは条件があるので直積ではない。エの削除はしていない。</p>
+</div>
+<div class="ans-item" data-ch="ch09" data-qid="ボス">
+<p>まとめ問題 答え イ　内部結合では、相手（応対）のいない大野さんの行が消える（9-1）。LEFT JOIN にすると大野さんの行が残るが、COUNT(*) のままだと、NULLで埋めた1行を数えて「1件」になってしまうので、</p>
+<p>COUNT(c.call_id) にする（9-2、SQL 9-3）。アは、GROUP BY を消すとオペレーターごとの件数が出ない。ウは、o.name は大野さんの行でもNULLではないので1と数える。エは誤りで、データの問題ではない。</p>
+</div>
+<p>練習 答え 下の表　SQL 9-12。2件の顧客が5人（101・102・103・105・106）、1件が2人（104・107）、0件が1人（108）。件数の多い順、同じなら番号順。検算：制作時にSQLiteで実行して確認した。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>customer_id</th><th>name</th><th>calls</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>佐藤 一郎</td><td>2</td></tr>
+<tr><td>102</td><td>鈴木 花子</td><td>2</td></tr>
+<tr><td>103</td><td>高橋 健太</td><td>2</td></tr>
+<tr><td>105</td><td>伊藤 翔</td><td>2</td></tr>
+<tr><td>106</td><td>渡辺 由美</td><td>2</td></tr>
+<tr><td>104</td><td>田中 美穂</td><td>1</td></tr>
+<tr><td>107</td><td>山本 拓海</td><td>1</td></tr>
+<tr><td>108</td><td>中村 愛</td><td>0</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（8行）</p>
+<h3>第10章　SQL（4）変える</h3>
+<div class="ans-item" data-ch="ch10" data-qid="問1">
+<p>問1 答え ウ　INSERT INTO 表 (列…) VALUES (値…) の形（10-1）。イは標準SQLの形ではない（MySQL独自の書き方に似ている）。アは UPDATE の形が違う。エの ADD INTO はない。</p>
+</div>
+<div class="ans-item" data-ch="ch10" data-qid="問2">
+<p>問2 答え イ　WHERE がない UPDATE は全行が対象（10-4）。アは WHERE 結果 IS NULL が必要。ウは誤り（行に順番はない）。エは誤りで、WHERE は省略でき、エラーにならない。だからこそ事故になる。</p>
+</div>
+<div class="ans-item" data-ch="ch10" data-qid="問3">
+<p>問3 答え ウ　DELETE は行を消し、表は残る。DROP TABLE は表そのもの（定義ごと）を消す（10-3、第11章）。アは逆。イ・エは区別できていない。</p>
+</div>
+<div class="ans-item" data-ch="ch10" data-qid="問4">
+<p>問4 答え ア　同じ WHERE で SELECT して、対象と件数を確かめる（10-4、図10-2）。イは全行が変わる。ウは、変えてからでは元の値が分からないことがある。エは、使っている人に影響し、ロックの待ち（第15章）の原因にもなる。</p>
+</div>
+<div class="ans-item" data-ch="ch10" data-qid="ボス">
+<p>まとめ問題 答え ア　WHERE がないので、全8人の電話番号が '070-0000-0004' になる（10-4、SQL 10-6と同じ事故）。WHERE customer_id = 104 を足し、SELECT で1行だけか確かめ、自分に実行の権限があるか・誰の承認が要るかを確認してから、トランザクションの中で実行し、確かめてから COMMIT する（図10-2）。ウは顧客が2重に登録される。エは、応対記録から参照されている顧客は消せないうえ（参照制約）、手順として危険。</p>
+</div>
+<p>練習 答え 下の表　SQL 10-7。青木さん（1）の折り返しは応対2と8の2行なので、UPDATEで2行が変わる。解決は8＋2＝10件、折り返しは0件になって結果の表から消え、転送は2件のまま。結果の文字の順では「解決」が「転送」より前（「解」の文字コードのほうが小さい）。検算：制作時にSQLiteで実行して確認した。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>result</th><th>calls</th></tr></thead>
+<tbody>
+<tr><td>解決</td><td>10</td></tr>
+<tr><td>転送</td><td>2</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（2行）</p>
+<h3>第11章　表を作る・守る</h3>
+<div class="ans-item" data-ch="ch11" data-qid="問1">
+<p>問1 答え イ　DDLは入れ物を扱う CREATE・ALTER・DROP（11-1）。アはDML（第10章）、ウはDCL（第12章）、エはトランザクションの制御（第14章）。</p>
+</div>
+<div class="ans-item" data-ch="ch11" data-qid="問2">
+<p>問2 答え ウ　ビューは定義（SELECT文）だけを持ち、使うたびに実表から結果を作る（11-3）。アはデータのコピー（マテリアライズドビューでも、元の定義を持つ点が違う）。イは制約、エはインデックス（第16章）。</p>
+</div>
+<div class="ans-item" data-ch="ch11" data-qid="問3">
+<p>問3 答え ア　−5 は 通話秒数 &gt;= 0 が偽になるので断られる（11-2）。ウ（0）は条件を満たす（&gt;= は「以上」）。イ・エも0以上なので受け付けられる。</p>
+</div>
+<div class="ans-item" data-ch="ch11" data-qid="問4">
+<p>問4 答え ウ　ON DELETE CASCADE は、親の削除を子に連鎖させる（11-2、図11-2、SQL 11-5）。アは RESTRICT（既定に近い動き）、イは SET NULL、エは参照制約がない場合で、行き先のないメモが残る。</p>
+</div>
+<div class="ans-item" data-ch="ch11" data-qid="ボス">
+<p>まとめ問題 答え ア　エラーは参照制約が「行き先のない応対記録」を防いでいる証拠（11-2、第10章のSQL 10-5）。制約を外すのは、データの正しさを守る仕組みを捨てること。顧客と応対記録をどう扱うか（論理削除にする・記録を残す期間など、第10章）は業務の決まりなので、確認してから進める。イはAIの提案を確かめずに実行している。ウは製品の不具合ではない。エは顧客の表全体が消える、取り返しのつかない操作。</p>
+</div>
+<p>練習 答え 下の表　SQL 11-7。400秒以上は応対2（420秒・オペ1）、5（610秒・オペ3）、8（520秒・オペ1）、12（450秒・オペ1）の4件。オペレーター1が3件、3が1件。検算：制作時にSQLiteで実行して確認した。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>operator_id</th><th>long_count</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>3</td></tr>
+<tr><td>3</td><td>1</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（2行）</p>
+<h3>第12章　誰が何をできるか</h3>
+<div class="ans-item" data-ch="ch12" data-qid="問1">
+<p>問1 答え イ　GRANT 権限 ON 対象 TO 相手（12-2）。アは部品の位置が逆。ウは REVOKE（取り消し）で、しかも前置詞は FROM。エのような命令はない。</p>
+</div>
+<div class="ans-item" data-ch="ch12" data-qid="問2">
+<p>問2 答え ア　REVOKE は与えた権限を取り消す（12-3）。イは DELETE、ウは DROP TABLE、エは ROLLBACK（第14章）。</p>
+</div>
+<div class="ans-item" data-ch="ch12" data-qid="問3">
+<p>問3 答え イ　必要な表と操作だけを与え、見せたくない列はビューで隠すのが最小特権（12-1、12-4）。アとウは権限が広すぎ、誰が何をしたか追えなくなる。エは、不要な権限を残すことになり危険。</p>
+</div>
+<div class="ans-item" data-ch="ch12" data-qid="問4">
+<p>問4 答え エ　WITH GRANT OPTION は、受け取った相手が他の人に再付与できるようにする（12-2、表12-2）。イの期限の指定ではない。ウの削除の権限とは別。アは PUBLIC の説明。</p>
+</div>
+<div class="ans-item" data-ch="ch12" data-qid="ボス">
+<p>まとめ問題 答え イ　多くのWebアプリは、画面の権限をアプリが判断し、データベースにはアプリ用のユーザー1つで接続する（12-5、図12-1）。画面が閲覧のみでも、アプリ用のDBユーザーに強い権限があれば、アプリの穴から書き換えられる可能性がある。アは「自動で」が誤り。ウは誤りで、多くのDBMSに権限の仕組みがある。エは、SQLiteにGRANTがないのは組込み型だからで、クライアントサーバー型の製品には権限の仕組みがある（12-2の理由）。</p>
+</div>
+<p>練習 答え 下の表　SQL 12-4（PostgreSQLの書き方）。2行目で customers の SELECT と UPDATE、3行目で callsの SELECT を与え、4行目で customers の UPDATE を取り消している。5行目で inoue が leader_role に入るので、inoue ができるのは customers の SELECT と calls の SELECT だけ。INSERT・DELETE はどちらの表にも与えていない（PUBLIC など、ほかに与えられた権限はないものとする）。この練習は、SQLiteにGRANTがないため実行していない。権限の書き方は PostgreSQL の公式ドキュメントで確認し、文法は pglast で確かめた。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>表</th><th>SELECT</th><th>INSERT</th><th>UPDATE</th><th>DELETE</th></tr></thead>
+<tbody>
+<tr><td>customers</td><td>○</td><td>×</td><td>×</td><td>×</td></tr>
+<tr><td>calls</td><td>○</td><td>×</td><td>×</td><td>×</td></tr>
+</tbody></table>
+</div>
+<h3>第13章　プログラムからSQLを使う</h3>
+<div class="ans-item" data-ch="ch13" data-qid="問1">
+<p>問1 答え エ　カーソルは、SELECTの結果（集合）を、親言語で1行ずつ取り出すための仕組み（13-2）。アはインデックス（第16章）。イ・ウは無関係。</p>
+</div>
+<div class="ans-item" data-ch="ch13" data-qid="問2">
+<p>問2 答え エ　プレースホルダで、値をSQLの文章と別に渡す（13-4）。アはSQLインジェクションの原因そのもの（SQL 13-3の形）。イ・ウは対策にならない。</p>
+</div>
+<div class="ans-item" data-ch="ch13" data-qid="問3">
+<p>問3 答え ア　会話型SQLは、人が直接SQLを入力して結果を見る使い方（13-1）。イは埋込みSQL。ウ・エは無関係。</p>
+</div>
+<div class="ans-item" data-ch="ch13" data-qid="問4">
+<p>問4 答え ア　ORMは表とクラスを対応づけ、SQLを生成して実行する（13-5）。イはバックアップの道具。ウはORMの説明ではない。エは誤りで、作られたSQLを読めないと、遅さや間違いに気づけない。</p>
+</div>
+<div class="ans-item" data-ch="ch13" data-qid="ボス">
+<p>まとめ問題 答え イ　f文字列で入力をSQLにつなげているので、入力でSQLの構造が変わる（13-4のコード13-3と同じ形）。値はプレースホルダで渡す。LIKE の % は、値の側につけて渡せばよい（例： con.execute("SELECT name FROM customers WHERE name LIKE ?", ('%' + keyword + '%',)) ）。アは「動いた＝安全」ではない。ウは無関係。エは、= にしても、つなげている限り構造を変えられる点は同じ。</p>
+</div>
+<p>練習 答え 下の結果　コード13-7。オペレーター3の応対は、応対4（解決）、5（転送）、11（解決）の3件。結果ごとに数え、結果の文字の順に並べるので、('解決', 2) と ('転送', 1) の2行が表示される。検算：制作時に実行して確認した。</p>
+<p>('解決', 2)</p>
+<p>('転送', 1)</p>
+<h3>第14章　トランザクション</h3>
+<div class="ans-item" data-ch="ch14" data-qid="問1">
+<p>問1 答え イ　全部か、なしか＝原子性（14-3、表14-2）。アの一貫性はきまりを破らないこと、ウの独立性は同時実行で影響しないこと、エの耐久性はコミット後に消えないこと。</p>
+</div>
+<div class="ans-item" data-ch="ch14" data-qid="問2">
+<p>問2 答え エ　耐久性は、コミットした結果が、その後の障害でも失われないこと（14-3）。アは独立性、ウは一貫性。イは誤りで、トランザクションは複数の文でもよい。</p>
+</div>
+<div class="ans-item" data-ch="ch14" data-qid="問3">
+<p>問3 答え エ　ROLLBACK は、今のトランザクションの、まだコミットしていない変更をすべて取り消す（14-2、SQL 14-1）。アは誤りで、コミット済みのものは戻らない。イ・ウは無関係（イはバックアップからの復旧、第17章）。</p>
+</div>
+<div class="ans-item" data-ch="ch14" data-qid="問4">
+<p>問4 答え ウ　既定の設定では、INSERT の前に自動でトランザクションが始まっており、commit() せずに close()すると取り消される（14-4）。アは逆。イ・エは誤り。</p>
+</div>
+<div class="ans-item" data-ch="ch14" data-qid="ボス">
+<p>まとめ問題 答え ア　①のあとに commit() しているので、①は確定済み。②が失敗しても①は戻らず、中途半端な状態が残る（14-1、原子性が守られていない）。①と②を1つのトランザクション（Pythonなら with con: の中）にまとめ、失敗したら両方をロールバックする（コード14-3の形）。イは①を確定しているので誤り。ウは誤りで、確定したものは自動で取り消されない。エは誤りで、commit() は成功を保証しない。</p>
+</div>
+<p>練習 答え 下の表　SQL 14-4。転送は2件。3行目（トランザクションの中）では、転送2件が解決に変わって「折り返し2・解決10」になり、転送の行は結果から消える。4行目で取り消すので、5行目では元どおり「解決8・折り返し2・転送2」に戻る。検算：制作時にSQLiteで実行して確認した。</p>
+<p>3行目からのSELECTの結果</p>
+<div class="tablewrap"><table>
+<thead><tr><th>result</th><th>n</th></tr></thead>
+<tbody>
+<tr><td>折り返し</td><td>2</td></tr>
+<tr><td>解決</td><td>10</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（2行）</p>
+<p><ins class="fix" title="修正 5-020: SQL 14-4の2つ目のSELECTは5行目（1つ目と同じ見出しになっていた）">5行目</ins>からのSELECTの結果</p>
+<div class="tablewrap"><table>
+<thead><tr><th>result</th><th>n</th></tr></thead>
+<tbody>
+<tr><td>折り返し</td><td>2</td></tr>
+<tr><td>解決</td><td>8</td></tr>
+<tr><td>転送</td><td>2</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（3行）</p>
+<h3>第15章　同時実行制御</h3>
+<div class="ans-item" data-ch="ch15" data-qid="問1">
+<p>問1 答え ア　共有ロックどうしは両立するので共有ロックはかけられ、専有ロックは共有ロックと両立しないので待たされる（15-2、表15-2）。イ・ウ・エは両立性の取り違え。</p>
+</div>
+<div class="ans-item" data-ch="ch15" data-qid="問2">
+<p>問2 答え ア　互いに相手のロックの解放を待ち合って進めない状態（15-4、図15-3）。イはふつうの終了（コミットでロックは解放される）。ウは障害（第17章）。エは共有ロックどうしで、問題は起きない。</p>
+</div>
+<div class="ans-item" data-ch="ch15" data-qid="問3">
+<p>問3 答え ウ　粒度が大きいとロックの数が少なく管理は簡単だが、関係ない人まで待たされて同時実行性が下がる（15-3、表15-3）。イは逆。アは逆で、粒度を小さくするとロックの数が増える。エは無関係。</p>
+</div>
+<div class="ans-item" data-ch="ch15" data-qid="問4">
+<p>問4 答え エ　全員の準備完了を確かめてから全員にコミットを指示し、1つでもだめなら全員を取り消す（15-6、図15-4）。アは、片方だけ確定する食い違いが起きる。イ・ウは無関係。</p>
+</div>
+<div class="ans-item" data-ch="ch15" data-qid="ボス">
+<p>まとめ問題 答え ア　楽観的ロック（15-5、コード15-2）なら、上書きを黙って起こさず、見つけて知らせられる。イは台数の問題ではない。ウは、画面を開いたまま席を外すと、ほかの人がずっと待たされ、デッドロックの原因にもなる。エは、システムの作りで防げる問題をミスにしている。実際の作りは、まずテスト環境で確かめ、変更は先輩・現場と相談する（第21章）。</p>
+</div>
+<p>練習 答え 下の結果　コード15-3。Aは版1で保存して1行（版が2になる）。Bは、Aの保存の後に版を読み直すので、版2を持って保存し、これも1行（版が3になる）。最後の値はBの '090-0000-2222' と版3。Bは「Aの変更を見たうえで」上書きしているので、更新の消失ではない。検算：制作時に実行して確認した。</p>
+<p>A: 1</p>
+<p>B: 1</p>
+<p>('090-0000-2222', 3)</p>
+<h3>第16章　速く探す</h3>
+<div class="ans-item" data-ch="ch16" data-qid="問1">
+<p>問1 答え ウ　検索は速くなるが、書き込みのたびにインデックスも直すので、追加・更新・削除は遅くなることがある（16-2）。イは「すべて・容量も減る」が誤り（容量は増える）。アは逆。エは誤りで、並びの約束はORDER BY だけ（第7章）。</p>
+</div>
+<div class="ans-item" data-ch="ch16" data-qid="問2">
+<p>問2 答え エ　値の種類が少ない列はビットマップインデックス向き（16-3、図16-2）。アのハッシュは等しいものの検索向き。ウの転置は全文検索。イのユニークは重複を許さない列向きで、ランクのように重複だらけの列には作れない。</p>
+</div>
+<div class="ans-item" data-ch="ch16" data-qid="問3">
+<p>問3 答え ア　ハッシュは値の大小の順番を保たないので、範囲の検索には使えない（16-3）。イ・ウ・エは「等しい」の検索なので得意。</p>
+</div>
+<div class="ans-item" data-ch="ch16" data-qid="問4">
+<p>問4 答え エ　単語 → 文書を引くのが転置インデックス（16-3、図16-3）。アは行の並び、イは使われ方の名前、ウは値の種類が少ない列向き。</p>
+</div>
+<div class="ans-item" data-ch="ch16" data-qid="ボス">
+<p>まとめ問題 答え ウ　列に関数をかけると、インデックスで範囲をたどれない（16-4、SQL 16-5）。範囲の形に直し、テスト環境で実行計画を比べてから提案する。アはSQLの書き方の問題を見落としている。イは書き込みが遅くなり、容量も増える。エは根拠がなく、作り変えの影響も大きい。実際の原因は、データ量の増加など別の可能性もあるので、確かめてから判断する。</p>
+</div>
+<p>練習答え下の表　SQL 16-6。operator_idはインデックスがあるのでSEARCH…USING INDEX</p>
+<p>idx_calls_operator (operator_id=?)、result はインデックスがないので SCAN calls になる。検算：制作時にSQLiteで実行して確認した（id・parent・notused の列は、SQLite内部の番号）。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>id</th><th>parent</th><th>notused</th><th>detail</th></tr></thead>
+<tbody>
+<tr><td>3</td><td>0</td><td>61</td><td>SEARCH calls USING INDEX idx_calls_operator (operator_id=?)</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>id</th><th>parent</th><th>notused</th><th>detail</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>0</td><td>216</td><td>SCAN calls</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（1行）</p>
+<h3>第17章　壊れても戻す</h3>
+<div class="ans-item" data-ch="ch17" data-qid="問1">
+<p>問1 答え イ　未コミットのトランザクションは、更新前情報でロールバックする（17-3）。アはコミット済みの場合。ウは、チェックポイント前にコミット済みの場合。エは誤りで、DBMSが勝手に再実行はしない（必要ならアプリや人がやり直す）。</p>
+</div>
+<div class="ans-item" data-ch="ch17" data-qid="問2">
+<p>問2 答え ウ　チェックポイントは回復の出発点で、ログを調べる範囲を限り、回復を速くする（17-2）。ア・イ・エは無関係。</p>
+</div>
+<div class="ans-item" data-ch="ch17" data-qid="問3">
+<p>問3 答え ア　障害の前にコミット済みで、チェックポイントの後にコミットしているので、ロールフォワード（17-3、表17-2のT2）。イは未コミットの場合。ウはチェックポイント前にコミットした場合。エは媒体障害の手順の一部。</p>
+</div>
+<div class="ans-item" data-ch="ch17" data-qid="問4">
+<p>問4 答え エ　媒体障害は、バックアップから復元し、ログの更新後情報でロールフォワードする（17-4、図17-2）。アはロールバックだけで、失われたファイルは戻らない。ウのチェックポイントの情報も同じディスクにあり、一緒に失われる。イは無関係。</p>
+</div>
+<div class="ans-item" data-ch="ch17" data-qid="ボス">
+<p>まとめ問題 答え エ　バックアップだけでは0時の状態にしか戻らない（17-4）。0時以降の変更を戻すには、別のディスクに保管したログでロールフォワードする必要がある。アは「どの時点にも」が誤り。ウは逆で、バックアップは媒体障害からの回復の土台。イは誤りで、チェックポイントは同じディスクの中の書き出しで、ディスクの故障には役立たない。</p>
+</div>
+<p>練習 答え 下の表　SQL 17-4。最後のチェックポイントは lsn 5。それより後のコミットは lsn 8 の T2 だけなので、結果は T2 の1行（ロールフォワード）。T1 のコミット（lsn 4）はチェックポイントより前なので何もしない。BEGIN があってCOMMIT がないのは T3 と T4 で、これらはロールバック。検算：制作時にSQLiteで実行して確認した。</p>
+<p>tx</p>
+<p>T2</p>
+<p class="rowcount">（1行）</p>
+<h3>第18章　大きなデータを扱う</h3>
+<div class="ans-item" data-ch="ch18" data-qid="問1">
+<p>問1 答え エ　レプリケーションは、同じデータの写しを複数のサーバーに持たせ、変更を複製する（18-2）。アはシャーディング。ウはアーカイブ。イは結合（第9章）。</p>
+</div>
+<div class="ans-item" data-ch="ch18" data-qid="問2">
+<p>問2 答え エ　シャードをまたぐ結合や集計が難しく、重くなりやすい（18-3）。アとウは、むしろシャーディングが得意とすること。イはレプリケーションの性質。</p>
+</div>
+<div class="ans-item" data-ch="ch18" data-qid="問3">
+<p>問3 答え イ　JSONは、項目名の目印を持ち、形が柔軟な半構造化データ（18-5、表18-1）。アは構造化データ。ウ・エは非構造化データ。</p>
+</div>
+<div class="ans-item" data-ch="ch18" data-qid="問4">
+<p>問4 答え イ　次々に流れてくるデータを、届くたびに処理する（18-6）。アはバッチ処理。ウは誤りで、業務のできごとのデータにも使う。エは誤りで、保存することもある。</p>
+</div>
+<div class="ans-item" data-ch="ch18" data-qid="ボス">
+<p>まとめ問題 答え ア　音声は非構造化データ（18-5）。表にはメタデータと置き場所を持たせ、本体はファイルやオブジェクトストレージに置くことが多い。録音は個人情報なので、保管の決まりも確認する（第3巻（セキュリティ））。イの「いちばん一般的」は根拠がない。ウは誤り。エは、シャーディングは行を分ける方法で、音声の扱いの問題を解決しない。</p>
+</div>
+<p>練習 答え 下の表　SQL 18-3。窓口が「料金」なのは応対1（12秒）と3（8秒）。待ち時間の長い順なので、1、3の順の2行。検算：制作時にSQLiteで実行して確認した。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>call_id</th><th>wait_sec</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>12</td></tr>
+<tr><td>3</td><td>8</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（2行）</p>
+<h3>第19章　データを活かす入口</h3>
+<div class="ans-item" data-ch="ch19" data-qid="問1">
+<p>問1 答え エ　DWHから目的別に切り出した小さなものがデータマート（19-1、表19-1）。イは生データの保管場所。ウは障害回復のログ（第17章）。アはSELECT文の定義（第11章）。</p>
+</div>
+<div class="ans-item" data-ch="ch19" data-qid="問2">
+<p>問2 答え ウ　抽出・変換・書き込み（19-2、表19-2）。イは障害回復（第17章）、アはGRANT（第12章）、エは正規化（第5章）。</p>
+</div>
+<div class="ans-item" data-ch="ch19" data-qid="問3">
+<p>問3 答え イ　形を問わず、加工前の生のデータをそのまま保管する（19-1）。アはDWH、ウはOLTP（業務のDB）、エはデータマート。</p>
+</div>
+<div class="ans-item" data-ch="ch19" data-qid="問4">
+<p>問4 答え エ　同じ人の重複を見つけて1つにまとめる（19-3）。イ・ウは無関係。アは、同姓同名の別人をまとめてしまう誤った方法。</p>
+</div>
+<div class="ans-item" data-ch="ch19" data-qid="ボス">
+<p>まとめ問題 答え ウ　まず定義と記録の仕方を確かめ、つなぎ合わせて、合わない行の原因を種類ごとに数える（19-4、SQL 19-4）。アは確かめずに決めつけている（機械の記録にも定義の違いや不具合がある。86,400秒の例）。イはデータの改ざんにあたり、絶対にしてはいけない。エは根拠がない。</p>
+</div>
+<p>練習答え下の表　SQL 19-6。行は6。電話番号がNULLなのは中村愛さんの1行、都道府県がNULLなのは伊藤翔さんの1行。検算：制作時にSQLiteで実行して確認した。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>rows</th><th>phone_missing</th><th>pref_missing</th></tr></thead>
+<tbody>
+<tr><td>6</td><td>1</td><td>1</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（1行）</p>
+<h3>第20章　社内CRMのデータを読む入口</h3>
+<div class="ans-item" data-ch="ch20" data-qid="問1">
+<p>問1答えウ　callsとcustomersをFROMに並べているのに、つなぐ条件（calls.customer_id = customers.customer_id）がないので直積になる（20-1の観点③、第6章）。ア・イは誤りで、書いてよい。エは問題を見落としている。</p>
+</div>
+<div class="ans-item" data-ch="ch20" data-qid="問2">
+<p>問2 答え エ　会社の決まりを確かめ、許された範囲で使う（20-2の注意、第3巻）。アは個人情報の外部への提供にあたるおそれがある。ウは、電話番号以外にも個人を特定できる情報が残る。イは確かめずに決めつけている。</p>
+</div>
+<div class="ans-item" data-ch="ch20" data-qid="問3">
+<p>問3 答え ウ　マスキングは一部を記号に置き換えて隠す（20-3）。イは暗号化（鍵があれば戻せる）。アは名寄せ（第19章）。エは正規化（第5章）。</p>
+</div>
+<div class="ans-item" data-ch="ch20" data-qid="問4">
+<p>問4 答え イ　誰が、いつ、何をしたかの記録（20-3）。アはジャーナル（第17章）。ウはエラーの記録。エはバックアップ。</p>
+</div>
+<div class="ans-item" data-ch="ch20" data-qid="ボス">
+<p>まとめ問題 答え エ　プレースホルダはSQLインジェクション対策で、セキュリティの観点の1つに過ぎない（20-3、図20-2）。個人情報の最小化（SELECT * をやめて必要な列だけ）、権限、ログも確かめる。アは言い過ぎ。ウは誤りで、LIKE でも値はプレースホルダで渡せる（第13章）。イは、不要な列を運ぶので、速さでも安全でも不利。</p>
+</div>
+<p>練習 答え 下の表　SQL 20-5。6日と7日の応対は、応対6〜12の7件。顧客の都道府県は、6（105 東京都）・7（101石川県）・8と9（106 千葉県）・10（107 石川県）・11（103 石川県）・12（105 東京都）。石川県は顧客3人・3件、東京都は1人・2件、千葉県は1人・2件。件数が同じ千葉県と東京都は、都道府県の文字コードの順で並ぶ。「和」の文字コードは「東」より小さいので、千葉県が先（読みの順ではない点に注意。第7章）。検算：制作時にSQLiteで実行して確認した。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>prefecture</th><th>customers</th><th>calls</th></tr></thead>
+<tbody>
+<tr><td>石川県</td><td>3</td><td>3</td></tr>
+<tr><td>千葉県</td><td>1</td><td>2</td></tr>
+<tr><td>東京都</td><td>1</td><td>2</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（3行）</p>
+<h3>第21章　職場で確認すること</h3>
+<div class="ans-item" data-ch="ch21" data-qid="問1">
+<p>問1 答え イ　目的と今分かっていることを添えて、1つずつ聞く（21-1、表21-1）。アは何を答えればよいか分からない。ウは本番で試すのは危険（第10章・本番環境のカード）。エはパスワードを書いてはいけない（21-1の注意）。</p>
+</div>
+<div class="ans-item" data-ch="ch21" data-qid="問2">
+<p>問2 答え エ　本番環境は、実際に使っている本物の環境（21-3のカード）。イは開発・テスト環境。ウは開発環境（手元）。アはバックアップの保管場所。</p>
+</div>
+<div class="ans-item" data-ch="ch21" data-qid="問3">
+<p>問3 答え ア　書いてよいのは「どこにあるか」「誰に聞けばよいか」「どういう決まりか」まで（21-1の注意）。イ・ウ・エは書いてはいけない。</p>
+</div>
+<div class="ans-item" data-ch="ch21" data-qid="ボス">
+<p>まとめ問題 答え ウ　この巻の第21章のリスト（B・C・E）を確認し、地図を描き、第20章の8つの観点で読む練習をする。アは個人情報の持ち出しで、会社の決まりに反するおそれが大きい。イは顧客の実データを外部のAIに送ることになる。エは最小特権（第12章）に反し、確かめずに本番で実行するのは事故のもと（第10章）。</p>
+</div><div class="pager"><span><a href="ch21.html">← 第21章 職場で確認すること</a></span><span><a href="wsheet.html">巻末 ワークシート →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

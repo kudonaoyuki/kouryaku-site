@@ -1,0 +1,140 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>学習ロードマップ 資格と勉強の順番 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。学習ロードマップ 資格と勉強の順番。"><script src="theme.js"></script><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learn.css"><link rel="stylesheet" href="look.css"></head><body data-p="roadmap.html">
+<div id="prog"></div><header class="top"><a href="index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>学習ロードマップ</h4><a href="#r1">1. まず結論</a><a href="#r2">2. 資格の地図</a><a href="#r3">3. 受ける順番</a><a href="#r4">4. 毎日の配分</a><a href="#r5">5. インフラでもコードは書ける</a><a href="#r6">6. 在宅でできる仕事を増やす</a><a href="#r7">7. 資格の生かし方</a><a href="#r8">8. 気をつけること</a><a href="#r9">出典</a><a href="#r10">更新履歴</a><h4>関連する巻</h4><a href="vol1/ch00.html">第1巻 ネットワークの基礎</a><a href="vol3/ch00.html">第3巻 セキュリティ</a><a href="vol6/ch00.html">第6巻 Linuxとサーバー・クラウド</a></nav><main><!-- title: 学習ロードマップ 資格と勉強の順番 -->
+<h1>学習ロードマップ　資格と勉強の順番</h1>
+<p class="tabcap">2026年12月時点の情報です。試験制度は変わることがあるので、受ける前に公式サイトで確かめてください。このページは、これからどんどん追加していきます。</p>
+
+<div class="point">
+<p><strong>このページのポイント</strong></p>
+<ul>
+<li>4つも5つも同時に勉強しない。<strong>基本情報を軸</strong>にして、インフラは仕事で、AWSは少しずつ。</li>
+<li>順番は <strong>基本情報 → AWS入門 → 支援士 → AWS SAA → 高度試験</strong>。</li>
+<li>インフラの担当になっても、コードを書く機会はなくならない（自動化・IaC）。</li>
+<li>在宅でできる仕事を増やしたいなら、物に触るインフラから<strong>クラウドと自動化のインフラ</strong>へ少しずつ寄せていく。</li>
+</ul>
+</div>
+
+<h2 id="r1">1. まず結論</h2>
+<p>社内SEからITインフラの仕事に関わっていく人向けの道順です。インフラとは、システムが動くための<strong>土台</strong>のことです。道路や水道のIT版だと思ってください。</p>
+<table>
+<tr><th>インフラの種類</th><th>やさしく言うと</th><th>社内SEの仕事とのつながり</th></tr>
+<tr><td>ネットワーク</td><td>LAN・ルーター・回線。データの通り道</td><td>LAN配線、回線工事の立ち会い</td></tr>
+<tr><td>サーバー</td><td>アプリやデータを置いて、みんなに配るコンピューター</td><td>社内CRMが動いている場所</td></tr>
+<tr><td>端末</td><td>PC・スマホ</td><td>キッティング</td></tr>
+<tr><td>電話の基盤</td><td>PBX（会社の電話交換機）、CTI（電話とPCをつなぐ仕組み）</td><td>電話システムのセッティング</td></tr>
+<tr><td>セキュリティ</td><td>ファイアウォール（不正な通信を止める壁）、アカウント管理</td><td>アカウント・資産管理</td></tr>
+</table>
+<div class="tip"><p>社内SEの仕事は、すでにインフラの入口です。ゼロからのスタートではありません。</p></div>
+
+<h2 id="r2">2. 資格の地図</h2>
+<h3>国家資格（国が認める資格）</h3>
+<p><strong>① IPA系（ITの知識を測る試験）</strong>　2027年度から新しい制度に変わります。</p>
+<table>
+<tr><th>試験</th><th>どんな試験か</th></tr>
+<tr><td>ITパスポート</td><td>社会人向けのIT入門</td></tr>
+<tr><td>情報セキュリティマネジメント</td><td>ITを<strong>使う側</strong>の人向けのセキュリティ入門。エンジニアとして基本情報を受けるなら飛ばしてよい</td></tr>
+<tr><td>基本情報技術者</td><td>エンジニアの入口。<strong>まずはこれ</strong></td></tr>
+<tr><td>データマネジメント試験（新設）</td><td>ITパスポートの次の段階。主にビジネス部門のデータの整理・管理</td></tr>
+<tr><td>高度情報技術試験（応用情報と高度試験の後継）</td><td>マネジメント／データ・AI／システムの3区分。今の応用情報・高度試験（ネットワークスペシャリストなど）は2026年度で終わる</td></tr>
+<tr><td>情報処理安全確保支援士</td><td>セキュリティの上位資格。合格後に登録すると「士業」として名乗れる</td></tr>
+</table>
+<p><strong>② 総務省系（通信回線や電話の工事の資格）</strong></p>
+<table>
+<tr><th>試験</th><th>どんな試験か</th></tr>
+<tr><td>工事担任者</td><td>通信回線と、電話機などの端末をつなぐ工事を行う・監督する人の資格。区分は第一級・第二級のアナログ通信／デジタル通信と、総合通信。回線や電話まわりの仕事に直結</td></tr>
+<tr><td>電気通信主任技術者</td><td>通信会社の設備の工事・維持・運用を監督する資格。主に通信会社の人向けなので、今は優先しなくてよい</td></tr>
+</table>
+<h3>民間資格（メーカーや団体が認める資格）</h3>
+<table>
+<tr><th>資格</th><th>分野</th><th>ひとこと</th></tr>
+<tr><td>CCNA → CCNP → CCIE</td><td>ネットワーク</td><td>機器メーカー「シスコ」の資格。上に行くほど評価が高い</td></tr>
+<tr><td>LinuC レベル1</td><td>サーバー（Linux）</td><td>101試験と102試験の両方に合格が必要。黒い画面（コマンド）の練習にもなる</td></tr>
+<tr><td>AWS クラウドプラクティショナー</td><td>クラウド入門</td><td>AWS認定の入門レベル</td></tr>
+<tr><td>AWS SAA</td><td>クラウド設計</td><td>AWS認定でいちばん受験者が多い。インフラ・クラウドの求人で条件に挙がりやすい</td></tr>
+</table>
+<div class="box"><p><strong>言葉メモ</strong>　AWS：Amazon Web Services。インターネット越しにサーバーなどを借りられるサービス ／ クラウド：自分で機械を持たず、ネット越しに借りて使う形</p></div>
+
+<h2 id="r3">3. 受ける順番</h2>
+<table>
+<tr><th>順番</th><th>資格</th><th>理由</th></tr>
+<tr><td>1</td><td>基本情報技術者（新制度）</td><td>ITの全体の土台。ネットワーク・セキュリティの分野がインフラの仕事に直結。新制度は2027年4月に開始予定</td></tr>
+<tr><td>2</td><td>AWS クラウドプラクティショナー</td><td>クラウドの入門。リモートで働くための第一歩</td></tr>
+<tr><td>3</td><td>情報処理安全確保支援士</td><td>社内SEは毎日セキュリティに触れる。新制度は2027年秋以降に開始予定</td></tr>
+<tr><td>4</td><td>AWS SAA</td><td>クラウドの設計ができる証明</td></tr>
+<tr><td>5</td><td>高度試験（新制度）</td><td>3区分（「システム」「データ・AI」「マネジメント」）のどれが仕事に近いかは、IPAが公開している各区分のシラバス案で出題範囲を見て確かめる（<a href="shikaku/map-pd.html">試験の地図：高度試験</a>）</td></tr>
+<tr><td>余裕があれば</td><td>工事担任者（第二級デジタル通信あたり）</td><td>端末の設備を電気通信回線につなぐ工事のための国家資格（総務省）</td></tr>
+</table>
+<div class="tip"><p>基本情報の勉強の中で<strong>セキュリティ分野を特に丁寧に</strong>やっておくと、そのまま支援士の準備になります。</p></div>
+
+<h2 id="r4">4. 毎日の配分</h2>
+<table>
+<tr><th>1時間の日</th><th>内容</th></tr>
+<tr><td>40分</td><td>基本情報の勉強（このサイトの各巻）</td></tr>
+<tr><td>10分</td><td>仕事で触った機器や用語を1つメモする。インフラの勉強はこれで十分</td></tr>
+<tr><td>10分</td><td>AWSの用語を1つ調べる。今は「知っている言葉を増やす」くらいでよい</td></tr>
+</table>
+<p>30分しか取れない日は、基本情報だけでかまいません。</p>
+<p>AWSで手を動かす練習は、最初はAWS公式の無料教材（Skill Builder）や、会社で使っている環境で十分です。</p>
+
+<h2 id="r5">5. インフラでもコードは書ける</h2>
+<ul>
+<li><strong>作業の自動化</strong>：PCの設定やアカウント作成を、手作業ではなくスクリプト（短い命令の台本）で一気にやる。WindowsならPowerShell、ほかはPythonがよく使われる。</li>
+<li><strong>IaC（Infrastructure as Code）</strong>：サーバーやネットワークの設定を文章のように書き、その通りに自動で組み立てる方法。</li>
+<li><strong>監視・集計ツール</strong>：回線が落ちていないか見張る、資産の一覧を自動で作る、などの小さなツール。</li>
+</ul>
+<div class="tip"><p>まずは毎回同じ手作業を1つ見つけて、Pythonで自動化してみる。これが練習にも、仕事の実績にもなります。</p></div>
+
+<h2 id="r6">6. 在宅でできる仕事を増やす</h2>
+<ul>
+<li>LAN配線・キッティング・回線工事の立ち会いなど<strong>物に触る仕事</strong>は、現地に行く必要がある。</li>
+<li><strong>クラウド・自動化・セキュリティ</strong>は、ネット越しにできる仕事が多い。インフラエンジニアへの調査でも、勤務スタイルはフルリモートとハイブリッドが主流という結果が出ている。</li>
+</ul>
+<p><strong>今の会社でやっておくこと</strong></p>
+<ol>
+<li>物理的な作業の経験はしっかり積む（土台の理解になる）。</li>
+<li>クラウドで動いている社内のサービスの管理を、できるだけ担当させてもらう。</li>
+<li>手作業をスクリプトで自動化した実績を残す。</li>
+<li>関わりたい仕事があれば、上司に相談しておく。</li>
+</ol>
+
+<h2 id="r7">7. 資格の生かし方</h2>
+<p>資格は、持つだけで給料が自動的に上がるわけではありません。生かす道は2つです。</p>
+<ol>
+<li><strong>資格手当</strong>：会社が毎月の給料に上乗せするお金。あるかどうか、いくらかは会社ごとに大きく違うので、社内規程を確かめる。</li>
+<li><strong>昇格・役割の広がり</strong>：こちらの方が効果が大きい。人事制度がITSS（IT業界の共通スキル基準）と連動している会社では、基本情報・応用情報・支援士が昇格や等級の判断に直接関わる。</li>
+</ol>
+<p>評価につながりやすいのは、情報処理安全確保支援士・AWS認定・シスコ系の上位資格です。基本情報＋高度試験＋支援士がそろえば、国家資格としてはかなり強い組み合わせです。</p>
+
+<h2 id="r8">8. 気をつけること</h2>
+<div class="warn">
+<ul>
+<li><strong>一度に並行しない</strong>：どれも中途半端になりがち。</li>
+<li><strong>資格だけでは足りない</strong>：「何をやってきたか」とセットで見られる。インフラの実務を記録しておく。</li>
+<li><strong>支援士は登録後にお金と手間がかかる</strong>：定期的な講習と更新が必要。会社が費用を出すか事前に確認。</li>
+<li><strong>支援士は難しい</strong>：合格率は20%未満と言われる。実務でセキュリティに触れる経験を積んでから受ける方が受かりやすい。</li>
+<li><strong>新制度の教材はこれから出揃う</strong>：本を買う前にIPAのサンプル問題を一度見ておく。</li>
+</ul>
+</div>
+
+<h2 id="r9">出典</h2>
+<ul>
+<li><a href="https://www.ipa.go.jp/pressrelease/2025/press20260331.html" target="_blank" rel="noopener">IPA プレス発表（新試験制度）</a></li>
+<li><a href="https://www.ipa.go.jp/shiken/syllabus/henkou/2026/20260622.html" target="_blank" rel="noopener">IPA 新試験制度のサンプル問題について</a></li>
+<li><a href="https://atmarkit.itmedia.co.jp/ait/spv/2605/15/news044.html" target="_blank" rel="noopener">@IT「“応用情報が消える”ってどういうこと？」</a></li>
+<li><a href="https://studying.jp/oyojoho/about-more/ipa-new-exam-schedule.html" target="_blank" rel="noopener">スタディング 新試験の日程・申込まとめ（2026年11月更新）</a></li>
+<li><a href="https://www.soumu.go.jp/soutsu/shinetsu/sbt/faq/faqsikaku2.htm" target="_blank" rel="noopener">総務省 信越総合通信局 電気通信主任技術者及び工事担任者関係FAQ</a></li>
+<li><a href="https://www.soumu.go.jp/menu_sosiki/syokan/gyoumu_jigyou/pdf/04.pdf" target="_blank" rel="noopener">総務省 電気通信主任技術者及び工事担任者の資格試験事業</a></li>
+<li><a href="https://mynavi-agent.jp/it/knowhow/infra_shikaku/" target="_blank" rel="noopener">マイナビ インフラエンジニアにおすすめの資格</a></li>
+<li><a href="https://www.issoh.co.jp/tech/details/4286/" target="_blank" rel="noopener">AWS認定資格の一覧と選び方</a></li>
+<li><a href="https://builder.aws.com/content/3KNM7EdJJqiAVvYTjRSRUst6DeQ/aws-certification-roadmap-which-cert-to-take-next-and-how-to-prepare" target="_blank" rel="noopener">AWS Certification Roadmap 2026</a></li>
+<li><a href="https://addness.co.jp/media/?p=20506" target="_blank" rel="noopener">目的別おすすめIT資格（年収アップ・資格手当）</a></li>
+<li><a href="https://www.excite.co.jp/news/article/Prtimes_2025-10-16-119729-9/" target="_blank" rel="noopener">インフラエンジニアの働き方・年収・資格取得傾向の調査</a></li>
+</ul>
+
+<h2 id="r10">更新履歴</h2>
+<ul>
+<li>2026-12-09　初版（資格の地図、受ける順番、毎日の配分、在宅でできる仕事を増やす）</li>
+<li>2026-12-22　個人の事情にふれた書き方を、だれにでも当てはまる書き方に直した</li>
+</ul>
+
+<div class="pager"><span><a href="index.html">← トップ</a></span><span><a href="vol1/ch00.html">第1巻 ネットワークの基礎 →</a></span></div></main></div><script>var ROOT=""</script><script src="player.js"></script><script src="learn.js"></script><script src="site.js"></script><script src="app.js" defer></script></body></html>

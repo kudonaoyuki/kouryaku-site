@@ -1,0 +1,523 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第13巻 第5章 安全に作り、確かめ、運用する | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第13巻 第5章 安全に作り、確かめ、運用する。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol13/ch05.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第13巻 情報処理安全確保支援士（新制度）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 方針とリスクアセスメント</a><a class="" href="ch02.html">第2章 規程・点検・監査・コンプライアンス</a><a class="" href="ch03.html">第3章 人・取引先・情報の集め方と伝え方</a><a class="" href="ch04.html">第4章 安全なシステムを企画・設計する</a><a class="cur" href="ch05.html">第5章 安全に作り、確かめ、運用する</a><a class="" href="ch06.html">第6章 暗号・マルウェア対策・データ保護・物理</a><a class="" href="ch07.html">第7章 監視とログ・ネットワーク・脆弱性・アカウント</a><a class="" href="ch08.html">第8章 インシデント管理</a></nav><main>
+<h1>第5章 安全に作り、確かめ、運用する</h1>
+<p class="subtitle">― セキュアプログラミング・セキュリティテスト・運用保守・開発環境</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 5</p>
+<p>第4章で決めたセキュリティ要件と設計を、実際のプログラムにする段階からあとを学びます。弱点を作りにくい書き方（セキュアプログラミング）、弱点を見つけるテスト、動き出したシステムを安全に保つ運用・保守、そしてプログラムを作る場所そのものの守り（開発環境）です。支援士は、これらを自分で全部やる人ではなく、レビューし、計画し、委託先や運用担当者に助言する人として求められます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>5日　1日目 5-1、2日目 5-2、3日目 5-3、4日目 5-4、5日目 5-5〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆（この本の目安） 科目B（技能）の出題範囲の大項目2。小項目ごとの配点の割合は公式資料に書かれていない。弱点の種類と「根本的解決」（プレースホルダ、出力時のエスケープ、秘密情報トークン）、テストの種類と見えるもの・見えないもの（SAST・DAST・ファジング・脆弱性診断・ペネトレーションテスト）、開発環境で守るもの（リポジトリ・シークレット・テストデータ・委託先の成果物）を結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>セキュアプログラミング：弱点（脆弱性）を作りにくい書き方でプログラムを書くこと。チームで守る書き方の決まりがコーディング標準。支援士は、その原則に照らしてコードをレビューする。</li>
+<li>対策は「根本的解決」（原因そのものをなくす）と「保険的対策」（被害を小さくする）に分けて考える。保険的対策だけで済ませない。</li>
+<li>SQLインジェクションにはプレースホルダ、クロスサイト・スクリプティングには出力時のエスケープ処理、CSRFには第三者には分からない秘密情報（トークン）の確認が根本的解決。</li>
+<li>テストは、コードを読む（コードレビュー・SAST）、動かして外から試す（DAST・ファジング）、本番に近い形で侵入を試す（ペネトレーションテスト）を組み合わせる。どのテストにも見えないものがある。</li>
+<li>運用・保守では、作業計画書・作業手順書・利用者向けマニュアルをセキュリティの目で読み、運用担当者の力に合わせて教育の目標を決める。</li>
+<li>開発環境では、仕様書・ソースコード・テストデータ・パスワードなどのシークレットを守り、リポジトリの変更を誰がしたか追えるようにする。外部に委託するときは、契約に要求事項を書き、受け取った成果物を確かめる。</li>
+</ul>
+</div>
+<p>範囲は、IPA『情報処理安全確保支援士試験 シラバス（案）』Ver.0.1（2026年8月31日掲載）の、<span data-src="ipa-sc-syllabus-0.1">目標とする技能 大項目2「情報システムのライフサイクルプロセスにおけるセキュリティ確保の推進又は支援に関すること」の小項目2-5「セキュアプログラミング」、2-6「セキュリティテスト」、2-7「運用・保守（セキュリティの観点）」、2-8「開発環境のセキュリティ確保」</span>と、関連する目標とする知識（中分類23の「アプリケーションの不備を狙った攻撃」、中分類26の「セキュア開発・実装」と「脆弱性評価」）です。IPAは、内容を変更する可能性があると明記しています。Webアプリを狙う攻撃の仕組みは<a href="../vol3/ch06.html">第3巻第6章（Webアプリを狙う攻撃）</a>、安全なシステムを作る流れは<a href="../vol3/ch14.html">第3巻第14章（安全なシステムを作る）</a>、テストの基本は<a href="../vol7/ch08.html">第7巻第8章（テスト①）</a>で学びました。この章はその上に、支援士として「レビューし、計画し、助言する」目線を積みます。</p>
+
+<h2 id="s5-1">5-1 セキュアプログラミング ― 原則と書き方の決まり</h2>
+<div class="memo"><p><strong>シラバスが求める力（2-5 セキュアプログラミング）</strong></p>
+<ul>
+<li>プログラムの作り（実装）を、セキュアプログラミングの原則と、実際に守るべき書き方（実践規範）に照らしてレビューできる。</li>
+<li>チームで決めた書き方の決まり（コーディング標準）に沿って、セキュアプログラミングを実際に行える。</li>
+<li>全体として、コーディング標準やセキュアプログラミングについて、開発者に指導・助言し、支える。</li>
+</ul></div>
+<h3>セキュアプログラミングとは</h3>
+<p>セキュアプログラミング（secure programming）は、「安全な（secure）プログラムの書き方」という意味です。プログラムには、作った人が思ってもいなかった使われ方をされると、情報が漏れたり、勝手に操作されたりする弱点が入りこむことがあります。この弱点を脆弱性（ぜいじゃくせい：攻撃に使われうる、セキュリティ上の欠陥）と呼びます。セキュアプログラミングは、脆弱性を「あとで見つけて直す」前に、「そもそも作りにくい書き方」をする考え方です。セキュアコーディングとも呼ばれ、シラバス案でも<span data-src="ipa-sc-syllabus-0.1">「セキュアプログラミング，セキュアコーディングの指針（安全なウェブサイトの作り方 など）」</span>が用語例に入っています。</p>
+<p>設計で決めたこと（<a href="ch04.html">第4章</a>）を、書く段階で崩さないことが大切です。米国の国立標準技術研究所（NIST：National Institute of Standards and Technology）がまとめた安全なソフトウェア開発の枠組み<span data-src="nist-ssdf">SSDF（Secure Software Development Framework：セキュアソフトウェア開発フレームワーク、SP 800-218 Version 1.1、2022年2月公開）は、実践を「組織の準備（PO）」「ソフトウェアの保護（PS）」「よく守られたソフトウェアを作る（PW）」「脆弱性への対応（RV）」の4つのグループに分けています。その中に「セキュアコーディングの実践に従ってソースコードを作る（PW.5）」という実践があります</span>。</p>
+
+<h3>原則 ― どの言語でも通じる考え方</h3>
+<p>言語ごとに細かい注意点は違いますが、どの言語にも通じる考え方があります。この本では、レビューのときに使う問いとして、次のように整理します（この本の整理です）。</p>
+<ul>
+<li><strong>外から来たものは信じない</strong>：利用者の入力、ほかのシステムから届くデータ、ファイルの中身は、どんな値でも来うるものとして扱う。問い「この値はどこから来たか」。</li>
+<li><strong>命令と値を混ぜない</strong>：データベースへの命令や画面の部品に、値を文字列としてつなげて入れない（5-2）。</li>
+<li><strong>出すときに、出す先に合わせて無害にする</strong>：画面・URL・命令など、出す先ごとに特別な意味を持つ記号を置きかえる（5-2）。</li>
+<li><strong>権限は必要な分だけ</strong>：プログラムがデータベースやファイルに使う権限を最小限にする（最小権限の原則）。読むだけの処理に、消す権限まで持たせない。</li>
+<li><strong>失敗したら安全な側に倒す</strong>：エラーのときは処理を止め、データベースの中身や設定を利用者に見せない。</li>
+<li><strong>秘密をコードに書かない</strong>：パスワードやAPIキー（ほかのサービスを使うための鍵の文字列）などのシークレットを、ソースコードに直接書き込まない（5-5）。</li>
+<li><strong>出来合いの守りを使う</strong>：暗号や認証を自前で作らず、よく使われ、よく守られている部品を使う。</li>
+</ul>
+<p>最後の項目は、SSDFにも<span data-src="nist-ssdf">「実現できるときは、機能を作り直すのではなく、すでにある、よく守られたソフトウェアを再利用する（PW.4）」</span>という実践として入っています。ただし部品を使えば、その部品の脆弱性も自分のシステムに入ってきます。だから部品の一覧を持ち、更新を管理することも必要になります（5-5のSBOM）。</p>
+
+<h3>コーディング標準 ― チームで守る書き方の決まり</h3>
+<p>コーディング標準（coding standard）は、チームや会社で決めたプログラムの書き方の決まりです。読みやすさの決まりと、安全の決まり（使ってはいけない書き方、必ず使う部品）を含められます。決まりがあればレビューの言うことがそろい、ツールで自動的に確かめることもできます。</p>
+<p>日本で使える資料としては、<span data-src="jpcert-securecoding">JPCERT/CC（JPCERTコーディネーションセンター）のセキュアコーディングのページが、C言語とJavaのSEI CERTコーディングスタンダードへのリンクや、セミナー資料、関連する書籍を紹介しています</span>。Webアプリについては、<span data-src="ipa-websecurity">IPAの「安全なウェブサイトの作り方」（改訂第7版）が、Webアプリで起きやすい11種類の脆弱性について、起こりうる脅威、注意が必要なサイト、根本的解決と保険的対策を示しています</span>。社内のコーディング標準を作るときの土台にできます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> セキュアプログラミング secure programming</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：脆弱性を「あとで直す」のではなく、「そもそも作りにくい」書き方でプログラムを書くこと。セキュアコーディングとも呼ぶ</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：家を建てるとき、あとから鍵を足すのではなく、最初から窓の位置や扉の作りを、入られにくい形にしておく</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>secure（安全な）＋programming（プログラムを書くこと）。coding（コードを書くこと）と言いかえてセキュアコーディングとも言う</dd>
+<dt>② 仕組み</dt><dd>外からの値を信じない、命令と値を混ぜない、出すときに無害にする、権限を絞る、秘密を書かない、などの原則（5-1）を、コーディング標準として決めて守る</dd>
+<dt>③ なぜ生まれたか</dt><dd>脆弱性の多くは、よくある書き方のくせから生まれる。くせを決まりで防げば、同じ弱点をくり返さずに済むため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="nist-ssdf">NISTのSSDFに「セキュアコーディングの実践に従ってソースコードを作る（PW.5）」という実践がある</span>。シラバス案の知識の用語例にも入っている</dd>
+<dt>⑤ 会社では</dt><dd>社内でシステムを作り直しているなら、書き方の決まりと、安全の観点のレビューがあるか。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>セキュリティテスト（5-3）は「できたものを試して弱点を見つける」。セキュアプログラミングは「書くときに弱点を作らない」。両方が必要</dd>
+<dt>⑦ よくある誤解</dt><dd>「テストで見つければよいから、書き方は気にしなくてよい」は誤解。テストで見えない弱点もある（5-3）。作らないのがいちばん安い</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> わるい人に使われるすきまを、はじめから作らないように書くこと</li><li><strong>中学生</strong> 弱点ができにくい決まりにそって、プログラムを書くこと</li><li><strong>高校生</strong> 入力を信用せず命令と値を分けるなど、脆弱性を防ぐ実装の方法</li><li><strong>IT未経験の社会人</strong> 「後で直す」でなく「最初から穴をあけない」プログラムの書き方</li><li><strong>専門家</strong> 原則と規範に基づき実装段階で脆弱性の混入を防ぐ開発実践</li></ol></div>
+<p class="drift">たとえのずれ：家の作りは一度建てれば変わらないが、プログラムは毎日のように直される。直すたびに同じ原則を守り続ける必要がある</p>
+</div>
+</div>
+
+<h2 id="s5-2">5-2 よくある不備と直し方 ― 根本的解決と保険的対策</h2>
+<div class="memo"><p><strong>シラバスが求める力（2-5の続き／関連する知識）</strong></p>
+<ul>
+<li>レビューで見つけた不備について、原因をなくす直し方を示せる（2-5の「原則と実践規範に照らしたレビュー」）。</li>
+<li>知識の用語例では、<span data-src="ipa-sc-syllabus-0.1">SQLインジェクション、OSコマンドインジェクション、クロスサイトスクリプティング、CSRF、ディレクトリトラバーサル、バッファオーバーフローなどの攻撃</span>と、<span data-src="ipa-sc-syllabus-0.1">出力時のエスケープ処理、SQLインジェクション対策（プレースホルダ など）、CSRFトークンなどの実装上の対策</span>が並んでいる。</li>
+</ul></div>
+<p>攻撃の仕組みは<a href="../vol3/ch06.html">第3巻第6章</a>で学びました。ここでは、レビューで「どこが原因で、どう直すのが根本か」を指摘する側の目線でつかみます。</p>
+<h3>根本的解決と保険的対策</h3>
+<p>IPAの「安全なウェブサイトの作り方」は、対策を2つに分けています。<span data-src="ipa-websecurity">脆弱性の原因そのものをなくす「根本的解決」と、攻撃による被害の影響を小さくする「保険的対策」です</span>。レビューでは、まず根本的解決がされているかを見ます。保険的対策は「根本的解決のうえに足すもの」で、代わりにはなりません。</p>
+<p class="tabcap">表5-1 代表的な3つの脆弱性の原因と対策（IPA「安全なウェブサイトの作り方」の該当ページを、この本の言葉で短くしたもの）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>脆弱性</th><th>原因（何が足りないか）</th><th>根本的解決</th><th>保険的対策</th></tr></thead>
+<tbody>
+<tr><td>SQLインジェクション</td><td><span data-src="ipa-sql">利用者の入力をもとにデータベースへの命令（SQL文）を組み立てるとき、組み立て方に問題がある</span></td><td><span data-src="ipa-sql">プレースホルダで命令を組み立て、文字列をつなげない。やむを得ずつなげるときはデータベースの仕組みが用意するエスケープ用の機能を使う。命令そのものを画面のパラメータで受け取らない</span></td><td><span data-src="ipa-sql">データベースのエラーメッセージを画面に出さない。データベースのアカウントに最小限の権限だけを与える</span></td></tr>
+<tr><td>クロスサイト・スクリプティング（XSS）</td><td>利用者から来た値を、そのままWebページの一部として出している</td><td><span data-src="ipa-xss">ページに出すすべての要素で、特別な意味を持つ記号を置きかえる（エスケープ処理）。リンクのURLは「http」「https」で始まるものだけを許す。文字コードを指定する など</span></td><td><span data-src="ipa-xss">入力値の内容チェック。cookie（ブラウザに保存される情報）にHttpOnly属性を付け、スクリプトから読めなくする など</span></td></tr>
+<tr><td>CSRF（クロスサイト・リクエスト・フォージェリ）</td><td><span data-src="ipa-csrf">ログイン中の利用者からの依頼（リクエスト）が、本人の意図によるものかを確かめる仕組みがない</span></td><td><span data-src="ipa-csrf">処理を実行する画面に、第三者には分からない秘密情報（トークン）を埋め込み、一致したときだけ処理する。処理の直前にパスワードを入れ直してもらう など</span></td><td><span data-src="ipa-csrf">重要な操作をしたら、登録されたメールアドレスに知らせる（防ぐことはできないが、異変に気づくきっかけになる）</span></td></tr>
+</tbody></table></div>
+<p class="memo"><strong>言葉メモ</strong> 「安全なウェブサイトの作り方」改訂第7版が取り上げる11種類は、<span data-src="ipa-websecurity">SQLインジェクション、OSコマンド・インジェクション、パス名パラメータの未チェック／ディレクトリ・トラバーサル、セッション管理の不備、クロスサイト・スクリプティング、CSRF、HTTPヘッダ・インジェクション、メールヘッダ・インジェクション、クリックジャッキング、バッファオーバーフロー、アクセス制御や認可制御の欠落</span>です。</p>
+
+<h3>プレースホルダ ― 命令の形を先に決める</h3>
+<p>SQLインジェクションの根本の原因は、「命令」と「値」を1本の文字列につなげて作っていることです。値の中身によっては、命令の形そのものが変わってしまいます。プレースホルダ（placeholder：場所取り）は、命令の中の値を入れる場所に「ここに値が入る」という印だけを置き、命令の形を先に決めてから、値を別に渡す仕組みです。値は最後まで「ただの値」として扱われ、命令の一部にはなりません。</p>
+<figure id="fig5-1"><svg viewBox="0 0 380 400" role="img" aria-label="プレースホルダの考え方。直す前は命令と入力を文字列としてつなげる。直した後は、命令の形を先に決め、値は別に渡す" style="max-width:100%;height:auto">
+<rect x="5" y="5" width="370" height="170" rx="10" fill="#fff" stroke="#a9c0e4" stroke-width="3"/>
+<text x="20" y="32" font-size="16" fill="#1a1a1a" font-weight="bold">直す前：命令と値をつなげる</text>
+<rect x="20" y="46" width="340" height="52" rx="6" fill="#f4f7fc"/>
+<text x="30" y="68" font-size="14" fill="#1a1a1a" font-family="monospace">命令 ← 「顧客を探す 名前＝」</text>
+<text x="30" y="89" font-size="14" fill="#1a1a1a" font-family="monospace">　　　　＋ 入力の文字</text>
+<text x="20" y="124" font-size="15" fill="#555">入力の中身しだいで、</text>
+<text x="20" y="146" font-size="15" fill="#555">命令の形そのものが変わってしまう</text>
+<text x="20" y="166" font-size="14" fill="#555">（何が値で、何が命令かの境目がない）</text>
+<line x1="190" y1="178" x2="190" y2="200" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,198 197,198 190,206" fill="#1a1a1a"/>
+<rect x="5" y="210" width="370" height="185" rx="10" fill="#fff" stroke="#1f4e9c" stroke-width="3"/>
+<text x="20" y="237" font-size="16" fill="#1f4e9c" font-weight="bold">直した後：形を先に決め、値は別に渡す</text>
+<rect x="20" y="251" width="340" height="72" rx="6" fill="#f4f7fc"/>
+<text x="30" y="273" font-size="14" fill="#1a1a1a" font-family="monospace">命令 ← 「顧客を探す 名前＝ ？」</text>
+<text x="30" y="295" font-size="14" fill="#1a1a1a" font-family="monospace">実行（命令、値＝入力の文字）</text>
+<text x="30" y="315" font-size="13" fill="#555">　「？」がプレースホルダ（場所取り）</text>
+<text x="20" y="350" font-size="15" fill="#1a1a1a">入力は最後まで「ただの値」。</text>
+<text x="20" y="372" font-size="15" fill="#1a1a1a">命令の形は変わらない</text>
+</svg><figcaption>図5-1 プレースホルダの考え方（疑似コード。実際の言語の書き方ではない）</figcaption></figure>
+<p>IPAは、値の割り当て方に2つの方式があるとしています。<span data-src="ipa-sql">データベースの側で値を割り当てる「静的プレースホルダ」と、接続のための部品（ライブラリ）の側でエスケープして埋め込む「動的プレースホルダ」です。原理的に脆弱性が残らない点で、静的プレースホルダが優れているとしています</span>。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> プレースホルダ placeholder</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データベースへの命令の、値を入れる場所に印だけを置いて形を先に決め、値はあとから別に渡す仕組み</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：申込書の記入欄。用紙の文面は印刷で決まっていて、お客様は空欄に書くだけ。空欄に何を書いても、申込書の文面は書きかわらない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>place（場所）＋holder（持つもの）。「場所を取っておくもの」。命令の中で値の場所を取っておく印のこと</dd>
+<dt>② 仕組み</dt><dd>命令の形を先にデータベースへ渡し、値はあとから「値」として割り当てる。<span data-src="ipa-sql">データベース側で割り当てる静的プレースホルダと、接続ライブラリ側で処理する動的プレースホルダがある</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>命令と値を文字列としてつなげると、値の中身で命令の形が変わり、SQLインジェクションの原因になる。境目を仕組みで守るため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="ipa-sql">IPAの「安全なウェブサイトの作り方」は、SQLインジェクションの根本的解決として、プレースホルダで命令を組み立てることを最初に挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>CRMのような顧客を検索する画面は、入力をもとに命令を作る典型。社内の開発や委託先のコードで、使われているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>エスケープ処理は「特別な記号を無害な文字に置きかえる」。プレースホルダは「そもそも命令と値を混ぜない」。SQLではプレースホルダが第一</dd>
+<dt>⑦ よくある誤解</dt><dd>「入力をチェックして怪しい文字をはじけば十分」は誤解。チェックは保険的な位置づけで、漏れがあれば破られる。命令の作り方を直すのが根本</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 命令の文はきめておいて、あいている所に答えだけ入れるやり方</li><li><strong>中学生</strong> 命令の形を先に決め、入力はあとから値としてはめこむ方法</li><li><strong>高校生</strong> SQL文と値を分けて渡し、入力で文の構造が変わらないようにする</li><li><strong>IT未経験の社会人</strong> 検索の命令文は固定し、お客様の入力を「ただの値」として渡す仕組み</li><li><strong>専門家</strong> SQL文の構造と値を分離し束縛するSQLインジェクションの根本対策</li></ol></div>
+<p class="drift">たとえのずれ：申込書は人が読むので多少の書きまちがいも通じるが、データベースは書かれた形どおりに機械的に動く。だから境目を仕組みで守る</p>
+</div>
+</div>
+
+<h3>出力時のエスケープ処理 ― 出す先に合わせて無害にする</h3>
+<p>クロスサイト・スクリプティング（XSS）は、利用者から来た値がWebページの一部として出たとき、ブラウザがそれを「ページの部品（命令）」と受け取ってしまうことで起きます。エスケープ処理（escape：逃がす）は、ページの中で特別な意味を持つ記号（たとえば「&lt;」のような、部品の始まりを表す記号）を、画面に文字として見えるだけの別の書き方に置きかえることです。シラバス案は<span data-src="ipa-sc-syllabus-0.1">「出力時のエスケープ処理（出力エンコーディング）」</span>という言葉を使っています。</p>
+<p>大事なのは「出力するとき」に「出す先に合わせて」行うことです。入力のときに一度だけ置きかえると、出す先（ページの本文、属性、URLなど）によって必要な置きかえが違うため、漏れが出ます。IPAも<span data-src="ipa-xss">本文、属性値、ページを書きかえる処理を含めて、出力するすべての要素でエスケープ処理をすることを根本的解決としています</span>。</p>
+<p>ブラウザ側にも守りの仕組みがあります。シラバス案の用語例には<span data-src="ipa-sc-syllabus-0.1">cookieの属性指定（Secure、HttpOnly、SameSite）、HSTS、CSP（Content Security Policy）、SRI（Subresource Integrity）など</span>が並んでいます。ただしIPAは、<span data-src="ipa-xss">ブラウザの保護機能を有効にするヘッダは、ブラウザごとの対応の差があり、補助的な位置づけ</span>としています。根本的解決の代わりにはなりません。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 出力時のエスケープ処理 output escaping（output encoding）</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：値をページなどに出すとき、出す先で特別な意味を持つ記号を、ただの文字として見える書き方に置きかえること</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：劇でお客様の手紙を読む場面では、手紙の文をかぎかっこでくくる。中に「幕を下ろせ」とあっても、役者はせりふとして読むだけ</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>escape は「逃がす・外す」。記号を、本来の特別な意味から外して、ただの文字にすることから</dd>
+<dt>② 仕組み</dt><dd>出す先（ページの本文、属性の値、URL、スクリプトの中など）ごとに決まった置きかえ方がある。だから「出すときに、出す先に合わせて」行う</dd>
+<dt>③ なぜ生まれたか</dt><dd>利用者から来た値が、ブラウザにページの部品として受け取られると、別の人のブラウザで勝手な処理が動く（XSS）。境目を守るため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="ipa-xss">IPAはXSSの根本的解決として、出力するすべての要素でのエスケープ処理を挙げている</span>。シラバス案の知識の用語例にも入っている</dd>
+<dt>⑤ 会社では</dt><dd>CRMの応対メモのように、ある人が入れた文字を別の人の画面に出す機能は要注意。部品（フレームワーク）が自動で行っているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>入力チェックは「受け取るときに仕様に合わない値をはじく」保険的対策。エスケープ処理は「出すときに無害にする」根本的解決</dd>
+<dt>⑦ よくある誤解</dt><dd>「入力のときに一度置きかえておけば安全」は誤解。出す先ごとに必要な置きかえが違い、二重に置きかえると表示もこわれる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 画面にだすとき、とくべつな記号をふつうの文字にかえること</li><li><strong>中学生</strong> ページに出す前に、命令になる記号を、ただの文字に置きかえる</li><li><strong>高校生</strong> 出力先の文脈に応じて特殊文字を置換し、部品として解釈させない</li><li><strong>IT未経験の社会人</strong> 人が入れた文字を画面に出すとき、命令として動かない形に直すこと</li><li><strong>専門家</strong> 出力文脈ごとのエンコードでデータとマークアップを分離するXSS対策</li></ol></div>
+<p class="drift">たとえのずれ：かぎかっこは1種類で済むが、Webでは出す先（本文・属性・URL・スクリプト）ごとに、くくり方そのものが違う</p>
+</div>
+</div>
+<div class="tip"><p><strong>今の会社では：コードをレビューするときに見ること</strong></p>
+<ul>
+<li>CRMなどに、顧客の検索や応対メモの表示のように「人が入れた値を、命令や画面に使う」場所があるか。</li>
+<li>データベースへの命令がプレースホルダで作られているか。文字列をつなげている箇所はないか。</li>
+<li>画面に出す値が、部品（フレームワーク）の機能で自動的にエスケープされているか。わざと外している箇所はないか。</li>
+<li>重要な操作（顧客情報の削除、権限の変更など）に、CSRFの対策（トークンの確認など）があるか。</li>
+<li>AIのコード生成ツールを使っている場合も、出てきたコードを同じ観点でレビューしているか。</li>
+<li>どれがあるか、誰がレビューしているかは職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s5-3">5-3 セキュリティテスト ― 種類を選び、組み合わせる</h2>
+<div class="memo"><p><strong>シラバスが求める力（2-6 セキュリティテスト）</strong></p>
+<ul>
+<li><span data-src="ipa-sc-syllabus-0.1">テスト対象に応じて、必要なテストの種類とやり方を計画する。</span></li>
+<li><span data-src="ipa-sc-syllabus-0.1">テストの種類に合ったツールを選ぶ。</span></li>
+<li><span data-src="ipa-sc-syllabus-0.1">人の手で行うテストと、ツールによる自動のテストを組み合わせ、効果的で効率のよいテストを計画する。</span></li>
+<li><span data-src="ipa-sc-syllabus-0.1">テストで見つかったエラーを見分け、直して、解消する。</span></li>
+<li>対象には、作った直後のセキュリティ機能やシステムだけでなく、<span data-src="ipa-sc-syllabus-0.1">運用に入ったソフトウェアとシステムに対する脆弱性診断</span>も含まれる。</li>
+</ul></div>
+<h3>2つのテスト ― 「守りが動くか」と「穴がないか」</h3>
+<p>セキュリティのテストには2つの目的があります。1つは、ログイン、権限による制限、記録（ログ）などのセキュリティ機能が仕様どおりに動くかを確かめること。普通の機能テスト（<a href="../vol7/ch08.html">第7巻第8章</a>）と同じ形で、「権限のない人は見られない」「失敗が記録に残る」も確かめます。もう1つは、考えていなかった使われ方で穴（脆弱性）がないかを探すことです。計画では両方を入れます。</p>
+<h3>テストの種類と、見えるもの・見えないもの</h3>
+<p>シラバス案の知識の用語例は、<span data-src="ipa-sc-syllabus-0.1">脆弱性検査技術として、ソースコード静的検査（SAST）、プログラムの動的検査（DAST）、Webアプリケーションソフトウェアの脆弱性検査、ファジングなど</span>を挙げ、脆弱性評価の用語例に<span data-src="ipa-sc-syllabus-0.1">脆弱性診断、ペネトレーションテスト、脆弱性報奨金制度（バグバウンティプログラム）</span>を挙げています。</p>
+<p class="tabcap">表5-2 セキュリティテストの種類（説明は表の右に書いた資料と、この本の整理）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>種類</th><th>何をするか</th><th>得意なこと</th><th>苦手なこと・注意</th></tr></thead>
+<tbody>
+<tr><td>コードレビュー（人の目）</td><td>人がソースコードを読む</td><td>意味が分からないと気づけない不備（権限の確かめ漏れなど）</td><td>人による見落とし。時間がかかる</td></tr>
+<tr><td>SAST（静的検査）</td><td><span data-src="owasp-sast">ソースコードやコンパイルしたコードを、動かさずに解析する</span></td><td><span data-src="owasp-sast">くり返し実行しやすい。よく知られた脆弱性の一部を見つけやすい。ファイル名と行の番号まで示せる</span></td><td><span data-src="owasp-sast">誤検知（問題でないものを問題と言う）が多い。認証やアクセス制御、暗号の不備は自動では見つけにくい。設定の問題はコードに現れないので見落としやすい</span></td></tr>
+<tr><td>DAST（動的検査）</td><td><span data-src="owasp-dast">動いているWebアプリを、ふつうは外側から自動で試す</span></td><td>動く形で、外から見える弱点や設定の不備を確かめられる</td><td>原因がコードのどこかは分からない。届かない画面は試せない</td></tr>
+<tr><td>ファジング</td><td><span data-src="ipa-fuzzing">問題を起こしそうなデータを大量に入力し、動作の異常から脆弱性を見つける</span></td><td><span data-src="ipa-fuzzing-report">データを機械的に作るので、作った人が考えていない問題が見つかることがある。人の手間が少なく、くり返しやすい</span></td><td><span data-src="ipa-fuzzing-report">長く続けるとテスト期間に響くため、新しい発見が出なくなるところで止める見きわめが必要</span></td></tr>
+<tr><td>脆弱性診断</td><td>担当者やツールが、決まった項目に沿って脆弱性があるかを調べる</td><td>運用中のシステムも、決まった観点で網羅的に点検できる</td><td>項目の外の弱点は見つけにくい。本番への影響に注意</td></tr>
+<tr><td>ペネトレーションテスト（侵入試験）</td><td><span data-src="meti-pentest">既知の技術を使って、実際に侵入を試みる方式のテスト</span></td><td>弱点をつなげて重要な情報まで届くかを、攻撃者の目で確かめられる</td><td>範囲・期間・やってよいことを先に書面で決める。費用がかかる。入られなくても「範囲の外も安全」とは言えない</td></tr>
+</tbody></table></div>
+<p class="memo"><strong>言葉メモ</strong> SAST は Static Application Security Testing（アプリケーションの静的なセキュリティテスト）、DAST は Dynamic Application Security Testing（動的なセキュリティテスト）の略です。static（静的）は「止まっている＝動かさない」、dynamic（動的）は「動いている」という意味です。<span data-src="meti-pentest">経済産業省は2024年4月、「情報セキュリティサービス審査登録制度」の対象に、脆弱性診断サービスのうち実際に侵入を試みる方式を提供する「ペネトレーションテスト（侵入試験）サービス」を加えると公表しました</span>。</p>
+<figure id="fig5-2"><svg viewBox="0 0 380 470" role="img" aria-label="開発から運用までの段階ごとに行うセキュリティテストの例" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="110" height="80" rx="8" fill="#1f4e9c"/>
+<text x="65" y="46" font-size="17" fill="#fff" text-anchor="middle">実装</text>
+<text x="65" y="70" font-size="14" fill="#fff" text-anchor="middle">コードを書く</text>
+<text x="132" y="40" font-size="15" fill="#1a1a1a">コードレビュー</text>
+<text x="132" y="62" font-size="15" fill="#1a1a1a">SAST（書くたび・毎晩）</text>
+<text x="132" y="83" font-size="14" fill="#555">原因の場所まで分かる</text>
+<line x1="65" y1="90" x2="65" y2="110" stroke="#1a1a1a" stroke-width="2"/><polygon points="58,108 72,108 65,116" fill="#1a1a1a"/>
+<rect x="10" y="116" width="110" height="80" rx="8" fill="#3d6bb3"/>
+<text x="65" y="152" font-size="17" fill="#fff" text-anchor="middle">テスト</text>
+<text x="65" y="176" font-size="14" fill="#fff" text-anchor="middle">動かして確かめる</text>
+<text x="132" y="140" font-size="15" fill="#1a1a1a">セキュリティ機能のテスト</text>
+<text x="132" y="162" font-size="15" fill="#1a1a1a">DAST・ファジング</text>
+<text x="132" y="183" font-size="14" fill="#555">動く形で、外から試す</text>
+<line x1="65" y1="196" x2="65" y2="216" stroke="#1a1a1a" stroke-width="2"/><polygon points="58,214 72,214 65,222" fill="#1a1a1a"/>
+<rect x="10" y="222" width="110" height="80" rx="8" fill="#6b8fc9"/>
+<text x="65" y="258" font-size="17" fill="#fff" text-anchor="middle">リリース前</text>
+<text x="65" y="282" font-size="14" fill="#fff" text-anchor="middle">本番に近い形</text>
+<text x="132" y="246" font-size="15" fill="#1a1a1a">脆弱性診断</text>
+<text x="132" y="268" font-size="15" fill="#1a1a1a">ペネトレーションテスト</text>
+<text x="132" y="289" font-size="14" fill="#555">重要度と費用で選ぶ</text>
+<line x1="65" y1="302" x2="65" y2="322" stroke="#1a1a1a" stroke-width="2"/><polygon points="58,320 72,320 65,328" fill="#1a1a1a"/>
+<rect x="10" y="328" width="110" height="80" rx="8" fill="#a9c0e4"/>
+<text x="65" y="364" font-size="17" fill="#1a1a1a" text-anchor="middle">運用</text>
+<text x="65" y="388" font-size="14" fill="#1a1a1a" text-anchor="middle">動き続ける</text>
+<text x="132" y="352" font-size="15" fill="#1a1a1a">定期的な脆弱性診断</text>
+<text x="132" y="374" font-size="15" fill="#1a1a1a">直したあとの回帰テスト</text>
+<text x="132" y="395" font-size="14" fill="#555">新しい弱点は後から見つかる</text>
+<path d="M120,368 H360 V50 H350" fill="none" stroke="#999" stroke-width="2" stroke-dasharray="5 4"/>
+<polygon points="350,44 350,56 341,50" fill="#999"/>
+<text x="10" y="436" font-size="14" fill="#555">点線：運用で見つかった弱点は、原因を直して</text>
+<text x="10" y="456" font-size="14" fill="#555">また実装・テストからやり直す</text>
+</svg><figcaption>図5-2 段階ごとのセキュリティテストの例（どの段階で何をするかは、この本の整理。実際の組み合わせは対象の重要度と費用で決める）</figcaption></figure>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> SAST（静的検査） Static Application Security Testing</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：プログラムを動かさずに、ソースコードなどを解析して脆弱性の候補を見つけるテスト。ツールで自動化することが多い</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：建てる前の設計図を、決まりの一覧と照らし合わせて点検すること。図面の何ページの何行目がおかしい、まで言える</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Static（静的＝動かさない）Application Security Testing の頭文字。シラバス案では「ソースコード静的検査（SAST）」</dd>
+<dt>② 仕組み</dt><dd>ツールがコードの流れを追い、危ない書き方（外から来た値が、そのまま命令に使われる、など）の形を探す。<span data-src="owasp-sast">開発者の編集ソフトに組み込んで、書いているそばから知らせることもできる</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>人のレビューだけでは量に追いつかない。<span data-src="owasp-sast">くり返し実行しやすく、毎晩のビルドや継続的インテグレーション（変更のたびに自動で組み立てて試す仕組み）に組み込める</span>ため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="nist-ssdf">NISTのSSDFも、静的解析ツールでコードを調べ、結果を人が確かめることを、コードをレビュー・解析する実践（PW.7）の例に挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>社内開発や委託開発で、静的検査のツールを使っているか、結果を誰が見て判断しているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>DASTは動いているアプリを外から試す。SASTは中のコードを読む。SASTは原因の場所が分かり、DASTは実際に動く形で確かめられる</dd>
+<dt>⑦ よくある誤解</dt><dd>「ツールが何も言わなければ安全」は誤解。<span data-src="owasp-sast">認証・アクセス制御・暗号の不備や設定の問題は見つけにくく、誤検知も多い</span>。人の判断と組み合わせる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> プログラムを動かさずに、書いてある文をよんでまちがいをさがす</li><li><strong>中学生</strong> コードを動かさないまま、ツールで危ない書き方を見つける検査</li><li><strong>高校生</strong> ソースコードを実行せずに解析し、脆弱性の候補を指摘する手法</li><li><strong>IT未経験の社会人</strong> 設計図の段階で「何行目が危ない」と教えてくれる自動点検</li><li><strong>専門家</strong> 実行せずデータの流れ等を解析して脆弱性を検出する静的検査</li></ol></div>
+<p class="drift">たとえのずれ：設計図の点検は建物ができれば終わりだが、SASTはコードが直されるたびに、何度でもくり返して使う</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ファジング fuzzing</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：問題を起こしそうなデータを機械的に大量に入力し、動作の異常から脆弱性を見つけるテスト</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：新しい自動販売機に、変な形の硬貨や、ボタンの同時押し、何百回もの連打を試して、こわれたり止まったりしないかを見る</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>fuzz は「ぼやけたもの・けば」。ぼやけた（でたらめに近い）データを入れることから。入れるデータをファズと呼ぶ</dd>
+<dt>② 仕組み</dt><dd><span data-src="ipa-fuzzing">不正になりうるテストデータを多数入れ、製品の動作を観察し、異常が出たケースから脆弱性を見つける</span>。異常終了などが手がかりになる</dd>
+<dt>③ なぜ生まれたか</dt><dd>人が考えたテストは、人が考えた範囲しか試せない。<span data-src="ipa-fuzzing-report">機械的にデータを作れば、作った人が想定しない問題を見つけられる可能性がある</span>ため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="ipa-fuzzing">IPAは「ファジング活用の手引き」を公開している（第1版第7刷、2024年8月7日）</span>。<span data-src="nist-ssdf">NISTのSSDFも、実行できるコードのテストの例にファジングを挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>外からデータを受け取る機器を選ぶとき、メーカーがこうしたテストをしているかを聞く観点になる。実際は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>脆弱性診断は決まった項目に沿って調べる。ファジングは決まった項目にとらわれず、大量の変わったデータで異常を探す</dd>
+<dt>⑦ よくある誤解</dt><dd>「長く続ければ続けるほどよい」は誤解。<span data-src="ipa-fuzzing-report">新しい発見が出なくなるところを見きわめて止めないと、テスト期間に響く</span></dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> へんなデータをたくさん入れて、こわれないかためすテスト</li><li><strong>中学生</strong> 予想外のデータを大量に入れて、異常が起きないか見るテスト</li><li><strong>高校生</strong> 異常な入力を自動生成して投入し、不具合や脆弱性を探す手法</li><li><strong>IT未経験の社会人</strong> 機械に変な入力を大量に試させ、止まったり壊れたりしないか見る</li><li><strong>専門家</strong> 異常値を大量に自動生成・投入し挙動の異常から脆弱性を検出する</li></ol></div>
+<p class="drift">たとえのずれ：人が試すと疲れるが、ファジングは機械が何度でも試す。そのかわり、止める時期は人が決める</p>
+</div>
+</div>
+
+<h3>テストを計画する ― 支援士がすること</h3>
+<p>支援士に求められるのは、テストを全部自分ですることではなく、計画し、直すところまで見届けることです。計画で決めることを並べます（この本の整理）。</p>
+<ol>
+<li><strong>何を守るか</strong>：顧客の個人情報を扱うか、外から誰でもつながるか。重要なものほど、人の手による診断やペネトレーションテストまで入れる。</li>
+<li><strong>何で確かめるか</strong>：セキュリティ要件（<a href="ch04.html">第4章</a>）の1つ1つに、確かめるテストを対応させる。公開された一覧として、<span data-src="owasp-asvs">OWASPのASVS（Application Security Verification Standard：Webアプリのセキュリティ要件を設計・開発・テストで確かめるための枠組み。最新は2025年5月30日公開の5.0.0）</span>を使うこともできる。</li>
+<li><strong>人とツールの分担</strong>：くり返す確認はツール（SAST・DAST）に任せ、意味が分からないと見つからない不備（権限の確かめ漏れなど）は人が見る。</li>
+<li><strong>本番への影響</strong>：運用中のシステムを診断するときは、時間・範囲・止め方・連絡先を決め、関係者の了解をとる。</li>
+<li><strong>見つかったあと</strong>：誤検知を見分け、本物には深刻度を付けて直す順番を決める。目安に<span data-src="first-cvss">脆弱性の深刻度を数値で表すCVSS（Common Vulnerability Scoring System：共通脆弱性評価システム。最新はv4.0、2023年11月公開）</span>が使える（第7章）。</li>
+<li><strong>直したら確かめ直す</strong>：直ったか、ほかがこわれていないか（回帰テスト）。<span data-src="nist-ssdf">SSDFも、以前に報告された脆弱性の回帰テストと、根本原因の記録を例に挙げている</span>。</li>
+</ol>
+
+<h2 id="s5-4">5-4 運用・保守 ― 文書をセキュリティの目で読む</h2>
+<div class="memo"><p><strong>シラバスが求める力（2-7 運用・保守（セキュリティの観点））</strong></p>
+<ul>
+<li><span data-src="ipa-sc-syllabus-0.1">運用・保守の関連文書（作業計画書、作業手順書、利用者向けのマニュアルなど）を、セキュリティの観点からレビューする。</span></li>
+<li><span data-src="ipa-sc-syllabus-0.1">運用担当者の能力の水準の目標に合わせて、教育・訓練の目標を決める。</span></li>
+<li>全体として、システムの運用・保守と、運用担当者への教育・訓練について、セキュリティの観点から指導・助言し、支える。</li>
+</ul></div>
+<h3>なぜ運用・保守でセキュリティが崩れるのか</h3>
+<p>テストに合格したシステムでも、動き出してから崩れます。急ぎの作業で広げた権限の戻し忘れ、更新プログラムの後回し、作業で持ち出したデータの置き忘れ、などです。<span data-src="ipa-10threats-2026">IPAの「情報セキュリティ10大脅威 2026」（組織）には、「システムの脆弱性を悪用した攻撃」（4位）や「内部不正による情報漏えい等」（7位）が入っています</span>。どちらも、日々の運用のしかたで大きさが変わる脅威です。</p>
+<p>毎日くり返す仕事は「気をつける」だけでは続きません。安全のための手順を文書に組み込んでおくことが大切で、だから支援士には文書のレビューが求められます。</p>
+<h3>3つの文書と、レビューの観点</h3>
+<p class="tabcap">表5-3 運用・保守の文書をセキュリティの目で読むときの観点（観点はこの本の整理）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>文書</th><th>何が書いてあるか</th><th>セキュリティの目で見ること</th></tr></thead>
+<tbody>
+<tr><td>作業計画書</td><td>いつ、誰が、何のために、どの範囲の作業をするか</td><td>作業の目的と範囲がはっきりしているか。承認を受けているか。作業に必要な権限と、その期間が書かれているか。失敗したときに元に戻す計画があるか。影響を受ける人への連絡が決まっているか</td></tr>
+<tr><td>作業手順書</td><td>作業の1つ1つの操作の順番</td><td>特権（管理者の権限）を使う操作が分かるか。2人で確かめる手順が入っているか。作業の前に記録（バックアップ）を取るか。作業のあとに権限を元に戻し、一時的なアカウントや持ち出したデータを消す手順があるか。作業の記録（ログ）が残るか</td></tr>
+<tr><td>利用者向けのマニュアル</td><td>使う人の操作のしかた</td><td>安全な使い方（パスワードの扱い、画面を離れるときのロック、怪しいときの連絡先）が書かれているか。逆に、マニュアルに秘密の情報（共通のパスワードや管理画面の場所）が書かれていないか。誰が見られる場所に置かれているか</td></tr>
+</tbody></table></div>
+<figure id="fig5-3"><svg viewBox="0 0 380 560" role="img" aria-label="運用・保守の変更作業の流れ。変更の申請、影響の確認と承認、手順書の用意、作業の実施、結果の確認と記録、関係者への連絡の順" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="150" height="70" rx="8" fill="#1f4e9c"/>
+<text x="85" y="40" font-size="16" fill="#fff" text-anchor="middle">① 変更の申請</text>
+<text x="85" y="64" font-size="14" fill="#fff" text-anchor="middle">作業計画書</text>
+<text x="172" y="38" font-size="14" fill="#1a1a1a">目的・範囲・日時</text>
+<text x="172" y="60" font-size="14" fill="#555">必要な権限と期間も書く</text>
+<line x1="85" y1="80" x2="85" y2="96" stroke="#1a1a1a" stroke-width="2"/><polygon points="78,94 92,94 85,102" fill="#1a1a1a"/>
+<rect x="10" y="102" width="150" height="70" rx="8" fill="#2f5ea8"/>
+<text x="85" y="132" font-size="16" fill="#fff" text-anchor="middle">② 影響の確認</text>
+<text x="85" y="156" font-size="14" fill="#fff" text-anchor="middle">と承認</text>
+<text x="172" y="130" font-size="14" fill="#1a1a1a">作業する人とは別の人が</text>
+<text x="172" y="152" font-size="14" fill="#555">安全への影響も見て承認</text>
+<line x1="85" y1="172" x2="85" y2="188" stroke="#1a1a1a" stroke-width="2"/><polygon points="78,186 92,186 85,194" fill="#1a1a1a"/>
+<rect x="10" y="194" width="150" height="70" rx="8" fill="#3d6bb3"/>
+<text x="85" y="224" font-size="16" fill="#fff" text-anchor="middle">③ 手順書の用意</text>
+<text x="85" y="248" font-size="14" fill="#fff" text-anchor="middle">作業手順書</text>
+<text x="172" y="222" font-size="14" fill="#1a1a1a">元に戻す手順も書く</text>
+<text x="172" y="244" font-size="14" fill="#555">特権を使う操作に印</text>
+<line x1="85" y1="264" x2="85" y2="280" stroke="#1a1a1a" stroke-width="2"/><polygon points="78,278 92,278 85,286" fill="#1a1a1a"/>
+<rect x="10" y="286" width="150" height="70" rx="8" fill="#577fc0"/>
+<text x="85" y="316" font-size="16" fill="#fff" text-anchor="middle">④ 作業の実施</text>
+<text x="85" y="340" font-size="14" fill="#fff" text-anchor="middle">手順どおりに</text>
+<text x="172" y="314" font-size="14" fill="#1a1a1a">2人で確かめながら</text>
+<text x="172" y="336" font-size="14" fill="#555">操作の記録（ログ）を残す</text>
+<line x1="85" y1="356" x2="85" y2="372" stroke="#1a1a1a" stroke-width="2"/><polygon points="78,370 92,370 85,378" fill="#1a1a1a"/>
+<rect x="10" y="378" width="150" height="70" rx="8" fill="#6b8fc9"/>
+<text x="85" y="408" font-size="16" fill="#fff" text-anchor="middle">⑤ 確認と後片付け</text>
+<text x="85" y="432" font-size="14" fill="#fff" text-anchor="middle">結果の記録</text>
+<text x="172" y="406" font-size="14" fill="#1a1a1a">広げた権限を元に戻す</text>
+<text x="172" y="428" font-size="14" fill="#555">一時アカウント・データを消す</text>
+<line x1="85" y1="448" x2="85" y2="464" stroke="#1a1a1a" stroke-width="2"/><polygon points="78,462 92,462 85,470" fill="#1a1a1a"/>
+<rect x="10" y="470" width="150" height="70" rx="8" fill="#a9c0e4"/>
+<text x="85" y="500" font-size="16" fill="#1a1a1a" text-anchor="middle">⑥ 関係者へ連絡</text>
+<text x="85" y="524" font-size="14" fill="#1a1a1a" text-anchor="middle">マニュアル更新</text>
+<text x="172" y="498" font-size="14" fill="#1a1a1a">使い方が変わるなら</text>
+<text x="172" y="520" font-size="14" fill="#555">利用者向けマニュアルも直す</text>
+</svg><figcaption>図5-3 運用・保守の変更作業の流れと、各段階に入れる安全のための手順（この本の整理。実際の流れは職場の決まりで確認）</figcaption></figure>
+<h3>運用担当者の教育・訓練 ― 目標を水準に合わせる</h3>
+<p>シラバス案は、教育・訓練の「目標」を、運用担当者の力の水準に合わせて決めることを求めています。全員に同じ講義をするのではなく、「この人には、何ができるようになってほしいか」を先に決めます。この本では、次のような段階で考えます（段階の分け方はこの本の整理です）。</p>
+<ul>
+<li><strong>入ったばかりの担当者</strong>：手順書どおりに作業できる。手順書にない状況になったら、手を止めて報告できる。</li>
+<li><strong>慣れた担当者</strong>：手順の1つ1つが何を守っているのかを説明できる。異常なログや動きに気づき、初動の連絡ができる。</li>
+<li><strong>まとめ役</strong>：手順書の不足に気づいて直せる。変更の影響を判断し、承認できる。訓練を計画できる。</li>
+</ul>
+<p>目標が決まると、教え方（講義、手順書を使った練習、インシデントを想定した訓練）と確かめ方も決まります。インシデント対応の訓練は<a href="ch08.html">第8章</a>で扱います。</p>
+<div class="tip"><p><strong>今の会社では：運用・保守の文書で確認すること</strong></p>
+<ul>
+<li>CTI（電話とコンピュータをつなぐ仕組み）やCRMの設定を変えるとき、作業計画書や作業手順書があるか。</li>
+<li>委託先が保守で入るアカウントの権限と期間が決まっているか。作業後に止めているか。</li>
+<li>オペレーター向けのマニュアルに、共通のパスワードや管理画面の場所など、書くべきでない情報がのっていないか。</li>
+<li>新しく入った運用担当者に、何をどこまでできるようになってほしいかが決まっているか。</li>
+<li>すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s5-5">5-5 開発環境とソフトウェアサプライチェーン ― 作る場所を守る</h2>
+<div class="memo"><p><strong>シラバスが求める力（2-8 開発環境のセキュリティ確保）</strong></p>
+<ul>
+<li><span data-src="ipa-sc-syllabus-0.1">開発するソフトウェアの仕様書、ソースコード、テストデータなどの安全な管理方法をレビューする。</span></li>
+<li><span data-src="ipa-sc-syllabus-0.1">開発業務を外部に委託するときのリスクを認識し、必要な対策を設計する。</span></li>
+<li>全体として、開発環境の対策、リポジトリの管理とバージョン管理、外部委託の契約に書く要求事項と、委託先からの成果物の確認について、指導・助言し、支える。</li>
+</ul></div>
+<h3>なぜ「作る場所」を守るのか</h3>
+<p>作る場所が乗っ取られれば、悪いコードを混ぜられたり、ソースコードやテストデータごと持ち出されたりします。シラバス案の知識の用語例にも、攻撃の例として<span data-src="ipa-sc-syllabus-0.1">「ビルド環境・CI/CDパイプラインの侵害」</span>が入っています。ビルド（build）はソースコードから実際に動くプログラム（成果物）を組み立てること、CI/CD（継続的インテグレーション／継続的デリバリー）は、変更のたびに自動で組み立てて試し、届ける仕組みです。<span data-src="ipa-10threats-2026">「情報セキュリティ10大脅威 2026」（組織）では、「サプライチェーンや委託先を狙った攻撃」が2位です</span>。</p>
+<h3>リポジトリとバージョン管理</h3>
+<p>リポジトリ（repository：貯蔵所）は、ソースコードとその変更の歴史をまとめて置く場所です。バージョン管理は「いつ、誰が、どこを、なぜ変えたか」を記録し、前の状態に戻せるようにする仕組みです。NISTのSSDFは<span data-src="nist-ssdf">あらゆる形のコードを不正なアクセスと改ざんから守ること（PS.1）</span>を挙げ、例として次を示しています。</p>
+<ul>
+<li><span data-src="nist-ssdf">ソースコードと、設定をコードとして書いたものをリポジトリに置き、最小権限で、認められた人・ツールだけが触れるようにする。</span></li>
+<li><span data-src="nist-ssdf">バージョン管理ですべての変更を追い、それぞれを変更した人の個人のアカウントに結びつける。コミット（変更の記録）に署名を付け、他人の変更はコードの持ち主がレビューして承認する。</span></li>
+<li><span data-src="nist-ssdf">実行するプログラムにはコード署名を使い、改ざんがないかを暗号のハッシュ（データの要約値）で確かめる。</span></li>
+</ul>
+<p>またSSDFは<span data-src="nist-ssdf">開発の環境を分けて守ること（PO.5）の例として、環境どうしや本番をネットワークで分ける、多要素認証を使う、ビルドの仕組みへの人の直接の操作を減らして特権のアクセスを監視する、開発者の端末を固く設定する（ハードニング）</span>などを挙げています。</p>
+<figure id="fig5-4"><svg viewBox="0 0 380 520" role="img" aria-label="開発環境で守るものの流れ。開発者の端末からリポジトリ、ビルド、成果物、本番環境へ。委託先からの成果物は受入れの確認を通る" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="170" height="62" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="95" y="36" font-size="16" fill="#1f4e9c" text-anchor="middle">開発者の端末</text>
+<text x="95" y="58" font-size="13" fill="#555" text-anchor="middle">固く設定・多要素認証</text>
+<rect x="200" y="10" width="170" height="62" rx="8" fill="#fff" stroke="#6b8fc9" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="285" y="36" font-size="16" fill="#3d6bb3" text-anchor="middle">委託先</text>
+<text x="285" y="58" font-size="13" fill="#555" text-anchor="middle">契約に要求事項を書く</text>
+<line x1="95" y1="72" x2="95" y2="96" stroke="#1a1a1a" stroke-width="2"/><polygon points="88,94 102,94 95,102" fill="#1a1a1a"/>
+<line x1="285" y1="72" x2="285" y2="96" stroke="#1a1a1a" stroke-width="2"/><polygon points="278,94 292,94 285,102" fill="#1a1a1a"/>
+<rect x="200" y="102" width="170" height="62" rx="8" fill="#a9c0e4"/>
+<text x="285" y="128" font-size="15" fill="#1a1a1a" text-anchor="middle">成果物の受入れ確認</text>
+<text x="285" y="150" font-size="13" fill="#1a1a1a" text-anchor="middle">検査結果・部品一覧も</text>
+<polyline points="200,133 150,133 150,180" fill="none" stroke="#1a1a1a" stroke-width="2"/><polygon points="143,178 157,178 150,186" fill="#1a1a1a"/>
+<line x1="95" y1="102" x2="95" y2="180" stroke="#1a1a1a" stroke-width="2"/><polygon points="88,178 102,178 95,186" fill="#1a1a1a"/>
+<rect x="10" y="186" width="360" height="86" rx="8" fill="#1f4e9c"/>
+<text x="190" y="214" font-size="17" fill="#fff" text-anchor="middle">リポジトリ（ソースコードと変更の歴史）</text>
+<text x="190" y="238" font-size="14" fill="#fff" text-anchor="middle">最小権限・変更は個人のアカウントに結ぶ</text>
+<text x="190" y="260" font-size="14" fill="#fff" text-anchor="middle">他人の変更はレビューして承認・シークレットは置かない</text>
+<line x1="190" y1="272" x2="190" y2="292" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,290 197,290 190,298" fill="#1a1a1a"/>
+<rect x="10" y="298" width="360" height="66" rx="8" fill="#3d6bb3"/>
+<text x="190" y="326" font-size="17" fill="#fff" text-anchor="middle">ビルド（CI/CD）</text>
+<text x="190" y="350" font-size="14" fill="#fff" text-anchor="middle">人の直接の操作を減らし、特権の操作を監視</text>
+<line x1="190" y1="364" x2="190" y2="384" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,382 197,382 190,390" fill="#1a1a1a"/>
+<rect x="10" y="390" width="360" height="56" rx="8" fill="#6b8fc9"/>
+<text x="190" y="415" font-size="17" fill="#fff" text-anchor="middle">成果物</text>
+<text x="190" y="437" font-size="14" fill="#fff" text-anchor="middle">署名・ハッシュで改ざんがないか確かめる</text>
+<line x1="190" y1="446" x2="190" y2="462" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,460 197,460 190,468" fill="#1a1a1a"/>
+<rect x="10" y="468" width="360" height="46" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="497" font-size="16" fill="#1f4e9c" text-anchor="middle">本番環境（開発の環境とは分ける）</text>
+</svg><figcaption>図5-4 開発環境で守るものと守り方の例（守り方の例はNIST SSDFのPS.1・PO.5の例をもとに、この本で並べたもの）</figcaption></figure>
+<h3>仕様書・ソースコード・テストデータ・シークレット</h3>
+<p>シラバス案が名前を挙げる「仕様書、ソースコード、テストデータ」に、知識の用語例にある<span data-src="ipa-sc-syllabus-0.1">シークレット管理（シークレットストア、ハードコードの排除）</span>を加えて、守り方を表にします。</p>
+<p class="tabcap">表5-4 開発環境で守るものと、レビューの観点（観点はこの本の整理）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>守るもの</th><th>なぜ守るか</th><th>レビューの観点</th></tr></thead>
+<tbody>
+<tr><td>仕様書・設計書</td><td>システムの作りや守りの弱いところが分かってしまう</td><td>置き場所と、見てよい人が決まっているか。委託先に渡す範囲は必要な分だけか</td></tr>
+<tr><td>ソースコード</td><td>改ざんされると悪いコードが本番に入る。漏れると弱点を探されやすくなる</td><td>リポジトリの権限は最小か。変更は個人のアカウントに結びついているか。レビューと承認なしに本番に入らないか</td></tr>
+<tr><td>テストデータ</td><td>本物の顧客データを使うと、開発の環境から個人情報が漏れる</td><td>本番のデータをそのまま使っていないか。使うなら、個人が分からない形に置きかえて（マスキング、第6章）から使っているか。使い終わったら消しているか</td></tr>
+<tr><td>シークレット（パスワード・APIキー・鍵）</td><td>コードに書くと、コードを見られる人全員に渡り、変更の歴史にも残る</td><td>ソースコードや設定ファイルに直接書いていないか（ハードコードの排除）。専用の保管場所（シークレットストア）から取り出す形か。漏れたら、すぐ変える手順があるか</td></tr>
+<tr><td>使っている部品（ライブラリ）</td><td>部品の脆弱性は、そのまま自分のシステムの脆弱性になる</td><td>使っている部品とその版の一覧（SBOM）があるか。<span data-src="ipa-sc-syllabus-0.1">依存ライブラリの更新管理</span>をしているか</td></tr>
+</tbody></table></div>
+<p>注意：バージョン管理は過去の変更をすべて残すので、いちどリポジトリに入ったパスワードは、今のコードから消しても歴史に残ります。見つかったら、そのパスワードや鍵そのものを変えます。</p>
+
+<h3>SBOM ― 部品の一覧を持つ</h3>
+<p>SBOM（Software Bill of Materials）は、ソフトウェアの部品表です。経済産業省の手引は、SBOMを<span data-src="meti-sbom">「ソフトウェアコンポーネントやそれらの依存関係の情報も含めた機械処理可能な一覧リスト」</span>としています。部品の名前と版が一覧になっていれば、新しい脆弱性が発表されたとき、自分たちのシステムに影響があるかをすぐに調べられます。</p>
+<p><span data-src="meti-sbom-press">経済産業省は2024年8月29日に「ソフトウェア管理に向けたSBOM（Software Bill of Materials）の導入に関する手引ver2.0」を公表しました。改訂で、脆弱性管理のプロセスでのSBOMの具体的な使い方と、委託先との契約でSBOMについて決めておくこと（要求事項、責任、費用の負担、権利など）の参考例（SBOM取引モデル）が加わっています</span>。外部に開発を委託するとき、「部品の一覧を成果物として出してもらう」ことを契約に書く、という形で使えます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> SBOM（ソフトウェア部品表） Software Bill of Materials</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：ソフトウェアに使われている部品（ライブラリなど）と、その版や依存関係を、機械で処理できる形でまとめた一覧</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：お弁当の原材料表示。あるお米や調味料に問題が見つかったとき、表示を見れば、どのお弁当に入っているかがすぐ分かる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Bill of Materials は製造業の「部品表」。それをソフトウェア（Software）に当てはめた言葉</dd>
+<dt>② 仕組み</dt><dd>部品の名前・版・作った人・依存関係を、決まった形式の一覧にする。新しい脆弱性の情報と照らし合わせ、影響のある製品を探す</dd>
+<dt>③ なぜ生まれたか</dt><dd>今のソフトウェアは多くの部品の組み合わせ。<span data-src="meti-sbom">奥のほうで使われているオープンソースの脆弱性の影響も、一覧があれば把握しやすい</span>ため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="meti-sbom-press">経済産業省が2024年8月に導入の手引ver2.0を公表し、委託先との契約で決めることの参考例も示した</span>。シラバス案の用語例には<span data-src="ipa-sc-syllabus-0.1">SBOMを利用した脆弱性管理</span>がある</dd>
+<dt>⑤ 会社では</dt><dd>内製のシステムや、委託して作ってもらったシステムに、どんな部品が入っているかの一覧があるか。委託の契約で求めているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>資産台帳は「会社が持っている機器やソフト」の一覧。SBOMは「1つのソフトウェアの中に入っている部品」の一覧</dd>
+<dt>⑦ よくある誤解</dt><dd>「SBOMを作れば安全になる」は誤解。一覧は道具で、脆弱性の情報と照らし合わせ、更新を続けて初めて役に立つ</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> プログラムの中に、どんな部品が入っているかを書いた表</li><li><strong>中学生</strong> ソフトに使われている部品と版を、全部書き出した一覧表</li><li><strong>高校生</strong> 構成部品と依存関係を機械可読の形で列挙したソフトの部品表</li><li><strong>IT未経験の社会人</strong> 部品に欠陥が見つかったとき、影響の有無をすぐ調べるための一覧</li><li><strong>専門家</strong> コンポーネントと依存関係の機械可読な一覧で、脆弱性管理に使う</li></ol></div>
+<p class="drift">たとえのずれ：お弁当の材料は作ったら変わらないが、ソフトの部品は更新のたびに入れかわる。一覧も作り直し続ける必要がある</p>
+</div>
+</div>
+
+<h3>外部委託 ― 契約に書き、成果物を確かめる</h3>
+<p>委託すると、目の届かない場所で自分たちのシステムが作られ、委託先の環境が乗っ取られれば影響はこちらに届きます。シラバス案は、<span data-src="ipa-sc-syllabus-0.1">契約に書く要求事項と、委託先からの成果物の確認</span>を、支援士が助言する対象に挙げています。</p>
+<p>契約でセキュリティの仕様を決めるための公的な資料もあります。<span data-src="ipa-model-contract">IPAと経済産業省が2020年12月22日に公表した「情報システム・モデル取引・契約書」第二版では、セキュリティが主な見直しの論点の1つでした。あわせて、契約で参照されるセキュリティの基準などの一例として、「情報システム開発契約のセキュリティ仕様作成のためのガイドライン」と「セキュリティ仕様策定プロセス」を含む「セキュリティ仕様関連文書」が公開されました</span>。</p>
+<p>外部委託で決めること・確かめることを、段階ごとに並べます（この本の整理。考え方は上の資料とSSDFの例による）。</p>
+<ul>
+<li><strong>契約の前</strong>：委託先の開発環境の守り（端末、リポジトリの権限、多要素認証）。再委託（委託先がさらに別の会社に任せること）の有無と条件。</li>
+<li><strong>契約</strong>：守るセキュリティ要件、従うコーディング標準、行うテストと結果の報告、部品の一覧（SBOM）の提出、顧客データを渡すかと、その扱い・返却・削除、事故のときの連絡。</li>
+<li><strong>開発中</strong>：渡した仕様書やデータの扱いが約束どおりか。委託先のアカウントの権限が必要な分だけか。</li>
+<li><strong>受入れ</strong>：テストの結果と、見つかった脆弱性の直し方の報告。シークレットがコードに残っていないか。部品の版が古くないか。成果物が改ざんされていないか（署名・ハッシュ）。</li>
+<li><strong>終了</strong>：委託先のアカウントと接続の停止、渡したデータの返却・削除の確認。</li>
+</ul>
+<p>委託先の管理の全体は<a href="ch03.html">第3章</a>と<a href="../vol8/ch19.html">第8巻第19章（ベンダーコントロール）</a>で扱います。</p>
+<div class="tip"><p><strong>今の会社では：開発環境と委託で確認すること</strong></p>
+<ul>
+<li>ソースコードをどこに置き、誰が見られ、誰が変えられるか。多要素認証を使っているか。</li>
+<li>テストのときに、本番のCRMの顧客データや通話の記録をそのまま使っていないか。</li>
+<li>コードや設定ファイルに、データベースやクラウドのパスワードがそのまま書かれていないか。</li>
+<li>委託先が作ったり直したりしているなら、契約にセキュリティの要求事項があるか。受け取るときに何を確かめているか。</li>
+<li>委託先の保守用のアカウントや接続が、契約が終わったあとも残っていないか。</li>
+<li>すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s5-q">5-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。新制度の科目Bは、1つの場面に1問の問題と3問の問題が出る予定で、選択肢の数も問題によって違いますが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-sc.html">試験の地図：情報処理安全確保支援士試験</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　顧客を名前で検索する画面のプログラムをレビューしたところ、利用者が入れた文字を、データベースへの命令の文字列にそのままつなげて命令を作っていた。根本的解決として、最も適切な指摘はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア データベースのエラーメッセージを、画面に出さないようにする</li><li data-k="イ">イ 入力できる文字数を短く制限し、怪しい記号が入っていたらはじくことで、悪用される入力を防ぐ</li><li data-k="ウ">ウ 命令の形を先に決め、値はあとから値として渡すプレースホルダで命令を組み立てる</li><li data-k="エ">エ データベースへの通信を暗号化する</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　CRMの応対メモ欄に入れた文字が、ほかの担当者の画面にそのまま表示される機能がある。クロスサイト・スクリプティングを防ぐ根本的解決として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア メモを画面に出すとき、出す先に合わせて、特別な意味を持つ記号を、ただの文字として見える形に置きかえる</li><li data-k="イ">イ cookieにHttpOnly属性を付け、スクリプトから読めないようにすることで、ログインの情報が盗まれないようにする</li><li data-k="ウ">ウ メモを保存するとき、データベースの中で暗号化する</li><li data-k="エ">エ メモ欄に入力できる人を、管理者だけに限る</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　SAST（ソースコード静的検査）の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 動いているWebアプリに外側から通信を送り、反応から弱点を見つける</li><li data-k="イ">イ 専門家が、合意した範囲で実際に侵入を試み、重要な情報まで届くかを確かめる</li><li data-k="ウ">ウ 問題を起こしそうなデータを大量に入力し、異常終了などから脆弱性を見つける方法で、動いているプログラムに対して外側から行う</li><li data-k="エ">エ プログラムを動かさずにコードを解析し、問題のある箇所の行まで示せるが、誤検知が多く、設定の不備は見つけにくい</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　ファジングについての説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 決められた点検項目の一覧に沿って、運用中のシステムを網羅的に調べる</li><li data-k="イ">イ データを機械的に大量に作って入力するので、作った人が想定していない問題が見つかることがあるが、止める時期の見きわめが必要になる</li><li data-k="ウ">ウ 人がソースコードを1行ずつ読み、設計の意図とのずれを見つける</li><li data-k="エ">エ 修正したあとで、ほかの機能がこわれていないかを、前と同じテストで確かめる</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ア">
+<p class="qz-stem"><strong>問5</strong>　脆弱性診断とペネトレーションテストの違いの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア ペネトレーションテストは、脆弱性があるかを調べるだけでなく、既知の技術で実際に侵入を試み、目的まで届くかを確かめる</li><li data-k="イ">イ ペネトレーションテストは、ソースコードを動かさずに解析する方法で、脆弱性診断は動かして確かめる方法であるという違いがある</li><li data-k="ウ">ウ ペネトレーションテストで侵入されなければ、そのシステムに脆弱性がないことが証明される</li><li data-k="エ">エ 脆弱性診断は開発中だけに行い、運用に入ったシステムには行わない</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　電話の仕組みの設定を変える作業の作業手順書を、セキュリティの観点からレビューする。指摘として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 手順書が長いと読まれないので、手順は書かずに担当者の経験に任せる</li><li data-k="イ">イ 作業を早く終えるため、管理者の権限は作業の後もそのまま残しておく</li><li data-k="ウ">ウ 手順書に管理画面の共通パスワードを書いておき、だれでも作業できるようにする</li><li data-k="エ">エ 作業前に記録（バックアップ）を取る手順、特権を使う操作の確認を2人で行う手順、作業後に一時的に広げた権限を元に戻す手順を入れる</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ウ">
+<p class="qz-stem"><strong>問7</strong>　ソースコードを置くリポジトリの管理として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 作業が楽になるよう、開発に関わる人全員で1つの共通アカウントを使う</li><li data-k="イ">イ 本番のデータベースのパスワードを、設定ファイルに書いてリポジトリに置き、だれでも使えるようにすることで、担当者がいつでもすばやく作業できるようにする</li><li data-k="ウ">ウ 触れる人を必要な人に絞り、変更をそれぞれの個人のアカウントに結びつけて記録し、ほかの人の変更はコードの持ち主がレビューして承認する</li><li data-k="エ">エ 変更の歴史は容量を使うので、残さずに最新の状態だけを置く</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　（場面は架空）コールセンターのCRMの改修を外部の会社に委託した。納品されたソースコードを社内で確かめたところ、設定ファイルに本番のデータベースのパスワードがそのまま書かれており、そのファイルは委託先と社内の両方のリポジトリに、変更の歴史ごと残っていた。また、委託先のテストには本番の顧客データの写しが使われていた。社内SEとして、最も適切な対応はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 今の設定ファイルからパスワードの行を消して保存し直せば、歴史の中の記録は誰も見ないので問題ない</li><li data-k="イ">イ そのパスワードを変え、シークレットは専用の保管場所から取り出す形に直してもらう。顧客データの写しの削除を委託先に求めて確かめ、今後の契約に「シークレットを書かない」「テストに本物の顧客データを使わない」などの要求事項と、受入れ時の確認項目を加えるよう提案する</li><li data-k="ウ">ウ 委託先を信頼しているので、今回は何もせず、次の改修のときに口頭で注意する</li><li data-k="エ">エ テストに使った顧客データは、そのまま委託先に置いておき、次の改修のテストでも使えるようにしておく</li></ol>
+</div>
+
+<h2 id="s5-c">5-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>セキュアプログラミングとコーディング標準の意味と、レビューで使う原則（外から来たものは信じない、命令と値を混ぜない、出すときに無害にする、権限は必要な分だけ、など）。</li>
+<li>根本的解決と保険的対策の違いと、保険的対策だけで済ませてはいけない理由。</li>
+<li>SQLインジェクション・クロスサイト・スクリプティング・CSRFの、それぞれの根本的解決（プレースホルダ、出力時のエスケープ処理、秘密情報トークンの確認）。</li>
+<li>コードレビュー・SAST・DAST・ファジング・脆弱性診断・ペネトレーションテストの、見えるものと見えないもの。</li>
+<li>テストの計画で決めること（何を守るか、要件との対応、人とツールの分担、本番への影響、見つかったあとの順番、回帰テスト）。</li>
+<li>作業計画書・作業手順書・利用者向けマニュアルを、セキュリティの目で読むときの観点。運用担当者の水準に合わせて教育の目標を決めること。</li>
+<li>リポジトリとバージョン管理の守り方、シークレットをコードに書かない理由と、漏れたら変える理由。</li>
+<li>SBOMの意味と使い道。外部委託で契約に書くことと、受入れで確かめること。</li>
+<li>今の会社で、コード・テストデータ・運用手順・委託先について、誰に何を確認すればよいか。</li>
+</ul>
+
+<h2 id="s5-r">出典</h2>
+<ul>
+<li>独立行政法人情報処理推進機構「情報処理安全確保支援士試験 シラバス（案）Ver.0.1」（PDF）。https://www.ipa.go.jp/shiken/syllabus/minaoshi/rcu1hd000001g5rk-att/syllabus_sc_ver0_1.pdf（2026年12月12日確認。目標とする技能 2-5〜2-8、目標とする知識 中分類23・26）。IPAは変更の可能性を明記。</li>
+<li>独立行政法人情報処理推進機構「新試験制度のシラバス案について」（ウェブページ）。https://www.ipa.go.jp/shiken/syllabus/henkou/2026/20260630.html（2026年12月12日確認。情報処理安全確保支援士試験のシラバス案の掲載日）</li>
+<li>独立行政法人情報処理推進機構「安全なウェブサイトの作り方」と、その「1.1 SQLインジェクション」「1.5 クロスサイト・スクリプティング」「1.6 CSRF（クロスサイト・リクエスト・フォージェリ）」（ウェブページ）。https://www.ipa.go.jp/security/vuln/websecurity/about.html 、https://www.ipa.go.jp/security/vuln/websecurity/sql.html 、https://www.ipa.go.jp/security/vuln/websecurity/cross-site-scripting.html 、https://www.ipa.go.jp/security/vuln/websecurity/csrf.html（2026年12月12日確認）</li>
+<li>独立行政法人情報処理推進機構「脆弱性対策：ファジング」（ウェブページ）。https://www.ipa.go.jp/security/vuln/fuzzing/contents.html（2026年12月12日確認）</li>
+<li>独立行政法人情報処理推進機構「IPA テクニカルウォッチ 製品の品質を確保する「セキュリティテスト」に関するレポート」2012年9月（PDF）。https://www.ipa.go.jp/security/vuln/ps6vr70000011h9c-att/000009390.pdf（2026年12月12日確認）</li>
+<li>独立行政法人情報処理推進機構「情報セキュリティ10大脅威 2026」（ウェブページ）。https://www.ipa.go.jp/security/10threats/10threats2026.html（2026年12月12日確認）</li>
+<li>独立行政法人情報処理推進機構「情報システム・モデル取引・契約書（第二版）」（ウェブページ）。https://www.ipa.go.jp/digital/model/model20201222.html（2026年12月12日確認）</li>
+<li>経済産業省「「情報セキュリティサービス審査登録制度」の対象に「ペネトレーションテスト（侵入試験）サービス」を追加しました」2024年4月4日（ウェブページ）。https://www.meti.go.jp/press/2024/04/20240404001/20240404001.html（2026年12月12日確認）</li>
+<li>経済産業省「サイバー攻撃への備えを！「SBOM」（ソフトウェア部品構成表）を活用してソフトウェアの脆弱性を管理する具体的手法についての改訂手引を策定しました」2024年8月29日（ウェブページ）。https://www.meti.go.jp/press/2024/08/20240829001/20240829001.html（2026年12月12日確認）</li>
+<li>経済産業省 商務情報政策局「ソフトウェア管理に向けたSBOM（Software Bill of Materials）の導入に関する手引 ver2.0」（PDF）。https://www.meti.go.jp/policy/netsecurity/wg1/SBOMv2.pdf（2026年12月12日確認）</li>
+<li>JPCERTコーディネーションセンター「セキュアコーディング」（ウェブページ）。https://www.jpcert.or.jp/securecoding/（2026年12月12日確認）</li>
+<li>NIST「Secure Software Development Framework (SSDF)」（ウェブページ）。https://csrc.nist.gov/projects/ssdf（2026年12月12日確認）</li>
+<li>NIST「SP 800-218, Secure Software Development Framework (SSDF) Version 1.1」（ウェブページとPDF）。https://csrc.nist.gov/pubs/sp/800/218/final 、https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-218.pdf（2026年12月12日確認。PO.5、PS.1、PW.4、PW.5、PW.7、PW.8）</li>
+<li>OWASP Foundation「Source Code Analysis Tools」「Vulnerability Scanning Tools」（ウェブページ）。https://community.owasp.org/Source_Code_Analysis_Tools 、https://community.owasp.org/Vulnerability_Scanning_Tools（2026年12月12日確認）</li>
+<li>OWASP Foundation「OWASP Application Security Verification Standard (ASVS)」（ウェブページ）。https://asvs.owasp.org/（2026年12月12日確認）</li>
+<li>FIRST「Common Vulnerability Scoring System SIG」（ウェブページ）。https://www.first.org/cvss/（2026年12月12日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch05" data-qid="問1"><p>問1 正解 <strong>ウ</strong>　原因は命令と値を文字列としてつなげていること。根本的解決は、命令の形を先に決めて値を別に渡すプレースホルダ（5-2、図5-1、表5-1）。アはIPAが挙げる保険的対策で、原因はなくならない。イの入力の制限も保険的な位置づけで、漏れがあれば破られる。エの通信の暗号化は盗み見への対策で、命令の形が変わる問題とは関係がない。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch05" data-qid="問2"><p>問2 正解 <strong>ア</strong>　XSSの根本的解決は、出力するすべての要素での、出す先に合わせたエスケープ処理（5-2、表5-1）。イのHttpOnly属性は、cookieの漏えいの危険を下げる保険的対策で、XSSそのものは防げない。ウの保存時の暗号化は、画面に出すときには元に戻されるので、表示の問題は残る。エは機能の目的（担当者がメモを書く）を損ない、管理者の入力でも同じ問題は起きうる。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch05" data-qid="問3"><p>問3 正解 <strong>エ</strong>　SASTは動かさずにコードを解析し、ファイルと行まで示せるが、誤検知が多く、コードに現れない設定の問題は見落としやすい（5-3、表5-2）。アはDAST、イはペネトレーションテスト、ウはファジングの説明。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch05" data-qid="問4"><p>問4 正解 <strong>イ</strong>　ファジングは問題を起こしそうなデータを大量に入れて異常を探すテスト。機械的にデータを作るので想定外の問題が見つかることがあるが、新しい発見が出なくなるところで止める見きわめが要る（5-3、用語カード）。アは脆弱性診断、ウは人によるコードレビュー、エは回帰テストの説明。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch05" data-qid="問5"><p>問5 正解 <strong>ア</strong>　経済産業省の公表では、ペネトレーションテストは、脆弱性診断の基準を満たすサービスのうち、既知の技術で実際に侵入を試みる方式のもの（5-3、表5-2）。イの「動かさずに解析する」はSASTの説明。ウは誤り。決めた範囲・期間・方法で入れなかったというだけで、範囲の外は試していない。エは誤り。シラバス案は、運用フェーズのソフトウェアとシステムへの脆弱性診断も支援の対象に挙げている。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch05" data-qid="問6"><p>問6 正解 <strong>エ</strong>　作業手順書には、作業前の記録、特権を使う操作の2人での確認、作業後に権限を元に戻す手順を入れる（5-4、表5-3、図5-3）。アは手順がないと、作業が人によってばらつき、安全のための手順も抜ける。イは広げた権限が残り続け、悪用や誤操作の危険が増える。ウは共通パスワードを文書に書くことで、見られる人全員に秘密が渡る。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch05" data-qid="問7"><p>問7 正解 <strong>ウ</strong>　NISTのSSDF（PS.1）の例どおり、最小権限で触れる人を絞り、変更を個人のアカウントに結びつけて追い、他人の変更はコードの持ち主がレビュー・承認する（5-5、図5-4）。アの共通アカウントでは、誰が変えたかを追えない。イはシークレットのハードコードで、見られる人全員にパスワードが渡り、歴史にも残る。エは変更の歴史がなくなり、いつ誰が何を変えたかも、前の状態への戻し方も失われる。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch05" data-qid="ボス"><p>まとめ問題 正解 <strong>イ</strong>　リポジトリに入ったパスワードは変更の歴史に残るので、パスワードそのものを変え、シークレットは専用の保管場所から取り出す形に直す。テストに使った顧客データの写しは削除を求めて確かめ、再発を防ぐために契約の要求事項と受入れの確認項目に加える（5-5、表5-4）。アは歴史の中にパスワードが残り、委託先と社内でリポジトリを見られる人に渡ったままになる。ウは漏れたかもしれないパスワードと顧客データを放置し、口頭の注意では再発も防げない。エは必要のない個人情報を委託先に置き続けることになり、漏えいの危険が続く。</p></div></template>
+
+<div class="pager"><span><a href="ch04.html">← 第4章 安全なシステムを企画・設計する</a></span><span><a href="ch06.html">第6章 暗号・マルウェア対策・データ保護・物理 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

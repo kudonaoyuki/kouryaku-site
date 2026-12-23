@@ -1,0 +1,518 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5巻 第9章 SQL（3）つなぐ | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第5巻 第9章 SQL（3）つなぐ。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol5/ch09.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第5巻 データベースとCRM</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データベースとは何か</a><a class="" href="ch02.html">第2章 データモデル</a><a class="" href="ch03.html">第3章 表の基本</a><a class="" href="ch04.html">第4章 データベース設計</a><a class="" href="ch05.html">第5章 正規化</a><a class="" href="ch06.html">第6章 表を計算する</a><a class="" href="ch07.html">第7章 SQL（1）取り出す</a><a class="" href="ch08.html">第8章 SQL（2）まとめる</a><a class="cur" href="ch09.html">第9章 SQL（3）つなぐ</a><a class="" href="ch10.html">第10章 SQL（4）変える</a><a class="" href="ch11.html">第11章 表を作る・守る</a><a class="" href="ch12.html">第12章 誰が何をできるか</a><a class="" href="ch13.html">第13章 プログラムからSQLを使う</a><a class="" href="ch14.html">第14章 トランザクション</a><a class="" href="ch15.html">第15章 同時実行制御</a><a class="" href="ch16.html">第16章 速く探す</a><a class="" href="ch17.html">第17章 壊れても戻す</a><a class="" href="ch18.html">第18章 大きなデータを扱う</a><a class="" href="ch19.html">第19章 データを活かす入口</a><a class="" href="ch20.html">第20章 社内CRMのデータを読む入口</a><a class="" href="ch21.html">第21章 職場で確認すること</a><a class="" href="ch22.html">巻末 解答・解説編</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第9章 SQL（3）つなぐ -->
+<h1>第9章 SQL（3）つなぐ</h1>
+<p class="subtitle">― 結合と副問合せ</p>
+<div class="stagehead">
+<p>正規化で分けた表を、使うときにつなぎ直す。応対記録に顧客名と担当者名を並べるSQL、「応対が0件の人」を探すSQLを、線の図と一緒に読む。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>4日 1日目 9-1、2日目 9-2〜9-3、3日目 9-4、4日目 9-5〜確認 問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★ 出題数・配点は公式資料に記載なし。結合と副問合せは、SQLの読み取り問題でほぼ毎回のように使われる</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul><li>内部結合（INNER JOIN）は、結合の条件に合う相手がいる行どうしだけをつなぐ。相手がいない行は結果に出ない。</li><li>外部結合（OUTER JOIN）は、相手がいない行も残し、相手の列をNULLで埋める。左の表を全部残すのがLEFT、右が RIGHT、両方が FULL。</li><li>相関名は、FROM で表につける短い別名（ FROM calls AS c ）。同じ表を2回使う自己結合では必須。</li><li>副問合せは、SQLの中に（　）で書いたSELECT。結果を、値・値の一覧・表として使う。</li><li>相関副問合せは、外側の行の値を使う副問合せ。外側の1行ごとに内側を評価するイメージ。EXISTS／NOT EXISTS とよく使う。 NOT IN は、副問合せの結果にNULLがあると1行も返さない。</li></ul>
+</div>
+<h2 id="s9-1">9-1 内部結合 ― 相手がいる行どうしをつなぐ</h2>
+<p>第5章で、正規化した表は結合でつなぎ直せると学びました。第6章では、結合が「直積＋選択」と同じ結果になることを見ました。ここでは、実際のSQLの書き方を読みます。</p>
+<figure id="fig9-1"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 917 512" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図9-1" style="--mw:752px"><defs><marker id="v5f9_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><rect x="13" y="6" width="287" height="329" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="13" y="6" width="287" height="33" rx="0" fill="#1c2f5e"/><text x="25" y="29.0" font-size="19.2" fill="#fff" font-weight="700" text-anchor="start">customers</text><rect x="13" y="39" width="287" height="32" rx="0" fill="#e9eef7"/><line x1="13" y1="71" x2="300" y2="71" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="104" x2="300" y2="104" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="137" x2="300" y2="137" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="170" x2="300" y2="170" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="203" x2="300" y2="203" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="236" x2="300" y2="236" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="269" x2="300" y2="269" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="302" x2="300" y2="302" stroke="#c9d0dc" stroke-width="1.2"/><line x1="156" y1="39" x2="156" y2="335" stroke="#c9d0dc" stroke-width="1.2"/><text x="22" y="61.5" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">customer_id</text><line x1="22" y1="67.5" x2="150.62989216000003" y2="67.5" stroke="#1c2f5e" stroke-width="2"/><text x="166" y="61.5" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">name</text><text x="22" y="94.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">101</text><text x="166" y="94.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">佐藤 一郎</text><text x="22" y="127.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">102</text><text x="166" y="127.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">鈴木 花子</text><text x="22" y="160.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">103</text><text x="166" y="160.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">高橋 健太</text><text x="22" y="193.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">104</text><text x="166" y="193.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">田中 美穂</text><text x="22" y="226.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">105</text><text x="166" y="226.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">伊藤 翔</text><text x="22" y="259.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">106</text><text x="166" y="259.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">渡辺 由美</text><text x="22" y="292.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">107</text><text x="166" y="292.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">山本 拓海</text><text x="22" y="325.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start"></text><text x="166" y="325.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start"></text><rect x="13" y="6" width="287" height="329" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><text x="22" y="326" font-size="18.7" fill="#8a94a6" font-weight="400" text-anchor="start">108</text><text x="166" y="326" font-size="18.7" fill="#8a94a6" font-weight="400" text-anchor="start">中村 愛</text><line x1="18" y1="319" x2="296" y2="319" stroke="#8a94a6" stroke-width="1.4"/><rect x="642" y="6" width="261" height="461" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="642" y="6" width="261" height="33" rx="0" fill="#1c2f5e"/><text x="654" y="29.0" font-size="19.2" fill="#fff" font-weight="700" text-anchor="start">calls</text><rect x="642" y="39" width="261" height="32" rx="0" fill="#e9eef7"/><line x1="642" y1="71" x2="903" y2="71" stroke="#c9d0dc" stroke-width="1.2"/><line x1="642" y1="104" x2="903" y2="104" stroke="#c9d0dc" stroke-width="1.2"/><line x1="642" y1="137" x2="903" y2="137" stroke="#c9d0dc" stroke-width="1.2"/><line x1="642" y1="170" x2="903" y2="170" stroke="#c9d0dc" stroke-width="1.2"/><line x1="642" y1="203" x2="903" y2="203" stroke="#c9d0dc" stroke-width="1.2"/><line x1="642" y1="236" x2="903" y2="236" stroke="#c9d0dc" stroke-width="1.2"/><line x1="642" y1="269" x2="903" y2="269" stroke="#c9d0dc" stroke-width="1.2"/><line x1="642" y1="302" x2="903" y2="302" stroke="#c9d0dc" stroke-width="1.2"/><line x1="642" y1="335" x2="903" y2="335" stroke="#c9d0dc" stroke-width="1.2"/><line x1="642" y1="368" x2="903" y2="368" stroke="#c9d0dc" stroke-width="1.2"/><line x1="642" y1="401" x2="903" y2="401" stroke="#c9d0dc" stroke-width="1.2"/><line x1="642" y1="434" x2="903" y2="434" stroke="#c9d0dc" stroke-width="1.2"/><line x1="748" y1="39" x2="748" y2="467" stroke="#c9d0dc" stroke-width="1.2"/><text x="652" y="61.5" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">call_id</text><text x="757" y="61.5" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">customer_id</text><line x1="757" y1="67.5" x2="885.62989216" y2="67.5" stroke="#c0651a" stroke-width="2" stroke-dasharray="6 4"/><text x="652" y="94.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">1</text><text x="757" y="94.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">101</text><text x="652" y="127.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2</text><text x="757" y="127.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">102</text><text x="652" y="160.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">3</text><text x="757" y="160.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">103</text><text x="652" y="193.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">4</text><text x="757" y="193.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">102</text><text x="652" y="226.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">5</text><text x="757" y="226.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">104</text><text x="652" y="259.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">6</text><text x="757" y="259.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">105</text><text x="652" y="292.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">7</text><text x="757" y="292.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">101</text><text x="652" y="325.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">8</text><text x="757" y="325.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">106</text><text x="652" y="358.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">9</text><text x="757" y="358.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">106</text><text x="652" y="391.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">10</text><text x="757" y="391.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">107</text><text x="652" y="424.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">11</text><text x="757" y="424.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">103</text><text x="652" y="457.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">12</text><text x="757" y="457.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">105</text><rect x="642" y="6" width="261" height="461" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><path d="M302,88 L637,88" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f9_1a1c2f5e)"/><path d="M302,121 L637,121" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f9_1a1c2f5e)"/><path d="M302,154 L637,154" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f9_1a1c2f5e)"/><path d="M302,121 L637,187" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f9_1a1c2f5e)"/><path d="M302,187 L637,220" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f9_1a1c2f5e)"/><path d="M302,220 L637,253" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f9_1a1c2f5e)"/><path d="M302,88 L637,286" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f9_1a1c2f5e)"/><path d="M302,253 L637,319" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f9_1a1c2f5e)"/><path d="M302,253 L637,352" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f9_1a1c2f5e)"/><path d="M302,286 L637,385" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f9_1a1c2f5e)"/><path d="M302,154 L637,418" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f9_1a1c2f5e)"/><path d="M302,220 L637,451" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f9_1a1c2f5e)"/><text x="205" y="369" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="middle">108（中村）は線がない</text><text x="210" y="396" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="middle">→ 内部結合では出ない</text><text x="643" y="498" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">線1本＝結果の1行（12行）</text></svg></div><figcaption>図9-1　customers と calls の内部結合。customer_id が等しい行どうしを線でつなぐ。線1本が結果の1行で、線のない108は結果に出ない</figcaption></figure>
+<div class="codeblock"><div class="codecap">SQL 9-1　応対記録に顧客の名前を並べる（内部結合）</div><pre><code>SELECT calls.call_id, calls.called_at, customers.name
+FROM calls
+INNER JOIN customers
+ON calls.customer_id = customers.customer_id
+WHERE calls.call_id &lt;= 5
+ORDER BY calls.call_id;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>call_id</th><th>called_at</th><th>name</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>2026-10-05 09:12</td><td>佐藤 一郎</td></tr>
+<tr><td>2</td><td>2026-10-05 09:40</td><td>鈴木 花子</td></tr>
+<tr><td>3</td><td>2026-10-05 10:05</td><td>高橋 健太</td></tr>
+<tr><td>4</td><td>2026-10-05 13:30</td><td>鈴木 花子</td></tr>
+<tr><td>5</td><td>2026-10-05 15:02</td><td>田中 美穂</td></tr>
+<tr><td>1</td><td>応対番号・日時と、顧客の名前を出す</td><td>どの表の列かを「表名.列名」で書くと、読む人にも分かりやすい</td></tr>
+<tr><td>2</td><td>calls を出発点（左の表）にする</td><td class="blank"></td></tr>
+<tr><td>3</td><td>customers（右の表）を内部結合する</td><td>INNER（内側の）JOIN。INNER は省略でき、JOIN だけでも内部結合</td></tr>
+<tr><td>4</td><td>つなぐ条件は「customer_id が等しいこと」</td><td>ON（〜という条件で）。外部キーと、参照先の主キーを等号でつなぐのが基本の形</td></tr>
+<tr><td>5</td><td>応対番号5以下に絞る</td><td>例を短くするため。WHERE は結合のあとに処理される</td></tr>
+<tr><td>6</td><td>応対番号の順に並べる</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<h3>相関名 ― 表に短い別名をつける</h3>
+<p>表の名前を毎回書くと長くなるので、FROM で表に短い別名をつけます。これを相関名（correlation name）といいます。 FROM calls AS c と書くと、そのSQLの中では calls を c と呼べます（AS は省略できる）。3つの表をつなぐと、違いがよく分かります。</p>
+<div class="codeblock"><div class="codecap">SQL 9-2　応対記録に、顧客名と担当者名を並べる（3つの表の結合）</div><pre><code>SELECT c.call_id, cu.name AS customer, o.name AS operator,
+c.result
+FROM calls AS c
+JOIN customers AS cu ON c.customer_id = cu.customer_id
+JOIN operators AS o ON c.operator_id = o.operator_id
+WHERE c.called_at &gt;= '2026-10-07'
+ORDER BY c.call_id;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>call_id</th><th>customer</th><th>operator</th><th>result</th></tr></thead>
+<tbody>
+<tr><td>10</td><td>山本 拓海</td><td>井上 大輔</td><td>解決</td></tr>
+<tr><td>11</td><td>高橋 健太</td><td>上田 美咲</td><td>解決</td></tr>
+<tr><td>12</td><td>伊藤 翔</td><td>青木 さくら</td><td>転送</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（3行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>応対番号、顧客の名前（customer と名づける）、担当者の名前（operator と名づける）を出す</td><td>customers にも operators にも name 列があるので、別名をつけないと結果の列名が両方 name になり紛らわしい</td></tr>
+<tr><td>2</td><td>結果も出す</td><td class="blank"></td></tr>
+<tr><td>3</td><td>calls に c という相関名をつけて、出発点にする</td><td>c は calls の頭文字。短いほど読みやすいが、何の表か分かる名前にする</td></tr>
+<tr><td>4</td><td>customers（相関名 cu）を、顧客番号でつなぐ</td><td class="blank"></td></tr>
+<tr><td>5</td><td>operators（相関名 o）を、オペレーター番号でつなぐ</td><td>結合は左から順に処理される<ins class="fix" title="修正 5-011: 「第6章」にこの説明がないため、参照を外した"></ins>。1つ目の結合の結果に、2つ目をつなぐ</td></tr>
+<tr><td>6</td><td>10月7日以降の応対に絞る</td><td>第7章の「以上」で書く日時の範囲</td></tr>
+<tr><td>7</td><td>応対番号の順に並べる</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>AIが書くSQLでは、相関名が1文字や2文字のことがよくあります。読むときは、まず FROM と JOIN の行を見て、どの相関名がどの表かを余白に書き出すと迷いません。</p>
+<p class="memo"><strong>言葉メモ</strong> 相関名：試験の言葉。製品の説明書では「テーブルの別名（エイリアス、alias）」と呼ぶことが多い ／ ON：結合の条件を書く場所</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 内部結合 inner join</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：結合の条件に合う相手がいる行どうしだけをつなぎ、相手のいない行は結果に出さない結合</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：ダンスのペア決め。相手が決まった人だけが踊れる。相手がいない人は会場の外に出る</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>inner（内側の）＋join（つなぐ）。2つの集合が重なった「内側」の行だけを使う。等号の条件なら等結合とも</dd>
+<dt>② 仕組み</dt><dd>A JOIN B ON 条件 。Aの各行について、条件に合うBの行を探し、見つかった数だけ行を作る。0件なら作らない</dd>
+<dt>③ なぜ生まれたか</dt><dd>正規化で分けた表を、意味のある組（応対と、その顧客）として並べ直すため</dd>
+<dt>④ 世の中では</dt><dd>注文一覧に会員名を出す、明細に商品名を出す。業務システムの一覧画面の多くが内部結合</dd>
+<dt>⑤ 会社では</dt><dd>CRMの応対一覧に顧客名・担当者名を出す処理の裏は、ほぼ内部結合のはず</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>内部結合は相手のいない行を落とす。外部結合は残してNULLで埋める。直積は条件なしの全組合せ</dd>
+<dt>⑦ よくある誤解</dt><dd>「JOINしたら左の表の行数のまま」は誤解。相手が複数なら増え、相手がいなければ減る</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 同じ番号を持つものどうしだけを、横につなぐこと</li><li><strong>中学生</strong> 条件に合う相手がいる行だけを、横につないで残す結合</li><li><strong>高校生</strong> 結合条件を満たすタプルの組だけを結果にする結合演算</li><li><strong>IT未経験の社会人</strong> 応対と顧客のように、対応がある行どうしだけを並べる操作</li><li><strong>専門家</strong> θ条件を満たす組のみを返す結合。非一致行は結果に現れない</li></ol></div>
+<p class="drift">たとえのずれ：ダンスのペアは1対1だが、内部結合は1人に何人でも相手がつき、そのたびに行が増える</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 相関名 correlation name</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：FROMで表につける短い別名。そのSQLの中だけで使え、同じ表を2回使うときに区別する</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：会議の席札。「営業部の佐藤さん」を毎回言わず、「佐藤（営）」と短く書いて区別する</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>correlation（相互の関係）＋name（名前）。相関副問合せで、外側と内側の表を関係づける名前としても使う。別名（エイリアス）とも</dd>
+<dt>② 仕組み</dt><dd>FROM 表名 AS 別名（AS は省略可）。以後、「別名.列名」と書く。SELECTの列につけるAS（列の別名）とは別のもの</dd>
+<dt>③ なぜ生まれたか</dt><dd>長い表名をくり返さず、どの表の列かをはっきりさせるため。自己結合や相関副問合せでは区別に必須</dd>
+<dt>④ 世の中では</dt><dd>業務システムのSQLやAIが生成するSQLで、ほぼ必ず使われている書き方</dd>
+<dt>⑤ 会社では</dt><dd>AIが書いたSQLを読むとき、最初に「c＝calls、cu＝customers」と対応を書き出すと読み違いが減る</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>相関名は表の別名。列の別名（SELECT の AS）は結果の列名。どちらも AS で書くので、場所で見分ける</dd>
+<dt>⑦ よくある誤解</dt><dd>「相関名をつけると表の名前が変わる」は誤解。そのSQLの中だけの呼び名で、表そのものは変わらない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 表に、その場だけの短いあだ名をつけること</li><li><strong>中学生</strong> SQLの中だけで使う、表の短い別名。同じ表の区別にも使う</li><li><strong>高校生</strong> FROM句で表に付ける一時的な別名。自己結合や相関副問合せで必須</li><li><strong>IT未経験の社会人</strong> SQLを短く読みやすくするための、表のあだ名</li><li><strong>専門家</strong> 範囲変数としての表参照名。そのSQL文のスコープ内でのみ有効</li></ol></div>
+<p class="drift">たとえのずれ：席札は会議の間ずっと同じ人を指すが、相関名は同じ表でも書く場所ごとに別の行を指す（自己結合のo1 と o2）</p>
+</div>
+</div>
+<h2 id="s9-2">9-2 外部結合 ― 相手がいない行も残す</h2>
+<p>「オペレーター別の応対件数を、0件の人も含めて出したい」。内部結合では、応対が0件の大野さんは消えてしまいます。相手がいない行も残すのが外部結合です。</p>
+<div class="anim" data-anim="join"></div>
+<details class="mo-alt"><summary>図9-2（同じ内容の、動かない図）を見る</summary><figure id="fig9-2"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 950 240" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図9-2" style="--mw:779px"><rect x="13" y="6" width="287" height="230" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="13" y="6" width="287" height="33" rx="0" fill="#1c2f5e"/><text x="25" y="29.0" font-size="19.2" fill="#fff" font-weight="700" text-anchor="start">operators（左の表）</text><rect x="13" y="39" width="287" height="32" rx="0" fill="#e9eef7"/><rect x="13" y="203" width="287" height="33" rx="0" fill="#fdf6e0"/><line x1="13" y1="71" x2="300" y2="71" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="104" x2="300" y2="104" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="137" x2="300" y2="137" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="170" x2="300" y2="170" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="203" x2="300" y2="203" stroke="#c9d0dc" stroke-width="1.2"/><line x1="156" y1="39" x2="156" y2="236" stroke="#c9d0dc" stroke-width="1.2"/><text x="22" y="61.5" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">operator_id</text><line x1="22" y1="67.5" x2="150.62989216000003" y2="67.5" stroke="#1c2f5e" stroke-width="2"/><text x="166" y="61.5" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">name</text><text x="22" y="94.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">1</text><text x="166" y="94.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">青木 さくら</text><text x="22" y="127.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2</text><text x="166" y="127.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">井上 大輔</text><text x="22" y="160.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">3</text><text x="166" y="160.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">上田 美咲</text><text x="22" y="193.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">4</text><text x="166" y="193.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">江口 健</text><text x="22" y="226.0" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">5</text><text x="166" y="226.0" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">大野 結衣</text><rect x="13" y="6" width="287" height="230" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><text x="328" y="93" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">→ 4行</text><text x="328" y="126" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">→ 3行</text><text x="328" y="159" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">→ 3行</text><text x="328" y="192" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">→ 2行</text><text x="328" y="225" font-size="18.7" fill="#c0651a" font-weight="700" text-anchor="start">→ 相手がいない</text><path d="M472,214 C495,200 505,180 509,160" fill="none" stroke="#c0651a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/><rect x="508" y="52" width="428" height="98" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="508" y="52" width="428" height="32" rx="0" fill="#1c2f5e"/><text x="520" y="74.5" font-size="19.2" fill="#fff" font-weight="700" text-anchor="start">LEFT JOIN の結果に足される行</text><rect x="508" y="84" width="428" height="32" rx="0" fill="#e9eef7"/><rect x="508" y="116" width="428" height="34" rx="0" fill="#fdf6e0"/><line x1="508" y1="116" x2="936" y2="116" stroke="#c9d0dc" stroke-width="1.2"/><line x1="637" y1="84" x2="637" y2="150" stroke="#c9d0dc" stroke-width="1.2"/><line x1="756" y1="84" x2="756" y2="150" stroke="#c9d0dc" stroke-width="1.2"/><line x1="846" y1="84" x2="846" y2="150" stroke="#c9d0dc" stroke-width="1.2"/><text x="517" y="106.5" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">operator_id</text><text x="647" y="106.5" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">name</text><text x="766" y="106.5" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">call_id</text><text x="856" y="106.5" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">result</text><text x="517" y="139.5" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">5</text><text x="647" y="139.5" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">大野 結衣</text><text x="766" y="139.5" font-size="18.7" fill="#222" font-weight="700" text-anchor="start"></text><text x="856" y="139.5" font-size="18.7" fill="#222" font-weight="700" text-anchor="start"></text><rect x="508" y="52" width="428" height="98" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><text font-style="italic" x="766" y="139" font-size="18.7" fill="#8a94a6" font-weight="700" text-anchor="start">NULL</text><text font-style="italic" x="856" y="139" font-size="18.7" fill="#8a94a6" font-weight="700" text-anchor="start">NULL</text><text x="509" y="182" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="start">右の表の列は NULL で埋める</text><text x="509" y="209" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">内部結合：12行　左外部結合：13行</text></svg></div><figcaption>図9-2　operators を左にした左外部結合。相手（応対）がいない大野さんの行も残り、応対の側の列は NULL になる</figcaption></figure></details>
+
+<p><strong>表9-1　外部結合の3つの種類</strong></p>
+<div class="tablewrap"><table>
+<thead><tr><th>種類</th><th>残す行</th></tr></thead>
+<tbody>
+<tr><td>LEFT OUTER JOIN（左外部結合）</td><td>左の表（FROM に先に書いた表）の行は、相手がいなくても全部残す</td></tr>
+<tr><td>RIGHT OUTER JOIN（右外部結合）</td><td>右の表の行は全部残す。左右を入れ替えた LEFT と同じ</td></tr>
+<tr><td>FULL OUTER JOIN（完全外部結合）</td><td>両方の表の、相手がいない行を全部残す</td></tr>
+</tbody></table>
+</div>
+<p>OUTER は省略でき、LEFT JOIN と書くことが多いです。SQLiteは、長い間 LEFT しか使えませんでしたが、3.39.0（2022年）から RIGHT と FULL も使えるようになりました。</p>
+<div class="codeblock"><div class="codecap">SQL 9-3　オペレーター別の応対件数（0件の人も出す）</div><pre><code>SELECT o.operator_id, o.name,
+COUNT(c.call_id) AS calls
+FROM operators AS o
+LEFT JOIN calls AS c ON o.operator_id = c.operator_id
+GROUP BY o.operator_id, o.name
+ORDER BY o.operator_id;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>operator_id</th><th>name</th><th>calls</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>青木 さくら</td><td>4</td></tr>
+<tr><td>2</td><td>井上 大輔</td><td>3</td></tr>
+<tr><td>3</td><td>上田 美咲</td><td>3</td></tr>
+<tr><td>4</td><td>江口 健</td><td>2</td></tr>
+<tr><td>5</td><td>大野 結衣</td><td>0</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（5行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>オペレーター番号と名前を出す</td><td>左の表（operators）の列から出す。右の表の列から出すと、大野さんの行ではNULLになる</td></tr>
+<tr><td>2</td><td>応対番号がNULLでない行の数を数える</td><td>COUNT(*) にすると、大野さんの「NULLで埋めた1行」も数えて 1 になってしまう</td></tr>
+<tr><td>3</td><td>operators（相関名 o）を左の表にする</td><td>全員を残したい表を左に置く</td></tr>
+<tr><td>4</td><td>calls を左外部結合する</td><td>相手がいない大野さんの行は、c の列がすべてNULLの1行になる</td></tr>
+<tr><td>5</td><td>オペレーターごとにまとめる</td><td>名前もSELECTに書くので、GROUP BY にも入れておく（第8章）</td></tr>
+<tr><td>6</td><td>オペレーター番号の順に並べる</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>COUNT(*) と COUNT(c.call_id) の違いは、第8章のNULLの扱いそのものです。AIが書いた「0件も含める」SQLは、LEFT JOIN と、COUNT( ) の中身の2か所を確かめます。</p>
+<h3>外部結合と WHERE の落とし穴</h3>
+<p>外部結合で、右の表に条件をつけたいときは、ONに書くか、WHEREに書くかで結果が変わります。SQLiteの公式ドキュメントも、ON は相手のいない行をNULLで足す前に、WHERE は後に使われる、と説明しています。</p>
+<div class="codeblock"><div class="codecap">SQL 9-4　右の表の条件を WHERE に書くと、0件の人が消える</div><pre><code>SELECT o.name, COUNT(c.call_id) AS solved
+FROM operators AS o
+LEFT JOIN calls AS c ON o.operator_id = c.operator_id
+WHERE c.result = '解決'
+GROUP BY o.operator_id
+ORDER BY o.operator_id;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>name</th><th>solved</th></tr></thead>
+<tbody>
+<tr><td>青木 さくら</td><td>1</td></tr>
+<tr><td>井上 大輔</td><td>3</td></tr>
+<tr><td>上田 美咲</td><td>2</td></tr>
+<tr><td>江口 健</td><td>2</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（4行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>名前と、解決した応対の件数を出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>operators を左の表に</td><td class="blank"></td></tr>
+<tr><td>3</td><td>calls を左外部結合する</td><td>ここまでは大野さんの行（c の列がNULL）がある</td></tr>
+<tr><td>4</td><td>結果が「解決」の行だけに絞る</td><td>大野さんの行は c.result がNULLなので、条件が「不明」になって消える。青木さんの解決は1件だけ（第8章の表）</td></tr>
+<tr><td>5</td><td>オペレーターごとにまとめる</td><td class="blank"></td></tr>
+<tr><td>6</td><td>番号の順に並べる</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<div class="codeblock"><div class="codecap">SQL 9-5　右の表の条件を ON に書けば、0件の人も残る</div><pre><code>SELECT o.name, COUNT(c.call_id) AS solved
+FROM operators AS o
+LEFT JOIN calls AS c
+ON o.operator_id = c.operator_id AND c.result = '解決'
+GROUP BY o.operator_id
+ORDER BY o.operator_id;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>name</th><th>solved</th></tr></thead>
+<tbody>
+<tr><td>青木 さくら</td><td>1</td></tr>
+<tr><td>井上 大輔</td><td>3</td></tr>
+<tr><td>上田 美咲</td><td>2</td></tr>
+<tr><td>江口 健</td><td>2</td></tr>
+<tr><td>大野 結衣</td><td>0</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（5行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>名前と、解決した応対の件数を出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>operators を左の表に</td><td class="blank"></td></tr>
+<tr><td>3〜4</td><td>calls を、「番号が等しく、かつ結果が解決」を条件にして左外部結合する</td><td>条件に合う相手がいない人（大野さん）も、NULLで埋めた行として残る</td></tr>
+<tr><td>5</td><td>オペレーターごとにまとめる</td><td class="blank"></td></tr>
+<tr><td>6</td><td>番号の順に並べる</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 外部結合 outer join</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：結合の相手がいない行も結果に残し、相手の側の列をNULLで埋める結合。LEFT・RIGHT・FULLがある</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：出席簿と提出物の照合。全員の名前を残し、出していない人の欄は空欄にしておく</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>outer（外側の）＋join。内部結合で外に落ちる行も残す。LEFT＝左の表を全部、RIGHT＝右の表を全部、FULL＝両方</dd>
+<dt>② 仕組み</dt><dd>内部結合の結果に、相手のいない行を足し、相手の列をNULLにする。右の表の条件は ONに書かないと、足した行が WHERE で消える</dd>
+<dt>③ なぜ生まれたか</dt><dd>「0件の人」「まだ注文のない会員」のように、相手がいないこと自体が知りたい情報だから</dd>
+<dt>④ 世の中では</dt><dd>商品別の売上一覧で、売れなかった商品も0円で出す。未提出者の一覧</dd>
+<dt>⑤ 会社では</dt><dd>オペレーター別の件数で0件の人を出す、応対のない顧客を探す（休眠顧客の確認など）</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>外部結合は相手のいない行も残す。内部結合は落とす。NOT EXISTS（9-5）でも「相手のいない行」を探せる</dd>
+<dt>⑦ よくある誤解</dt><dd>「LEFT JOINなら左の表の行数のまま」は誤解。相手が複数いれば、その数だけ行が増える</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 相手がいない人も消さずに、空欄のまま残してつなぐこと</li><li><strong>中学生</strong> 相手が見つからない行も残し、足りない所をNULLにする結合</li><li><strong>高校生</strong> 非一致タプルも保持し、相手側の属性をNULLで補う結合演算</li><li><strong>IT未経験の社会人</strong> 0件の担当者も一覧から消さないための、つなぎ方</li><li><strong>専門家</strong> 非一致行をNULL補完して保持する結合。左・右・完全の3種</li></ol></div>
+<p class="drift">たとえのずれ：出席簿の空欄は「未提出」と書けるが、外部結合のNULLは「相手がいない」のか「値がNULL」なのか区別できないことがある</p>
+</div>
+</div>
+<h2 id="s9-3">9-3 自己結合 ― 同じ表どうしをつなぐ</h2>
+<p>同じ表を2回使って結合することを自己結合といいます。「同じ拠点にいるオペレーターの組」を探すなら、operatorsを o1 と o2 の2つの相関名で使います。相関名がないと、どちらの operators の列か区別できません。</p>
+<div class="codeblock"><div class="codecap">SQL 9-6　同じ拠点にいるオペレーターの組</div><pre><code>SELECT o1.name AS person1, o2.name AS person2, o1.site
+FROM operators AS o1
+JOIN operators AS o2
+ON o1.site = o2.site
+AND o1.operator_id &lt; o2.operator_id;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>person1</th><th>person2</th><th>site</th></tr></thead>
+<tbody>
+<tr><td>青木 さくら</td><td>井上 大輔</td><td>石川</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1人目の名前、2人目の名前、拠点を出す</td><td>o1 と o2 は、同じ operators の表を2つの「見方」で使っている</td></tr>
+<tr><td>2</td><td>operators を o1 として使う</td><td class="blank"></td></tr>
+<tr><td>3</td><td>もう一度 operators を o2 として使い、結合する</td><td class="blank"></td></tr>
+<tr><td>4</td><td>拠点が同じ行どうしをつなぐ</td><td class="blank"></td></tr>
+<tr><td>5</td><td>さらに、o1 の番号が o2 より小さい組だけにする</td><td>これがないと「青木と青木」（自分自身）や「青木と井上」「井上と青木」の重複が出る</td></tr>
+</tbody></table>
+</div>
+<h2 id="s9-4">9-4 副問合せ ― SQLの中のSQL</h2>
+<p>SQLの中に（　）で書いたSELECTを、副問合せ（サブクエリ）といいます。副問合せの結果は、置く場所によって、1つの値・値の一覧・表として使われます。</p>
+<p class="tabcap">表9-2　副問合せの3つの使い方</p>
+<div class="tablewrap"><table>
+<thead><tr><th>返すもの</th><th>書く場所の例</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>1つの値</td><td>WHERE 列 &gt; (副問合せ)</td><td>平均より長い通話</td></tr>
+<tr><td>値の一覧（1列）</td><td>WHERE 列 IN (副問合せ)</td><td>転送のあった顧客</td></tr>
+<tr><td>表</td><td>FROM (副問合せ) AS 別名</td><td>日別の件数の表から、さらに絞る</td></tr>
+</tbody></table>
+</div>
+<div class="codeblock"><div class="codecap">SQL 9-7　平均より長い通話（1つの値を返す副問合せ）</div><pre><code>SELECT call_id, duration_sec
+FROM calls
+WHERE duration_sec &gt; (SELECT AVG(duration_sec) FROM calls)
+ORDER BY duration_sec DESC;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>call_id</th><th>duration_sec</th></tr></thead>
+<tbody>
+<tr><td>5</td><td>610</td></tr>
+<tr><td>8</td><td>520</td></tr>
+<tr><td>12</td><td>450</td></tr>
+<tr><td>2</td><td>420</td></tr>
+<tr><td>11</td><td>360</td></tr>
+<tr><td>4</td><td>300</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（6行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>応対番号と秒数を出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>calls の表から</td><td class="blank"></td></tr>
+<tr><td>3</td><td>秒数が「全体の平均」より大きい行に絞る</td><td>（ ）の中の副問合せが先に計算され、1つの値（平均）に置き換わるイメージ。WHERE に AVG( ) を直接書けない（第8章）ので副問合せにする</td></tr>
+<tr><td>4</td><td>秒数の長い順に並べる</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<div class="codeblock"><div class="codecap">SQL 9-8　転送のあった顧客の名前（値の一覧を返す副問合せ）</div><pre><code>SELECT customer_id, name
+FROM customers
+WHERE customer_id IN (SELECT customer_id
+ FROM calls
+ WHERE result = '転送');</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>customer_id</th><th>name</th></tr></thead>
+<tbody>
+<tr><td>104</td><td>田中 美穂</td></tr>
+<tr><td>105</td><td>伊藤 翔</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（2行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>顧客番号と名前を出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>customers の表から</td><td class="blank"></td></tr>
+<tr><td>3〜5</td><td>顧客番号が「転送のあった応対の顧客番号の一覧」に含まれる行に絞る</td><td>副問合せは顧客番号1列の一覧（104・105）を返し、INでその中のどれかと等しいかを調べる</td></tr>
+</tbody></table>
+</div>
+<p>同じことは結合でも書けますが、1人に転送が2回あると結合では同じ顧客が2行出ます。IN の副問合せなら1回だけです。</p>
+<h3>NOT IN とNULLの落とし穴</h3>
+<p>「〜の一覧に含まれない」は NOT IN で書けます。ところが、副問合せの結果にNULLが1つでもあると、NOT IN は1行も返しません。</p>
+<div class="codeblock"><div class="codecap">SQL 9-9　NOT IN の一覧にNULLがあると、1行も返らない</div><pre><code>SELECT name
+FROM customers
+WHERE phone NOT IN (SELECT phone
+ FROM customers
+ WHERE prefecture = '栃木県');</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table class="result">
+<thead><tr><th>name</th></tr></thead>
+<tbody>
+</tbody></table></div>
+<p class="rowcount">（行なし）</p>
+<p class="rowcount">（0行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>名前を出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>customers の表から</td><td class="blank"></td></tr>
+<tr><td>3〜5</td><td>電話番号が「栃木県の顧客の電話番号の一覧」に含まれない行、のつもり</td><td>栃木県の田中さんの電話番号はNULL。「x NOT IN (NULL)」は「x &lt;&gt; NULL」なので、どの行でも「不明」になり、WHEREで残らない（第3章の3値論理）</td></tr>
+</tbody></table>
+</div>
+<p>NULLがありうる列で「含まれない」を探すときは、副問合せの中で WHERE phone IS NOT NULL と除くか、次の節のNOT EXISTS を使います。</p>
+<p class="memo"><strong>言葉メモ</strong> 副問合せ（ふくといあわせ）：subquery。主（外側）の問合せに対して、従う（内側の）問合せ ／ 入れ子（いれこ）：箱の中に箱が入っているように、同じ形のものが中に入っていること</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 副問合せ subquery</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：SQLの中に（　）で入れ子にしたSELECT。結果を、1つの値・値の一覧・表として外側のSQLで使う</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：料理のレシピの「下ごしらえ」。先にだし（副問合せの結果）を取っておき、本番の料理（外側）で使う</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>sub（下の・副の）＋query（問合せ）。サブクエリ。試験の言葉は「副問合せ」</dd>
+<dt>② 仕組み</dt><dd>置く場所で役割が決まる。WHERE の比較なら1つの値、IN なら1列の一覧、FROM なら表として扱われる</dd>
+<dt>③ なぜ生まれたか</dt><dd>「平均より大きい」「〜した顧客」のように、別の問合せの結果を条件に使いたい場面が多いから</dd>
+<dt>④ 世の中では</dt><dd>「平均購入額以上の会員」「先月買った人が今月も買ったか」など、条件が段になった問合せ</dd>
+<dt>⑤ 会社では</dt><dd>AIが書くSQLには、副問合せがよく入れ子で出てくる。内側から順に「何を返すか」を書き出すと読める</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>副問合せは外側と独立して計算できる。相関副問合せ（9-5）は外側の行の値を使う。結合で同じことが書ける場合も多い</dd>
+<dt>⑦ よくある誤解</dt><dd>「副問合せは必ず結合より遅い」は誤解。DBMSが内部で結合に書き換えることもあり、速さは実行計画（第16章）で確かめる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> SQLの中に入れた、もう1つの小さなSQL</li><li><strong>中学生</strong> （　）の中に書いたSELECTで、その結果を外側で使うもの</li><li><strong>高校生</strong> 問合せ内に入れ子にした問合せ。値・集合・表として利用する</li><li><strong>IT未経験の社会人</strong> 「平均」や「転送のあった顧客」を先に出して、条件に使う書き方</li><li><strong>専門家</strong> スカラー・行・表を返す入れ子の問合せ式。相関の有無で分類</li></ol></div>
+<p class="drift">たとえのずれ：下ごしらえは1回で済むが、相関副問合せは外側の1行ごとにやり直すイメージになる</p>
+</div>
+</div>
+<h2 id="s9-5">9-5 相関副問合せ ― 外側の行ごとに問い合わせる</h2>
+<p>相関副問合せは、副問合せの中で外側の表の列を使うものです。外側の1行ごとに、その行の値を使って内側を評価するイメージになります。</p>
+<p>EXISTS（存在する）は、副問合せが1行でも返せば真、1行も返さなければ偽になる述語です。NOT EXISTS はその反対です。</p>
+<p>外側の1行ごとに、内側の問合せをやり直すイメージ</p>
+<p>customers（外側）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>customer_id</th><th>name</th></tr></thead>
+<tbody>
+<tr><td>108</td><td>中村 愛</td></tr>
+</tbody></table>
+</div>
+<figure id="fig9-3"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 917 280" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図9-3" style="--mw:752px"><defs><marker id="v5f9_3a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker><marker id="v5f9_3ac0651a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0651a"/></marker></defs><text x="13" y="21" font-size="20.4" fill="#1c2f5e" font-weight="700" text-anchor="start">外側の1行ごとに、内側の問合せをやり直すイメージ</text><rect x="13" y="36" width="287" height="199" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="13" y="36" width="287" height="34" rx="0" fill="#1c2f5e"/><text x="25" y="59.5" font-size="19.2" fill="#fff" font-weight="700" text-anchor="start">customers（外側）</text><rect x="13" y="70" width="287" height="33" rx="0" fill="#e9eef7"/><line x1="13" y1="103" x2="300" y2="103" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="136" x2="300" y2="136" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="169" x2="300" y2="169" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="202" x2="300" y2="202" stroke="#c9d0dc" stroke-width="1.2"/><line x1="156" y1="70" x2="156" y2="235" stroke="#c9d0dc" stroke-width="1.2"/><text x="22" y="93.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">customer_id</text><text x="166" y="93.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">name</text><text x="22" y="126.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">101</text><text x="166" y="126.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">佐藤 一郎</text><text x="22" y="159.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">102</text><text x="166" y="159.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">鈴木 花子</text><text x="22" y="192.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">…</text><text x="166" y="192.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">…</text><text x="22" y="225.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">108</text><text x="166" y="225.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">中村 愛</text><rect x="13" y="36" width="287" height="199" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><path d="M306,118 L360,118" fill="none" stroke="#1c2f5e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f9_3a1c2f5e)"/><path d="M306,151 L360,151" fill="none" stroke="#1c2f5e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f9_3a1c2f5e)"/><path d="M306,217 L360,217" fill="none" stroke="#c0651a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f9_3ac0651a)"/><rect x="363" y="103" width="540" height="32" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="633.0" y="124.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">customer_id = 101 の応対はある？ → ある</text><rect x="363" y="136" width="540" height="32" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="633.0" y="157.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">customer_id = 102 の応対はある？ → ある</text><rect x="363" y="202" width="540" height="32" rx="6" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="633.0" y="223.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">customer_id = 108 の応対はある？ → ない</text><text x="363" y="266" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="start">NOT EXISTS なら「ない」行だけが残る → 中村 愛</text></svg></div><figcaption>図9-3　相関副問合せのイメージ。外側の顧客1人ごとに「この顧客の応対はあるか？」を調べ直す</figcaption></figure>
+<div class="codeblock"><div class="codecap">SQL 9-10　応対が1件もない顧客（NOT EXISTS）</div><pre><code>SELECT cu.customer_id, cu.name
+FROM customers AS cu
+WHERE NOT EXISTS (SELECT 1
+ FROM calls AS c
+ WHERE c.customer_id = cu.customer_id);</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table class="result">
+<thead><tr><th>customer_id</th><th>name</th></tr></thead>
+<tbody>
+<tr><td>108 中村 愛</td><td></td></tr>
+</tbody></table></div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>顧客番号と名前を出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>customers に cu という相関名をつける</td><td>内側から外側の行を指すために、相関名が必要</td></tr>
+<tr><td>3</td><td>次の副問合せが1行も返さない顧客に絞る</td><td>NOT EXISTS（存在しない）</td></tr>
+<tr><td>4</td><td>SELECT 1：行があるかどうかだけを見るので、何を出すかは何でもよい</td><td>EXISTS は行の有無しか見ないので、慣習的に 1 や * と書く</td></tr>
+<tr><td>5</td><td>calls（相関名 c）から</td><td class="blank"></td></tr>
+<tr><td>6</td><td>その応対の顧客番号が、外側の今の顧客の番号と等しい行</td><td>cu.customer_id は外側の行の値。これが「相関」。外側の行が変わるたびに、ここの値が変わる</td></tr>
+</tbody></table>
+</div>
+<p>NOT EXISTS は、内側にNULLがあっても NOT IN のような落とし穴がないので、「〜がない」を探すときによく使われます。</p>
+<h3>第6章の商を、二重の NOT EXISTS で書く</h3>
+<p>第6章で予告した、商の別の書き方です。「必要なスキルのうち、持っていないものが1つもないオペレーター」と、否定を2回重ねて「すべて持っている」を表します。</p>
+<div class="codeblock"><div class="codecap">SQL 9-11　商 ― 必要なスキルをすべて持つオペレーター（二重の NOT EXISTS）</div><pre><code>SELECT o.operator_id, o.name
+FROM operators AS o
+WHERE NOT EXISTS (
+SELECT 1 FROM required AS r
+WHERE NOT EXISTS (
+SELECT 1 FROM operator_skills AS s
+WHERE s.operator_id = o.operator_id
+AND s.skill = r.skill));</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>operator_id</th><th>name</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>青木 さくら</td></tr>
+<tr><td>3</td><td>上田 美咲</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（2行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>オペレーター番号と名前を出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>operators（相関名 o）の1人ずつについて</td><td class="blank"></td></tr>
+<tr><td>3</td><td>次の「必要なスキルの行」が1つも存在しない人に絞る</td><td>外側の否定：「欠けているスキルがない」</td></tr>
+<tr><td>4</td><td>required（必要なスキル。相関名 r）のうち</td><td class="blank"></td></tr>
+<tr><td>5</td><td>次の行が存在しないもの＝その人が持っていないスキル</td><td>内側の否定：「持っていない」</td></tr>
+<tr><td>6</td><td>operator_skills（相関名 s）から</td><td class="blank"></td></tr>
+<tr><td>7</td><td>その人（o）の行で</td><td>o は一番外側の行の値</td></tr>
+<tr><td>8</td><td>そのスキル（r）と同じスキルの行</td><td>r は1つ外側の行の値。2段の相関になっている</td></tr>
+</tbody></table>
+</div>
+<p>第6章のSQL 6-6（数えて比べる方法）と同じ、オペレーター1と3が残りました。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 相関副問合せ correlated subquery</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：外側の問合せの行の値を使う副問合せ。外側の1行ごとに内側を評価するイメージで、EXISTSとよく組み合わせる</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：名簿の1人ずつについて、「この人の提出物は箱の中にある？」と箱を探し直す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>correlated（相関した・関係づけられた）＋subquery。内側が外側の行と関係づけられている</dd>
+<dt>② 仕組み</dt><dd>内側のWHEREに外側の相関名.列名を書く。外側の行ごとに、その値を入れて内側を評価する（DBMSは実際にはもっと効率よく実行することがある）</dd>
+<dt>③ なぜ生まれたか</dt><dd>「その顧客の応対はあるか」のように、行ごとに別の条件で調べたい問い合わせを書くため</dd>
+<dt>④ 世の中では</dt><dd>「一度も注文していない会員」「最新の注文だけ」「全科目に合格した学生（二重の否定）」</dd>
+<dt>⑤ 会社では</dt><dd>応対のない顧客、まだ折り返していない着信など、「〜がない」を探す確認に使える</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>相関副問合せは外側の値を使う。ふつうの副問合せは外側と無関係に1回計算できる。外部結合でも「相手がいない」を探せる</dd>
+<dt>⑦ よくある誤解</dt><dd>「相関副問合せは、外側の行数だけ本当に毎回実行される」は誤解。考え方としてはそうだが、DBMSは結合などに書き換えて速く実行することがある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 外の表の1行ごとに、中の表を探し直すSQL</li><li><strong>中学生</strong> 外側の行の値を使い、行ごとに中身が変わる副問合せ</li><li><strong>高校生</strong> 外側の問合せの属性を参照し、行ごとに評価される副問合せ</li><li><strong>IT未経験の社会人</strong> 顧客1人ずつ「この人の応対はある？」と調べるような書き方</li><li><strong>専門家</strong> 外部参照を含む副問合せ。外側の各行に依存して評価される</li></ol></div>
+<p class="drift">たとえのずれ：名簿の確認は1人ずつ手で探すが、DBMSは「1行ずつ」の意味を保ったまま、まとめて速く探す方法を自分で選ぶ</p>
+</div>
+</div>
+<p>★ 試験ではこう出る</p>
+<ul><li>外部結合の結果の行数（相手のいない行がNULLで残る）、相関副問合せとEXISTSの読み取り、NOT EXISTSの二重否定（商）が出ます。相関名が出てきたら、どの表かを書き出してから読みます。</li></ul>
+<h2 id="s9-6">9-6 SQLを読む練習</h2>
+<div class="codeblock"><div class="codecap">SQL 9-12　顧客別の応対件数（0件も出す）</div><pre><code>SELECT cu.customer_id, cu.name,
+COUNT(c.call_id) AS calls
+FROM customers AS cu
+LEFT JOIN calls AS c ON cu.customer_id = c.customer_id
+GROUP BY cu.customer_id, cu.name
+ORDER BY calls DESC, cu.customer_id;</code></pre></div>
+<p class="runnote">▶ 結果の表：自分で予想して書き込む（答えは巻末の解答・解説編。制作時にSQLiteで実行して確かめた結果を載せています）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>顧客番号と名前を出す</td><td>左の表の列</td></tr>
+<tr><td>2</td><td>応対番号がNULLでない行の数を数える</td><td>0件の顧客は0になる</td></tr>
+<tr><td>3</td><td>customers（相関名 cu）を左の表にする</td><td>全員を残す</td></tr>
+<tr><td>4</td><td>calls を左外部結合する</td><td class="blank"></td></tr>
+<tr><td>5</td><td>顧客ごとにまとめる</td><td class="blank"></td></tr>
+<tr><td>6</td><td>件数の多い順、同じなら顧客番号の順</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>0-4の calls の表で、顧客ごとに応対の数を数えてから、結果の表（8行）を書いてみてください。</p>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="エ">
+<p class="qz-stem"><strong>問1</strong>　表「担当者」に5行、表「応対」に12行ある。応対の担当者番号は、すべて担当者の表に存在する担当者番号で、担当者の表の5人のうち1人だけは応対が0件である。「担当者 LEFT OUTER JOIN 応対」を担当者番号でつないだ結果の行数はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 5</li><li data-k="イ">イ 11</li><li data-k="ウ">ウ 12</li><li data-k="エ">エ 13</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　相関副問合せの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 外側の問合せの行の値を使い、外側の行ごとに評価される副問合せ</li><li data-k="イ">イ 外側の問合せと関係なく、1回だけ計算される副問合せのことである</li><li data-k="ウ">ウ 2つの表の行のすべての組合せを作る問合せ</li><li data-k="エ">エ 結果の列に別名をつける問合せ</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ウ">
+<p class="qz-stem"><strong>問3</strong>　次のSQLの結果の説明として、最も適切なものはどれか。</p>
+<div class="codeblock"><pre><code>SELECT 顧客名 FROM 顧客
+WHERE 顧客番号 IN (SELECT 顧客番号 FROM 注文);</code></pre></div>
+<ol class="qz-ch"><li data-k="ア">ア 注文が1件もない顧客の顧客名</li><li data-k="イ">イ 注文が1件以上ある顧客の顧客名。注文の件数だけ同じ名前がくり返し出る</li><li data-k="ウ">ウ 注文が1件以上ある顧客の顧客名。注文が何件あっても1人1行</li><li data-k="エ">エ すべての顧客の顧客名</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　「FROM 社員 AS A JOIN 社員 AS B ON A.上司番号 = B.社員番号」の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 社員の表を複製して、新しい表 A と B を作っているので、社員の行数が2倍になる</li><li data-k="イ">イ 社員の表を2つの相関名で使う自己結合で、各社員とその上司を組にしている</li><li data-k="ウ">ウ 社員の表の直積を作っている</li><li data-k="エ">エ 社員の表から上司番号の列を削除している</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　「応対0件のオペレーターも含めた件数の一覧」を頼んだら、AIが次のSQLを書いた。結果に大野さん（応対0件）が出ない原因と直し方として、最も適切なものはどれか。</p>
+<div class="codeblock"><pre><code>SELECT o.name, COUNT(*) AS calls
+FROM operators AS o
+JOIN calls AS c ON o.operator_id = c.operator_id
+GROUP BY o.operator_id;</code></pre></div>
+<ol class="qz-ch"><li data-k="ア">ア GROUP BY が原因なので、GROUP BY を消せばよい</li><li data-k="イ">イ 内部結合なので相手のいない大野さんの行が消える。LEFT JOIN にし、COUNT(*) を COUNT(c.call_id) に変える</li><li data-k="ウ">ウ COUNT(*) を COUNT(o.name) に変えれば、大野さんも0件で出る</li><li data-k="エ">エ 大野さんのデータが壊れているので、表を作り直す</li></ol>
+</div>
+<div class="pager"><span><a href="ch08.html">← 第8章 SQL（2）まとめる</a></span><span><a href="ch10.html">第10章 SQL（4）変える →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch09" data-qid="問1">
+<p>問1 答え エ　応対12行は、どれも担当者の表に相手がいるので12行になる。さらに、応対0件の1人が、応対の列をNULLで埋めた1行として残るので、12＋1＝13行（9-2、図9-2）。アは担当者の数、ウは内部結合の行数、イは根拠のない数。検算：0-4の表（オペレーター5人・応対12件・大野さんは0件）で、SQLiteで行数を数えた。</p>
+<div class="codeblock"><div class="codecap">SQL 9-13　問1の検算</div><pre><code>SELECT COUNT(*) AS rows
+FROM operators AS o
+LEFT JOIN calls AS c ON o.operator_id = c.operator_id;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table class="result">
+<thead><tr><th>rows</th></tr></thead>
+<tbody>
+<tr><td>13</td></tr>
+</tbody></table></div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>結合の結果の行数を数える</td><td class="blank"></td></tr>
+<tr><td>2〜3</td><td>operators を左にした左外部結合</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch09" data-qid="問2">
+<p>問2 答え ア　相関副問合せは外側の行の値を使い、外側の行ごとに評価される（9-5）。イはふつうの副問合せ。ウは直積。エは列の別名（AS）。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch09" data-qid="問3">
+<p>問3 答え ウ　IN の副問合せは「注文のある顧客番号の一覧に含まれるか」を調べるだけなので、注文が何件あっても1人1行（9-4、SQL 9-8）。イは結合で書いた場合の結果。アは NOT IN（NULLに注意）か NOT EXISTS。エは条件を無視している。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch09" data-qid="問4">
+<p>問4 答え イ　同じ表を A と B の2つの相関名で使う自己結合（9-3）。A の上司番号と B の社員番号が等しい組なので、A が部下、B が上司。アの「複製」はしていない（相関名は呼び名だけ）。ウは条件があるので直積ではない。エの削除はしていない。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch09" data-qid="ボス">
+<p>まとめ問題 答え イ　内部結合では、相手（応対）のいない大野さんの行が消える（9-1）。LEFT JOIN にすると大野さんの行が残るが、COUNT(*) のままだと、NULLで埋めた1行を数えて「1件」になってしまうので、</p>
+<p>COUNT(c.call_id) にする（9-2、SQL 9-3）。アは、GROUP BY を消すとオペレーターごとの件数が出ない。ウは、o.name は大野さんの行でもNULLではないので1と数える。エは誤りで、データの問題ではない。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol5.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../motion.js"></script><script src="../app.js" defer></script></body></html>

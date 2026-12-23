@@ -1,0 +1,278 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5巻 第14章 トランザクション | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第5巻 第14章 トランザクション。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol5/ch14.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第5巻 データベースとCRM</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データベースとは何か</a><a class="" href="ch02.html">第2章 データモデル</a><a class="" href="ch03.html">第3章 表の基本</a><a class="" href="ch04.html">第4章 データベース設計</a><a class="" href="ch05.html">第5章 正規化</a><a class="" href="ch06.html">第6章 表を計算する</a><a class="" href="ch07.html">第7章 SQL（1）取り出す</a><a class="" href="ch08.html">第8章 SQL（2）まとめる</a><a class="" href="ch09.html">第9章 SQL（3）つなぐ</a><a class="" href="ch10.html">第10章 SQL（4）変える</a><a class="" href="ch11.html">第11章 表を作る・守る</a><a class="" href="ch12.html">第12章 誰が何をできるか</a><a class="" href="ch13.html">第13章 プログラムからSQLを使う</a><a class="cur" href="ch14.html">第14章 トランザクション</a><a class="" href="ch15.html">第15章 同時実行制御</a><a class="" href="ch16.html">第16章 速く探す</a><a class="" href="ch17.html">第17章 壊れても戻す</a><a class="" href="ch18.html">第18章 大きなデータを扱う</a><a class="" href="ch19.html">第19章 データを活かす入口</a><a class="" href="ch20.html">第20章 社内CRMのデータを読む入口</a><a class="" href="ch21.html">第21章 職場で確認すること</a><a class="" href="ch22.html">巻末 解答・解説編</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第14章 トランザクション -->
+<h1>第14章 トランザクション</h1>
+<p class="subtitle">― 全部か、なしか</p>
+<div class="stagehead">
+<p>2つの更新のうち片方だけが終わると、データは食い違う。いくつもの操作を「全部やるか、全部やらないか」の1つのまとまりにする仕組みと、その4つの性質（ACID）をつかむ。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>2日 1日目 14-1〜14-3、2日目 14-4〜確認問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★ 出題数・配点は公式資料に記載なし。ACID特性の説明と、コミット・ロールバックの意味はよく問われる</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul><li>トランザクションは、データベースに対する一連の操作を、「全部成功するか、全部なかったことにするか」の1つのまとまりとして扱う仕組み。</li><li>まとまりを確定するのがコミット（COMMIT）、まとまりを最初からなかったことにするのがロールバック（ROLLBACK）。</li><li>トランザクションが守る4つの性質をACID特性という。原子性（全部かなしか）、一貫性（きまりを破らない）、独立性（同時に動いても互いに影響しない）、耐久性（確定したら消えない）。</li><li>何も書かないと、1文ごとに自動で確定する（オートコミット）製品が多い。複数の文をまとめるにはBEGIN（START TRANSACTION）で始める。</li><li>Pythonの sqlite3 では、commit() を呼ばずに close() すると、変更は取り消される。</li></ul>
+</div>
+<h2 id="s14-1">14-1 トランザクションとは</h2>
+<p>たとえば、顧客107と顧客103が、実は同じ人の2重登録だったと分かり、107の記録を103にまとめる（第19章の名寄せ。ここでは説明のための仮の話）とします。必要な操作は2つです。</p>
+<p>1. 顧客107の応対記録を、顧客103の応対記録に付け替える（UPDATE）。</p>
+<p>2. 顧客107の行を消す（DELETE）。</p>
+<p>もし①が終わった直後に停電したら？①だけが行われ、②が行われていない状態になります。逆の順番なら、応対記録が行き先のない記録になります。どちらも、データが食い違った状態です。</p>
+<p>そこで、①と②を1つのまとまりとして扱い、「両方とも行われるか、両方とも行われないか」のどちらかにします。この、データベースに対する操作のまとまりをトランザクション（transaction＝取引）といいます。もとは銀行の取引（Aの口座から引いて、Bの口座に足す）を、途中で止めずに扱うための考え方です。</p>
+<div class="anim" data-anim="tx"></div>
+<details class="mo-alt"><summary>図14-1（同じ内容の、動かない図）を見る</summary><figure id="fig14-1"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 980 412" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図14-1" style="--mw:804px"><defs><marker id="v5f14_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><text x="13" y="27" font-size="20.4" fill="#2f7a52" font-weight="700" text-anchor="start">成功したとき</text><text x="940" y="52" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="end">時間</text><path d="M40,68 L938,68" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f14_1a1c2f5e)"/><rect x="56" y="85" width="136" height="61" rx="5" fill="#1c2f5e"/><text x="124.0" y="122.4768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">BEGIN</text><rect x="206" y="85" width="225" height="61" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="318.5" y="108.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">① 応対を付け替える</text><text x="318.5" y="133.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">（107→103）</text><rect x="461" y="85" width="225" height="61" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="573.5" y="121.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">② 顧客107を消す</text><rect x="716" y="85" width="135" height="61" rx="5" fill="#1c2f5e"/><text x="783.5" y="122.4768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">COMMIT</text><text x="855" y="121" font-size="18.7" fill="#2f7a52" font-weight="700" text-anchor="start">→ 両方が確定</text><text x="13" y="207" font-size="20.4" fill="#c0651a" font-weight="700" text-anchor="start">途中で失敗したとき</text><path d="M40,248 L938,248" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f14_1a1c2f5e)"/><rect x="56" y="265" width="136" height="61" rx="5" fill="#1c2f5e"/><text x="124.0" y="302.4768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">BEGIN</text><rect x="206" y="265" width="225" height="61" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="318.5" y="288.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">① 応対を付け替える</text><text x="318.5" y="313.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">（107→103）</text><rect x="461" y="265" width="225" height="61" rx="6" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="573.5" y="288.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">② 失敗！</text><text x="573.5" y="313.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">（停電・エラー）</text><rect x="716" y="265" width="135" height="61" rx="5" fill="#1c2f5e"/><text x="783.5" y="302.4768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">ROLLBACK</text><path d="M318,331 Q550,385 785,331" fill="none" stroke="#c0651a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/><text x="551" y="396" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">①もなかったことにする → 両方とも行われない</text></svg></div><figcaption>図14-1　トランザクション。成功すればCOMMITで全部を確定し、途中で失敗すればROLLBACKで全部をなかったことにする</figcaption></figure></details>
+
+<h2 id="s14-2">14-2 COMMIT と ROLLBACK</h2>
+<p>トランザクションは、次の命令で扱います（SQLiteの書き方。標準SQLでは START TRANSACTION とも書く）。</p>
+<p class="tabcap">表14-1　トランザクションの命令</p>
+<div class="tablewrap"><table>
+<thead><tr><th>命令</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td>BEGIN（START TRANSACTION）</td><td>ここからトランザクションを始める</td></tr>
+<tr><td>COMMIT</td><td>ここまでの変更を確定する。確定したら、ほかの人からも見えるようになり、取り消せない</td></tr>
+<tr><td>ROLLBACK</td><td>BEGIN からここまでの変更を、すべてなかったことにする</td></tr>
+</tbody></table>
+</div>
+<div class="codeblock"><div class="codecap">SQL 14-1　ROLLBACK ― 変更をなかったことにする</div><pre><code>BEGIN;
+DELETE FROM calls WHERE operator_id = 1;
+SELECT COUNT(*) AS rows_in_tx FROM calls;
+ROLLBACK;
+SELECT COUNT(*) AS rows_after FROM calls;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<p class="restitle">3行目からのSELECTの結果</p>
+<div class="tablewrap"><table class="result">
+<thead><tr><th>rows_in_tx</th></tr></thead>
+<tbody>
+<tr><td>8</td></tr>
+</tbody></table></div>
+<p class="rowcount">（1行）</p>
+<p>5行目からのSELECTの結果</p>
+<p>rows_after</p>
+<p>12</p>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>トランザクションを始める</td><td>ここから先の変更は、まだ確定しない</td></tr>
+<tr><td>2</td><td>オペレーター1の応対記録（4件）を消す</td><td class="blank"></td></tr>
+<tr><td>3</td><td>トランザクションの中で、応対記録の件数を数える</td><td>自分の中では、消したあとの8件に見える</td></tr>
+<tr><td>4</td><td>ここまでの変更を取り消す</td><td>DELETE はなかったことになる</td></tr>
+<tr><td>5</td><td>もう一度数える</td><td>元の12件に戻っているはず</td></tr>
+</tbody></table>
+</div>
+<div class="codeblock"><div class="codecap">SQL 14-2　COMMIT ― 2つの操作をまとめて確定する（名寄せの例）</div><pre><code>BEGIN;
+UPDATE calls SET customer_id = 103 WHERE customer_id = 107;
+DELETE FROM customers WHERE customer_id = 107;
+COMMIT;
+SELECT customer_id, COUNT(*) AS calls
+FROM calls
+WHERE customer_id IN (103, 107)
+GROUP BY customer_id;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>customer_id</th><th>calls</th></tr></thead>
+<tbody>
+<tr><td>103</td><td>3</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>トランザクションを始める</td><td class="blank"></td></tr>
+<tr><td>2</td><td>顧客107の応対記録を、顧客103に付け替える</td><td>応対10（107の1件）が103のものになる</td></tr>
+<tr><td>3</td><td>顧客107を消す</td><td>もう107を参照する応対記録はないので、参照制約（第11章）に引っかからない</td></tr>
+<tr><td>4</td><td>①と②をまとめて確定する</td><td class="blank"></td></tr>
+<tr><td>5〜8</td><td>顧客103と107の応対の件数を数える</td><td>103は元の2件＋1件で3件、107は0件なので結果に出ないはず</td></tr>
+</tbody></table>
+</div>
+<p>順番に注意してください。②（DELETE）を先にすると、顧客107を参照する応対記録が残っているので、参照制約で断られます（第10章のSQL 10-5と同じ）。そのとき、トランザクションの中でエラーが起きたら、ROLLBACK して最初からやり直します。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> トランザクション transaction</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データベースに対する一連の操作を、全部成功か、全部なかったことにするかの1つのまとまりとして扱う仕組み</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：銀行の振込。Aの口座から引くこととBの口座に足すことは、片方だけで止まってはいけない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>transaction（取引・処理の単位）。trans-（向こうへ）＋action（行い）。銀行の取引から</dd>
+<dt>② 仕組み</dt><dd>BEGIN で始め、COMMIT で確定、ROLLBACK で取り消す。DBMSはログ（第17章）とロック（第15章）でこれを実現する</dd>
+<dt>③ なぜ生まれたか</dt><dd>処理の途中の故障や同時の操作で、データが中途半端な状態に残るのを防ぐため</dd>
+<dt>④ 世の中では</dt><dd>振込、ネット通販の注文（在庫を減らす＋注文を作る＋ポイントを使う）、座席の予約</dd>
+<dt>⑤ 会社では</dt><dd>CRMで「応対を登録し、顧客の状態も更新する」ような、複数の表を同時に変える処理は、トランザクションでまとめるべき処理</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>トランザクションは処理のまとまり。コミットは確定、ロールバックは取り消し。バッチ処理（まとめて処理）とは別の言葉</dd>
+<dt>⑦ よくある誤解</dt><dd>「トランザクション＝1つのSQL文」は誤解。複数の文を1つのまとまりにできる。逆に1文だけのトランザクションもある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> いくつかの作業を、全部やるか、全部やめるかにするまとまり</li><li><strong>中学生</strong> 複数の操作を、全部成功か全部取り消しかにまとめる仕組み</li><li><strong>高校生</strong> ACID特性を満たす、データベース操作の論理的な作業単位</li><li><strong>IT未経験の社会人</strong> 途中で止まって食い違わないよう、更新をひとまとめにする単位</li><li><strong>専門家</strong> 原子性・一貫性・独立性・耐久性を保証する操作の論理単位</li></ol></div>
+<p class="drift">たとえのずれ：振込は銀行が1件ずつ処理するが、データベースでは多くのトランザクションが同時に動き、その整理（第15章）も必要になる</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> コミット commit</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：トランザクションの変更を確定させること。確定すると、ほかの利用者からも見え、取り消せなくなる</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：書類に判を押して提出する。下書きの間は書き直せるが、提出したら確定</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>commit（ゆだねる・約束する）。変更をデータベースに「ゆだねて確定する」こと</dd>
+<dt>② 仕組み</dt><dd>COMMIT を実行すると、DBMSはログを確実にディスクに書き（第17章）、変更を確定させる。その後の故障でも消えない（耐久性）</dd>
+<dt>③ なぜ生まれたか</dt><dd>変更を「まだ途中」と「確定した」に分け、確定したものだけを全員が使えるようにするため</dd>
+<dt>④ 世の中では</dt><dd>ネット通販で「注文を確定する」ボタンを押した瞬間が、ふつうコミットにあたる</dd>
+<dt>⑤ 会社では</dt><dd>AIが書いたPythonのコードに commit() がないと、変更が保存されないことがある（14-4）。逆に、途中で何度も commit() すると、まとまりが崩れる</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>コミットは確定。ロールバックは取り消し。Gitの「コミット」（変更の記録）とは別の場面の言葉だが、「確定して記録する」点は似ている</dd>
+<dt>⑦ よくある誤解</dt><dd>「コミットしなくても、SQLを実行した時点で保存される」は製品と設定による（オートコミット）。前提にしない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 「これで決定！」と、変えた内容を確定させること</li><li><strong>中学生</strong> トランザクションでの変更を確定させ、取り消せなくすること</li><li><strong>高校生</strong> トランザクションを正常終了させ、変更を永続化する操作</li><li><strong>IT未経験の社会人</strong> まとめた変更を「確定」して、みんなに見える状態にすること</li><li><strong>専門家</strong> トランザクションの変更をログに記録して確定し、永続化する操作</li></ol></div>
+<p class="drift">たとえのずれ：提出した書類は窓口で差し戻されることもあるが、コミットした変更は、新しい変更で上書きするしか直せない</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ロールバック rollback</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：トランザクションの変更を、すべて取り消して、始める前の状態に戻すこと</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：ゲームの「やり直し」。セーブした所（BEGIN）まで戻って、途中の行動をなかったことにする</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>roll（転がす）＋back（後ろへ）。巻き戻すこと。障害回復の「ロールバック」（第17章）と同じ言葉</dd>
+<dt>② 仕組み</dt><dd>ROLLBACK を実行するか、トランザクションの途中で故障・エラーが起きると、DBMSはログの「変更前の値」を使って元に戻す</dd>
+<dt>③ なぜ生まれたか</dt><dd>途中で失敗したとき、中途半端な変更を残さないため（原子性）</dd>
+<dt>④ 世の中では</dt><dd>決済の途中で通信が切れたとき、注文も在庫の引き当ても取り消される</dd>
+<dt>⑤ 会社では</dt><dd>名寄せや一括の更新で、結果を確かめて「おかしい」と思ったら ROLLBACK する（第10章の安全な手順）</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ロールバックはコミットの前の取り消し。コミットのあとは戻せない（新しい変更で直すか、バックアップ（第17章）から戻す）</dd>
+<dt>⑦ よくある誤解</dt><dd>「ROLLBACK すれば、昨日の状態にも戻せる」は誤解。戻れるのは、今のトランザクションの始まりまで</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> まだ決定していない変更を、全部なかったことにすること</li><li><strong>中学生</strong> トランザクションの変更をすべて取り消し、元に戻すこと</li><li><strong>高校生</strong> 未確定の変更を破棄し、トランザクション開始前の状態に戻す操作</li><li><strong>IT未経験の社会人</strong> 一括変更がおかしかったとき、確定前なら丸ごと元に戻せる操作</li><li><strong>専門家</strong> ログの更新前情報を用いて、未コミットの変更を取り消す操作</li></ol></div>
+<p class="drift">たとえのずれ：ゲームのやり直しは何度でも前のセーブに戻れるが、ロールバックは今のトランザクションの始まりにしか戻れない</p>
+</div>
+</div>
+<h2 id="s14-3">14-3 ACID特性 ― トランザクションが守る4つの性質</h2>
+<p>トランザクションが守るべき4つの性質を、英語の頭文字をとってACID特性（アシッド）といいます。</p>
+<p class="tabcap">表14-2　ACID特性</p>
+<div class="tablewrap"><table>
+<thead><tr><th>性質</th><th>意味</th><th>名寄せの例（14-1）</th></tr></thead>
+<tbody>
+<tr><td>原子性（Atomicity）</td><td>全部実行されるか、まったく実行されないかのどちらか</td><td>付け替えと削除の、片方だけが残ることはない</td></tr>
+<tr><td>一貫性（Consistency）</td><td>トランザクションの前後で、データがきまり（制約）を破らない</td><td>行き先のない応対記録（参照制約の違反）ができない</td></tr>
+<tr><td>独立性（Isolation）</td><td>同時に動く複数のトランザクションが、互いに影響しない（順番に1つずつ実行したのと同じ結果になる）</td><td>名寄せの途中の状態を、ほかの人の集計が見てしまわない（第15章）</td></tr>
+<tr><td>耐久性（Durability）</td><td>コミットした結果は、そのあと故障しても失われない</td><td>確定した直後に停電しても、名寄せは確定したまま（第17章）</td></tr>
+</tbody></table>
+</div>
+<p>原子性の「原子」は、昔「それ以上分けられないもの」と考えられていた原子（atom）から来ています。独立性は「隔離性」と訳されることもあります。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ACID特性 ACID properties</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：トランザクションが守るべき4つの性質。原子性・一貫性・独立性・耐久性の英語の頭文字</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：大事な契約の4つの約束。全部か白紙か・ルールを守る・ほかの契約と混ざらない・結んだら消えない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Atomicity（原子性）、Consistency（一貫性）、Isolation（独立性・隔離性）、Durability（耐久性）。1983年ごろに名前がつけられた</dd>
+<dt>② 仕組み</dt><dd>原子性と耐久性はログと障害回復（第17章）、独立性は同時実行制御（第15章）、一貫性は制約（第11章）とアプリの正しさで実現する</dd>
+<dt>③ なぜ生まれたか</dt><dd>お金や在庫のように、食い違いが許されないデータを、故障や同時の操作があっても正しく保つため</dd>
+<dt>④ 世の中では</dt><dd>銀行・証券・予約・通販の決済など、関係データベースを使う重要なシステムの土台</dd>
+<dt>⑤ 会社では</dt><dd>CRMの応対記録が、同時に入力されても、停電しても正しく残るのは、DBMSがACIDを守っているから（製品の設定による部分は職場で確認）</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ACIDはトランザクションの性質。NoSQL（第2章）では、速さや分散のために、この一部をゆるめたBASEという考え方もある（第18章）</dd>
+<dt>⑦ よくある誤解</dt><dd>「一貫性はDBMSが全部守ってくれる」は誤解。制約にない業務のきまり（例：合計が合う）は、アプリが正しく作られている必要がある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 大事な作業の「全部か白紙」「決まりを守る」など4つの約束</li><li><strong>中学生</strong> トランザクションが守る、原子性・一貫性・独立性・耐久性</li><li><strong>高校生</strong> 原子性・一貫性・独立性・耐久性の4性質で信頼性を定義したもの</li><li><strong>IT未経験の社会人</strong> DBが「途中で止まらない・混ざらない・消えない」と約束する4つ</li><li><strong>専門家</strong> トランザクション処理の正当性を規定する4特性の総称</li></ol></div>
+<p class="drift">たとえのずれ：契約の約束は人が守るが、ACIDはDBMSが仕組みで守り、それでも一貫性の一部はアプリの責任になる★ 試験ではこう出る</p>
+</div>
+</div>
+<ul><li>ACID特性の4つと、その説明を結ぶ問題が定番です。「全部か、なしか＝原子性」「コミット後は消えない＝耐久性」「同時実行で影響し合わない＝独立性」「矛盾がない＝一貫性」。</li></ul>
+<h2 id="s14-4">14-4 オートコミットと、Pythonでのトランザクション</h2>
+<p>多くのDBMSやツールでは、BEGIN を書かずにSQLを実行すると、1文ごとに自動でコミットされます。これをオートコミット（自動確定）といいます。便利ですが、2つの文をまとめたいときは、BEGIN を書かないと、1文目だけが確定した状態がありえます。</p>
+<p>Pythonの sqlite3 は、少し事情が違います。Python 3.12で autocommit という設定が加わり、既定の動きは「昔からの動き」（INSERT・UPDATE・DELETE の前に、自動でトランザクションを始める）になっています。そのため、commit() を呼ばずに close() すると、変更は取り消されます。</p>
+<div class="codeblock"><div class="codecap">コード 14-3　with を使って、成功ならコミット、失敗ならロールバック</div><pre><code>import sqlite3
+from contextlib import closing
+
+with closing(sqlite3.connect("crm_sample.db")) as con:
+con.execute("PRAGMA foreign_keys = ON")
+try:
+with con:
+ con.execute("DELETE FROM customers WHERE customer_id = 107")
+ con.execute("UPDATE calls SET customer_id = 103"
+ " WHERE customer_id = 107")
+except sqlite3.IntegrityError as e:
+print("取り消した:", e)
+print(con.execute("SELECT COUNT(*) FROM customers").fetchone())</code></pre></div>
+<p class="runnote">▶ 実行結果（Python 3.13.18＋SQLite 3.53.1で動作確認済み）</p>
+<pre class="out"><code>取り消した: FOREIGN KEY constraint failed
+(8,)</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1〜2</td><td>sqlite3 と、接続を確実に閉じるための closing を使えるようにする</td><td>with con だけでは接続は閉じられないので、closing と組み合わせる</td></tr>
+<tr><td>3</td><td>空行</td><td class="blank"></td></tr>
+<tr><td>4</td><td>接続して、ブロックの終わりで必ず閉じる</td><td class="blank"></td></tr>
+<tr><td>5</td><td>外部キーの検査を有効にする</td><td>SQLiteは既定で無効（第3章）</td></tr>
+<tr><td>6</td><td>ここからエラーを受け止める</td><td>try（試す）。第4巻 第17章</td></tr>
+<tr><td>7</td><td>この with の中を1つのトランザクションにする</td><td>最後まで成功すればコミット、途中で例外が起きればロールバックされる</td></tr>
+<tr><td>8</td><td>わざと「削除」を先にする</td><td>顧客107には応対記録があるので、参照制約で失敗するはず</td></tr>
+<tr><td>9〜10</td><td>付け替えの UPDATE</td><td>8行目で失敗するので、ここまで来ない</td></tr>
+<tr><td>11</td><td>参照制約のエラーを受け止めたら</td><td class="blank"></td></tr>
+<tr><td>12</td><td>取り消したことを表示する</td><td class="blank"></td></tr>
+<tr><td>13</td><td>顧客の数を数える</td><td>ロールバックされたので、8人のままのはず</td></tr>
+</tbody></table>
+</div>
+<h3>途中の地点に戻る ― SAVEPOINT</h3>
+<p>トランザクションの途中にセーブポイント（SAVEPOINT 名前）を置くと、ROLLBACK TO 名前 で、その地点まで戻れます。長い処理の一部だけをやり直したいときに使います。</p>
+<div class="warn"><p><strong>注意：AIが書いたコードのトランザクションを読むときの観点</strong></p>
+<ul><li>複数の表を変える処理が、1つのトランザクションにまとまっているか（途中で commit() していないか）。</li><li>エラーのときに rollback されるか（with を使っているか、except で rollback しているか）。</li><li>commit() の呼び忘れがないか。テストでは動いたように見えても、接続を閉じると消えていることがある。</li></ul>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> オートコミット autocommit</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：SQLの文を実行するたびに、自動でコミット（確定）する動き方</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：書いたそばから清書されて提出される答案用紙。消しゴムが使えない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>auto（自動の）＋commit（確定）。自動確定モード</dd>
+<dt>② 仕組み</dt><dd>BEGIN を書かなければ、1文が1つのトランザクションになり、終わると自動で確定される。製品・ツール・言語の部品ごとに既定の動きが違う</dd>
+<dt>③ なぜ生まれたか</dt><dd>1文だけの操作を、毎回 BEGIN と COMMIT で囲む手間をなくすため</dd>
+<dt>④ 世の中では</dt><dd>DB管理ツールで SQL を1文ずつ実行するとき、多くはオートコミットになっている</dd>
+<dt>⑤ 会社では</dt><dd>管理ツールで本番のDBに UPDATE を打つと、その場で確定してしまうことがある。ツールの設定は職場で確認（第10章の安全な手順）</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>オートコミットは1文ごとに確定。明示的なトランザクションは BEGIN〜COMMIT で範囲を決める。Pythonの sqlite3 の既定は、変更の前に自動で始め、commit() を待つ動き</dd>
+<dt>⑦ よくある誤解</dt><dd>「オートコミットなら ROLLBACK で戻せる」は誤解。1文ごとに確定しているので、戻す範囲がない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 1つやるたびに、自動で「決定」してしまう動き方</li><li><strong>中学生</strong> SQLを1文実行するたびに、自動で確定するモード</li><li><strong>高校生</strong> 各文を独立したトランザクションとして自動コミットする方式</li><li><strong>IT未経験の社会人</strong> ツールで1文打つと即確定する設定。取り消しがきかない</li><li><strong>専門家</strong> 文単位で暗黙にトランザクションを開始・確定する実行モード</li></ol></div>
+<p class="drift">たとえのずれ：答案用紙は採点まで時間があるが、オートコミットは実行した瞬間に、他の人のSELECTからも見える</p>
+</div>
+</div>
+<h2 id="s14-5">14-5 SQLを読む練習</h2>
+<div class="codeblock"><div class="codecap">SQL 14-4　トランザクションの中と外で数える</div><pre><code>BEGIN;
+UPDATE calls SET result = '解決' WHERE result = '転送';
+SELECT result, COUNT(*) AS n FROM calls GROUP BY result;
+ROLLBACK;
+SELECT result, COUNT(*) AS n FROM calls GROUP BY result;</code></pre></div>
+<p class="runnote">▶ 結果の表：自分で予想して書き込む（答えは巻末の解答・解説編。制作時にSQLiteで実行して確かめた結果を載せています）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>トランザクションを始める</td><td class="blank"></td></tr>
+<tr><td>2</td><td>転送をすべて解決に変える</td><td>転送は何件か？</td></tr>
+<tr><td>3</td><td>トランザクションの中で、結果別の件数を数える</td><td class="blank"></td></tr>
+<tr><td>4</td><td>取り消す</td><td class="blank"></td></tr>
+<tr><td>5</td><td>取り消したあとで、もう一度数える</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>3行目と5行目のSELECTの結果を、それぞれ書いてみてください。</p>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong>　トランザクションのACID特性のうち、「トランザクションの処理は、すべて実行されるか、まったく実行されないかのどちらかである」という性質はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 一貫性</li><li data-k="イ">イ 原子性</li><li data-k="ウ">ウ 独立性</li><li data-k="エ">エ 耐久性</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　ACID特性のうち、耐久性の説明として、適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 同時に実行される複数のトランザクションが、互いに影響しないように制御される</li><li data-k="イ">イ トランザクションは、1つのSQL文だけで構成される</li><li data-k="ウ">ウ データベースの内容が、きまりに反した状態にならない</li><li data-k="エ">エ コミットしたトランザクションの結果は、その後に障害が起きても失われない</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　ROLLBACKを実行したときの結果として、適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 直前にコミットしたトランザクションの変更が取り消されるが、今のトランザクションの変更は残る</li><li data-k="イ">イ 前日のバックアップの状態に戻る</li><li data-k="ウ">ウ データベースのすべての表が削除される</li><li data-k="エ">エ 現在のトランザクションで行った、まだコミットしていない変更がすべて取り消される</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ウ">
+<p class="qz-stem"><strong>問4</strong>　Pythonの sqlite3 で、INSERTを実行したあと commit() を呼ばずに close() したときの結果として、適切なものはどれか（既定の設定とする）。</p>
+<ol class="qz-ch"><li data-k="ア">ア INSERTした行は確定して残る</li><li data-k="イ">イ close() がエラーになり、接続が閉じられない</li><li data-k="ウ">ウ INSERTした行は取り消される</li><li data-k="エ">エ 次に接続したときに、自動でコミットされる</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ア">
+<p class="qz-stem"><strong>まとめ問題</strong>　AIが作った名寄せのスクリプトは、①応対記録の付け替えを実行してすぐ commit() し、②重複した顧客の削除を実行して commit() する、という作りだった。②でエラーが起きたとき、データの状態として最も適切な説明はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア ①だけが確定し、②は行われていない中途半端な状態になる。①と②を1つのトランザクションにまとめ、失敗したら両方をロールバックする作りに直すべき</li><li data-k="イ">イ 両方とも行われていない</li><li data-k="ウ">ウ ②のエラーで、①も自動で取り消される</li><li data-k="エ">エ commit() を2回呼んでいるので、両方とも必ず成功する</li></ol>
+</div>
+<div class="pager"><span><a href="ch13.html">← 第13章 プログラムからSQLを使う</a></span><span><a href="ch15.html">第15章 同時実行制御 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch14" data-qid="問1">
+<p>問1 答え イ　全部か、なしか＝原子性（14-3、表14-2）。アの一貫性はきまりを破らないこと、ウの独立性は同時実行で影響しないこと、エの耐久性はコミット後に消えないこと。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch14" data-qid="問2">
+<p>問2 答え エ　耐久性は、コミットした結果が、その後の障害でも失われないこと（14-3）。アは独立性、ウは一貫性。イは誤りで、トランザクションは複数の文でもよい。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch14" data-qid="問3">
+<p>問3 答え エ　ROLLBACK は、今のトランザクションの、まだコミットしていない変更をすべて取り消す（14-2、SQL 14-1）。アは誤りで、コミット済みのものは戻らない。イ・ウは無関係（イはバックアップからの復旧、第17章）。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch14" data-qid="問4">
+<p>問4 答え ウ　既定の設定では、INSERT の前に自動でトランザクションが始まっており、commit() せずに close()すると取り消される（14-4）。アは逆。イ・エは誤り。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch14" data-qid="ボス">
+<p>まとめ問題 答え ア　①のあとに commit() しているので、①は確定済み。②が失敗しても①は戻らず、中途半端な状態が残る（14-1、原子性が守られていない）。①と②を1つのトランザクション（Pythonなら with con: の中）にまとめ、失敗したら両方をロールバックする（コード14-3の形）。イは①を確定しているので誤り。ウは誤りで、確定したものは自動で取り消されない。エは誤りで、commit() は成功を保証しない。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol5.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../motion.js"></script><script src="../app.js" defer></script></body></html>

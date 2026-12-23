@@ -1,0 +1,139 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第1巻 第6章 ルーターと住所の変換 ― 外へ出る道 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第1巻 第6章 ルーターと住所の変換 ― 外へ出る道。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol1/ch06.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第1巻 ネットワークの基礎</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 ネットワークとは何か ― 全体像</a><a class="" href="ch02.html">第2章 数の準備 ― ビット・2進数・通信速度</a><a class="" href="ch03.html">第3章 LANの中身 ― ケーブル・スイッチ・無線LAN</a><a class="" href="ch04.html">第4章 通信の「階層」 ― OSI参照モデルとTCP/IP</a><a class="" href="ch05.html">第5章 IPアドレス ― ネットワークの住所</a><a class="cur" href="ch06.html">第6章 ルーターと住所の変換 ― 外へ出る道</a><a class="" href="ch07.html">第7章 TCP・UDP・ポート番号 ― 届け方と部屋番号</a><a class="" href="ch08.html">第8章 DHCP ― 設定を自動で配る係</a><a class="" href="ch09.html">第9章 DNS ― 名前を住所に変える</a><a class="" href="ch10.html">第10章 Webの仕組み ― ブラウザで何が起きているか</a><a class="" href="ch11.html">第11章 メールの仕組み ― 先輩が聞かれた質問に答える</a><a class="" href="ch12.html">第12章 回線と拠点をつなぐ ― WAN・インターネット回線・VPN・モバイル</a><a class="" href="ch13.html">第13章 ネットワークの入口を守る ― セキュリティへの橋渡し</a><a class="" href="ch14.html">第14章 「ネットが見られない」を切り分ける ― 実践とネットワーク管理</a><a class="" href="ch15.html">第15章 職場で確認すること ― 自分の会社のネットワーク図を描く</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録（シラバス対応表・用語集・出典一覧）</a></nav><main><!-- title: 第6章 ルーターと住所の変換 ― 外へ出る道 -->
+<h1>第6章　ルーターと住所の変換 ― 外へ出る道</h1>
+<p>町の外に出る手紙は、全部いったん郵便局に預ける。</p>
+<div class="point">
+<p><strong>この章のポイント</strong></p>
+<p>ルーターは、宛先のIPアドレスを見て次にどこへ渡すかを決める（ルーティング）。</p>
+<p>自分のネットワークの外に出るときの最初の渡し先がデフォルトゲートウェイ（ふつうは拠点のルーター）。</p>
+<p>社内のプライベートIPは、ルーターのNAT／NAPTでグローバルIPに変換されて外に出る。同じLAN内の相手のMACアドレスはARPで調べる。</p>
+</div>
+
+<h2>6-1 ルーターとルーティング</h2>
+<p>ルーター（router＝道順を決めるもの）は、ネットワークとネットワークの境目に置かれ、届いたパケットの宛先IPアドレスを見て、次にどのルーター（またはどの出口）に渡すかを決めて送り出す機器です。この「道順を決めて送ること」をルーティングと呼びます。</p>
+<p>ルーターはルーティングテーブル（経路表）という表を持っていて、「この範囲の宛先なら、この出口へ」という行が並んでいます。表のどの行にも当てはまらない宛先は「その他全部」の行（デフォルトルート）に従って、たとえばプロバイダの方へ送ります。</p>
+<figure>
+<p>パケット（宛先 192.168.20.5）→ <strong>ルーター＝郵便局の仕分け係</strong>：宛先は表の2行目に当てはまる → 出口Bへ</p>
+<table>
+<tr><th colspan="2">ルーティングテーブル</th></tr>
+<tr><td>192.168.10.0/24</td><td>→ 出口A（石川LAN）</td></tr>
+<tr><td>192.168.20.0/24</td><td>→ 出口B（東京へ）</td></tr>
+<tr><td>0.0.0.0/0（その他全部）</td><td>→ 出口C（プロバイダへ）</td></tr>
+</table>
+<p>出口A：石川のLAN　出口B：東京拠点へ　出口C：インターネット</p>
+<figcaption>図6-1　郵便局の仕分けとしてのルーター。表は説明用の例（実際の会社の値ではない）</figcaption></figure>
+<p>ルーティングテーブルを人が書き込む方式をスタティックルーティング（静的）、ルーターどうしが情報を交換して自動で作る方式をダイナミックルーティング（動的）といいます。</p>
+<p>ルーターはネットワーク層（第3層）の機器です。宛先のMACアドレスではなくIPアドレスを見ます。<ins class="fix" title="修正 1-016: ICMPはルーター専用ではなく、ホストとルーターの双方が使う（RFC 792）">IP通信のエラーや到達確認の情報を、ホストやルーターが伝え合う補助のプロトコルがICMP</ins>（Internet Control Message Protocol）です。「宛先に届かない」「時間切れ」などを知らせ、第14章の ping や tracert もこれを使います。</p>
+
+<h2>6-2 デフォルトゲートウェイ</h2>
+<p>PCは、宛先が自分と同じネットワーク（同じ町）なら、相手に直接渡します。違うネットワークなら、自分では道が分からないので、「外に出るものは全部ここに渡す」と決めた機器に渡します。これがデフォルトゲートウェイ（default gateway＝決まった出入口）で、ふつうは拠点のルーター（またはL3スイッチ）のIPアドレスが設定されています。</p>
+<div class="box">
+<p><strong>PCの判断の流れ（PCのアドレスが 192.168.10.25/24 の場合）</strong></p>
+<table>
+<tr><td>宛先1</td><td>192.168.10.80 → ネットワーク部が同じ（192.168.10）→ 直接渡す</td></tr>
+<tr><td>宛先2</td><td>192.168.20.5 → ネットワーク部が違う → デフォルトゲートウェイ（例：192.168.10.1）に渡す</td></tr>
+<tr><td>宛先3</td><td>インターネットのサーバー → 当然違う → デフォルトゲートウェイに渡す</td></tr>
+</table>
+</div>
+<p>デフォルトゲートウェイの設定が間違っている・空っぽだと、社内の同じネットワークには届くのに、外に出られない状態になります。</p>
+
+<h2>6-3 NAT・NAPT</h2>
+<p>社内のPCが使うプライベートIPアドレスは、インターネットでは使えません（世界に同じ番号がたくさんあるため）。そこで、出口のルーターが、外へ出るパケットの差出人の住所を会社のグローバルIPアドレスに書き換え、返事が戻ってきたら元のPCの住所に戻して届けます。これがNATです。</p>
+<ul>
+<li>NAT（Network Address Translation＝ネットワークアドレス変換）：IPアドレスを1対1で変換する。</li>
+<li>NAPT（Network Address and Port Translation）：IPアドレスに加えてポート番号（第7章）も変換し、1つのグローバルIPアドレスを多数のPCで共有できるようにしたもの。家庭や会社のルーターの多くはこれ。「IPマスカレード」とも呼ばれます。</li>
+</ul>
+<div class="anim" data-anim="napt"></div>
+<details class="mo-alt"><summary>図6-2（同じ内容の、動かない図）を見る</summary><figure>
+<p>PC-A（192.168.10.25）、PC-B（192.168.10.26）→ ルーター（NAPT）の変換表 → インターネット</p>
+<table>
+<tr><th>社内側（差出人）</th><th>外側（書き換え後）</th></tr>
+<tr><td>192.168.10.25 : 50001</td><td>203.0.113.10 : 61001</td></tr>
+<tr><td>192.168.10.26 : 50001</td><td>203.0.113.10 : 61002</td></tr>
+</table>
+<ul>
+<li>外から見ると、PC-AもPC-Bも同じグローバルIP（203.0.113.10）。ポート番号（61001／61002）で区別する</li>
+<li>返事が戻ると、表を逆に引いて元のPCに届ける。203.0.113.x は説明用に予約された番号（実在しない）</li>
+</ul>
+<figcaption>図6-2　NAPTの変換表。「：」の右はポート番号（第7章）。番号はすべて説明用の例</figcaption></figure></details>
+
+<p>203.0.113.0/24 は文書の例示用に予約された範囲です。</p>
+
+<h2>6-4 ARP（IPアドレスからMACアドレスを調べる）</h2>
+<p>同じLANの中で実際に相手に渡すとき、データリンク層ではMACアドレスが必要です（第3章）。でもPCが知っているのは相手のIPアドレスだけです。そこで使うのがARP（Address Resolution Protocol＝アドレス解決プロトコル）です。</p>
+<ol>
+<li>PCがブロードキャスト（LANの全員宛て）で「192.168.10.1 の人、MACアドレスを教えて」と叫ぶ。</li>
+<li>該当する機器だけがユニキャストで「私です。MACアドレスは○○です」と答える。</li>
+<li>PCは答えをARPテーブル（キャッシュ）にしばらく覚えておき、次からは聞かずに使う。</li>
+</ol>
+<p>外のネットワーク宛てのときは、相手本人ではなくデフォルトゲートウェイのMACアドレスをARPで調べて、そこに渡します。</p>
+
+<h2>6-5 L2スイッチとL3スイッチ、プロキシ・ロードバランサーの位置づけ</h2>
+<table>
+<tr><th>機器</th><th>働く層</th><th>何を見て、何をする</th></tr>
+<tr><td>L2スイッチ（レイヤー2スイッチ）</td><td>第2層</td><td>MACアドレスを見て、LANの中で転送する（第3章のスイッチングハブ）</td></tr>
+<tr><td>L3スイッチ（レイヤー3スイッチ）</td><td>第3層</td><td>L2スイッチの機能に加えて、IPアドレスを見てルーティングもできるスイッチ。社内の複数のネットワークの間を高速につなぐのに使う</td></tr>
+<tr><td>ルーター</td><td>第3層</td><td>IPアドレスを見てルーティング。NATやVPNなど、インターネットとの境目の機能を持つものが多い</td></tr>
+<tr><td>プロキシサーバー</td><td>第7層</td><td>社内のPCの代わりにWebサイトにアクセスする中継役（第10章）</td></tr>
+<tr><td>リバースプロキシ</td><td>第7層</td><td>逆に、サーバー側の手前に立って外からのアクセスを受け、奥のサーバーに中継する役</td></tr>
+<tr><td>ロードバランサー</td><td>第4層・第7層</td><td>たくさんのアクセスを複数のサーバーに振り分けて、1台に負荷が集中しないようにする（load＝負荷、balance＝釣り合い）</td></tr>
+</table>
+<p>L3スイッチとルーターの違いは「L3スイッチは社内の高速な中継向き、ルーターはWANやインターネットとの境目向き」というのが一般的な使い分けです。</p>
+
+<div class="tc">
+<h3 class="tc-name">重要用語　ルーター　router（経路＝routeを決めるもの）</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>① 一言で</strong>ネットワークの境目で、宛先IPアドレスを見て次の渡し先を決める機器</p>
+<p class="tc-ana"><strong>② たとえ</strong>郵便局の仕分け係。宛先の町を見て、どのトラックに載せるか決める</p>
+<dl class="tc-seven"><dt>③ 仕組み</dt><dd>ルーティングテーブルで宛先に一致する行を探し、その出口へ転送する。会社の出口のルーターはNAT・ファイアウォール・VPNの機能を兼ねることが多い</dd><dt>④ なぜ必要か</dt><dd>別々のネットワーク（拠点のLAN、インターネット）をつなぎ、世界中に届けるため</dd><dt>⑤ 現場では</dt><dd>拠点のラックにある機器。止まると「拠点全体が外に出られない」</dd><dt>⑥ 関連用語</dt><dd>ルーティング、デフォルトゲートウェイ、NAT、L3スイッチ、ICMP</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong>道案内の係。手紙の住所を見て「こっちの道だよ」と送り出してくれる。</li><li><strong>中学生</strong>郵便局の仕分け。町の外に出す手紙を、行き先ごとのトラックに分ける。</li><li><strong>高校生</strong>ネットワーク層の機器で、ルーティングテーブルに従って、パケットを次のルーターへ中継していく。</li><li><strong>IT未経験の社会人</strong>会社のネットワークとインターネットの境目にある箱。社内の住所を会社の代表住所に変える役（NAT）もしている。</li><li><strong>専門家</strong>L3でパケットを転送する機器。最長一致でルートを選択し、静的経路や動的ルーティングプロトコルで経路表を維持する。</li></ol></div>
+<h4>たとえの「ずれ」</h4>
+<p>郵便局は手紙を一度ためてまとめて運びますが、ルーターは1つ1つのパケットを一瞬で次へ渡します。また、ルーターが知っているのは「次の渡し先」だけで、最終地点までの全部の道を知っているわけではありません。</p>
+</div>
+</div>
+
+<div class="tc">
+<h3 class="tc-name">重要用語　NAT（NAPT）　Network Address Translation（ネットワークアドレス変換）</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>① 一言で</strong>社内の住所（プライベートIP）と外向きの住所（グローバルIP）を書き換える仕組み</p>
+<p class="tc-ana"><strong>② たとえ</strong>会社の代表電話と内線。外からは代表番号しか見えず、交換手が内線につなぐ</p>
+<dl class="tc-seven"><dt>③ 仕組み</dt><dd>出ていくパケットの差出人IP（NAPTではポート番号も）を書き換えて変換表に記録し、戻ってきたパケットは表を逆に引いて元に戻す</dd><dt>④ なぜ必要か</dt><dd>IPv4アドレスの不足を補い、多数のPCで少ないグローバルIPを共有するため。外から社内のPCが直接見えにくくなる副次的な効果もある</dd><dt>⑤ 現場では</dt><dd>拠点のルーターの設定。「外から社内のカメラや機器に入りたい」場合は、別途「ポート転送」などの設定が要る（安易にやらない）</dd><dt>⑥ 関連用語</dt><dd>NAPT、プライベートIPアドレス、グローバルIPアドレス、ポート番号、ファイアウォール</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong>会社の中の住所を、外に出るとき「会社の住所」にはりかえてくれる係。</li><li><strong>中学生</strong>マンションの集合ポスト。外からはマンションの住所だけ見えて、管理人が部屋ごとに配る。</li><li><strong>高校生</strong>ルーターが差出人のIPアドレスとポート番号を書き換え、変換表で返事を元のPCに戻す。</li><li><strong>IT未経験の社会人</strong>社内のPCが全部、外から見ると会社の1つの住所に見える理由。だから外部サービスで「接続元IP制限」をかけるとき、会社のグローバルIPを登録する。</li><li><strong>専門家</strong>NAPT（PAT、IPマスカレード）は送信元IPとポートを動的に変換してセッションを管理する。外部からの着信には静的NATやポートフォワーディングが必要。</li></ol></div>
+<h4>たとえの「ずれ」</h4>
+<p>交換手は相手の声を聞いて判断しますが、NATは変換表に記録がある通信（中から始めた通信の返事）しか中に戻せません。NATはセキュリティのための仕組みではないので、守りはファイアウォール（第13章）の役目です。</p>
+</div>
+</div>
+
+<h3>■ 今の会社ではどこで出てくるか</h3>
+<ul>
+<li>支店のルーター：各拠点に出口のルーターがあるはず。メーカー・型番・管理者（社内か業者か）は職場で確認。</li>
+<li>「社内はつながるが外に出られない」：①そのPCのデフォルトゲートウェイの設定、②ルーターが動いているか（同じ島の他のPCも外に出られないか）、③回線側の障害か、の順に確かめる（第14章）。</li>
+<li>クラウドサービスの「接続元IPアドレス制限」を設定するときは、会社のグローバルIPアドレス（NAT後の住所）を登録する。どのサービスで使っているかは職場で確認。</li>
+</ul>
+
+<h2>確認問題　第6章</h2>
+<div class="qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong>　PCが自分と異なるネットワークにパケットを送るとき、最初に送る先として設定されているものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　デフォルトゲートウェイ</li><li data-k="イ">イ　DNSサーバー</li><li data-k="ウ">ウ　DHCPサーバー</li><li data-k="エ">エ　プロキシサーバー</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ウ">
+<p class="qz-stem"><strong>問2</strong>　1つのグローバルIPアドレスを複数のPCで共有するため、IPアドレスとポート番号を変換する技術はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　ARP</li><li data-k="イ">イ　DHCP</li><li data-k="ウ">ウ　NAPT</li><li data-k="エ">エ　DNS</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　ARPの説明として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　ドメイン名からIPアドレスを調べる</li><li data-k="イ">イ　PCにIPアドレスを自動で割り当てる仕組み</li><li data-k="ウ">ウ　MACアドレスからドメイン名を調べる</li><li data-k="エ">エ　IPアドレスからMACアドレスを調べる</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="エ">
+<p class="qz-stem"><strong>問4</strong>　L3スイッチの説明として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　MACアドレスだけを見て転送し、IPアドレスは扱わない</li><li data-k="イ">イ　無線LANの電波を出す</li><li data-k="ウ">ウ　複数のサーバーにアクセスを振り分けることだけを目的とする</li><li data-k="エ">エ　L2スイッチの機能に加え、IPアドレスによるルーティングができる</li></ol>
+</div>
+<div class="box ans">
+<h3>答えと解説（第6章）</h3>
+<div class="ans-item" data-qid="問1"><p><strong>問1　ア</strong>　外への最初の渡し先はデフォルトゲートウェイ。イは名前をIPに変える係（第9章）、ウは設定を配る係（第8章）、エはWebアクセスの中継役（第10章）で、パケットの最初の渡し先として設定するものではありません（<ins class="fix" title="修正 1-017: ブラウザのプロキシ設定はHTTPSも対象。OS全体の設定として他のアプリが使うこともある">プロキシはブラウザなどの設定で、主にWeb通信（HTTP／HTTPS）を向ける</ins>）。</p></div>
+<div class="ans-item" data-qid="問2"><p><strong>問2　ウ</strong>　アはIP→MAC、イはIPの自動割り当て、エは名前→IPの変換です。</p></div>
+<div class="ans-item" data-qid="問3"><p><strong>問3　エ</strong>　アはDNS、イはDHCP。ウのような仕組みはARPではありません。</p></div>
+<div class="ans-item" data-qid="問4"><p><strong>問4　エ</strong>　アはL2スイッチ、ウはロードバランサー、イはアクセスポイントの説明です。</p></div>
+</div>
+<div class="pager"><span><a href="ch05.html">← 第5章 IPアドレス ― ネットワークの住所</a></span><span><a href="ch07.html">第7章 TCP・UDP・ポート番号 ― 届け方と部屋番号 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../motion.js"></script><script src="../app.js" defer></script></body></html>

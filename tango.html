@@ -1,0 +1,83 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>単語帳 | ITのしくみ</title><meta name="claude:search" content="ITのしくみの用語カード。IT用語の一言の意味を4択で選んで覚える。忘れかけた単語は、日をあけて復習として出る。"><script src="theme.js"></script><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="learn.css"><link rel="stylesheet" href="drill.css"><link rel="stylesheet" href="tango.css"><link rel="stylesheet" href="look.css"></head><body class="drill-page tango-page" data-p="tango.html">
+<div id="prog"></div><header class="top"><a href="index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><div id="res"></div></header>
+<main id="app">
+
+<section id="home" class="view">
+  <h1>単語帳</h1>
+  <p class="lead">カードに用語が出ます。下の4つから、正しい意味を選んでください。分からないときは、カードをタップすると答えが見られます。</p>
+
+  <div class="stats">
+    <div class="stat"><b id="stKnown">0</b><span>覚えた</span></div>
+    <div class="stat"><b id="stNot">0</b><span>まだ</span></div>
+    <div class="stat"><b id="stNew">0</b><span>まだ見ていない</span></div>
+  </div>
+  <div class="tg-meter" aria-hidden="true"><i id="meterFill"></i></div>
+  <p class="hint2" id="meterTxt"></p>
+
+  <h2>範囲</h2>
+  <details class="scope"><summary><span class="opt-t" id="volNow">全巻</span><span class="chg">変える</span></summary><div class="tg-vols" id="vols" role="radiogroup" aria-label="範囲"></div></details>
+
+  <h2>出し方</h2>
+  <div class="group" role="radiogroup" aria-label="出し方">
+    <button class="opt" role="radio" data-mode="auto" aria-checked="true"><span class="opt-t">おまかせ（おすすめ）</span><span class="opt-s" id="autoSub">復習と新しい単語をまぜます</span><i class="chk"></i></button>
+    <button class="opt" role="radio" data-mode="due" aria-checked="false"><span class="opt-t">今日の復習</span><span class="opt-s" id="dueSub"></span><i class="chk"></i></button>
+    <button class="opt" role="radio" data-mode="not" aria-checked="false"><span class="opt-t">「まだ」の単語だけ</span><span class="opt-s" id="notSub"></span><i class="chk"></i></button>
+  </div>
+
+  <h2>枚数</h2>
+  <div class="seg tg-seg3" role="radiogroup" aria-label="枚数">
+    <button role="radio" data-n="10" aria-checked="true">10枚</button>
+    <button role="radio" data-n="20" aria-checked="false">20枚</button>
+    <button role="radio" data-n="50" aria-checked="false">50枚</button>
+  </div>
+
+  <button id="start" class="primary">めくる</button>
+  <p class="note" id="startNote"></p>
+  <p class="foot"><button id="reset" class="textbtn">単語帳の記録を消す</button></p>
+</section>
+
+<section id="play" class="view" hidden>
+  <div class="bar">
+    <button id="quit" class="textbtn">やめる</button>
+    <span id="count" class="count">1 / 10</span>
+    <span id="score" class="score">正解 0</span>
+  </div>
+  <div class="track"><div id="fill" class="fill"></div></div>
+
+  <div class="tg-stage">
+    <button id="fcard" class="fcard" type="button" aria-label="カード。タップで裏返す">
+      <span class="face front">
+        <span class="tg-vol" id="fVol"></span>
+        <span class="tg-term" id="fTerm"></span>
+        <span class="tg-tap">分からないときはタップ（答えを見る）</span>
+      </span>
+      <span class="face back">
+        <span class="tg-vol" id="bVol"></span>
+        <span class="tg-term-s" id="bTerm"></span>
+        <span class="tg-lbl">一言でいうと</span>
+        <span class="tg-mean" id="bMean"></span>
+      </span>
+    </button>
+  </div>
+
+  <p class="tg-q" id="qTxt">正しい意味はどれ？</p>
+  <div class="choices tg-choices" id="choices"></div>
+  <a id="readmore" class="tg-read" href="#" hidden>この用語が出てくる章を読む</a>
+  <div class="next-wrap"><button id="next" class="primary" hidden>次のカード</button></div>
+</section>
+
+<section id="done" class="view" hidden>
+  <p class="eyebrow">おつかれさま</p>
+  <p class="big"><b id="dScore">0</b><span id="dTotal"> / 10</span></p>
+  <p class="lead" id="dMsg"></p>
+  <div class="actions">
+    <button id="again" class="primary">同じ設定でもう一度</button>
+    <button id="redo" class="secondary">今回まちがえた単語をもう一度</button>
+    <button id="home2" class="secondary">最初の画面へ</button>
+  </div>
+  <h2 id="dWrongH">今回まちがえた単語</h2>
+  <div id="dWrong" class="group list tg-list"></div>
+</section>
+
+</main>
+<script>var ROOT=""</script><script src="player.js"></script><script src="tango-data.js"></script><script src="tango.js"></script><script src="site.js"></script><script src="app.js" defer></script></body></html>

@@ -1,0 +1,158 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第1巻 第2章 数の準備 ― ビット・2進数・通信速度 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第1巻 第2章 数の準備 ― ビット・2進数・通信速度。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css">
+<link rel="stylesheet" href="../tools.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol1/ch02.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第1巻 ネットワークの基礎</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 ネットワークとは何か ― 全体像</a><a class="cur" href="ch02.html">第2章 数の準備 ― ビット・2進数・通信速度</a><a class="" href="ch03.html">第3章 LANの中身 ― ケーブル・スイッチ・無線LAN</a><a class="" href="ch04.html">第4章 通信の「階層」 ― OSI参照モデルとTCP/IP</a><a class="" href="ch05.html">第5章 IPアドレス ― ネットワークの住所</a><a class="" href="ch06.html">第6章 ルーターと住所の変換 ― 外へ出る道</a><a class="" href="ch07.html">第7章 TCP・UDP・ポート番号 ― 届け方と部屋番号</a><a class="" href="ch08.html">第8章 DHCP ― 設定を自動で配る係</a><a class="" href="ch09.html">第9章 DNS ― 名前を住所に変える</a><a class="" href="ch10.html">第10章 Webの仕組み ― ブラウザで何が起きているか</a><a class="" href="ch11.html">第11章 メールの仕組み ― 先輩が聞かれた質問に答える</a><a class="" href="ch12.html">第12章 回線と拠点をつなぐ ― WAN・インターネット回線・VPN・モバイル</a><a class="" href="ch13.html">第13章 ネットワークの入口を守る ― セキュリティへの橋渡し</a><a class="" href="ch14.html">第14章 「ネットが見られない」を切り分ける ― 実践とネットワーク管理</a><a class="" href="ch15.html">第15章 職場で確認すること ― 自分の会社のネットワーク図を描く</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録（シラバス対応表・用語集・出典一覧）</a></nav><main><!-- title: 第2章 数の準備 ― ビット・2進数・通信速度 -->
+<h1>第2章　数の準備 ― ビット・2進数・通信速度</h1>
+<p>コンピューターは、電球のON・OFFだけで数を数えている。</p>
+<div class="point">
+<p><strong>この章のポイント</strong></p>
+<p>コンピューターのデータは全部0と1。1桁をビット、8ビットを1バイトと呼ぶ。</p>
+<p>2進数は「右から 1, 2, 4, 8, 16, 32, 64, 128 の重み」を足すだけ。IPアドレス（第5章）で毎回使う。</p>
+<p>通信速度の単位bpsは「1秒に何ビット送れるか」。ファイルの大きさはバイトなので、×8を忘れない。</p>
+</div>
+
+<h2>2-1 ビットとバイト</h2>
+<p>コンピューターの中では、電気が「流れている／流れていない」の2つの状態だけで情報を表します。これを数字の1と0で書きます。</p>
+<p>ビット（bit＝binary digit＝2進数の1桁）：0か1かの、情報の最小単位。小文字のbで書く。</p>
+<p>バイト（byte）：8ビットのまとまり。大文字のBで書く。8ビットあれば2<sup>8</sup>＝256通りを表せるので、英数字1文字を表すのにちょうどよい大きさとして使われてきた。</p>
+<table>
+<tr><th>単位</th><th>読み</th><th>大きさ（通信・試験の計算で使う値）</th><th>目安</th></tr>
+<tr><td>1B</td><td>バイト</td><td>8ビット</td><td>英数字1文字</td></tr>
+<tr><td>1 kB（KB）</td><td>キロバイト</td><td>1,000 B＝10<sup>3</sup> B</td><td>短いメール1通</td></tr>
+<tr><td>1 MB</td><td>メガバイト</td><td>1,000,000 B＝10<sup>6</sup> B</td><td>写真1枚〜数枚</td></tr>
+<tr><td>1 GB</td><td>ギガバイト</td><td>10<sup>9</sup> B</td><td>映画の動画1本前後</td></tr>
+<tr><td>1 TB</td><td>テラバイト</td><td>10<sup>12</sup> B</td><td>PCの記憶装置全体</td></tr>
+</table>
+<div class="box">
+<h3>1KBは1,000？1,024？</h3>
+<p>2<sup>10</sup>＝1,024を「1K」とする数え方もあり（PCの容量表示など）、正確には1,024倍の単位はKiB（キビバイト）、MiB（メビバイト）と書き分けます。通信速度や試験の計算問題では、問題文に指定がなければ1,000倍で計算するのが一般的です。問題文の指定を必ず確認しましょう。</p>
+</div>
+
+<h2>2-2 2進数と10進数の変換</h2>
+<p>ふだん使う数は10進数（0〜9の10種類で数え、10で桁が上がる）です。コンピューターは2進数（0と1の2種類で数え、2で桁が上がる）を使います。</p>
+<p>2進数の各桁には「重み」があり、右から 1, 2, 4, 8, 16, 32, 64, 128（2倍ずつ）です。1が立っている桁の重みを足すと10進数になります。電球が8個並んでいて、点いている電球の数字を足す、と考えます。</p>
+<figure>
+<table>
+<tr><th>128</th><th>64</th><th>32</th><th>16</th><th>8</th><th>4</th><th>2</th><th>1</th><th></th></tr>
+<tr><td>ON</td><td>OFF</td><td>ON</td><td>OFF</td><td>ON</td><td>OFF</td><td>OFF</td><td>OFF</td><td></td></tr>
+<tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>←2進数</td></tr>
+</table>
+<p>点いている電球の重みを足す：128 ＋ 32 ＋ 8 ＝ 168</p>
+<figcaption>図2-1　電球のON・OFFで表す2進数。10101000（2進数）＝168（10進数）。点いた電球は塗りつぶし＋「ON」の文字で区別</figcaption></figure>
+<h3>10進数 → 2進数（大きい重みから引いていく）</h3>
+<p>例：200 を2進数にする</p>
+<table>
+<tr><td>手順1</td><td>128は引ける → 200−128＝72　（128の桁は1）</td></tr>
+<tr><td>手順2</td><td>64は引ける → 72−64＝8　（64の桁は1）</td></tr>
+<tr><td>手順3</td><td>32・16は引けない（0、0）。8は引ける → 8−8＝0（8の桁は1）。残り4・2・1は0</td></tr>
+<tr><td>答え</td><td>11001000</td></tr>
+<tr><td>検算</td><td>128＋64＋8＝200 ✓（Pythonの format(200,'b') でも 11001000）</td></tr>
+</table>
+<p>もう1つの方法は、2で割り続けて、余りを下から読む方法です（13÷2＝6余り1、6÷2＝3余り0、3÷2＝1余り1、1÷2＝0余り1 → 下から読んで1101）。どちらでも同じ答えになります。</p>
+<table>
+<tr><th>10進数</th><th>2進数（8桁）</th><th>検算</th><th>どこで出るか</th></tr>
+<tr><td>255</td><td>11111111</td><td>128+64+32+16+8+4+2+1</td><td>サブネットマスク（第5章）</td></tr>
+<tr><td>192</td><td>11000000</td><td>128+64</td><td>192.168.…（第5章）</td></tr>
+<tr><td>168</td><td>10101000</td><td>128+32+8</td><td>192.168.…</td></tr>
+<tr><td>128</td><td>10000000</td><td>128</td><td>/25のマスク</td></tr>
+<tr><td>10</td><td>00001010</td><td>8+2</td><td>10.0.0.0（第5章）</td></tr>
+<tr><td>0</td><td>00000000</td><td>0</td><td>—</td></tr>
+</table>
+
+<div class="tool" data-tool="binary"></div><h2>2-3 16進数（MACアドレスで出てくる）</h2>
+<p>2進数は桁が長くて読みにくいので、4ビットずつまとめて1文字で表すのが16進数です。0〜9のあとは、A（10）、B（11）、C（12）、D（13）、E（14）、F（15）と英字を使います。</p>
+<table>
+<tr><th>2進数(4桁)</th><td>0000</td><td>0001</td><td>…</td><td>1001</td><td>1010</td><td>1011</td><td>1100</td><td>1101</td><td>1110</td><td>1111</td></tr>
+<tr><th>16進数</th><td>0</td><td>1</td><td>…</td><td>9</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td></tr>
+<tr><th>10進数</th><td>0</td><td>1</td><td>…</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td></tr>
+</table>
+<p>例：16進数の「A8」を10進数にする</p>
+<table>
+<tr><td>手順1</td><td>A8 は 上の桁が A（＝10）、下の桁が 8。16進数の重みは右から 1, 16, 256…</td></tr>
+<tr><td>手順2</td><td>10×16 ＋ 8×1 ＝ 160＋8 ＝ 168</td></tr>
+<tr><td>検算</td><td>A＝1010、8＝1000 → つなげて 10101000 ＝ 168（2-2の表と一致）✓</td></tr>
+</table>
+<p>この表し方は、第3章のMACアドレス（例：00-1A-2B-3C-4D-5E のような、16進数2文字×6組＝48ビット）や、第5章のIPv6アドレスで出てきます。</p>
+<h3>この節で出た言葉</h3>
+<table>
+<tr><td>10進数・2進数・16進数</td><td>何個で桁が上がるか（10個・2個・16個）の違い。数そのものは同じ</td></tr>
+<tr><td>MACアドレス</td><td>ネットワークの部品1つ1つにつけられた番号（第3章）</td></tr>
+<tr><td>IPv6</td><td>新しい形式のIPアドレス（第5章）</td></tr>
+</table>
+
+<h2>2-4 bpsと転送時間の計算</h2>
+<p>通信速度はbps（bits per second＝1秒あたりに送れるビット数）で表します。100Mbps（メガbps）なら、1秒に1億ビット（100×10<sup>6</sup>ビット）送れる、という意味です。</p>
+<ul>
+<li>伝送速度（転送速度）・回線速度：1秒に送れるビット数（例：「1Gbpsの光回線」）。試験では回線の公称値（カタログ上の最大）を指すことが多く、問題文の「転送速度64kbpsの回線」もこの意味です。</li>
+<li>実効速度（実効転送速度）：実際にデータが運ばれる速さ＝回線速度×伝送効率。ヘッダなど本体以外のデータや混み具合のぶん、回線速度より遅くなる。</li>
+<li>伝送効率：回線速度のうち、実際にデータの運搬に使える割合。試験では「伝送効率80%」のように与えられる。回線利用率：実際に流れているデータ量÷回線速度（例2）。</li>
+</ul>
+<figure>
+<table>
+<tr><th>① 大きさをビットにする</th><th>② 実際の速さを出す</th><th>③ 割る</th><th>④ 検算</th></tr>
+<tr><td>バイト × 8</td><td>回線速度 × 効率</td><td>①÷②＝秒<br>単位（M・G）をそろえる</td><td>速さ×時間＝大きさに戻るか</td></tr>
+</table>
+<p><strong>転送時間（秒） ＝ データ量（ビット） ÷ （回線速度（bps） × 伝送効率）</strong></p>
+<figcaption>図2-2　ファイル転送時間の計算の流れ（4つの箱は色だけでなく番号と枠線の形でも区別）</figcaption></figure>
+<div class="box">
+<p><strong>例1：500MBのファイルを、100Mbpsの回線（伝送効率80%）で送ると何秒？</strong></p>
+<p>① 500MB ＝ 500×10<sup>6</sup> バイト → ×8 ＝ 4,000×10<sup>6</sup> ビット（4,000Mビット）</p>
+<p>② 実際の速さ ＝ 100Mbps × 0.8 ＝ 80Mbps</p>
+<p>③ 4,000M ÷ 80M ＝ 50秒</p>
+<p>検算 80Mbps × 50秒 ＝ 4,000Mビット ＝ 500MB ✓（Pythonでも 50.0）</p>
+</div>
+<div class="box">
+<p><strong>例2：回線利用率を求める。10Mbpsの回線で、1時間に3.6GBのデータを送っている</strong></p>
+<p>① 3.6GB ＝ 3.6×10<sup>9</sup>バイト → ×8 ＝ 28.8×10<sup>9</sup>ビット</p>
+<p>② 1時間＝3,600秒。1秒あたり 28.8×10<sup>9</sup> ÷ 3,600 ＝ 8×10<sup>6</sup>ビット ＝ 8Mbps</p>
+<p>③ 利用率 ＝ 8Mbps ÷ 10Mbps ＝ 80%</p>
+<p>検算 10Mbps×0.8×3,600秒＝28,800Mビット＝3,600MB＝3.6GB ✓</p>
+</div>
+<div class="tool" data-tool="transfer"></div><h3>ビット誤り率</h3>
+<p>ビット誤り率（BER＝Bit Error Rate）は、送ったビットのうち、途中で0と1が入れ替わってしまう（誤る）割合です。たとえば「ビット誤り率10<sup>−6</sup>」なら、100万ビットに1ビットの割合で誤ります。</p>
+<div class="box">
+<p><strong>例3：1Mbpsで送り続けると、ビット誤り率10<sup>−6</sup>の回線では1秒に何ビット誤る？</strong></p>
+<p>計算 1秒に送るのは 10<sup>6</sup>ビット。× 10<sup>−6</sup> ＝ 平均1ビット</p>
+<p>検算 100万ビットに1回 × 1秒に100万ビット ＝ 1秒に1回 ✓</p>
+</div>
+<p>誤りを見つける仕組み（パリティチェック、CRC）は第4章で少し触れます。</p>
+<div class="point">
+<h3>試験ではこう出る（シラバス：回線に関する計算）</h3>
+<p>「転送速度」「伝送速度」「回線容量」「ビット誤り率」が用語例にあります。バイト→ビット（×8）、効率をかける、単位（k・M・G）をそろえるの3点を落とさなければ解けます。回線容量は「その回線が単位時間に運べる最大量」のことで、伝送速度とほぼ同じ意味で使われます。</p>
+</div>
+<h3>■ 今の会社ではどこで出てくるか</h3>
+<p>回線の契約書や請求書にある「最大1Gbps」は、ベストエフォート（最大限努力するが保証はしない）の伝送速度で、実際の実効速度はそれより遅いのがふつうです。</p>
+<p>「この動画ファイル、送るのにどのくらいかかる？」と聞かれたら、例1の手順で目安を出せます。</p>
+<p>LANケーブルやスイッチの箱にある「1000BASE-T」「1Gbps」も同じ単位です（第3章）。</p>
+
+<h2>確認問題　第2章</h2>
+<p>計算問題を含む</p>
+<div class="qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong>　2進数 11010010 を10進数にしたものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　198</li><li data-k="イ">イ　210</li><li data-k="ウ">ウ　202</li><li data-k="エ">エ　226</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　10進数 45 を8桁の2進数にしたものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　00101101</li><li data-k="イ">イ　00110101</li><li data-k="ウ">ウ　00101011</li><li data-k="エ">エ　01001101</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ウ">
+<p class="qz-stem"><strong>問3</strong>　2GBのファイルを、200Mbpsの回線で伝送効率80%で送るとき、転送にかかる時間は何秒か。ここで1GB＝10<sup>9</sup>バイトとする。</p>
+<ol class="qz-ch"><li data-k="ア">ア　12.5秒</li><li data-k="イ">イ　80秒</li><li data-k="ウ">ウ　100秒</li><li data-k="エ">エ　125秒</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ウ">
+<p class="qz-stem"><strong>問4</strong>　16進数 FF を10進数にしたものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　15</li><li data-k="イ">イ　155</li><li data-k="ウ">ウ　255</li><li data-k="エ">エ　256</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="イ">
+<p class="qz-stem"><strong>問5</strong>　10Mbpsで連続して送信するとき、ビット誤り率が10<sup>−7</sup>の回線では、平均して何秒に1回ビットの誤りが起きるか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　0.1秒</li><li data-k="イ">イ　1秒</li><li data-k="ウ">ウ　10秒</li><li data-k="エ">エ　100秒</li></ol>
+</div>
+<div class="box ans">
+<h3>答えと解説（第2章）</h3>
+<div class="ans-item" data-qid="問1"><p><strong>問1　イ</strong>　1が立つ桁は 128・64・16・2。128＋64＋16＋2＝210。検算：210−128＝82、82−64＝18、18−16＝2、2−2＝0 で、立つ桁が一致します。ア（198＝11000110）・ウ（202＝11001010）・エ（226＝11100010）は立つ桁が違います。</p></div>
+<div class="ans-item" data-qid="問2"><p><strong>問2　ア</strong>　45−32＝13、13−8＝5、5−4＝1、1−1＝0 → 32・8・4・1の桁が1 → 00101101。検算：32+8+4+1＝45。イは53、ウは43、エは77です。</p></div>
+<div class="ans-item" data-qid="問3"><p><strong>問3　ウ</strong>　2GB×8＝16×10<sup>9</sup>ビット。実効速度200M×0.8＝160Mbps。16,000M÷160M＝100秒。検算：160M×100＝16,000Mビット＝2GB ✓。アは×8を忘れた値（2,000M÷160M）、イは効率をかけ忘れた値（16,000M÷200M）、エは効率を2回かけてしまった値（16,000M÷128M）です。</p></div>
+<div class="ans-item" data-qid="問4"><p><strong>問4　ウ</strong>　F＝15。15×16＋15＝255。2進数なら 1111 1111。エの256は「256通り（0〜255）」と混同した値です。</p></div>
+<div class="ans-item" data-qid="問5"><p><strong>問5　イ</strong>　1秒に 10×10<sup>6</sup>＝10<sup>7</sup>ビット送り、そのうち 10<sup>7</sup>×10<sup>−7</sup>＝1ビット誤る → 1秒に1回。アとウは10倍ずれ、エは100倍ずれています。</p></div>
+</div>
+<div class="pager"><span><a href="ch01.html">← 第1章 ネットワークとは何か ― 全体像</a></span><span><a href="ch03.html">第3章 LANの中身 ― ケーブル・スイッチ・無線LAN →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../tools.js" defer></script><script src="../app.js" defer></script></body></html>

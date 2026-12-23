@@ -1,0 +1,284 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5巻 第17章 壊れても戻す | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第5巻 第17章 壊れても戻す。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol5/ch17.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第5巻 データベースとCRM</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データベースとは何か</a><a class="" href="ch02.html">第2章 データモデル</a><a class="" href="ch03.html">第3章 表の基本</a><a class="" href="ch04.html">第4章 データベース設計</a><a class="" href="ch05.html">第5章 正規化</a><a class="" href="ch06.html">第6章 表を計算する</a><a class="" href="ch07.html">第7章 SQL（1）取り出す</a><a class="" href="ch08.html">第8章 SQL（2）まとめる</a><a class="" href="ch09.html">第9章 SQL（3）つなぐ</a><a class="" href="ch10.html">第10章 SQL（4）変える</a><a class="" href="ch11.html">第11章 表を作る・守る</a><a class="" href="ch12.html">第12章 誰が何をできるか</a><a class="" href="ch13.html">第13章 プログラムからSQLを使う</a><a class="" href="ch14.html">第14章 トランザクション</a><a class="" href="ch15.html">第15章 同時実行制御</a><a class="" href="ch16.html">第16章 速く探す</a><a class="cur" href="ch17.html">第17章 壊れても戻す</a><a class="" href="ch18.html">第18章 大きなデータを扱う</a><a class="" href="ch19.html">第19章 データを活かす入口</a><a class="" href="ch20.html">第20章 社内CRMのデータを読む入口</a><a class="" href="ch21.html">第21章 職場で確認すること</a><a class="" href="ch22.html">巻末 解答・解説編</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第17章 壊れても戻す -->
+<h1>第17章 壊れても戻す</h1>
+<p class="subtitle">― 障害回復</p>
+<div class="stagehead">
+<p>停電でも、ディスクが壊れても、確定した応対記録は消さず、確定していない変更は残さない。ログとチェックポイントを時間の線の上に置いて、DBMSがどうやって元に戻すのかを追う。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>3日 1日目 17-1〜17-2、2日目 17-3、3日目 17-4〜確認問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★ 出題数・配点は公式資料に記載なし。時間の図を見て、ロールフォワード・ロールバックの対象を選ぶ問題が定番</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul><li>障害には、トランザクション障害（エラーやデッドロック）、システム障害（停電・OSの停止。メモリの中身が消える）、媒体障害（ディスクの故障）がある。</li><li>DBMSは、すべての変更をジャーナルファイル（ログファイル）に記録する。変更の前の値（更新前情報）と後の値（更新後情報）を持つ。ログは、データより先にディスクに書く。</li><li>チェックポイントは、メモリにある変更を定期的にディスクへ書き出した時点。回復は、最後のチェックポイントから始めればよい。</li><li>障害の時点でコミット済みの変更は、更新後情報でやり直す（ロールフォワード＝フォワードリカバリ）。未コミットの変更は、更新前情報で取り消す（ロールバック＝バックワードリカバリ）。</li><li>媒体障害では、バックアップ（第2巻（コンピューターとOS））から戻し、ログでロールフォワードする。</li></ul>
+</div>
+<h2 id="s17-1">17-1 障害の種類</h2>
+<p>第14章のACID特性のうち、原子性（全部かなしか）と耐久性（コミットしたら消えない）を、故障が起きても守るのが障害回復です。まず、どんな障害があるかを整理します。</p>
+<p class="tabcap">表17-1　障害の種類と回復の方法</p>
+<div class="tablewrap"><table>
+<thead><tr><th>障害</th><th>何が起きるか</th><th>回復の方法</th></tr></thead>
+<tbody>
+<tr><td>トランザクション障害</td><td>1つのトランザクションが、エラー・デッドロック（第15章）などで途中で止まる</td><td>そのトランザクションをロールバック（更新前情報で取り消す）</td></tr>
+<tr><td>システム障害</td><td>停電・OSの停止などで、DBMS全体が止まる。メモリの中身は消えるが、ディスクは無事</td><td>再起動のとき、ログを使って、コミット済みはロールフォワード、未コミットはロールバック（17-3）</td></tr>
+<tr><td>媒体障害</td><td>ディスクが壊れ、データベースのファイルが読めなくなる</td><td>バックアップから戻し、ログでロールフォワード（17-4）</td></tr>
+</tbody></table>
+</div>
+<p class="memo"><strong>言葉メモ</strong> 障害（しょうがい）：failure。システムが正しく動かなくなること ／ 媒体（ばいたい）：データを記録しておく物。ここではディスク（HDD・SSD）</p>
+<h2 id="s17-2">17-2 ジャーナルファイルとチェックポイント</h2>
+<h3>ジャーナルファイル（ログファイル）</h3>
+<p>DBMSは、データを変えるたびに、その変更をジャーナルファイル（journal＝日誌）に記録します。ログファイル、トランザクションログとも呼びます。1つの変更について、次の2つを記録します。</p>
+<ul><li>更新前情報（変更の前の値。ビフォーイメージ）：取り消す（ロールバックする）ときに使う。</li><li>更新後情報（変更の後の値。アフターイメージ）：やり直す（ロールフォワードする）ときに使う。</li></ul>
+<p>あわせて、トランザクションの開始・コミット・ロールバックも記録します。そして、ログはデータより先にディスクに書く（ログ先行書き込み、WAL＝Write-Ahead Logging）のが原則です。データを書いたあとにログを書く前に停電すると、何を変えたかの記録がなく、元に戻せないからです。</p>
+<p>SQLiteも、変更の前のページの内容をロールバックジャーナルという別のファイルに書いてから、データベースのファイルを書き換えます。また、WALという方式では、変更をWALファイルに追記していき、あとでまとめてデータベースのファイルに書き戻します。</p>
+<h3>チェックポイント</h3>
+<p>DBMSは、速さのために、変更をすぐにはディスクのデータベースに書かず、しばらくメモリ（バッファ）に置いておきます（ログは先にディスクに書いてある）。そのため、停電すると、メモリにあった変更はデータベースのファイルに書かれないまま消えます。</p>
+<p>そこで、定期的に、メモリの変更をまとめてディスクに書き出し、その時点をログに記録します。これがチェックポイントです。チェックポイントより前の変更は、もうディスクに書かれているので、回復のときはチェックポイントから先だけを見ればよくなり、回復の時間が短くなります。</p>
+<p>SQLiteのWALの方式でも、WALの内容をデータベースのファイルに書き戻す操作を「チェックポイント」と呼んでいます。</p>
+<div class="codeblock"><div class="codecap">SQL 17-1　SQLiteの、WALとチェックポイントを確かめる</div><pre><code>PRAGMA journal_mode;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table class="result">
+<thead><tr><th>journal_mode</th></tr></thead>
+<tbody>
+<tr><td>memory</td></tr>
+</tbody></table></div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>今のジャーナルの方式を表示する</td><td>この巻の実行環境（メモリ上のデータベース）ではmemory と表示される。ファイルのデータベースでは、既定は delete（ロールバックジャーナルを使い、終わったら消す。コード17-2の<ins class="fix" title="修正 5-016: 確認するのはコードの1行目ではなく、実行結果の1行目">実行結果の</ins>1行目で確認）</td></tr>
+</tbody></table>
+</div>
+<div class="codeblock"><div class="codecap">コード 17-2　ファイルのデータベースをWALにして、チェックポイントを実行する</div><pre><code>import sqlite3
+
+con = sqlite3.connect("crm_sample.db")
+print(con.execute("PRAGMA journal_mode").fetchone())
+print(con.execute("PRAGMA journal_mode = WAL").fetchone())
+with con:
+    con.execute("UPDATE customers SET rank = 'A' WHERE customer_id = 102")
+print(con.execute("PRAGMA wal_checkpoint").fetchone())
+con.close()</code></pre></div>
+<p class="runnote">▶ 実行結果（Python 3.13.18＋SQLite 3.53.1で動作確認済み）</p>
+<pre class="out"><code>('delete',)
+('wal',)
+(0, 1, 1)</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>sqlite3 を使えるようにする</td><td class="blank"></td></tr>
+<tr><td>2</td><td>空行</td><td class="blank"></td></tr>
+<tr><td>3</td><td>ファイルのデータベースに接続する</td><td class="blank"></td></tr>
+<tr><td>4</td><td>今のジャーナルの方式を表示する</td><td class="blank"></td></tr>
+<tr><td>5</td><td>ジャーナルの方式を WAL に変える</td><td>戻り値は、変えたあとの方式</td></tr>
+<tr><td>6〜7</td><td>顧客102のランクを変えて、コミットする</td><td>変更は、まずWALファイルに書かれる</td></tr>
+<tr><td>8</td><td>チェックポイントを実行し、結果を表示する</td><td>3つの数は、(止められたか, WALのページ数, 書き戻したページ数)。0 は止められなかった（成功）の意味</td></tr>
+<tr><td>9</td><td>接続を閉じる</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p class="memo"><strong>言葉メモ</strong> バッファ（buffer）：一時的にデータを置いておくメモリの場所（第2巻） ／ WAL：Write-Ahead Logging＝先に書くログ。データより先にログを書く方式。SQLiteではその方式の名前でもある</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ジャーナルファイル journal file（log file）</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データベースへの変更を、更新前と更新後の値つきで、起きた順に記録したファイル。ログファイルとも</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：銀行の通帳の記帳。残高だけでなく、いつ・いくら出し入れしたかが順に残るので、あとから計算し直せる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>journal（日誌・記録帳）。フランス語の jour（日）から。log（航海日誌）とも呼ぶ</dd>
+<dt>② 仕組み</dt><dd>変更のたびに、更新前情報・更新後情報と、トランザクションの開始・コミットを追記する。データより先にディスクに書く</dd>
+<dt>③ なぜ生まれたか</dt><dd>故障でデータが中途半端になっても、何をどう変えたかの記録から、正しい状態を作り直すため</dd>
+<dt>④ 世の中では</dt><dd>銀行・証券など、データを失えないシステムでは、ログを別のディスクや別の場所にも置く</dd>
+<dt>⑤ 会社では</dt><dd>CRMのDBのログ（トランザクションログ）がどこに、何日分あるかは、障害時にどこまで戻せるかに直結する。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ジャーナルはDBMSの変更の記録。アクセスログ（誰がいつ見たか、第3巻）や、アプリのエラーログとは目的が違う</dd>
+<dt>⑦ よくある誤解</dt><dd>「ログがあればバックアップは不要」は誤解。ログは差分の記録で、戻す元（バックアップ）がないと媒体障害から戻せない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データをどう変えたかを、順番に書いた日記</li><li><strong>中学生</strong> 変更の前と後の値を、順番に記録しておくファイル</li><li><strong>高校生</strong> 更新前・更新後情報とトランザクションの記録を持つ回復用ファイル</li><li><strong>IT未経験の社会人</strong> DBの「通帳」。何をどう変えたかの記録で、壊れても戻せる</li><li><strong>専門家</strong> 更新前後イメージとトランザクション境界を時系列に記録したログ</li></ol></div>
+<p class="drift">たとえのずれ：通帳は人が見るためのものだが、ジャーナルはDBMSが回復に使うための記録で、人が読む形にはなっていないことが多い</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> チェックポイント checkpoint</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：メモリにある変更をディスクのデータベースに書き出し、その時点をログに記録すること。回復の出発点になる</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：ゲームの中間セーブ地点。そこまでの進み具合は保存済みなので、やり直しはそこから始めればよい</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>check（確かめる）＋point（地点）。「ここまでは確かに保存した」という地点</dd>
+<dt>② 仕組み</dt><dd>定期的に、バッファの変更をディスクに書き出し、ログに印をつける。回復は、最後のチェックポイント以降のログだけを見ればよい</dd>
+<dt>③ なぜ生まれたか</dt><dd>ログを最初から全部たどると回復に時間がかかりすぎる。どこから見ればよいかを決めるため</dd>
+<dt>④ 世の中では</dt><dd>大きなデータベースが、停電のあとでも数分で再起動できるのは、チェックポイントがあるから</dd>
+<dt>⑤ 会社では</dt><dd>DBMSが自動で行うので、ふだん意識しない。障害の報告書で「チェックポイント以降のログで回復した」と書かれることがある</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>チェックポイントはDBMSの内部の書き出しの地点。バックアップはデータベース全体の写しで、別の場所に保管する</dd>
+<dt>⑦ よくある誤解</dt><dd>「チェックポイント＝バックアップ」は誤解。同じディスクの中の書き出しで、ディスクが壊れたら一緒に失われる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 「ここまでは保存したよ」という、とちゅうのしるし</li><li><strong>中学生</strong> メモリの変更をディスクに書き出した時点の、ログの中の印</li><li><strong>高校生</strong> バッファの内容を永続化し、回復の開始点としてログに記録する時点</li><li><strong>IT未経験の社会人</strong> 障害からの回復を、ここから始めればよいという保存地点</li><li><strong>専門家</strong> ダーティページのフラッシュとログへの記録で回復範囲を限定する処理</li></ol></div>
+<p class="drift">たとえのずれ：ゲームの中間セーブからは、それより前の状態にも戻れないが、DBの回復では、チェックポイントより前に始まった未コミットの変更も取り消す</p>
+</div>
+</div>
+<h2 id="s17-3">17-3 システム障害からの回復 ― ロールフォワードとロールバック</h2>
+<p>停電（システム障害）のあと、DBMSを再起動すると、DBMSはログを見て、次のように回復します。この判断のしかたが、試験の定番です。</p>
+<figure id="fig17-1"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 995 367" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図17-1" style="--mw:816px"><defs><marker id="v5f17_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><line x1="362" y1="18" x2="362" y2="328" stroke="#1c2f5e" stroke-width="2.2" stroke-dasharray="7 5"/><line x1="707" y1="62" x2="707" y2="330" stroke="#c0651a" stroke-width="2.4"/><path d="M697,11 L713,33 L703,40 L718,61" fill="none" stroke="#c0651a" stroke-width="2.6" stroke-linejoin="round"/><text x="13" y="68" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="start">T1</text><text x="13" y="119" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="start">T2</text><text x="13" y="170" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="start">T3</text><text x="13" y="221" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="start">T4</text><text x="13" y="272" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="start">T5</text><ellipse cx="155" cy="62" rx="5.5" ry="5.5" fill="#1c2f5e"/><line x1="155" y1="62" x2="293" y2="62" stroke="#1c2f5e" stroke-width="3.5"/><rect x="288" y="54" width="10" height="16" rx="0" fill="#1c2f5e"/><text x="293" y="88" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="middle">コミット</text><ellipse cx="225" cy="113" rx="5.5" ry="5.5" fill="#1c2f5e"/><line x1="225" y1="113" x2="500" y2="113" stroke="#1c2f5e" stroke-width="3.5"/><rect x="495" y="105" width="10" height="16" rx="0" fill="#1c2f5e"/><text x="500" y="139" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="middle">コミット</text><ellipse cx="432" cy="164" rx="5.5" ry="5.5" fill="#1c2f5e"/><line x1="432" y1="164" x2="638" y2="164" stroke="#1c2f5e" stroke-width="3.5"/><rect x="633" y="156" width="10" height="16" rx="0" fill="#1c2f5e"/><text x="638" y="190" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="middle">コミット</text><ellipse cx="293" cy="215" rx="5.5" ry="5.5" fill="#c0651a"/><line x1="293" y1="215" x2="706" y2="215" stroke="#c0651a" stroke-width="3.5" stroke-dasharray="9 6"/><ellipse cx="570" cy="266" rx="5.5" ry="5.5" fill="#c0651a"/><line x1="570" y1="266" x2="706" y2="266" stroke="#c0651a" stroke-width="3.5" stroke-dasharray="9 6"/><path d="M88,325 L776,325" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f17_1a1c2f5e)"/><text x="840" y="331" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="middle">時間</text><text x="362" y="351" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="middle">チェックポイント</text><text x="707" y="351" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">障害</text><text x="837" y="68" font-size="18.7" fill="#5f6b7e" font-weight="700" text-anchor="start">何もしない</text><text x="837" y="119" font-size="18.7" fill="#2f7a52" font-weight="700" text-anchor="start">ロールフォワード</text><text x="837" y="170" font-size="18.7" fill="#2f7a52" font-weight="700" text-anchor="start">ロールフォワード</text><text x="837" y="221" font-size="18.7" fill="#c0651a" font-weight="700" text-anchor="start">ロールバック</text><text x="837" y="272" font-size="18.7" fill="#c0651a" font-weight="700" text-anchor="start">ロールバック</text></svg></div><figcaption>図17-1　ログとチェックポイントを時間の線の上に置いた図。障害の時点でコミット済みかどうかで、回復の方法が決まる</figcaption></figure>
+<p class="tabcap">表17-2　図17-1の5つのトランザクションの回復  回復の方法</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>状況</th><th>回復の方法</th></tr></thead>
+<tbody>
+<tr><td>T1</td><td>チェックポイントより前にコミット</td><td>何もしない（変更はチェックポイントでディスクに書かれている）</td></tr>
+<tr><td>T2</td><td>チェックポイントをまたいで、障害の前にコミット</td><td>ロールフォワード（チェックポイントのあとの変更を、更新後情報でやり直す）</td></tr>
+<tr><td>T3</td><td>チェックポイントのあとに始まり、障害の前にコミット</td><td>ロールフォワード（更新後情報でやり直す）</td></tr>
+<tr><td>T4</td><td>チェックポイントの前に始まり、障害の時点で未コミット</td><td>ロールバック（チェックポイントでディスクに書かれた分も含めて、更新前情報で取り消す）</td></tr>
+<tr><td>T5</td><td>チェックポイントのあとに始まり、障害の時点で未コミット</td><td>ロールバック（更新前情報で取り消す）</td></tr>
+</tbody></table>
+</div>
+<p>判断のコツは、2つの質問だけです。</p>
+<p>1. 障害の時点でコミットしていたか？していた→結果を残す（必要ならやり直す）。していなかった→取り消す。2. コミットはチェックポイントより前か？ 前なら、もうディスクにあるので何もしない。</p>
+<p>この判定を、Pythonで検算しました。</p>
+<div class="codeblock"><div class="codecap">コード 17-3　図17-1の判定を検算する</div><pre><code>tx = {"T1": (1, 3), "T2": (2, 6), "T3": (5, 8),
+"T4": (3, None), "T5": (7, None)}
+checkpoint, failure = 4, 9
+for name, (start, commit) in tx.items():
+if commit is None or commit &gt; failure:
+action = "ロールバック"
+elif commit &lt;= checkpoint:
+action = "何もしない"
+else:
+action = "ロールフォワード"
+print(name, action)</code></pre></div>
+<p class="runnote">▶ 実行結果（Python 3.13.18＋SQLite 3.53.1で動作確認済み）</p>
+<pre class="out"><code>T1 何もしない
+T2 ロールフォワード
+T3 ロールフォワード
+T4 ロールバック
+T5 ロールバック</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1〜2</td><td>各トランザクションの（始まった時刻, コミットした時刻）を辞書に入れる</td><td>未コミットは None。図17-1と同じ値</td></tr>
+<tr><td>3</td><td>チェックポイントは時刻4、障害は時刻9</td><td class="blank"></td></tr>
+<tr><td>4</td><td>トランザクションを1つずつ調べる</td><td class="blank"></td></tr>
+<tr><td>5〜6</td><td>コミットしていない（または障害よりあと）なら、ロールバック</td><td>質問1</td></tr>
+<tr><td>7〜8</td><td>チェックポイントより前にコミットしていたら、何もしない</td><td>質問2</td></tr>
+<tr><td>9〜10</td><td>それ以外（チェックポイント〜障害の間にコミット）は、ロールフォワード</td><td class="blank"></td></tr>
+<tr><td>11</td><td>名前と判定を表示する</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ロールフォワード roll forward（forward recovery）</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：ログの更新後情報を使って、コミット済みの変更をやり直し、障害の直前の状態まで進めること。フォワードリカバリとも</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：家計簿を書き写していたノートをなくしたとき、レシートの束を順に見て、最後まで書き直す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>roll（転がす）＋forward（前へ）。前に進める回復。forward recovery（前進回復）</dd>
+<dt>② 仕組み</dt><dd>戻す元の状態（チェックポイントやバックアップ）から、ログの更新後情報を時間の順に当てはめていく</dd>
+<dt>③ なぜ生まれたか</dt><dd>コミットしたのにディスクに書かれていなかった変更や、バックアップのあとの変更を失わないため（耐久性）</dd>
+<dt>④ 世の中では</dt><dd>ディスク故障のあと、夜間のバックアップから戻し、昼までの取引をログでやり直す</dd>
+<dt>⑤ 会社では</dt><dd>障害のとき「どの時点まで戻せるか」は、ログの保管しだい。CRMで何分前まで戻せる設計かは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ロールフォワードは更新後情報でやり直す。ロールバックは更新前情報で取り消す。向きが逆</dd>
+<dt>⑦ よくある誤解</dt><dd>「ロールフォワードは未コミットの変更もやり直す」は誤解。やり直すのはコミット済みの変更だけ</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 記録を見て、なくなった作業を順番にやり直すこと</li><li><strong>中学生</strong> ログの更新後の値で、確定済みの変更をやり直す回復</li><li><strong>高校生</strong> 更新後情報を時系列に適用し、障害直前の状態を再現する回復</li><li><strong>IT未経験の社会人</strong> バックアップに、その後の記録を当てて最新に戻すこと</li><li><strong>専門家</strong> REDO。コミット済みトランザクションの更新後イメージを再適用する</li></ol></div>
+<p class="drift">たとえのずれ：家計簿は書き間違いも一緒に写せば同じ間違いが残るが、ロールフォワードも同じで、誤った更新も確定していれば再現する</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ロールバック（障害回復） rollback（backward recovery）</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：ログの更新前情報を使って、未コミットの変更を取り消し、トランザクションの前の状態に戻すこと。バックワードリカバリとも</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：書きかけの下書きを、消しゴムで消して白紙に戻す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>roll（転がす）＋back（後ろへ）。後ろに戻す回復。backward recovery（後退回復）。第14章のROLLBACKと同じ言葉</dd>
+<dt>② 仕組み</dt><dd>ログを後ろから順に見て、未コミットのトランザクションの変更を、更新前情報で元に戻す</dd>
+<dt>③ なぜ生まれたか</dt><dd>途中までの変更がディスクに残ると、原子性（全部かなしか）が破れるため</dd>
+<dt>④ 世の中では</dt><dd>決済の途中で停電したとき、その決済は再起動後に取り消される</dd>
+<dt>⑤ 会社では</dt><dd>一括処理の途中でDBが止まった場合、その処理の変更は取り消される。もう一度最初から流してよいかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ロールバックは更新前情報で取り消す。ロールフォワードは更新後情報でやり直す。第14章のROLLBACK文は、利用者が自分で取り消す命令</dd>
+<dt>⑦ よくある誤解</dt><dd>「ロールバックすれば、コミット済みの変更も戻る」は誤解。戻るのは未コミットの変更だけ</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> まだ決まっていない作業を、なかったことにすること</li><li><strong>中学生</strong> ログの更新前の値で、未確定の変更を取り消す回復</li><li><strong>高校生</strong> 更新前情報を逆順に適用し、未コミットの変更を取り消す回復</li><li><strong>IT未経験の社会人</strong> 途中で止まった処理の変更を、記録を使って元に戻すこと</li><li><strong>専門家</strong> UNDO。未コミットトランザクションの更新前イメージを逆順に適用する</li></ol></div>
+<p class="drift">たとえのずれ：消しゴムはどこでも消せるが、ロールバックで消せるのは未コミットの変更だけで、確定した変更は消せない</p>
+</div>
+</div>
+<p>★ 試験ではこう出る</p>
+<ul><li>図17-1のような図で「ロールフォワードが必要なもの」「ロールバックが必要なもの」を選ぶ問題が定番です。障害の時点でコミット済み → ロールフォワード（チェックポイント前にコミットなら何もしない）、未コミット → ロールバック、で解けます。</li></ul>
+<h2 id="s17-4">17-4 媒体障害からの回復とバックアップ</h2>
+<p>ディスクが壊れると、データベースのファイルそのものが失われます。ここで、第2巻（コンピューターとOS）で学んだバックアップの出番です。</p>
+<figure id="fig17-2"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 911 246" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図17-2" style="--mw:747px"><defs><marker id="v5f17_2a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker><marker id="v5f17_2a2e8b57" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2e8b57"/></marker></defs><rect x="13" y="7" width="194" height="67" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="110.0" y="33.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">バックアップ</text><text x="110.0" y="59.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">（夜0時の状態）</text><rect x="297" y="7" width="193" height="67" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="393.5" y="33.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">データベース</text><text x="393.5" y="59.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">（0時の状態）</text><rect x="582" y="7" width="240" height="67" rx="6" fill="#e8f5ec" stroke="#2e8b57" stroke-width="1.6"/><text x="702.0" y="33.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">データベース</text><text x="702.0" y="59.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">（障害の直前の状態）</text><path d="M207,41 L293,41" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f17_2a1c2f5e)"/><text x="251" y="28" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="middle">①戻す</text><path d="M490,41 L578,41" fill="none" stroke="#2e8b57" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f17_2a2e8b57)"/><text x="541" y="28" font-size="19.2" fill="#2f7a52" font-weight="400" text-anchor="middle">②ログで</text><text x="541" y="72" font-size="19.2" fill="#2f7a52" font-weight="400" text-anchor="middle">やり直す</text><path d="M559,111 L559,78" fill="none" stroke="#2e8b57" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f17_2a2e8b57)"/><rect x="298" y="112" width="524" height="52" rx="6" fill="#fff" stroke="#5f6b7e" stroke-width="1.6" stroke-dasharray="6 4"/><text x="560.0" y="144.1" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">ジャーナル（0時〜障害までの、更新後の値の記録）</text><text x="13" y="199" font-size="18.1" fill="#1c2f5e" font-weight="700" text-anchor="start">媒体障害（ディスクの故障）からの回復：バックアップ＋ログでロールフォワード（フォワードリカバリ）</text><text x="13" y="230" font-size="19.2" fill="#c0651a" font-weight="400" text-anchor="start">ログが同じディスクにあって一緒に壊れたら、バックアップの時点までしか戻せない</text></svg></div><figcaption>図17-2　媒体障害からの回復。バックアップから戻し、その後のログでロールフォワードする</figcaption></figure>
+<ol><li>バックアップから戻す（リストア）：たとえば、夜0時に取ったバックアップで、データベースを0時の状態にする。</li><li>ログでロールフォワードする：0時から障害までのログの更新後情報を当てはめ、障害の直前（の最後のコミット）の状態まで進める。</li></ol>
+<p>この方法が成り立つには、ログが、データベースとは別のディスクに保管されていることが大事です。同じディスクにあれば、一緒に失われ、0時の状態までしか戻せません。</p>
+<p class="tabcap">表17-3　バックアップと回復で確認すること（第2巻の続き）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>項目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>バックアップの種類</td><td>フル・差分・増分（第2巻）。データベースでは、DBMSの道具で取る（取っている間も整合が取れる方法で）</td></tr>
+<tr><td>ログの保管</td><td>何日分のログを、どこに（別のディスク・別の場所）置いているか</td></tr>
+<tr><td>どこまで戻せるか</td><td>障害の何分前まで戻せればよいか（目標復旧時点。RPO）</td></tr>
+<tr><td>どれだけで戻せるか</td><td>何時間で使えるようにする必要があるか（目標復旧時間。RTO）</td></tr>
+<tr><td>戻す練習</td><td>実際にバックアップから戻せるか、試したことがあるか</td></tr>
+</tbody></table>
+</div>
+<p>PythonのSQLiteでは、 Connection.backup() で、使っている最中のデータベースの写しを取れます。この巻の動作確認でも、例の表を毎回最初の状態に戻すために、この仕組みを使っています<ins class="fix" title="修正 5-017: 「第0章 0-4」は「はじめに 0-4」で、そこにbackup()の説明はないため参照を外した"></ins>。</p>
+<div class="tip"><p><strong>今の会社では：バックアップと回復の決まり</strong></p>
+<ul><li>内製CRMのデータベースのバックアップの方法・頻度・保管場所、ログの保管、回復の手順と担当者を、職場で確認します（第21章）。第2巻で書いたPCやファイルサーバーのバックアップのメモと並べて整理すると、全体が見えます。</li><li>「バックアップはある」だけでなく、「戻せることを確かめたことがあるか」まで聞くのがコツです。</li></ul>
+</div>
+<p class="memo"><strong>言葉メモ</strong> リストア（restore）：バックアップから元に戻すこと ／ RPO：Recovery Point Objective＝どの時点まで戻すかの目標 ／ RTO：Recovery Time Objective＝どれだけの時間で戻すかの目標</p>
+<h2 id="s17-5">17-5 SQLを読む練習</h2>
+<p>DBMSの中のログを、表にしたものを考えます（実際のログはこの形ではなく、説明のための模型です）。</p>
+<p class="tabcap">表 journal（ログの模型。lsn はログの通し番号。11番のあとで障害が起きたとする）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>lsn</th><th>tx</th><th>kind</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>T1</td><td>BEGIN</td></tr>
+<tr><td>2</td><td>T1</td><td>UPDATE</td></tr>
+<tr><td>3</td><td>T2</td><td>BEGIN</td></tr>
+<tr><td>4</td><td>T1</td><td>COMMIT</td></tr>
+<tr><td>5</td><td>-</td><td>CHECKPOINT</td></tr>
+<tr><td>6</td><td>T2</td><td>UPDATE</td></tr>
+<tr><td>7</td><td>T3</td><td>BEGIN</td></tr>
+<tr><td>8</td><td>T2</td><td>COMMIT</td></tr>
+<tr><td>9</td><td>T3</td><td>UPDATE</td></tr>
+<tr><td>10</td><td>T4</td><td>BEGIN</td></tr>
+<tr><td>11</td><td>T4</td><td>UPDATE</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（11行）</p>
+<div class="codeblock"><div class="codecap">SQL 17-4　ロールフォワードが必要なトランザクションを探す</div><pre><code>SELECT tx
+FROM journal
+WHERE kind = 'COMMIT'
+AND lsn &gt; (SELECT MAX(lsn)
+ FROM journal
+ WHERE kind = 'CHECKPOINT');</code></pre></div>
+<p class="runnote">▶ 結果の表：自分で予想して書き込む（答えは巻末の解答・解説編。制作時にSQLiteで実行して確かめた結果を載せています）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>トランザクションの名前を出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>journal から</td><td class="blank"></td></tr>
+<tr><td>3</td><td>コミットの記録の行で</td><td class="blank"></td></tr>
+<tr><td>4〜6</td><td>最後のチェックポイントより後にある行に絞る</td><td>副問合せ（第9章）で、最後のチェックポイントのログ番号を求めている</td></tr>
+</tbody></table>
+</div>
+<p>このSQLの結果の表を書いてください。また、ロールバックが必要なトランザクション（BEGIN はあるが COMMIT がないもの）はどれでしょうか。</p>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong>　DBMSの障害回復において、障害が発生した時点でコミットされていなかったトランザクションに対して行う処理として、適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 更新後情報を使ってロールフォワードする</li><li data-k="イ">イ 更新前情報を使ってロールバックする</li><li data-k="ウ">ウ 何もしない</li><li data-k="エ">エ バックアップから戻したあと、そのトランザクションを再実行する</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ウ">
+<p class="qz-stem"><strong>問2</strong>　チェックポイントを設ける目的として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア データの重複をなくす</li><li data-k="イ">イ 利用者ごとの権限を確かめる</li><li data-k="ウ">ウ 障害からの回復で、ログを調べる範囲を限定し、回復の時間を短くする</li><li data-k="エ">エ SQLの文法の誤りを見つける</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong>　下の図で、チェックポイントの後、障害の前にコミットしたトランザクションに必要な処理はどれか。1 ─T1(開始)───CP───T1(コミット)───障害→</p>
+<ol class="qz-ch"><li data-k="ア">ア ロールフォワード</li><li data-k="イ">イ ロールバック</li><li data-k="ウ">ウ 何もしない</li><li data-k="エ">エ バックアップからの復元だけ</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="エ">
+<p class="qz-stem"><strong>問4</strong>　データベースを格納したディスクが故障したときの回復手順として、適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア ログの更新前情報だけでロールバックする</li><li data-k="イ">イ 未コミットのトランザクションだけを再実行することで、ディスクの中身を元どおりに作り直す</li><li data-k="ウ">ウ チェックポイントの時点に戻すだけでよい</li><li data-k="エ">エ バックアップから復元し、その後のログの更新後情報でロールフォワードする</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="エ">
+<p class="qz-stem"><strong>まとめ問題</strong>　先輩から「CRMのDBのバックアップは毎晩0時に取っているから、昼にディスクが壊れても、何も失わないよね」と聞かれた。最も適切な返事はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア はい。バックアップがあれば、どの時点にも戻せます</li><li data-k="イ">イ チェックポイントがあるので、バックアップもログも要りません</li><li data-k="ウ">ウ ディスクが壊れたらデータは戻らないので、バックアップは意味がありません</li><li data-k="エ">エ バックアップだけだと0時の状態にしか戻せず、0時から故障までの変更は失われます。その間のログが別のディスクに保管されていれば、ロールフォワードで直前まで戻せるので、ログの保管と、戻す手順を試したことがあるかを確認させてください</li></ol>
+</div>
+<div class="pager"><span><a href="ch16.html">← 第16章 速く探す</a></span><span><a href="ch18.html">第18章 大きなデータを扱う →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch17" data-qid="問1">
+<p>問1 答え イ　未コミットのトランザクションは、更新前情報でロールバックする（17-3）。アはコミット済みの場合。ウは、チェックポイント前にコミット済みの場合。エは誤りで、DBMSが勝手に再実行はしない（必要ならアプリや人がやり直す）。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch17" data-qid="問2">
+<p>問2 答え ウ　チェックポイントは回復の出発点で、ログを調べる範囲を限り、回復を速くする（17-2）。ア・イ・エは無関係。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch17" data-qid="問3">
+<p>問3 答え ア　障害の前にコミット済みで、チェックポイントの後にコミットしているので、ロールフォワード（17-3、表17-2のT2）。イは未コミットの場合。ウはチェックポイント前にコミットした場合。エは媒体障害の手順の一部。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch17" data-qid="問4">
+<p>問4 答え エ　媒体障害は、バックアップから復元し、ログの更新後情報でロールフォワードする（17-4、図17-2）。アはロールバックだけで、失われたファイルは戻らない。ウのチェックポイントの情報も同じディスクにあり、一緒に失われる。イは無関係。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch17" data-qid="ボス">
+<p>まとめ問題 答え エ　バックアップだけでは0時の状態にしか戻らない（17-4）。0時以降の変更を戻すには、別のディスクに保管したログでロールフォワードする必要がある。アは「どの時点にも」が誤り。ウは逆で、バックアップは媒体障害からの回復の土台。イは誤りで、チェックポイントは同じディスクの中の書き出しで、ディスクの故障には役立たない。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol5.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

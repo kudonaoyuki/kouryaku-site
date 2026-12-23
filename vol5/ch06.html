@@ -1,0 +1,388 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5巻 第6章 表を計算する | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第5巻 第6章 表を計算する。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol5/ch06.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第5巻 データベースとCRM</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データベースとは何か</a><a class="" href="ch02.html">第2章 データモデル</a><a class="" href="ch03.html">第3章 表の基本</a><a class="" href="ch04.html">第4章 データベース設計</a><a class="" href="ch05.html">第5章 正規化</a><a class="cur" href="ch06.html">第6章 表を計算する</a><a class="" href="ch07.html">第7章 SQL（1）取り出す</a><a class="" href="ch08.html">第8章 SQL（2）まとめる</a><a class="" href="ch09.html">第9章 SQL（3）つなぐ</a><a class="" href="ch10.html">第10章 SQL（4）変える</a><a class="" href="ch11.html">第11章 表を作る・守る</a><a class="" href="ch12.html">第12章 誰が何をできるか</a><a class="" href="ch13.html">第13章 プログラムからSQLを使う</a><a class="" href="ch14.html">第14章 トランザクション</a><a class="" href="ch15.html">第15章 同時実行制御</a><a class="" href="ch16.html">第16章 速く探す</a><a class="" href="ch17.html">第17章 壊れても戻す</a><a class="" href="ch18.html">第18章 大きなデータを扱う</a><a class="" href="ch19.html">第19章 データを活かす入口</a><a class="" href="ch20.html">第20章 社内CRMのデータを読む入口</a><a class="" href="ch21.html">第21章 職場で確認すること</a><a class="" href="ch22.html">巻末 解答・解説編</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第6章 表を計算する -->
+<h1>第6章 表を計算する</h1>
+<p class="subtitle">― 関係演算と集合演算</p>
+<div class="stagehead">
+<p>数の足し算・引き算のように、表にも「計算」がある。表から表を作る8つの演算を知ると、どんな複雑なSQLも、この組み合わせとして読めるようになる。</p>
+</div>
+<div class="box skills"><h3>この章でできるようになること</h3>
+<ol><li>和・差・積・直積を、ベン図と行数で説明できる</li><li>選択・射影・結合・商を、表の図で説明できる</li><li>演算の結果の行数を、SQLiteで確かめた方法で計算できる</li></ol></div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>3日 1日目 6-1、2日目 6-2〜6-3、3日目 6-4〜確認問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★ 出題数・配点は公式資料に記載なし。演算の名前と結果の表の対応、結果の行数を問う問題が出る</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul><li>表（関係）から新しい表を作る計算を関係代数といい、8つの演算がある。集合演算（和・差・積・直積）と、関係演算（選択・射影・結合・商）。</li><li>和（UNION）・差（EXCEPT）・積（INTERSECT）は、列の形が同じ2つの表（和両立）どうしの計算。第4巻（プログラミング）第14章の集合の続き。</li><li>直積は、2つの表の行のすべての組合せ。行数は掛け算になる。</li><li>選択は条件に合う行を、射影は指定した列を取り出す。結合は共通の値を持つ行どうしをつなぐ（直積＋選択と同じ結果）。商は「〜のすべてを持つもの」を求める。</li><li>SQLのSELECT文は、これらの演算の組み合わせとして読める。ただしSQLは重複した行を残すことがある点が、数学の関係と違う。</li></ul>
+</div>
+<h2 id="s6-1">6-1 表にも計算がある</h2>
+<p>数には、足し算・引き算のような計算があり、計算の結果もまた数です。コッドの関係モデル（第2章）では、表にも計算があると考えます。計算の材料も結果も表なので、結果に続けて別の計算ができます。この表の計算の体系を関係代数といいます。</p>
+<p class="tabcap">表6-1　関係代数の8つの演算  何をするか  SQLでの書き方</p>
+<div class="tablewrap"><table>
+<thead><tr><th>分類</th><th>演算</th><th>何をするか</th><th>SQLでの書き方</th></tr></thead>
+<tbody>
+<tr><td>集合演算</td><td>和</td><td>どちらかにある行</td><td>UNION</td></tr>
+<tr><td>集合演算</td><td>差</td><td>片方にあって、もう片方にない行</td><td>EXCEPT（製品によっては MINUS）</td></tr>
+<tr><td>集合演算</td><td>積</td><td>両方にある行</td><td>INTERSECT</td></tr>
+<tr><td>集合演算</td><td>直積</td><td>すべての行の組合せ</td><td>CROSS JOIN（FROM 表1, 表2）</td></tr>
+<tr><td>関係演算</td><td>選択</td><td>条件に合う行</td><td>WHERE</td></tr>
+<tr><td>関係演算</td><td>射影</td><td>指定した列</td><td>SELECT 列名（重複を除くならDISTINCT）</td></tr>
+<tr><td>関係演算</td><td>結合</td><td>共通の値を持つ行どうしをつなぐ</td><td>JOIN … ON（第9章）</td></tr>
+<tr><td>関係演算</td><td>商</td><td>「除数のすべて」と組になっているもの</td><td>専用の書き方はない（6-3）</td></tr>
+</tbody></table>
+</div>
+<p class="memo"><strong>言葉メモ</strong> 代数（だいすう）：数の代わりに文字を使って、計算のきまりを考える数学。関係代数は「表についての代数」</p>
+<h2 id="s6-2">6-2 集合演算 ― 和・差・積・直積</h2>
+<p>第4巻（プログラミング）第14章で、集合の和（どちらか）・積（両方）・差（片方だけ）をベン図で学びました。表の行を「集合の要素」と見れば、同じ計算ができます。</p>
+<p>例として、0-4の calls から、「着信のあった顧客」と「発信した顧客」の顧客番号の集まりを比べます。着信は101〜107の7人、発信は102と106の2人です。</p>
+<figure id="fig6-1"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 985 279" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図6-1" style="--mw:808px"><ellipse cx="113.0" cy="138" rx="93" ry="93" fill="#fbe0c6"/><ellipse cx="227.0" cy="138" rx="93" ry="93" fill="#fbe0c6"/><ellipse cx="113.0" cy="138" rx="93" ry="93" fill="none" stroke="#1c2f5e" stroke-width="2.4"/><ellipse cx="227.0" cy="138" rx="93" ry="93" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-dasharray="8 6"/><text x="166.0" y="21" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="middle">和 UNION（どちらか）</text><text x="11.0" y="54" font-size="18.7" fill="#1c2f5e" font-weight="700" text-anchor="start">着信</text><text x="295.0" y="54" font-size="18.7" fill="#1c2f5e" font-weight="700" text-anchor="start">発信</text><text x="74.0" y="88" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">101</text><text x="74.0" y="112" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">103</text><text x="74.0" y="136" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">104</text><text x="74.0" y="160" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">105</text><text x="74.0" y="184" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">107</text><text x="170.0" y="126" font-size="19.2" fill="#222" font-weight="700" text-anchor="middle">102</text><text x="170.0" y="152" font-size="19.2" fill="#222" font-weight="700" text-anchor="middle">106</text><clipPath id="v5f6_1c1"><circle cx="549.5" cy="138" r="93"/></clipPath><circle cx="435.5" cy="138" r="93" fill="#fbe0c6" clip-path="url(#v5f6_1c1)"/><ellipse cx="435.5" cy="138" rx="93" ry="93" fill="none" stroke="#1c2f5e" stroke-width="2.4"/><ellipse cx="549.5" cy="138" rx="93" ry="93" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-dasharray="8 6"/><text x="488.5" y="21" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="middle">積 INTERSECT（両方）</text><text x="333.5" y="54" font-size="18.7" fill="#1c2f5e" font-weight="700" text-anchor="start">着信</text><text x="617.5" y="54" font-size="18.7" fill="#1c2f5e" font-weight="700" text-anchor="start">発信</text><text x="396.5" y="88" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">101</text><text x="396.5" y="112" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">103</text><text x="396.5" y="136" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">104</text><text x="396.5" y="160" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">105</text><text x="396.5" y="184" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">107</text><text x="492.5" y="126" font-size="19.2" fill="#222" font-weight="700" text-anchor="middle">102</text><text x="492.5" y="152" font-size="19.2" fill="#222" font-weight="700" text-anchor="middle">106</text><ellipse cx="758.0" cy="138" rx="93" ry="93" fill="#fbe0c6"/><ellipse cx="872.0" cy="138" rx="93" ry="93" fill="#fff"/><ellipse cx="758.0" cy="138" rx="93" ry="93" fill="none" stroke="#1c2f5e" stroke-width="2.4"/><ellipse cx="872.0" cy="138" rx="93" ry="93" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-dasharray="8 6"/><text x="811.0" y="21" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="middle">差 EXCEPT（着信だけ）</text><text x="656.0" y="54" font-size="18.7" fill="#1c2f5e" font-weight="700" text-anchor="start">着信</text><text x="940.0" y="54" font-size="18.7" fill="#1c2f5e" font-weight="700" text-anchor="start">発信</text><text x="719.0" y="88" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">101</text><text x="719.0" y="112" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">103</text><text x="719.0" y="136" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">104</text><text x="719.0" y="160" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">105</text><text x="719.0" y="184" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">107</text><text x="815.0" y="126" font-size="19.2" fill="#222" font-weight="700" text-anchor="middle">102</text><text x="815.0" y="152" font-size="19.2" fill="#222" font-weight="700" text-anchor="middle">106</text><text x="487" y="264" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="middle">色のついた部分が結果。着信＝着信のあった顧客、発信＝発信した顧客（0-4の calls から）</text></svg></div><figcaption>図6-1　着信と発信の顧客番号の、和・積・差</figcaption></figure>
+<h3>和両立 ― 列の形がそろっていること</h3>
+<p>和・差・積は、2つの表の列の数がそろい、対応する列の型が同じときだけ計算できます。この条件を和両立（union compatible）といいます。顧客番号の表と、オペレーター名の表の和は、意味がないうえに形も合いません。</p>
+<div class="codeblock"><div class="codecap">SQL 6-1　和 ― 着信か発信のどちらかがあった顧客</div><pre><code>SELECT customer_id FROM calls WHERE direction = '着信'
+UNION
+SELECT customer_id FROM calls WHERE direction = '発信'
+ORDER BY customer_id;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table class="result">
+<thead><tr><th>customer_id</th></tr></thead>
+<tbody>
+<tr><td>101</td></tr>
+<tr><td>102</td></tr>
+<tr><td>103</td></tr>
+<tr><td>104</td></tr>
+<tr><td>105</td></tr>
+<tr><td>106</td></tr>
+<tr><td>107</td></tr>
+</tbody></table></div>
+<p class="rowcount">（7行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>着信の応対の顧客番号を取り出す</td><td>1つ目の表（集合）。同じ顧客が何度も出てくる</td></tr>
+<tr><td>2</td><td>和をとる</td><td>UNION（ユニオン＝結合・合併）は、和をとったうえで重複を1つにする</td></tr>
+<tr><td>3</td><td>発信の応対の顧客番号を取り出す</td><td>2つ目の表。1行目と同じく顧客番号1列だけなので和両立</td></tr>
+<tr><td>4</td><td>顧客番号の順に並べる</td><td>ORDER BY は、UNION 全体の結果に1回だけ書く</td></tr>
+</tbody></table>
+</div>
+<p>重複も残したいときは UNION ALL と書きます。数学の関係（集合）では重複がないので、関係代数の「和」に近いのは UNION のほうです。</p>
+<div class="codeblock"><div class="codecap">SQL 6-2　積と差 ― 両方あった顧客／着信だけの顧客</div><pre><code>SELECT customer_id FROM calls WHERE direction = '着信'
+INTERSECT
+SELECT customer_id FROM calls WHERE direction = '発信';
+SELECT customer_id FROM calls WHERE direction = '着信'
+EXCEPT
+SELECT customer_id FROM calls WHERE direction = '発信';</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<p class="restitle">1行目からのSELECTの結果</p>
+<div class="tablewrap"><table class="result">
+<thead><tr><th>customer_id</th></tr></thead>
+<tbody>
+<tr><td>102</td></tr>
+<tr><td>106</td></tr>
+</tbody></table></div>
+<p class="rowcount">（2行）</p>
+<p class="restitle"><ins class="fix" title="修正 5-007: 2つ目の結果の見出しが1つ目と同じで、積と差を取り違えやすいため。4行目からのSELECT（EXCEPT）の結果">4行目からのSELECTの結果</ins></p>
+<div class="tablewrap"><table class="result">
+<thead><tr><th>customer_id</th></tr></thead>
+<tbody>
+<tr><td>101</td></tr>
+<tr><td>103</td></tr>
+<tr><td>104</td></tr>
+<tr><td>105</td></tr>
+<tr><td>107</td></tr>
+</tbody></table></div>
+<p class="rowcount">（5行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1〜3</td><td>着信と発信の積（両方にある顧客番号）</td><td>INTERSECT（インターセクト＝交わる）</td></tr>
+<tr><td>4〜6</td><td>着信から発信を引いた差（着信だけの顧客番号）</td><td>EXCEPT（〜を除いて）。Oracle Databaseでは MINUS と書く<ins class="fix" title="修正 5-008: Oracle 21c以降はEXCEPTも使えるため">（21c以降は EXCEPT も使える）</ins>。引く順番を逆にすると結果が変わる</td></tr>
+</tbody></table>
+</div>
+<p>差は、引く順番で結果が変わります。「発信 EXCEPT 着信」なら、発信したのに着信がない顧客で、この例では0件です（102も106も着信がある）。</p>
+<h3>直積 ― すべての組合せ</h3>
+<p>直積（デカルト積）は、2つの表の行のすべての組合せを作る演算です。5行の表と2行の表の直積は、5×2＝10行になります。列は、両方の列を並べたものです。</p>
+<p>直積は単独で使うことは少ないのですが、「全員×全部の時間帯」のような、組合せの一覧（シフトの枠など）を作るときに使います。</p>
+<figure id="fig6-4"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 806 253" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図6-4" style="--mw:661px"><text x="13" y="21" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">operators（5行）</text><text x="178" y="21" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">shifts（2行）</text><text x="387" y="21" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">直積（5×2＝10行）：すべての組合せ</text><rect x="13" y="37.0" width="104" height="36" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="2"/><text x="65.0" y="60.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">青木</text><rect x="387" y="37.0" width="195" height="36" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="484.5" y="60.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">青木・午前</text><rect x="598" y="37.0" width="194" height="36" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="695.0" y="60.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">青木・午後</text><rect x="13" y="78.8" width="104" height="36" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="2"/><text x="65.0" y="102.6" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">井上</text><rect x="387" y="78.8" width="195" height="36" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="484.5" y="102.6" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">井上・午前</text><rect x="598" y="78.8" width="194" height="36" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="695.0" y="102.6" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">井上・午後</text><rect x="13" y="120.6" width="104" height="36" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="2"/><text x="65.0" y="144.4" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">上田</text><rect x="387" y="120.6" width="195" height="36" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="484.5" y="144.4" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">上田・午前</text><rect x="598" y="120.6" width="194" height="36" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="695.0" y="144.4" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">上田・午後</text><rect x="13" y="162.39999999999998" width="104" height="36" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="2"/><text x="65.0" y="186.2" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">江口</text><rect x="387" y="162.39999999999998" width="195" height="36" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="484.5" y="186.2" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">江口・午前</text><rect x="598" y="162.39999999999998" width="194" height="36" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="695.0" y="186.2" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">江口・午後</text><rect x="13" y="204.2" width="104" height="36" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="2"/><text x="65.0" y="228.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">大野</text><rect x="387" y="204.2" width="195" height="36" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="484.5" y="228.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">大野・午前</text><rect x="598" y="204.2" width="194" height="36" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="695.0" y="228.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">大野・午後</text><rect x="178" y="37" width="104" height="36" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="2"/><text x="230.0" y="60.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">午前</text><rect x="178" y="79" width="104" height="36" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="2"/><text x="230.0" y="102.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">午後</text><text x="320" y="136" font-size="42.0" fill="#c0651a" font-weight="700" text-anchor="middle">×</text></svg></div><figcaption>図6-4　直積。オペレーター5人 × 時間帯2つ ＝ 10通りの組合せ</figcaption></figure>
+<div class="codeblock"><div class="codecap">SQL 6-3　直積 ― オペレーターと時間帯のすべての組合せ</div><pre><code>SELECT operators.name, shifts.slot
+FROM operators
+CROSS JOIN shifts
+ORDER BY operators.operator_id, shifts.slot;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>name</th><th>slot</th></tr></thead>
+<tbody>
+<tr><td>青木 さくら</td><td>午前</td></tr>
+<tr><td>青木 さくら</td><td>午後</td></tr>
+<tr><td>井上 大輔</td><td>午前</td></tr>
+<tr><td>井上 大輔</td><td>午後</td></tr>
+<tr><td>上田 美咲</td><td>午前</td></tr>
+<tr><td>上田 美咲</td><td>午後</td></tr>
+<tr><td>江口 健</td><td>午前</td></tr>
+<tr><td>江口 健</td><td>午後</td></tr>
+<tr><td>大野 結衣</td><td>午前</td></tr>
+<tr><td>大野 結衣</td><td>午後</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（10行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>オペレーターの名前と時間帯を取り出す</td><td>どちらの表の列かを「表名.列名」で書いている</td></tr>
+<tr><td>2</td><td>operators（5行）と</td><td class="blank"></td></tr>
+<tr><td>3</td><td>shifts（2行。'午前' と '午後'。この章だけで使う表）の直積をとる</td><td>CROSS JOIN（交差してつなぐ）は、条件なしのすべての組合せ。FROM operators, shifts と書いても同じ</td></tr>
+<tr><td>4</td><td>オペレーター番号順、その中で時間帯の順に並べる</td><td>文字は文字コード（第2巻）の順で並ぶ。「午前」の「前」は「午後」の「後」より文字コードが小さいので、たまたま午前が先になる。読み（ふりがな）の順ではない点に注意（第7章）</td></tr>
+</tbody></table>
+</div>
+<div class="warn"><p><strong>注意：結合の条件を書き忘れると、直積になる</strong></p>
+<p>FROM calls, customers のように2つの表を並べて、つなぐ条件（WHERE や ON）を書き忘れると、直積になります。12行×8行＝96行の、意味のない組合せができます。表が1万行と10万行なら10億行です。AIが書いたSQLで、表を2つ以上並べているのに条件がないときは要注意です（第9章・第20章）。</p>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 直積 Cartesian product</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：2つの表の行のすべての組合せを作る演算。行数は掛け算、列は両方を並べたもの</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：服のコーディネート表。上着3着×ズボン2本で、6通りの組合せを全部書き出す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>数学者デカルト（Descartes）の名から、デカルト積（Cartesian product）とも。「直」はすべてを直接掛け合わせる意味</dd>
+<dt>② 仕組み</dt><dd>表Rの各行に、表Sのすべての行を1回ずつつなぐ。行数＝Rの行数×Sの行数、列数＝Rの列数＋Sの列数</dd>
+<dt>③ なぜ生まれたか</dt><dd>結合など、ほかの演算の土台として定義された。「すべての組合せ」から条件に合うものを選べば、結合になる</dd>
+<dt>④ 世の中では</dt><dd>シフト表の枠作り、カレンダー（日付×時間帯）、商品の色×サイズの一覧</dd>
+<dt>⑤ 会社では</dt><dd>「全オペレーター×全日付」の枠を作って、応対0件の日も表に出す、といった集計の下ごしらえに使われることがある</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>直積は条件なしの組合せ。結合は条件に合う組合せだけ。積（INTERSECT）は両方にある行で、名前が似ているが別物</dd>
+<dt>⑦ よくある誤解</dt><dd>「直積と積は同じ」は誤解。積は共通部分（行は増えない）、直積は組合せ（行は掛け算で増える）</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 全部の組み合わせを書き出すこと</li><li><strong>中学生</strong> 2つの表の行を、すべての組み合わせでつなぐ計算</li><li><strong>高校生</strong> 2関係の全タプルの組合せを作る演算。行数は積になる</li><li><strong>IT未経験の社会人</strong> 「全員×全時間帯」のように、組合せをすべて並べる操作</li><li><strong>専門家</strong> R×S＝{r∘s｜r∈R, s∈S}。基数は|R|×|S|</li></ol></div>
+<p class="drift">たとえのずれ：コーディネート表は人が選んで使うが、直積は意味のない組合せも含めて全部作るので、うっかり作ると膨大な行数になる</p>
+</div>
+</div>
+<h2 id="s6-3">6-3 関係演算 ― 選択・射影・結合・商</h2>
+<h3>選択と射影</h3>
+<p>選択は、条件に合う行を取り出す演算、射影は、指定した列を取り出す演算です。表を横に切るのが選択、縦に切るのが射影、と覚えます。</p>
+<p>選択：条件に合う「行」を取り出す（site=石川）</p>
+<figure id="fig6-2"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 638 240" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図6-2" style="--mw:523px"><defs><marker id="v5f6_2ac0651a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0651a"/></marker></defs><text x="13" y="21" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">射影：指定した「列」を取り出す（site）。関係では重複は1つになる</text><rect x="13" y="33" width="445" height="198" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="13" y="33" width="445" height="33" rx="0" fill="#e9eef7"/><rect x="263" y="66" width="72" height="33" rx="0" fill="#fbe0c6"/><rect x="263" y="99" width="72" height="33" rx="0" fill="#fbe0c6"/><rect x="263" y="132" width="72" height="33" rx="0" fill="#fbe0c6"/><rect x="263" y="165" width="72" height="33" rx="0" fill="#fbe0c6"/><rect x="263" y="198" width="72" height="33" rx="0" fill="#fbe0c6"/><line x1="13" y1="66" x2="458" y2="66" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="99" x2="458" y2="99" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="132" x2="458" y2="132" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="165" x2="458" y2="165" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="198" x2="458" y2="198" stroke="#c9d0dc" stroke-width="1.2"/><line x1="135" y1="33" x2="135" y2="231" stroke="#c9d0dc" stroke-width="1.2"/><line x1="261" y1="33" x2="261" y2="231" stroke="#c9d0dc" stroke-width="1.2"/><line x1="336" y1="33" x2="336" y2="231" stroke="#c9d0dc" stroke-width="1.2"/><text x="22" y="56.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">operator_id</text><text x="145" y="56.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">name</text><text x="271" y="56.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">site</text><text x="346" y="56.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">hired_on</text><text x="22" y="89.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">1</text><text x="145" y="89.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">青木 さくら</text><text x="271" y="89.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">石川</text><text x="346" y="89.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2023-04-01</text><text x="22" y="122.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2</text><text x="145" y="122.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">井上 大輔</text><text x="271" y="122.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">石川</text><text x="346" y="122.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2024-10-01</text><text x="22" y="155.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">3</text><text x="145" y="155.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">上田 美咲</text><text x="271" y="155.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">栃木</text><text x="346" y="155.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2022-07-01</text><text x="22" y="188.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">4</text><text x="145" y="188.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">江口 健</text><text x="271" y="188.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">千葉</text><text x="346" y="188.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2025-04-01</text><text x="22" y="221.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">5</text><text x="145" y="221.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">大野 結衣</text><text x="271" y="221.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">東京</text><text x="346" y="221.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2026-10-01</text><rect x="13" y="33" width="445" height="198" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><path d="M468,111 L510,111" fill="none" stroke="#c0651a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f6_2ac0651a)"/><rect x="519" y="66" width="105" height="165" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="519" y="66" width="105" height="33" rx="0" fill="#e9eef7"/><line x1="519" y1="99" x2="624" y2="99" stroke="#c9d0dc" stroke-width="1.2"/><line x1="519" y1="132" x2="624" y2="132" stroke="#c9d0dc" stroke-width="1.2"/><line x1="519" y1="165" x2="624" y2="165" stroke="#c9d0dc" stroke-width="1.2"/><line x1="519" y1="198" x2="624" y2="198" stroke="#c9d0dc" stroke-width="1.2"/><text x="529" y="89.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">site</text><text x="529" y="122.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">石川</text><text x="529" y="155.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">栃木</text><text x="529" y="188.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">千葉</text><text x="529" y="221.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">東京</text><rect x="519" y="66" width="105" height="165" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/></svg></div><figcaption>図6-2　選択（上）は行を、射影（下）は列を取り出す。射影の結果では、重複した「石川」が1つになる</figcaption></figure>
+<p>SQLでは、選択が WHERE、射影が SELECT のあとの列名にあたります。ただし、SQLの SELECT は重複を残すので、関係代数の射影と同じにするには DISTINCT を書きます（第2章のSQL 2-1）。</p>
+<div class="codeblock"><div class="codecap">SQL 6-4　射影 ― 拠点の列を、重複を除いて取り出す</div><pre><code>SELECT DISTINCT site
+FROM operators;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table class="result">
+<thead><tr><th>site</th></tr></thead>
+<tbody>
+<tr><td>石川</td></tr>
+<tr><td>栃木</td></tr>
+<tr><td>千葉</td></tr>
+<tr><td>東京</td></tr>
+</tbody></table></div>
+<p class="rowcount">（4行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>site の列を、重複を除いて取り出す</td><td>DISTINCT（区別された＝重複のない）。関係代数の射影と同じ結果にする</td></tr>
+<tr><td>2</td><td>operators から</td><td>5行のうち、石川が2行ある</td></tr>
+</tbody></table>
+</div>
+<h3>結合 ― 共通の値でつなぐ</h3>
+<p>結合は、2つの表から、共通の列の値が等しい（などの条件に合う）行どうしをつないで1行にする演算です。応対記録の operator_id と、オペレーターの operator_id が等しい行どうしをつなげば、応対記録に担当者の名前を並べられます。</p>
+<p>calls（一部）  operators</p>
+<div class="tablewrap"><table>
+<thead><tr><th>call_id</th><th>operator_id</th><th>name</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td><td>青木 さくら</td></tr>
+<tr><td>2</td><td>1</td><td>青木 さくら</td></tr>
+<tr><td>3</td><td>2</td><td>井上 大輔</td></tr>
+<tr><td>4</td><td>3</td><td>上田 美咲</td></tr>
+<tr><td>5</td><td>3</td><td>上田 美咲</td></tr>
+<tr><td>6</td><td>4</td><td>江口 健</td></tr>
+</tbody></table>
+</div>
+<figure id="fig6-3"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 965 318" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図6-3" style="--mw:791px"><defs><marker id="v5f6_3a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><rect x="13" y="6" width="248" height="264" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="13" y="6" width="248" height="33" rx="0" fill="#1c2f5e"/><text x="25" y="29.0" font-size="19.2" fill="#fff" font-weight="700" text-anchor="start">calls（一部）</text><rect x="13" y="39" width="248" height="33" rx="0" fill="#e9eef7"/><line x1="13" y1="72" x2="261" y2="72" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="105" x2="261" y2="105" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="138" x2="261" y2="138" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="171" x2="261" y2="171" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="204" x2="261" y2="204" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="237" x2="261" y2="237" stroke="#c9d0dc" stroke-width="1.2"/><line x1="117" y1="39" x2="117" y2="270" stroke="#c9d0dc" stroke-width="1.2"/><text x="22" y="62.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">call_id</text><text x="127" y="62.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">operator_id</text><line x1="127" y1="68.0" x2="255.62989216000003" y2="68.0" stroke="#c0651a" stroke-width="2" stroke-dasharray="6 4"/><text x="22" y="95.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">1</text><text x="127" y="95.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">1</text><text x="22" y="128.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2</text><text x="127" y="128.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">1</text><text x="22" y="161.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">3</text><text x="127" y="161.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2</text><text x="22" y="194.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">4</text><text x="127" y="194.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">3</text><text x="22" y="227.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">5</text><text x="127" y="227.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">3</text><text x="22" y="260.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">6</text><text x="127" y="260.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">4</text><rect x="13" y="6" width="248" height="264" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><rect x="642" y="6" width="308" height="231" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="642" y="6" width="308" height="33" rx="0" fill="#1c2f5e"/><text x="654" y="29.0" font-size="19.2" fill="#fff" font-weight="700" text-anchor="start">operators</text><rect x="642" y="39" width="308" height="33" rx="0" fill="#e9eef7"/><line x1="642" y1="72" x2="950" y2="72" stroke="#c9d0dc" stroke-width="1.2"/><line x1="642" y1="105" x2="950" y2="105" stroke="#c9d0dc" stroke-width="1.2"/><line x1="642" y1="138" x2="950" y2="138" stroke="#c9d0dc" stroke-width="1.2"/><line x1="642" y1="171" x2="950" y2="171" stroke="#c9d0dc" stroke-width="1.2"/><line x1="642" y1="204" x2="950" y2="204" stroke="#c9d0dc" stroke-width="1.2"/><line x1="786" y1="39" x2="786" y2="237" stroke="#c9d0dc" stroke-width="1.2"/><text x="652" y="62.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">operator_id</text><line x1="652" y1="68.0" x2="780.62989216" y2="68.0" stroke="#1c2f5e" stroke-width="2"/><text x="796" y="62.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">name</text><text x="652" y="95.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">1</text><text x="796" y="95.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">青木 さくら</text><text x="652" y="128.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2</text><text x="796" y="128.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">井上 大輔</text><text x="652" y="161.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">3</text><text x="796" y="161.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">上田 美咲</text><text x="652" y="194.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">4</text><text x="796" y="194.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">江口 健</text><text x="652" y="227.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">5</text><text x="796" y="227.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">大野 結衣</text><rect x="642" y="6" width="308" height="231" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><path d="M263,88 L638,88" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f6_3a1c2f5e)"/><path d="M263,121 L638,88" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f6_3a1c2f5e)"/><path d="M263,154 L638,121" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f6_3a1c2f5e)"/><path d="M263,187 L638,154" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f6_3a1c2f5e)"/><path d="M263,220 L638,154" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f6_3a1c2f5e)"/><path d="M263,253 L638,187" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f6_3a1c2f5e)"/><text x="672" y="264" font-size="18.7" fill="#c0651a" font-weight="700" text-anchor="start">5番は相手がいない</text><text x="672" y="292" font-size="18.7" fill="#c0651a" font-weight="700" text-anchor="start">→ 内部結合では出ない</text><text x="13" y="302" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="start">operator_id が等しい行どうしを1行につなぐ（線1本が結果の1行）</text></svg></div><figcaption>図6-3　結合。calls の operator_id と operators の operator_id が等しい行どうしを線でつなぐ。相手のいない行（大野さん）は結果に出ない</figcaption></figure>
+<p>結合は「直積を作ってから、条件に合う行を選択する」のと同じ結果になります。12行の calls と5行の operators の直積は60行で、そのうち operator_id が等しい12行だけを残すのが結合です。実際のDBMSは、60行を作らずに、もっと賢い方法で結合します（第16章）。</p>
+<div class="codeblock"><div class="codecap">SQL 6-5　結合 ― 応対記録に担当者の名前を並べる</div><pre><code>SELECT calls.call_id, calls.operator_id, operators.name
+FROM calls
+JOIN operators ON calls.operator_id = operators.operator_id
+WHERE calls.call_id &lt;= 6;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table class="result">
+<thead><tr><th>call_id</th><th>operator_id</th><th>name</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td><td>青木 さくら</td></tr>
+<tr><td>2</td><td>1</td><td>青木 さくら</td></tr>
+<tr><td>3</td><td>2</td><td>井上 大輔</td></tr>
+<tr><td>4</td><td>3</td><td>上田 美咲</td></tr>
+<tr><td>5</td><td>3</td><td>上田 美咲</td></tr>
+<tr><td>6</td><td>4</td><td>江口 健</td></tr>
+</tbody></table></div>
+<p class="rowcount">（6行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>応対番号・オペレーター番号・オペレーター名を取り出す</td><td>operator_id は両方の表にあるので、どちらのものか「表名.」で書く</td></tr>
+<tr><td>2</td><td>calls を出発点にする</td><td class="blank"></td></tr>
+<tr><td>3</td><td>operators を、operator_id が等しい行どうしでつなぐ</td><td>JOIN … ON（条件）。条件に等号（=）を使う結合を等結合という</td></tr>
+<tr><td>4</td><td>応対番号が6以下の行に絞る</td><td>図6-3と同じ6行だけを見るため。結合のあとの選択</td></tr>
+</tbody></table>
+</div>
+<p>結合の種類（内部結合・外部結合など）と書き方は、第9章でくわしく学びます。</p>
+<p class="memo"><strong>言葉メモ</strong> 等結合：等号（=）の条件で行どうしをつなぐ結合 ／ 自然結合：同じ名前の列どうしの等結合で、その列を1つにまとめたもの（SQLでは NATURAL JOIN）</p>
+<h3>商 ― 「すべて」を持つものを探す</h3>
+<p>商は、割り算のような演算です。「指定したスキル（クレーム対応と英語）をすべて持っているオペレーターは誰か」のような、「〜のすべてと組になっているもの」を求めます。</p>
+<figure id="fig6-5"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 835 348" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図6-5" style="--mw:685px"><rect x="13" y="6" width="308" height="297" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="13" y="6" width="308" height="33" rx="0" fill="#1c2f5e"/><text x="25" y="29.0" font-size="19.2" fill="#fff" font-weight="700" text-anchor="start">operator_skills（被除数）</text><rect x="13" y="39" width="308" height="33" rx="0" fill="#e9eef7"/><rect x="13" y="72" width="308" height="33" rx="0" fill="#fdf6e0"/><rect x="13" y="105" width="308" height="33" rx="0" fill="#fdf6e0"/><rect x="13" y="171" width="308" height="33" rx="0" fill="#fdf6e0"/><rect x="13" y="204" width="308" height="33" rx="0" fill="#fdf6e0"/><line x1="13" y1="72" x2="321" y2="72" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="105" x2="321" y2="105" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="138" x2="321" y2="138" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="171" x2="321" y2="171" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="204" x2="321" y2="204" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="237" x2="321" y2="237" stroke="#c9d0dc" stroke-width="1.2"/><line x1="13" y1="270" x2="321" y2="270" stroke="#c9d0dc" stroke-width="1.2"/><line x1="156" y1="39" x2="156" y2="303" stroke="#c9d0dc" stroke-width="1.2"/><text x="22" y="62.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">operator_id</text><text x="166" y="62.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">skill</text><text x="22" y="95.0" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">1</text><text x="166" y="95.0" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">クレーム対応</text><text x="22" y="128.0" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">1</text><text x="166" y="128.0" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">英語</text><text x="22" y="161.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2</text><text x="166" y="161.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">クレーム対応</text><text x="22" y="194.0" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">3</text><text x="166" y="194.0" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">英語</text><text x="22" y="227.0" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">3</text><text x="166" y="227.0" font-size="18.7" fill="#222" font-weight="700" text-anchor="start">クレーム対応</text><text x="22" y="260.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">3</text><text x="166" y="260.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">料金案内</text><text x="22" y="293.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">4</text><text x="166" y="293.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">料金案内</text><rect x="13" y="6" width="308" height="297" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><text x="354" y="147" font-size="44.3" fill="#c0651a" font-weight="700" text-anchor="middle">÷</text><rect x="387" y="66" width="195" height="132" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="387" y="66" width="195" height="33" rx="0" fill="#1c2f5e"/><text x="399" y="89.0" font-size="19.2" fill="#fff" font-weight="700" text-anchor="start">required（除数）</text><rect x="387" y="99" width="195" height="33" rx="0" fill="#e9eef7"/><line x1="387" y1="132" x2="582" y2="132" stroke="#c9d0dc" stroke-width="1.2"/><line x1="387" y1="165" x2="582" y2="165" stroke="#c9d0dc" stroke-width="1.2"/><text x="397" y="122.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">skill</text><text x="397" y="155.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">クレーム対応</text><text x="397" y="188.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">英語</text><rect x="387" y="66" width="195" height="132" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><text x="615" y="146" font-size="35.0" fill="#c0651a" font-weight="700" text-anchor="middle">＝</text><rect x="648" y="66" width="150" height="132" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="648" y="66" width="150" height="33" rx="0" fill="#1c2f5e"/><text x="660" y="89.0" font-size="19.2" fill="#fff" font-weight="700" text-anchor="start">商</text><rect x="648" y="99" width="150" height="33" rx="0" fill="#e9eef7"/><line x1="648" y1="132" x2="798" y2="132" stroke="#c9d0dc" stroke-width="1.2"/><line x1="648" y1="165" x2="798" y2="165" stroke="#c9d0dc" stroke-width="1.2"/><text x="658" y="122.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">operator_id</text><text x="658" y="155.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">1</text><text x="658" y="188.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">3</text><rect x="648" y="66" width="150" height="132" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><text x="13" y="333" font-size="18.1" fill="#5f6b7e" font-weight="400" text-anchor="start">除数の「すべて」の行と組になっている operator_id だけが残る（2は英語がない、4は両方ない）</text></svg></div><figcaption>図6-5　商。operator_skills ÷ required。除数（required）のすべてのスキルと組になっている operator_id だけが残るSQLには商の専用の命令がないので、ほかの書き方を組み合わせます。ここでは、数えて比べる方法を使います。「必要なスキルのうち、持っている数」が「必要なスキルの数（2）」と等しい人が、すべてを持つ人です。</figcaption></figure>
+<div class="codeblock"><div class="codecap">SQL 6-6　商 ― 必要なスキルをすべて持つオペレーター</div><pre><code>SELECT operator_id
+FROM operator_skills
+WHERE skill IN (SELECT skill FROM required)
+GROUP BY operator_id
+HAVING COUNT(*) = (SELECT COUNT(*) FROM required);</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table class="result">
+<thead><tr><th>operator_id</th></tr></thead>
+<tbody>
+<tr><td>1</td></tr>
+<tr><td>3</td></tr>
+</tbody></table></div>
+<p class="rowcount">（2行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>オペレーター番号を取り出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>operator_skills（第4章の連関エンティティの表）から</td><td class="blank"></td></tr>
+<tr><td>3</td><td>必要なスキル（required の表にあるスキル）の行だけに絞る</td><td>IN（この中のどれか）の中にSELECTを書ける（副問合せ、第9章）。料金案内の行はここで外れる</td></tr>
+<tr><td>4</td><td>オペレーター番号ごとにまとめる</td><td>GROUP BY（グループにまとめる）は第8章</td></tr>
+<tr><td>5</td><td>まとめた行の数が、必要なスキルの数と等しいグループだけを残す</td><td>HAVING（グループの条件）は第8章。COUNT(*) は行の数。等しければ「すべて持っている」</td></tr>
+</tbody></table>
+</div>
+<p>もう1つの書き方は、「必要なスキルのうち、持っていないものが1つもない人」と二重の否定で書く方法で、第9章の相関副問合せ（NOT EXISTS）で読めるようになります。どちらも同じ結果になることを確かめています。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 選択 selection</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：表から、条件に合う行だけを取り出す関係演算。SQLの WHERE にあたる</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：名簿から「石川拠点の人」の行に蛍光ペンを引いて、その行だけを書き写す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>selection（選び出すこと）。記号ではσ（シグマ）と書くことがある。SQLの SELECT 文とは別物</dd>
+<dt>② 仕組み</dt><dd>各行に条件を当てはめ、真になる行だけを残す。列はそのまま。結果の行数は元以下</dd>
+<dt>③ なぜ生まれたか</dt><dd>大きな表から、必要な行だけを取り出して扱うため。関係代数の最も基本の演算</dd>
+<dt>④ 世の中では</dt><dd>通販の「在庫あり」で絞り込み、地図アプリの「営業中」で絞り込み</dd>
+<dt>⑤ 会社では</dt><dd>CRMで「今日の着信」「ランクAの顧客」に絞る画面の裏は、ほぼ選択（WHERE）</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>選択は行を絞る（WHERE）。射影は列を絞る。SQLの SELECT という命令の名前は、実は射影の働きが中心</dd>
+<dt>⑦ よくある誤解</dt><dd>「SELECT文＝選択」は誤解。行を絞るのは WHERE で、SELECT のあとの列名は射影</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 表から、条件に合う行だけを取り出すこと</li><li><strong>中学生</strong> 条件に合う行だけを残す計算。SQLではWHEREで書く</li><li><strong>高校生</strong> 述語を満たすタプルだけを抽出する演算（σ）</li><li><strong>IT未経験の社会人</strong> 「石川の顧客だけ」のように、行を条件で絞り込むこと</li><li><strong>専門家</strong> σ_P(R)＝{t∈R｜P(t)}。行方向の絞り込み</li></ol></div>
+<p class="drift">たとえのずれ：蛍光ペンは人が1行ずつ判断するが、選択は条件式で機械的に決まり、NULLとの比較は「不明」で残らない（第3章）</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 射影 projection</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：表から、指定した列だけを取り出す関係演算。関係代数では重複した行は1つになる</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：名簿をコピーするとき、「氏名と拠点」の列だけを写す。同じ行が出たら1回だけ書く</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>projection（投影）。立体に光を当てて、壁に影を映すように、列の一部だけを映し出す。記号はπ（パイ）</dd>
+<dt>② 仕組み</dt><dd>指定した列だけを残し、結果に同じ行ができたら1つにまとめる。SQLでは SELECT 列名（重複を除くなら DISTINCT）</dd>
+<dt>③ なぜ生まれたか</dt><dd>必要な性質（列）だけを取り出して、見やすく、運ぶデータを少なくするため</dd>
+<dt>④ 世の中では</dt><dd>社員名簿から「部署の一覧」を作る、注文から「買った商品の一覧」を作る</dd>
+<dt>⑤ 会社では</dt><dd>CRMの一覧画面で、顧客の全項目ではなく氏名と電話番号だけを表示するのは射影</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>射影は列を絞る。選択は行を絞る。SELECT DISTINCT が関係代数の射影にあたる</dd>
+<dt>⑦ よくある誤解</dt><dd>「SQLの SELECT 列名 は重複を消す」は誤り。消すには DISTINCT が必要</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 表から、ほしい列だけを取り出すこと</li><li><strong>中学生</strong> 指定した列だけを残す計算。重複した行は1つにする</li><li><strong>高校生</strong> 属性の部分集合だけを残し、重複を除いた関係を作る演算（π）</li><li><strong>IT未経験の社会人</strong> 「氏名と電話だけ」のように、項目を絞って取り出すこと</li><li><strong>専門家</strong> π_A(R)。属性集合Aへの射影で、結果は集合として重複を含まない</li></ol></div>
+<p class="drift">たとえのずれ：コピーでは同じ行を何度写してもよいが、関係代数の射影は必ず重複を1つにする（SQLは DISTINCT を書いたときだけ）</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 結合 join</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：2つの表から、共通の列の値が等しい（など条件に合う）行どうしをつないで1行にする関係演算</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：応対メモの「担当番号」を見て、社員名簿の同じ番号の人の名前を書き足す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>join（つなぐ・合わせる）。記号は⋈（蝶ネクタイの形）。等号の条件なら等結合、同名の列でまとめれば自然結合</dd>
+<dt>② 仕組み</dt><dd>直積を作り、条件に合う行だけを選択したのと同じ結果になる。実際のDBMSは、索引などを使って効率よく行う（第16章）</dd>
+<dt>③ なぜ生まれたか</dt><dd>正規化で分けた表を、使うときに1つの見え方へ戻すため（第5章の情報無損失分解）</dd>
+<dt>④ 世の中では</dt><dd>注文に商品名を並べる、明細に単価を並べる。業務システムの画面のほとんどは結合の結果</dd>
+<dt>⑤ 会社では</dt><dd>CRMの応対一覧に顧客名と担当者名を出すには、応対記録・顧客・オペレーターの結合が要る（第9章・第20章）</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>結合は条件つきの組合せ。直積は条件なしの組合せ。和（UNION）は行を縦に足す、結合は列を横に足す</dd>
+<dt>⑦ よくある誤解</dt><dd>「結合すると行数は必ず減る」は誤り。1対多の結合では、多の側の数だけ行が増えることがある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 同じ番号を手がかりに、2つの表をくっつけること</li><li><strong>中学生</strong> 共通の値を持つ行どうしを、横につないで1行にする計算</li><li><strong>高校生</strong> 結合条件を満たすタプル同士を連結する演算。直積＋選択と等価</li><li><strong>IT未経験の社会人</strong> 応対記録と顧客台帳を、顧客番号で横につなぐこと</li><li><strong>専門家</strong> R⋈_θ S＝σ_θ(R×S)。等結合・自然結合・外部結合などがある</li></ol></div>
+<p class="drift">たとえのずれ：名簿を見て書き足すのは1件ずつだが、結合は条件に合う相手が複数あれば、その数だけ行を作る</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 商 division</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：「除数の表のすべての行」と組になっている値だけを求める関係演算</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：スタンプラリー。全部のスタンプ（除数）を集めた人（商）だけが景品をもらえる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>division（割り算）。直積の逆の計算にあたるため「商」と呼ぶ。記号は÷</dd>
+<dt>② 仕組み</dt><dd>R(A, B) ÷ S(B) は、Sのすべての B と組になって R に現れる A の集合。SQLには専用の命令がなく、数を比べるか、NOT EXISTS の二重否定で書く</dd>
+<dt>③ なぜ生まれたか</dt><dd>「すべての〜を満たす」という問い合わせを、関係代数で表すため</dd>
+<dt>④ 世の中では</dt><dd>「必修科目をすべて履修した学生」「全店舗で売れた商品」</dd>
+<dt>⑤ 会社では</dt><dd>「指定のスキルをすべて持つオペレーターに着信を回す」ような振り分けの条件を、データで考えるときに使える</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>商は「すべて」を求める。選択の IN は「どれか1つ」。積（INTERSECT）は両方にある行</dd>
+<dt>⑦ よくある誤解</dt><dd>「商は IN で書ける」は誤り。IN は「どれか1つでも持つ人」になってしまう（SQL 6-6の3行目だけでは足りない）</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 全部そろえた人だけを見つける計算</li><li><strong>中学生</strong> 指定したものをすべて持っている行だけを求める計算</li><li><strong>高校生</strong> 除数のすべてのタプルと組になる値を求める演算（÷）</li><li><strong>IT未経験の社会人</strong> 必要な資格を「全部」持つ担当者を探すような問い合わせ</li><li><strong>専門家</strong> R÷S＝{a｜∀b∈S:(a,b)∈R}。直積の逆演算にあたる</li></ol></div>
+<p class="drift">たとえのずれ：スタンプラリーは何個集めたかを数えるが、商はスタンプの種類が除数と同じか（余分なものは無視）で決まる</p>
+</div>
+</div>
+<p>★ 試験ではこう出る</p>
+<ul><li>演算の名前と、結果の表を結ぶ問題が定番です。「行を取り出す＝選択」「列を取り出す＝射影」「すべてを持つ＝商」。直積は行数が掛け算になることも問われます。</li><li>和・差・積は、引く順番（差）と重複の扱い（UNION と UNION ALL）に注意します。</li></ul>
+<h2 id="s6-4">6-4 SQLを読む練習</h2>
+<div class="codeblock"><div class="codecap">SQL 6-7　積を読む</div><pre><code>SELECT customer_id FROM calls WHERE result = '転送'
+INTERSECT
+SELECT customer_id FROM calls WHERE direction = '着信';</code></pre></div>
+<p class="runnote">▶ 結果の表：自分で予想して書き込む（答えは巻末の解答・解説編。制作時にSQLiteで実行して確かめた結果を載せています）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>結果が「転送」の応対の顧客番号を取り出す</td><td>1つ目の集合</td></tr>
+<tr><td>2</td><td>積をとる</td><td>両方にある顧客番号だけが残る</td></tr>
+<tr><td>3</td><td>着信の応対の顧客番号を取り出す</td><td>2つ目の集合</td></tr>
+</tbody></table>
+</div>
+<p>0-4の calls の表で、result が「転送」の行と、direction が「着信」の行の顧客番号を、それぞれ書き出してから、両方にある番号を結果の表に書いてみてください。</p>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong>　表Rから、ある列の値が条件に合う行だけを取り出す関係演算はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 選択</li><li data-k="イ">イ 射影</li><li data-k="ウ">ウ 結合</li><li data-k="エ">エ 商</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　表Rが3行、表Sが4行のとき、RとSの直積の行数はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 3</li><li data-k="イ">イ 4</li><li data-k="ウ">ウ 7</li><li data-k="エ">エ 12</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="イ">
+<p class="qz-stem"><strong>問3</strong>　2つの表の和・差・積を求めるための条件として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 2つの表の行数が等しい</li><li data-k="イ">イ 2つの表の列の数が等しく、対応する列の型が同じである</li><li data-k="ウ">ウ 2つの表に主キーがない</li><li data-k="エ">エ 2つの表の名前が同じであるか、どちらの表にも同じ名前の主キーがある</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　表「履修(学生番号, 科目番号)」を、表「必修(科目番号)」で割る商の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 必修科目のどれか1つを履修した学生番号</li><li data-k="イ">イ 必修科目をすべて履修した学生番号</li><li data-k="ウ">ウ 必修科目を1つも履修していない学生番号</li><li data-k="エ">エ 必修科目と履修のすべての組合せ</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong>　AIが書いた次のSQLを実行したら、応対記録12件と顧客8人しかいないのに、結果が96行も出てきた。原因として、最も適切なものはどれか。</p>
+<div class="codeblock"><pre><code>SELECT calls.call_id, customers.name
+FROM calls, customers;</code></pre></div>
+<ol class="qz-ch"><li data-k="ア">ア UNION を使ったので、重複が残った</li><li data-k="イ">イ 射影で列を2つに絞ったので、行が増えた。列を増やせば元に戻る</li><li data-k="ウ">ウ 2つの表をつなぐ条件がなく、直積（すべての組合せ）になった</li><li data-k="エ">エ 商を求めたので、行数が掛け算になった</li></ol>
+</div>
+<div class="pager"><span><a href="ch05.html">← 第5章 正規化</a></span><span><a href="ch07.html">第7章 SQL（1）取り出す →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch06" data-qid="問1">
+<p>問1 答え ア　条件に合う行を取り出すのは選択（6-3）。イの射影は列を取り出す。ウの結合は2つの表をつなぐ。エの商は「すべてを持つもの」を求める。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch06" data-qid="問2">
+<p>問2 答え エ　直積の行数は掛け算で 3×4＝12（6-2）。ウの7は足し算と混同した値（UNION ALL の行数にあたる）。検算：3行と4行の表を作り、SQLiteで直積の行数を数えた。</p>
+<div class="codeblock"><div class="codecap">SQL 6-8　問2の検算</div><pre><code>WITH r(x) AS (VALUES (1), (2), (3)),
+s(y) AS (VALUES ('a'), ('b'), ('c'), ('d'))
+SELECT COUNT(*) AS rows
+FROM r CROSS JOIN s;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table class="result">
+<thead><tr><th>rows</th></tr></thead>
+<tbody>
+<tr><td>12</td></tr>
+</tbody></table></div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>3行の表 r を、その場で作る</td><td>WITH（〜として）で、このSQLの中だけで使う一時的な表を作れる。VALUES で行を並べる</td></tr>
+<tr><td>2</td><td>4行の表 s を、その場で作る</td><td class="blank"></td></tr>
+<tr><td>3</td><td>行の数を数える</td><td class="blank"></td></tr>
+<tr><td>4</td><td>r と s の直積から</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch06" data-qid="問3">
+<p>問3 答え イ　和・差・積は、列の数と対応する列の型がそろっていること（和両立）が条件（6-2）。アの行数は違ってよい。ウ・エは無関係。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch06" data-qid="問4">
+<p>問4 答え イ　商は「除数のすべてと組になっているもの」（6-3）。アは「どれか1つ」で、IN（選択）で求まる。ウは差で求まる。エは直積。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch06" data-qid="ボス">
+<p>まとめ問題 答え ウ　FROM に2つの表を並べ、つなぐ条件（WHERE calls.customer_id = customers.customer_id など）がないので直積になり、12×8＝96行（6-2の注意）。アの UNION は使っていない。イの射影は列を絞るだけで、行は増えない。エの商は行数を掛け算にしない。第9章の JOIN … ON で条件を書けば12行になる。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol5.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

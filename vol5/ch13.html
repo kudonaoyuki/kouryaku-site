@@ -1,0 +1,363 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5巻 第13章 プログラムからSQLを使う | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第5巻 第13章 プログラムからSQLを使う。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol5/ch13.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第5巻 データベースとCRM</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データベースとは何か</a><a class="" href="ch02.html">第2章 データモデル</a><a class="" href="ch03.html">第3章 表の基本</a><a class="" href="ch04.html">第4章 データベース設計</a><a class="" href="ch05.html">第5章 正規化</a><a class="" href="ch06.html">第6章 表を計算する</a><a class="" href="ch07.html">第7章 SQL（1）取り出す</a><a class="" href="ch08.html">第8章 SQL（2）まとめる</a><a class="" href="ch09.html">第9章 SQL（3）つなぐ</a><a class="" href="ch10.html">第10章 SQL（4）変える</a><a class="" href="ch11.html">第11章 表を作る・守る</a><a class="" href="ch12.html">第12章 誰が何をできるか</a><a class="cur" href="ch13.html">第13章 プログラムからSQLを使う</a><a class="" href="ch14.html">第14章 トランザクション</a><a class="" href="ch15.html">第15章 同時実行制御</a><a class="" href="ch16.html">第16章 速く探す</a><a class="" href="ch17.html">第17章 壊れても戻す</a><a class="" href="ch18.html">第18章 大きなデータを扱う</a><a class="" href="ch19.html">第19章 データを活かす入口</a><a class="" href="ch20.html">第20章 社内CRMのデータを読む入口</a><a class="" href="ch21.html">第21章 職場で確認すること</a><a class="" href="ch22.html">巻末 解答・解説編</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第13章 プログラムからSQLを使う -->
+<h1>第13章 プログラムからSQLを使う</h1>
+<p class="subtitle">― 埋込みSQL・カーソル・プレースホルダ</p>
+<div class="stagehead">
+<p>CRMの画面は、プログラムの中からSQLを実行している。PythonのコードでSQLを呼ぶ形を1行ずつ読み、値を安全に渡すプレースホルダと、SQLを自動で作るORMの入口に立つ。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>3日 1日目 13-1〜13-2、2日目 13-3〜13-4、3日目 13-5〜確認 問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆ 出題数・配点は公式資料に記載なし。埋込みSQLとカーソルの説明、 SQLインジェクション対策（第3巻）としてのプレースホルダが問われる</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul><li>人が直接SQLを打って結果を見るのが会話型SQL。プログラム（親言語）の中にSQLを書いて実行するのが埋込みSQL。</li><li>SQLは結果を「行の集合」でまとめて返すが、プログラムは1行ずつ処理する。その間をつなぐ、結果の中の「今の1行」を指す印がカーソル。</li><li>Pythonでは、標準ライブラリsqlite3で、接続（connect）→カーソル→実行（execute）→取り出し</li><li>（fetchall など）→ 確定（commit）→ 切断（close）の順に書く。</li><li>値は、SQLの文字列につなげず、プレースホルダ（ ? や :name ）で渡す。値がSQLの構造を変えられなくなり、SQLインジェクション（第3巻（セキュリティ））を防げる。</li><li>ORMは、表をプログラムのクラスとして扱い、SQLを自動で作る道具。便利だが、作られたSQLを読めないと遅さや間違いに気づけない。</li></ul>
+</div>
+<h2 id="s13-1">13-1 会話型SQLと埋込みSQL</h2>
+<p>ここまでの章のSQLは、人が書いて、そのまま実行して、結果の表を見る形でした。このように、人が直接SQLを打ち、対話するように結果を見る使い方を会話型SQL（対話型SQL）といいます。データベースの管理ツールや、SQLiteの sqlite3 という命令の画面が、その例です。</p>
+<p>一方、CRMの画面のボタンを押すと、画面の裏のプログラムがSQLを作って実行し、結果を画面に並べます。プログラムの中からSQLを使う形を、埋込みSQL、または親言語との接続といいます。SQLを中に入れる側のプログラム言語（Python、Java、Cなど）を親言語（ホスト言語）と呼びます。</p>
+<figure id="fig13-1"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 985 258" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図13-1" style="--mw:808px"><defs><marker id="v5f13_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><rect x="13" y="8" width="284" height="74" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="155.0" y="38.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">会話型SQL</text><text x="155.0" y="63.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">人がSQLを打って結果を見る</text><ellipse cx="155" cy="112" rx="12" ry="12" fill="#1c2f5e"/><path d="M138,145 a17,17 0 0 1 34,0 z" fill="#1c2f5e"/><rect x="13" y="175" width="284" height="66" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="155.0" y="201.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">DB管理ツール・</text><text x="155.0" y="226.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">sqlite3 などの画面</text><rect x="357" y="8" width="615" height="74" rx="6" fill="#1c2f5e"/><text x="664" y="38" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">埋込みSQL・親言語との接続</text><text x="664" y="63" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">プログラムの中からSQLを実行し、結果を変数で受け取る</text><rect x="357" y="106" width="294" height="135" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="504.0" y="153.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">親言語（ホスト言語）</text><text x="504.0" y="179.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">Python・Java・C・COBOL</text><text x="504.0" y="205.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">など</text><path d="M652,152 L758,152" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f13_1a1c2f5e)"/><text x="706" y="142" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="middle">SQL</text><path d="M760,199 L654,199" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f13_1a1c2f5e)"/><text x="706" y="224" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="middle">結果の行</text><path d="M762,123 L762,232 A105,15 0 0 0 972,232 L972,123" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><ellipse cx="867" cy="123" rx="105" ry="15" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="867" y="187" font-size="19.8" fill="#1c2f5e" font-weight="400" text-anchor="middle">DBMS</text></svg></div><figcaption>図13-1　会話型SQL（左）と、プログラムからSQLを使う形（右）</figcaption></figure>
+<h3>昔ながらの「埋込みSQL」</h3>
+<p>狭い意味の埋込みSQLは、C言語やCOBOLのプログラムの中に、 EXEC SQL で始まるSQLを直接書き込む方式です。コンパイルの前に、専用の変換プログラム（プリコンパイラ）が、SQLの部分をDBMSを呼ぶ命令に書き換えます。銀行などの古くからの基幹システムで使われています。</p>
+<div class="codeblock"><div class="codecap">コード 13-1　埋込みSQLの形（C言語の例。考え方を見るためのもの）</div><pre><code>EXEC SQL BEGIN DECLARE SECTION;
+int cid;
+char cname[41];
+EXEC SQL END DECLARE SECTION;
+
+cid = 101;
+EXEC SQL SELECT name INTO :cname
+ FROM customers WHERE customer_id = :cid;
+printf("%s
+", cname);</code></pre></div>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>ここから、SQLと値をやりとりする変数（ホスト変数）を宣言する</td><td>EXEC SQL（SQLを実行せよ）で始まる行を、プリコンパイラが見つけて書き換える</td></tr>
+<tr><td>2</td><td>整数の変数 cid（顧客番号を入れる）</td><td class="blank"></td></tr>
+<tr><td>3</td><td>文字の変数 cname（名前を入れる。最大40<ins class="fix" title="修正 5-015: char[41]はバイト数。UTF-8の日本語は1文字3バイトほどなので40文字は入らない">バイト（英数字なら40文字。日本語は1文字が2〜3バイトなので、それより少ない）</ins>＋終わりの印）</td><td>C言語の文字列は、終わりの印の分だけ1文字多く用意する（第4巻）</td></tr>
+<tr><td>4</td><td>宣言の終わり</td><td class="blank"></td></tr>
+<tr><td>5</td><td>空行</td><td class="blank"></td></tr>
+<tr><td>6</td><td>cid に 101 を入れる</td><td>親言語（C）のふつうの代入</td></tr>
+<tr><td>7〜8</td><td>顧客番号が cid の行の名前を、cname に入れる</td><td>SQLの中では、ホスト変数の前に : をつけて区別する。INTO（〜の中へ）で結果を変数に入れる</td></tr>
+<tr><td>9</td><td>cname を表示する</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>この例は、埋込みSQLの考え方を見るための形で、製品（プリコンパイラ）によって細かい書き方が違うため、実行確認はしていません。大事なのは、SQLの中で親言語の変数を使うときは、値を「変数」として渡していることです。この考え方が、13-4のプレースホルダにつながります。</p>
+<p class="memo"><strong>言葉メモ</strong> 親言語（おやげんご）：host language。SQLを中に入れる側の言語 ／ ホスト変数：親言語の変数で、SQLとの値のやりとりに使うもの ／ プリコンパイラ：コンパイル（第4巻 第1章）の前に、ソースコードを書き換えるプログラム</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 埋込みSQL embedded SQL</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：親言語のプログラムの中にSQLを書き込み、プログラムからデータベースを操作する方式</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：手紙の中に注文書を同封する。手紙（プログラム）の流れの中で、注文（SQL）を店に送り、品物（結果）を受け取る</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>embedded（埋め込まれた）＋SQL。会話型SQL（人が直接打つ）と対になる言葉</dd>
+<dt>② 仕組み</dt><dd>狭い意味では EXEC SQL と書いてプリコンパイラが変換する方式。広い意味では、プログラムからAPIでSQLを送る方式（13-3）も含めて言うことがある</dd>
+<dt>③ なぜ生まれたか</dt><dd>業務の処理（計算・画面・帳票）と、データの出し入れを1つのプログラムの中で組み合わせるため</dd>
+<dt>④ 世の中では</dt><dd>銀行の勘定系（COBOL）、業務システムのバッチ処理。今のWebアプリは、多くがAPIやORMでSQLを送る</dd>
+<dt>⑤ 会社では</dt><dd>内製CRMは、Python・TypeScriptなどのコードの中からSQL（またはORM）でDBを使っているはず。言語とやり方は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>埋込みSQLはプログラムの中のSQL。会話型SQLは人が直接打つSQL。ストアドプロシージャ（DBの中に保存した処理）とは置き場所が違う</dd>
+<dt>⑦ よくある誤解</dt><dd>「埋込みSQLは古いので今は関係ない」は誤解。書き方は変わっても、変数で値を渡す・カーソルで1行ずつ受け取る考え方は今も同じ</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> プログラムの中に、データベースへの頼みごとを書き込むこと</li><li><strong>中学生</strong> プログラムの途中にSQLを書いて、データを出し入れする方法</li><li><strong>高校生</strong> 親言語にSQL文を埋め込み、ホスト変数で値を受け渡す方式</li><li><strong>IT未経験の社会人</strong> 業務プログラムの中から、SQLでDBを読み書きするやり方</li><li><strong>専門家</strong> プリコンパイラでDB呼出しに変換される、親言語内のSQL記述</li></ol></div>
+<p class="drift">たとえのずれ：手紙の注文書は文面を自由に書けるが、埋込みSQLでは値を変数（ホスト変数）として渡し、SQLの文章そのものは変えない</p>
+</div>
+</div>
+<h2 id="s13-2">13-2 カーソル ― 結果を1行ずつ受け取る</h2>
+<p>SQLのSELECTは、結果を行の集合としてまとめて返します。ところが、親言語のプログラムは、変数に1行ずつ入れて処理するのが基本です。「集合でまとめて返すSQL」と「1行ずつ処理するプログラム」の間をつなぐのがカーソル（cursor）です。</p>
+<figure id="fig13-2"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 926 232" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図13-2" style="--mw:759px"><defs><marker id="v5f13_2ac0651a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0651a"/></marker></defs><text x="13" y="21" font-size="20.4" fill="#1c2f5e" font-weight="700" text-anchor="start">カーソル＝結果の中の「今の1行」を指す印</text><rect x="237" y="30" width="315" height="165" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="237" y="30" width="315" height="33" rx="0" fill="#1c2f5e"/><text x="249" y="53.0" font-size="19.2" fill="#fff" font-weight="700" text-anchor="start">SELECTの結果（集合）</text><rect x="237" y="63" width="315" height="33" rx="0" fill="#e9eef7"/><line x1="237" y1="96" x2="552" y2="96" stroke="#c9d0dc" stroke-width="1.2"/><line x1="237" y1="129" x2="552" y2="129" stroke="#c9d0dc" stroke-width="1.2"/><line x1="237" y1="162" x2="552" y2="162" stroke="#c9d0dc" stroke-width="1.2"/><line x1="387" y1="63" x2="387" y2="195" stroke="#c9d0dc" stroke-width="1.2"/><text x="247" y="86.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">customer_id</text><text x="397" y="86.0" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">name</text><text x="247" y="119.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">101</text><text x="397" y="119.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">佐藤 一郎</text><text x="247" y="152.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">103</text><text x="397" y="152.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">高橋 健太</text><text x="247" y="185.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">107</text><text x="397" y="185.0" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">山本 拓海</text><rect x="237" y="30" width="315" height="165" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><rect x="13" y="124" width="120" height="42" rx="6" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="73.0" y="151.1" font-size="19.8" fill="#222" font-weight="700" text-anchor="middle">カーソル</text><path d="M133,145 L231,145" fill="none" stroke="#c0651a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f13_2ac0651a)"/><text x="598" y="81" font-size="18.1" fill="#222" font-weight="400" text-anchor="start">① OPEN：結果を用意する</text><text x="598" y="117" font-size="18.1" fill="#222" font-weight="700" text-anchor="start">② FETCH：1行取り出して、次へ進む</text><text x="598" y="153" font-size="18.1" fill="#222" font-weight="400" text-anchor="start">③ くり返す（行がなくなるまで）</text><text x="598" y="189" font-size="18.1" fill="#222" font-weight="400" text-anchor="start">④ CLOSE：後片付け</text><text x="463" y="224" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="middle">親言語は1行ずつ処理し、SQLは集合でまとめて返す。その間をつなぐのがカーソル</text></svg></div><figcaption>図13-2　カーソルは、結果の中の「今の1行」を指す印。FETCH するたびに次の行へ進む</figcaption></figure>
+<p>埋込みSQLでは、カーソルを次の順番で使います。</p>
+<p>1. DECLARE（宣言）：どのSELECTの結果を読むカーソルかを決める。</p>
+<p>2. OPEN（開く）：SELECTを実行して、結果を用意する。</p>
+<p>3. FETCH（取ってくる）：1行を変数に取り出し、カーソルを次の行へ進める。行がなくなるまでくり返す。4. CLOSE（閉じる）：後片付けをする。</p>
+<p>PythonのDB-API（13-3）にも、 cursor() という名前で同じ考え方が入っています。 fetchone() が FETCH にあたり、1行ずつ取り出します。</p>
+<p class="memo"><strong>言葉メモ</strong> DB-API：Pythonで、データベースを使う部品の共通の約束ごと（PEP 249という文書で決められている）。sqlite3 もこの約束に沿っている</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> カーソル cursor</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：SELECTの結果の中で「今の1行」を指す印。プログラムは、カーソルを進めながら1行ずつ取り出す</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：本を読むときのしおり。1行読むたびに、しおりを次の行へずらす</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>cursor（走るもの・指し示すもの）。ラテン語の cursor（走る人）から。画面の入力位置を示すカーソルと同じ語</dd>
+<dt>② 仕組み</dt><dd>DECLARE → OPEN → FETCH（くり返し）→ CLOSE。Pythonでは cursor() → execute()→ fetchone()／fetchall()</dd>
+<dt>③ なぜ生まれたか</dt><dd>SQLは結果を集合で返し、親言語は1行ずつ処理する。この食い違いを埋めるため</dd>
+<dt>④ 世の中では</dt><dd>何十万行の結果を、一度に全部メモリに載せず、少しずつ取り出して処理する（帳票の作成、データの移し替え）</dd>
+<dt>⑤ 会社では</dt><dd>CRMのデータを書き出すスクリプト（CSVの出力など）で、1行ずつ処理する部分に出てくる</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>カーソルは結果の読み取り位置。インデックス（第16章）は速く探すための索引。画面のカーソルは入力位置で、意味は似ているが別物</dd>
+<dt>⑦ よくある誤解</dt><dd>「fetchall() なら何行でも安全」は誤解。全行を一度にメモリに載せるので、行が多いと重くなる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 答えの表の、今読んでいる行を指す「しおり」</li><li><strong>中学生</strong> SQLの結果の中から、1行ずつ取り出すための目印</li><li><strong>高校生</strong> 結果集合上の現在位置を保持し、行単位の取り出しを可能にする仕組み</li><li><strong>IT未経験の社会人</strong> 大量の結果を1行ずつ順番に読むための、読み取り位置</li><li><strong>専門家</strong> 結果集合の走査位置を表すオブジェクト。OPEN・FETCH・CLOSEで操作</li></ol></div>
+<p class="drift">たとえのずれ：しおりは前にも戻せるが、カーソルは多くの場合、前へ進むだけで、戻るには最初から読み直す（製品による）</p>
+</div>
+</div>
+<h2 id="s13-3">13-3 PythonからSQLiteを使う ― 親言語との接続</h2>
+<p>ここからは、実際に動かしたPythonのコードです。0-4の例の表を入れた crm_sample.db というファイルを、コードと同じフォルダに置いて実行しました（Python 3.13の標準ライブラリ sqlite3。追加のインストールは不要）。</p>
+<div class="codeblock"><div class="codecap">コード 13-2　石川県の顧客を取り出して表示する</div><pre><code>import sqlite3
+
+con = sqlite3.connect("crm_sample.db")
+cur = con.cursor()
+cur.execute("SELECT customer_id, name FROM customers"
+ " WHERE prefecture = '石川県' ORDER BY customer_id")
+for row in cur.fetchall():
+print(row)
+con.close()</code></pre></div>
+<p class="runnote">▶ 実行結果（Python 3.13.18＋SQLite 3.53.1で動作確認済み）</p>
+<pre class="out"><code>(101, '佐藤 一郎')
+(103, '高橋 健太')
+(107, '山本 拓海')</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>sqlite3 の部品を使えるようにする</td><td>標準ライブラリなので、追加のインストールは要らない</td></tr>
+<tr><td>2</td><td>空行</td><td class="blank"></td></tr>
+<tr><td>3</td><td>crm_sample.db というファイルのデータベースに接続し、接続を con に入れる</td><td>connect（つなぐ）。ファイルがなければ、空のデータベースが新しく作られる</td></tr>
+<tr><td>4</td><td>接続からカーソルを作り、cur に入れる</td><td>13-2のカーソル。SQLを送り、結果を受け取る窓口</td></tr>
+<tr><td>5〜6</td><td>SQLを実行する</td><td>SQLが長いので2行に分けた。Pythonでは、並べて書いた文字列は1つにつながる。6行目の先頭の空白は、SQLの単語がくっつかないため</td></tr>
+<tr><td>7</td><td>結果のすべての行を取り出し、1行ずつ row に入れてくり返す</td><td>fetchall（全部取ってくる）。1行はタプル（第2章・第4巻）で返る</td></tr>
+<tr><td>8</td><td>その行を表示する</td><td class="blank"></td></tr>
+<tr><td>9</td><td>接続を閉じる</td><td>close（閉じる）。使い終わったら必ず閉じる</td></tr>
+</tbody></table>
+</div>
+<p>結果の1行は、 (101, '佐藤 一郎') のようなPythonのタプルで受け取れます。列の位置ではなく名前で受け取りたいときは、 con.row_factory = sqlite3.Row と設定する方法もあります。</p>
+<h2 id="s13-4">13-4 プレースホルダ ― 値はSQLにつなげない</h2>
+<p>画面で入力された都道府県で探すとき、入力された値をSQLの文字列につなげて作ると、どうなるでしょうか。ここでは、攻撃ではなく、ふつうの入力でも壊れることを確かめます。会社名に「'」（アポストロフィ）が入った顧客「Let's 商会」を登録しようとします。</p>
+<div class="codeblock"><div class="codecap">コード 13-3　書いてはいけない形 ― 値を文字列につなげてSQLを作る</div><pre><code>import sqlite3
+
+con = sqlite3.connect("crm_sample.db")
+name = "Let's 商会"
+sql = ("INSERT INTO customers (customer_id, name, prefecture, rank,"
+f" created_at) VALUES (201, '{name}', '石川県', 'C', '2026-11-04')")
+print(sql)
+con.execute(sql)</code></pre></div>
+<p class="runnote">▶ 実行結果（わざとエラーを出す例）（Python 3.13.18＋SQLite 3.53.1で動作確認済み）</p>
+<pre class="out"><code>INSERT INTO customers (customer_id, name, prefecture, rank, created_at) VALUES (201, 'Let's 商会', '石川県',
+'C', '2026-11-04')
+sqlite3.OperationalError: near "s": syntax error</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>sqlite3 を使えるようにする</td><td class="blank"></td></tr>
+<tr><td>2</td><td>空行</td><td class="blank"></td></tr>
+<tr><td>3</td><td>データベースに接続する</td><td class="blank"></td></tr>
+<tr><td>4</td><td>登録したい名前（画面で入力された値のつもり）</td><td>名前の中に ' が入っている</td></tr>
+<tr><td>5〜6</td><td>f文字列（第4巻 第2章）で、名前をSQLの文字列の中に埋め込む</td><td>ここが問題。値がSQLの「文章」の一部になってしまう</td></tr>
+<tr><td>7</td><td>できあがったSQLを表示する</td><td>' がSQLの文字の終わりの印として読まれる形になっているのが見える</td></tr>
+<tr><td>8</td><td>SQLを実行する</td><td>SQLの文法が壊れているので、エラーになるはず</td></tr>
+</tbody></table>
+</div>
+<p>名前の中の ' が、SQLの「文字の終わり」の印として読まれ、SQLの文章の形（構造）が変わってしまいました。今回は文法のエラーで止まりましたが、入力によってSQLの構造を変えられるということは、悪意のある入力でSQLの意味そのものを書き換えられる、ということです。これがSQLインジェクションが成り立つ理由です（第3巻（セキュリティ））。この本では、攻撃に使える入力は載せません。</p>
+<p>正しい書き方は、SQLの中の値の場所をプレースホルダ（ ? ）にしておき、値は別に渡すことです。</p>
+<div class="codeblock"><div class="codecap">コード 13-4　正しい形 ― プレースホルダで値を渡す</div><pre><code>import sqlite3
+
+con = sqlite3.connect("crm_sample.db")
+name = "Let's 商会"
+con.execute(
+"INSERT INTO customers (customer_id, name, prefecture, rank, created_at)"
+" VALUES (?, ?, ?, ?, ?)",
+(201, name, "石川県", "C", "2026-11-04"))
+con.commit()
+row = con.execute("SELECT name FROM customers WHERE customer_id = ?",
+ (201,)).fetchone()
+print(row)
+con.close()</code></pre></div>
+<p class="runnote">▶ 実行結果（Python 3.13.18＋SQLite 3.53.1で動作確認済み）</p>
+<pre class="out"><code>("Let's 商会",)</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>sqlite3 を使えるようにする</td><td class="blank"></td></tr>
+<tr><td>2</td><td>空行</td><td class="blank"></td></tr>
+<tr><td>3</td><td>データベースに接続する</td><td class="blank"></td></tr>
+<tr><td>4</td><td>登録したい名前</td><td>13-3と同じ、' が入った名前</td></tr>
+<tr><td>5</td><td>SQLを実行する（6〜8行目が引数）</td><td>接続から直接 execute を呼ぶと、カーソルを自動で作ってくれる</td></tr>
+<tr><td>6〜7</td><td>値の場所を ? にしたSQL</td><td>? がプレースホルダ（場所取り）。SQLの文章の形は、値が何でも変わらない</td></tr>
+<tr><td>8</td><td>? に入れる値を、順番どおりにタプルで渡す</td><td>DBMSは値を「値」として扱い、SQLの文章としては読まない</td></tr>
+<tr><td>9</td><td>変更を確定する</td><td>commit（確定する）。しないと、close したときに取り消される（第14章）</td></tr>
+<tr><td>10〜11</td><td>顧客番号201の名前を取り出す</td><td>値が1つでも、タプルにするため (201,) と , をつける</td></tr>
+<tr><td>12</td><td>取り出した1行を表示する</td><td>' の入った名前が、そのまま正しく登録されている</td></tr>
+<tr><td>13</td><td>接続を閉じる</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<h3>プレースホルダの書き方</h3>
+<p class="tabcap">表13-1　プレースホルダの書き方（Pythonの sqlite3）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>形</th><th>SQLの書き方</th><th>値の渡し方</th></tr></thead>
+<tbody>
+<tr><td>qmark（?）</td><td>WHERE customer_id = ?</td><td>タプルやリストで、? の順番どおりに渡す</td></tr>
+<tr><td>named（:名前）</td><td>WHERE customer_id = :cid</td><td>辞書で、{"cid": 101} のように名前で渡す</td></tr>
+</tbody></table>
+</div>
+<p>ほかの言語や部品では、 %s や $1 のような書き方もあります。記号は違っても、「SQLの文章と値を分けて渡す」という考え方は同じです。Pythonの公式ドキュメントも、値をf文字列などでSQLに埋め込まないように書いています。</p>
+<p>プレースホルダには、SQLインジェクションを防ぐ以外にも、次の利点があります。</p>
+<ul><li>型を正しく渡せる：数値は数値、文字は文字として渡り、' の付け忘れなどの間違いがない。</li><li>同じSQLを使い回せる：値だけを変えて何度も実行できる（ executemany で、たくさんの行をまとめて入れる、など）。</li></ul>
+<div class="codeblock"><div class="codecap">コード 13-5　executemany で、複数の行をまとめて入れる</div><pre><code>import sqlite3
+
+con = sqlite3.connect("crm_sample.db")
+rows = [(202, "木村 次郎", "石川県", "C", "2026-11-04"),
+(203, "林 三郎", "福岡県", "B", "2026-11-04")]
+con.executemany(
+"INSERT INTO customers (customer_id, name, prefecture, rank, created_at)"
+" VALUES (?, ?, ?, ?, ?)", rows)
+con.commit()
+print(con.execute("SELECT COUNT(*) FROM customers").fetchone())
+con.close()</code></pre></div>
+<p class="runnote">▶ 実行結果（Python 3.13.18＋SQLite 3.53.1で動作確認済み）</p>
+<pre class="out"><code>(10,)</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>sqlite3 を使えるようにする</td><td class="blank"></td></tr>
+<tr><td>2</td><td>空行</td><td class="blank"></td></tr>
+<tr><td>3</td><td>データベースに接続する</td><td class="blank"></td></tr>
+<tr><td>4〜5</td><td>入れたい2行を、タプルのリストにする</td><td class="blank"></td></tr>
+<tr><td>6〜8</td><td>同じINSERTを、rows の各要素の値で、くり返し実行する</td><td>executemany（たくさん実行する）。SQLは1つで、値だけが変わる</td></tr>
+<tr><td>9</td><td>確定する</td><td class="blank"></td></tr>
+<tr><td>10</td><td>顧客の行数を数えて表示する</td><td>元の8人＋2人で10人になるはず</td></tr>
+<tr><td>11</td><td>接続を閉じる</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<div class="warn"><p><strong>注意：AIが書いたコードで、ここを必ず見る</strong></p>
+<ul><li>SQLの文字列の中に、 f"...{変数}..." 、 "..." + 変数 、 "...%s..." % 変数 のように、値がつなげられていないか。つなげていたら、プレースホルダに直します（第20章）。</li><li>表名・列名・並び順（ASC／DESC）は、プレースホルダでは渡せません。画面の入力で並び順を変えるときは、「決まった候補の中から選ぶ」形にします（入力をそのままつなげない）。</li></ul>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> プレースホルダ placeholder</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：SQLの中で、あとから値を入れる場所を示す印（? や :name）。値はSQLの文章とは別に渡す</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：申込書の記入欄。用紙の文面（SQL）は印刷済みで、記入欄（?）に書いた内容は、文面の一部として読まれることはない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>place（場所）＋holder（持つもの）。「場所を取っておくもの」。第3巻・第4巻でも入口として登場した</dd>
+<dt>② 仕組み</dt><dd>DBMSはSQLの形を先に解釈し、あとから渡された値を、データとしてだけ当てはめる。値が文章の構造を変えられない</dd>
+<dt>③ なぜ生まれたか</dt><dd>入力をSQLの文字列につなげると、入力しだいでSQLの意味が変わり、SQLインジェクションが起きるため</dd>
+<dt>④ 世の中では</dt><dd>ログイン画面、検索窓、問い合わせフォームなど、入力を受け取ってデータベースを使うすべての画面</dd>
+<dt>⑤ 会社では</dt><dd>内製CRMの検索・登録のコードで、プレースホルダ（またはORM）が使われているか、コードを読むときの最重要の確認点（第20章）</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>プレースホルダはSQLの値の場所。エスケープ（第3巻）は特別な文字を無害にする処理で、プレースホルダのほうが確実とされる。f文字列は文字列を作るだけで、安全の仕組みではない</dd>
+<dt>⑦ よくある誤解</dt><dd>「入力をチェックすれば、文字列をつなげても安全」は誤解。チェックの漏れがありうる。値は必ずプレースホルダで渡す</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> あとから答えを書き込む「空いたマス」のような印</li><li><strong>中学生</strong> SQLの中で、値を入れる場所を示す印。値は別に渡す</li><li><strong>高校生</strong> SQL文と値を分離して渡すための、パラメータの位置の印</li><li><strong>IT未経験の社会人</strong> 入力値をSQLに混ぜず、安全に渡すための「?」の印</li><li><strong>専門家</strong> パラメータ化問合せの束縛変数。構文解析後に値が束縛される</li></ol></div>
+<p class="drift">たとえのずれ：申込書の記入欄は大きさが決まっているが、プレースホルダは長さに関係なく、値を値として安全に受け取る</p>
+</div>
+</div>
+<h2 id="s13-5">13-5 ORMの入口 ― SQLを自動で作る道具</h2>
+<p>ORM（Object-Relational Mapping＝オブジェクトと関係の対応づけ）は、データベースの表を、プログラムのクラス（第4巻 第16章）として扱えるようにする道具です。プログラムの書き方で条件を書くと、ORMがSQLを作って実行し、結果をクラスのオブジェクトとして返します。PythonのSQLAlchemy、TypeScriptのPrismaなどがあります。</p>
+<div class="codeblock"><div class="codecap">コード 13-6　ORM（SQLAlchemy）で、石川県の顧客を取り出す</div><pre><code>from sqlalchemy import create_engine, select
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
+
+class Base(DeclarativeBase):
+pass
+
+class Customer(Base):
+__tablename__ = "customers"
+customer_id: Mapped[int] = mapped_column(primary_key=True)
+name: Mapped[str]
+prefecture: Mapped[str]
+
+engine = create_engine("sqlite:///crm_sample.db")
+stmt = select(Customer).where(Customer.prefecture == "石川県")
+print(stmt)
+with Session(engine) as s:
+for c in s.scalars(stmt):
+print(c.customer_id, c.name)</code></pre></div>
+<p class="runnote">▶ 実行結果（Python 3.13.18＋SQLite 3.53.1で動作確認済み）</p>
+<pre class="out"><code>SELECT customers.customer_id, customers.name, customers.prefecture
+FROM customers
+WHERE customers.prefecture = :prefecture_1
+101 佐藤 一郎
+103 高橋 健太
+107 山本 拓海</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1〜2</td><td>SQLAlchemy の部品を使えるようにする</td><td>SQLAlchemy は標準ライブラリではないので、別にインストールが要る（制作時は 2.1.8 を使用）</td></tr>
+<tr><td>3</td><td>空行</td><td class="blank"></td></tr>
+<tr><td>4〜5</td><td>ORMのクラスの土台を作る</td><td>お決まりの書き方</td></tr>
+<tr><td>6</td><td>空行</td><td class="blank"></td></tr>
+<tr><td>7</td><td>customers の表に対応するクラス Customer を決める</td><td>表＝クラス、行＝オブジェクト、列＝属性、と対応づける（mapping）</td></tr>
+<tr><td>8</td><td>対応する表の名前</td><td class="blank"></td></tr>
+<tr><td>9</td><td>customer_id 列。主キー</td><td class="blank"></td></tr>
+<tr><td>10〜11</td><td>name 列と prefecture 列</td><td>使う列だけを書いた</td></tr>
+<tr><td>12</td><td>空行</td><td class="blank"></td></tr>
+<tr><td>13</td><td>データベースへの接続の準備をする</td><td class="blank"></td></tr>
+<tr><td>14</td><td>「prefecture が石川県の Customer を選ぶ」という問合せを、Pythonの書き方で作る</td><td>まだ実行はしない</td></tr>
+<tr><td>15</td><td>ORMが作ったSQLを表示する</td><td>ここが大事。実行結果の最初の数行が、ORMが作ったSQL</td></tr>
+<tr><td>16〜18</td><td>実行して、結果を1件ずつ Customer のオブジェクトとして受け取り、表示する</td><td>c.name のように、列を属性として使える</td></tr>
+</tbody></table>
+</div>
+<p>実行結果の最初に、ORMが作ったSQLが表示されています。条件の値は :prefecture_1 というプレースホルダになっていて、ORMはプレースホルダを自動で使います。</p>
+<p>ORMは便利ですが、次のことに注意が要ります。</p>
+<ul><li>作られたSQLが見えにくい：遅い・思った行が取れないときに、作られたSQLを表示して読む必要があります（この巻のSQLの読み方が、そのまま役に立ちます）。</li><li>N＋1問題：一覧の1件ごとに関連する表を取りに行き、SQLが「1回＋件数分」実行されて遅くなる、というORMでよく起きる問題があります。</li><li>ORMを使っても、生のSQLを書く場面は残る：複雑な集計（第8章）などは、SQLを直接書くことがあります。そのときはプレースホルダを必ず使います。</li></ul>
+<div class="tip"><p><strong>今の会社では：内製CRMは、SQLをどう使っているか</strong></p>
+<ul><li>内製CRMのコードが、SQLを直接書いているか、ORMを使っているか、使っているならどの部品か、を職場で確認します（第21章）。</li><li>Cursorに「顧客の一覧の画面を作って」と頼んだら、出てきたコードがORMとSQLのどちらで書かれているかを見ます。そのコードの中の SQL（またはORMが作るSQL）を、第20章の観点で読みます。</li></ul>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ORM Object-Relational Mapping</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データベースの表とプログラムのクラスを対応づけ、プログラムの書き方からSQLを自動で作って実行する道具</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：通訳。こちらは日本語（プログラムの書き方）で話し、相手（DBMS）にはSQLで伝えてくれる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Object（オブジェクト）＋Relational（関係モデル）＋Mapping（対応づけ）。オブジェクトと関係（表）の対応づけ</dd>
+<dt>② 仕組み</dt><dd>表＝クラス、行＝オブジェクト、列＝属性として扱う。条件を書くとSQLを生成し、値はプレースホルダで渡す</dd>
+<dt>③ なぜ生まれたか</dt><dd>SQLの文字列を手で組み立てる手間と間違いを減らし、プログラムの書き方のままデータを扱うため</dd>
+<dt>④ 世の中では</dt><dd>Webアプリの開発でよく使われる（SQLAlchemy、Django、Ruby on Rails、Prisma など）</dd>
+<dt>⑤ 会社では</dt><dd>内製CRMがORMを使っているかは職場で確認。使っていれば、遅い画面の調査で「ORMが作ったSQL」を表示して読む場面がある</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ORMはSQLを作る道具。SQLそのものではない。DB-API（sqlite3など）は、SQLを送る土台の部品</dd>
+<dt>⑦ よくある誤解</dt><dd>「ORMを使えばSQLを知らなくてよい」は誤解。作られたSQLを読めないと、遅さや間違いの原因が分からない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> プログラムの言葉を、データベースの言葉に通訳してくれる道具</li><li><strong>中学生</strong> 表をプログラムの部品のように扱い、SQLを自動で作る道具</li><li><strong>高校生</strong> クラスと表を対応づけ、SQLの生成と結果の変換を行う仕組み</li><li><strong>IT未経験の社会人</strong> 画面のプログラムからSQLを自動で作ってくれる仕組み</li><li><strong>専門家</strong> オブジェクトモデルと関係モデルの写像を担う永続化層</li></ol></div>
+<p class="drift">たとえのずれ：通訳は意図をくんで言い換えてくれるが、ORMは書いたとおりにSQLを作るので、遠回りの書き方をすれば遅いSQLになる</p>
+</div>
+</div>
+<p>★ 試験ではこう出る</p>
+<ul><li>「カーソルの説明」「埋込みSQLで、ホスト変数の前につける記号（:）」「SQLインジェクション対策として最も適切なもの（プレースホルダ、バインド機構）」が出ます。プレースホルダは「バインド機構」「静的プレースホルダ」という言葉で出ることもあります。</li></ul>
+<h2 id="s13-6">13-6 コードを読む練習</h2>
+<div class="codeblock"><div class="codecap">コード 13-7　named プレースホルダで、オペレーターの応対を数える</div><pre><code>import sqlite3
+
+con = sqlite3.connect("crm_sample.db")
+sql = ("SELECT result, COUNT(*) FROM calls"
+" WHERE operator_id = :op GROUP BY result ORDER BY result")
+for row in con.execute(sql, {"op": 3}):
+print(row)
+con.close()</code></pre></div>
+<p class="runnote">▶ 実行結果：自分で予想して書き込む（答えは巻末の解答・解説編）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>sqlite3 を使えるようにする</td><td class="blank"></td></tr>
+<tr><td>2</td><td>空行</td><td class="blank"></td></tr>
+<tr><td>3</td><td>データベースに接続する</td><td class="blank"></td></tr>
+<tr><td>4〜5</td><td>名前つきのプレースホルダ :op を使ったSQLを作る</td><td>:op の場所に、あとから値が入る</td></tr>
+<tr><td>6</td><td>op に 3 を入れて実行し、結果を1行ずつ row に入れてくり返す</td><td>辞書で、名前と値を対応させて渡す。execute の結果は、そのまま for でくり返せる</td></tr>
+<tr><td>7</td><td>その行を表示する</td><td class="blank"></td></tr>
+<tr><td>8</td><td>接続を閉じる</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>オペレーター3（上田さん）の応対を0-4の calls の表から探し、何が表示されるかを書いてみてください（1行はタプルの形で表示されます）。</p>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="エ">
+<p class="qz-stem"><strong>問1</strong>　埋込みSQLにおけるカーソルの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 表を速く探すために作る索引</li><li data-k="イ">イ 表の行を削除するための命令</li><li data-k="ウ">ウ SQLの文法の誤りを自動で直す仕組み</li><li data-k="エ">エ SELECT文の結果を、親言語のプログラムで1行ずつ取り出すための仕組み</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　プログラムからSQLを実行するときに、SQLインジェクションを防ぐ方法として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 入力された値を、SQLの文字列に直接つなげて実行する</li><li data-k="イ">イ データベースのファイル名を推測されにくい名前にする</li><li data-k="ウ">ウ SQLをすべて大文字で書く</li><li data-k="エ">エ プレースホルダを使い、値をSQLの文章とは別に渡す</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong>　会話型SQLの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 利用者が端末からSQLを直接入力し、結果をその場で受け取る使い方</li><li data-k="イ">イ プログラムの中にSQLを書き込み、プリコンパイラで変換する使い方</li><li data-k="ウ">ウ 音声でデータベースに問い合わせる使い方</li><li data-k="エ">エ 2つのデータベースが自動で会話して同期する仕組み</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ア">
+<p class="qz-stem"><strong>問4</strong>　ORMの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア データベースの表とプログラムのクラスを対応づけ、SQLを生成して実行する仕組み</li><li data-k="イ">イ データベースのバックアップを自動で取る仕組み</li><li data-k="ウ">ウ SQLを使わずに、表の中身をファイルとして直接書き換える仕組みで、データベースは使わない</li><li data-k="エ">エ ORMを使えば、生成されるSQLを気にする必要は一切ない</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　Cursorが作った顧客検索の関数が、次のようになっていた。先輩に「動いたからこのまま使っていい？」と聞かれた。最も適切な返事はどれか（keyword は画面の入力欄の値）。</p>
+<div class="codeblock"><pre><code>def search(con, keyword):
+    sql = f"SELECT name FROM customers WHERE name LIKE '%{keyword}%'"
+    return con.execute(sql).fetchall()</code></pre></div>
+<ol class="qz-ch"><li data-k="ア">ア 動いたなら問題ありません</li><li data-k="イ">イ 入力をf文字列でSQLにつなげているので、入力しだいでSQLの構造が変わります（SQLインジェクションの原因、' が入った名前でも壊れる）。WHERE name LIKE ? にして、'%' + keyword + '%' を値として渡す形に直しましょう</li><li data-k="ウ">ウ SQLを大文字にすれば安全になります</li><li data-k="エ">エ LIKE をやめて = にすれば、f文字列のままでも安全です</li></ol>
+</div>
+<div class="pager"><span><a href="ch12.html">← 第12章 誰が何をできるか</a></span><span><a href="ch14.html">第14章 トランザクション →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch13" data-qid="問1">
+<p>問1 答え エ　カーソルは、SELECTの結果（集合）を、親言語で1行ずつ取り出すための仕組み（13-2）。アはインデックス（第16章）。イ・ウは無関係。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch13" data-qid="問2">
+<p>問2 答え エ　プレースホルダで、値をSQLの文章と別に渡す（13-4）。アはSQLインジェクションの原因そのもの（SQL 13-3の形）。イ・ウは対策にならない。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch13" data-qid="問3">
+<p>問3 答え ア　会話型SQLは、人が直接SQLを入力して結果を見る使い方（13-1）。イは埋込みSQL。ウ・エは無関係。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch13" data-qid="問4">
+<p>問4 答え ア　ORMは表とクラスを対応づけ、SQLを生成して実行する（13-5）。イはバックアップの道具。ウはORMの説明ではない。エは誤りで、作られたSQLを読めないと、遅さや間違いに気づけない。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch13" data-qid="ボス">
+<p>まとめ問題 答え イ　f文字列で入力をSQLにつなげているので、入力でSQLの構造が変わる（13-4のコード13-3と同じ形）。値はプレースホルダで渡す。LIKE の % は、値の側につけて渡せばよい（例： con.execute("SELECT name FROM customers WHERE name LIKE ?", ('%' + keyword + '%',)) ）。アは「動いた＝安全」ではない。ウは無関係。エは、= にしても、つなげている限り構造を変えられる点は同じ。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol5.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

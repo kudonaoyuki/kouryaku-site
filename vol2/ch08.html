@@ -1,0 +1,76 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第2巻 第8章 プロセスとタスク管理 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第2巻 第8章 プロセスとタスク管理。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol2/ch08.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第2巻 コンピューターとOSの基礎</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 コンピューターの全体像</a><a class="" href="ch02.html">第2章 データの表し方</a><a class="" href="ch03.html">第3章 CPU</a><a class="" href="ch04.html">第4章 メモリ</a><a class="" href="ch05.html">第5章 ストレージとファイルシステム</a><a class="" href="ch06.html">第6章 バスと入出力</a><a class="" href="ch07.html">第7章 OSの役割</a><a class="cur" href="ch08.html">第8章 プロセスとタスク管理</a><a class="" href="ch09.html">第9章 メモリ管理と仮想記憶</a><a class="" href="ch10.html">第10章 Windowsを分解する</a><a class="" href="ch11.html">第11章 ソフトウェアの導入と管理</a><a class="" href="ch12.html">第12章 ターミナルとコマンド入門</a><a class="" href="ch13.html">第13章 システム構成と信頼性・仮想化</a><a class="" href="ch14.html">第14章 PCのスペック表を読む</a><a class="" href="ch15.html">第15章 「PCが重い・動かない」を切り分ける</a><a class="" href="ch16.html">第16章 職場で確認すること</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録 解答・解説／シラバス対応表／用語集／出典</a></nav><main><!-- title: 第8章 プロセスとタスク管理 -->
+<h1>第8章　プロセスとタスク管理</h1>
+<p><em>― 仕事の順番を決める</em></p>
+<p>同時に動いているように見えて、実は高速に順番を回している。</p>
+<div class="box"><h3>この章でできるようになること</h3><ul><li>プロセスとスレッドの違いを説明できる</li><li>3つの状態と遷移を図で描ける</li><li>ラウンドロビンの終了時刻を計算できる</li></ul><p>目安日数（1日30分の場合）：3日　／　試験での重要度：★★★（出題数・配点は公式資料に記載なし。シラバス案の用語の多さと計算問題の有無から判断）</p></div>
+<div class="point"><h3>この章のポイント</h3><ul><li>動いているプログラムをプロセス、その中の実行の流れをスレッドと呼ぶ。スレッドは同じプロセスのメモリを共有する。</li><li>プロセスは実行可能・実行・待ちの3つの状態を行き来する。待ちから実行へは直接行けない。</li><li>CPUの割当て方には、途中で取り上げるプリエンプティブと、終わるまで渡さないノンプリエンプティブがある。</li></ul></div>
+<h2>8-1 ジョブ・プロセス・スレッド</h2>
+<p>ジョブは、利用者から見た「仕事のまとまり」（例：月末の請求データの集計）です。OSはジョブをいくつかの段階に分け、実際にCPUで動かす単位をタスクまたはプロセス（process＝処理の過程）と呼びます。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 915 196" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図8-1" style="--mw:750px"><rect x="8" y="8" width="433" height="180" rx="12" fill="#e9eef7" stroke="#1c2f5e" stroke-width="2"/><text x="28" y="39" font-size="19.4" fill="#1c2f5e" font-weight="700" text-anchor="start">プロセス：Chrome</text><rect x="28" y="52" width="392" height="40" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="1.3" stroke-dasharray="5 4"/><text x="224" y="78" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">専用のメモリ領域（他のプロセスからは見えない）</text><rect x="471" y="8" width="433" height="180" rx="12" fill="#e9eef7" stroke="#1c2f5e" stroke-width="2"/><text x="491" y="39" font-size="19.4" fill="#1c2f5e" font-weight="700" text-anchor="start">プロセス：Excel</text><rect x="491" y="52" width="392" height="40" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="1.3" stroke-dasharray="5 4"/><text x="687" y="78" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">専用のメモリ領域</text><path d="M72,106 c-12,12 12,24 0,36 c-12,12 12,24 0,36" fill="none" stroke="#c0651a" stroke-width="3" stroke-linecap="round"/><text x="88" y="149" font-size="17.3" fill="#c0651a" font-weight="400" text-anchor="start">スレッド</text><path d="M205,106 c-12,12 12,24 0,36 c-12,12 12,24 0,36" fill="none" stroke="#c0651a" stroke-width="3" stroke-linecap="round"/><text x="221" y="149" font-size="17.3" fill="#c0651a" font-weight="400" text-anchor="start">スレッド</text><path d="M340,106 c-12,12 12,24 0,36 c-12,12 12,24 0,36" fill="none" stroke="#c0651a" stroke-width="3" stroke-linecap="round"/><text x="385" y="149" font-size="17.3" fill="#c0651a" font-weight="400" text-anchor="middle">…</text><path d="M548,106 c-12,12 12,24 0,36 c-12,12 12,24 0,36" fill="none" stroke="#c0651a" stroke-width="3" stroke-linecap="round"/><text x="564" y="149" font-size="17.3" fill="#c0651a" font-weight="400" text-anchor="start">スレッド</text></svg></div><figcaption>図8-1　プロセスは専用のメモリを持つ。スレッド（波線）はその中の実行の流れで、メモリを共有する（プロセス：Chrome／プロセス：Excel。それぞれ専用のメモリ領域を持ち、他のプロセスからは見えない）</figcaption></figure>
+<div class="tc">
+<h3 class="tc-name">重要用語　プロセス　process＝処理の過程</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>① 一言で</strong>実行中のプログラム。OSがCPUとメモリを割り当てる単位</p>
+<p class="tc-ana"><strong>② たとえ</strong>台本（プログラム）を使って実際に上演している舞台。同じ台本で2つの舞台も開ける</p>
+<dl class="tc-seven"><dt>③ 仕組み</dt><dd>専用のメモリ領域と、今どこまで実行したか（レジスタの値など）を持ち、OSが状態を管理する</dd><dt>④ なぜ必要か</dt><dd>プログラムどうしを分けて守り、CPUを順番に貸し借りするため</dd><dt>⑤ 現場では</dt><dd>タスクマネージャーの「プロセス」タブ。固まったアプリを「タスクの終了」で止める</dd><dt>⑥ 関連用語</dt><dd>スレッド、タスク、状態遷移、ディスパッチ、タスクマネージャー</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong>いま動いているアプリ1つ1つのこと</li><li><strong>中学生</strong>動いているプログラム。それぞれ自分専用のメモリを持つ</li><li><strong>高校生</strong>実行中のプログラムの実体。OSがCPU時間とメモリを割り当てる単位</li><li><strong>IT未経験の社会人</strong>タスクマネージャーに並ぶ1行1行。重いものを探して止められる</li><li><strong>専門家</strong>独立したアドレス空間と実行文脈を持つ実行単位。スレッドを内包する</li></ol></div>
+<h4>たとえの「ずれ」</h4>
+<p>舞台は役者が同時に演じるが、1つのCPUコアでは実はプロセスを高速に切り替えて順番に動かしている</p>
+</div>
+</div>
+<p><strong>スレッド</strong>（thread＝糸）は、プロセスの中の実行の流れです。1つのプロセスの中に複数のスレッドを作ると、メモリを共有したまま並行して処理できます（例：ブラウザで画面を描きながら、裏でダウンロードする）。プロセスを新しく作るより軽いのが利点です。</p>
+<h2>8-2 プロセスの3つの状態</h2>
+<figure><svg class="redrawn" viewBox="0 0 380 416" role="img" aria-label="図8-2 状態遷移" style="max-width:100%;height:auto"><g data-step="1"><ellipse cx="190" cy="50" rx="110" ry="36" fill="#eaf0fa" stroke="#1f4e9c" stroke-width="2"/><text x="190" y="47" font-size="15" fill="#1f4e9c" font-weight="700" text-anchor="middle">実行可能状態</text><text x="190" y="67" font-size="12.5" fill="#555" text-anchor="middle">CPUの順番待ち</text></g><g data-step="2"><path d="M160,86 L160.0,163.4" fill="none" stroke="#1f4e9c" stroke-width="3" stroke-linejoin="round"/><polygon points="160,172 154.2,162.4 165.8,162.4" fill="#1f4e9c"/><text x="150" y="124" font-size="13" fill="#1f4e9c" font-weight="700" text-anchor="end">① ディスパッチ</text><text x="150" y="142" font-size="12" fill="#1f4e9c" text-anchor="end">（CPUを割り当てる）</text><ellipse cx="190" cy="210" rx="110" ry="36" fill="#2c3e66"/><text x="190" y="207" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">実行状態</text><text x="190" y="227" font-size="12.5" fill="#e5e7eb" text-anchor="middle">CPUを使用中</text></g><g data-step="3"><path d="M220,172 L220.0,95.0" fill="none" stroke="#c96a12" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="6 4"/><polygon points="220,88 224.8,96.0 215.2,96.0" fill="#c96a12"/><text x="232" y="112" font-size="13" fill="#c96a12" font-weight="700">② 横取り</text><text x="232" y="130" font-size="12" fill="#c96a12">（持ち時間切れ・</text><text x="232" y="146" font-size="12" fill="#c96a12">優先の割込み）</text></g><g data-step="4"><path d="M190,246 L190.0,323.4" fill="none" stroke="#1f4e9c" stroke-width="3" stroke-linejoin="round"/><polygon points="190,332 184.2,322.4 195.8,322.4" fill="#1f4e9c"/><text x="202" y="294" font-size="13" fill="#1f4e9c" font-weight="700">③ 入出力を要求</text><ellipse cx="190" cy="370" rx="110" ry="36" fill="#fff" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="6 4"/><text x="190" y="367" font-size="15" fill="#1f4e9c" font-weight="700" text-anchor="middle">待ち状態</text><text x="190" y="387" font-size="12.5" fill="#555" text-anchor="middle">入出力の完了待ち</text></g><g data-step="5"><path d="M80,370 L12,370 L12,50 L69.4,50.0" fill="none" stroke="#1f4e9c" stroke-width="3" stroke-linejoin="round"/><polygon points="78,50 68.4,55.8 68.4,44.2" fill="#1f4e9c"/><text x="22" y="300" font-size="13" fill="#1f4e9c" font-weight="700">④ 入出力が完了</text></g></svg><figcaption>図8-2　状態遷移。待ち状態から実行状態へ直接行く矢印はない（実行可能状態＝CPUの順番待ち、実行状態＝CPUを使用中、待ち状態＝入出力の完了待ち。①ディスパッチ（実行可能→実行）②横取り（持ち時間切れ・優先の割込み。実行→実行可能）③入出力を要求（実行→待ち）④入出力が完了（待ち→実行可能））</figcaption></figure>
+<p>CPUを割り当てて実行状態にすることをディスパッチ（dispatch＝送り出す）と呼びます。④入出力が終わっても、すぐ実行には戻れず、いったん実行可能状態の列に並び直すのが試験の頻出ポイントです。</p>
+<h2>8-3 CPUの割当て方 ― スケジューリング</h2>
+<p>ノンプリエンプティブ方式：実行中のプロセスが自分で手放すまで（終了・入出力待ち）CPUを取り上げない。</p>
+<p>プリエンプティブ方式（preemptive＝先取りの）：OSが途中でCPUを取り上げて、別のプロセスに渡せる。</p>
+<p>今のWindowsやLinuxはこちら。</p>
+<table><tr><th>順番の決め方</th><th>内容</th></tr><tr><td>到着順（FCFS）</td><td>First Come First Served。来た順。ノンプリエンプティブ</td></tr><tr><td>処理時間順（SJF）</td><td>Shortest Job First。短い仕事から。平均の待ち時間が短くなる</td></tr><tr><td>優先度順</td><td>優先度の高いものから。低いものがいつまでも待たされることがある</td></tr><tr><td>ラウンドロビン</td><td>一定の持ち時間（タイムクウォンタム）ずつ順番に回す。持ち時間を使い切ったら列の最後に並び直す。プリエンプティブ</td></tr></table>
+<div class="box"><p><strong>例：ラウンドロビン（持ち時間2）。A（3）、B（5）、C（2）が時刻0に A→B→C の順で到着</strong></p><p><strong>手順1</strong>　0〜2：A（残り1）→ 2〜4：B（残り3）→ 4〜6：C（残り0、Cは6に終了）</p><p><strong>手順2</strong>　6〜7：A（残り0、Aは7に終了）→ 7〜9：B（残り1）→ 9〜10：B（Bは10に終了）</p><p><strong>答え</strong>　終了時刻 A＝7、B＝10、C＝6。平均ターンアラウンドタイム（到着から終了まで）＝（7＋10＋6）÷3 ≒7.67</p><p><strong>検算</strong>　全員の処理時間の合計 3＋5＋2＝10 と最後の終了時刻10が一致 ✓（Pythonで同じ手順をシミュレーション）</p></div>
+<div class="anim" data-anim="rr"></div>
+<details class="mo-alt"><summary>図8-3（同じ内容の、動かない図）を見る</summary><figure><table><tr><th colspan="6">時刻（C終了＝6、A終了＝7、B終了＝10）</th></tr><tr><td>A</td><td>B</td><td>C</td><td>A</td><td>B</td><td>B</td></tr><tr><td>0〜2</td><td>2〜4</td><td>4〜6</td><td>6〜7</td><td>7〜9</td><td>9〜10</td></tr></table>
+<figcaption>図8-3　ラウンドロビンの実行の順番（時間の目盛りつき）。A→B→C→A→B→B の順に、0〜2、2〜4、4〜6、6〜7、7〜9、9〜10で実行される</figcaption></figure></details>
+
+<p>同じ3つを到着順で処理すると終了は A＝3、B＝8、C＝10（平均7.0）、処理時間順なら C＝2、A＝5、B＝10（平均約5.67）です（Pythonで確認）。ラウンドロビンは平均では不利なこともありますが、どの仕事も少しずつ進むので、画面操作の反応がよくなります。</p>
+<h2>8-4 ジョブ管理・バッチ処理・多重プログラミング</h2>
+<p>ジョブ管理では、マスタスケジューラーがオペレーター（運用担当者）からの指示を受けて全体を監視し、ジョブスケジューラーがジョブの読込み・実行開始・終了処理・結果の出力を順番に進めます。バッチ処理（batch＝ひとまとまり）：データをためておき、決まった時刻にまとめて処理する方式。夜間の集計、月末の請求計算など。反対は、その場で処理するオンライン（リアルタイム）処理。</p>
+<p>多重プログラミング：主記憶に複数のプログラムを置いておき、1つが入出力待ちの間にCPUで別のプログラムを動かす方式。CPUの遊び時間が減る。</p>
+<p>スプール（SPOOL）：印刷のような遅い出力を、いったんディスクにためて後で順に出すことで、プログラムを早く次に進める入出力管理の工夫。</p>
+<div class="tip"><p><strong>● 今の会社では：タスクマネージャーで「応答なし」のアプリを見る</strong></p><ul><li>タスクマネージャー（Ctrl＋Shift＋Esc で開く。<a href="ch10.html">第10章</a>）の「プロセス」に、動いているアプリとプロセスが並ぶ。状態が「応答なし」は、アプリが画面の操作に反応できていない状態（重い処理中か、何かを待っている）。まず数十秒待つ。CPU・メモリ・ディスクの列で、そのアプリが資源を使い続けているかを見る。</li><li>戻らなければ選んで「タスクの終了」。保存していないデータは消えるので、通話中・入力中でないかを本人に確かめてから。くり返すなら原因を調べる（<a href="ch15.html">第15章</a>）。</li></ul></div>
+<div class="box"><p><strong>★ 試験ではこう出る</strong></p><ul><li>状態遷移図の矢印の意味（特に「待ち→実行可能」）。ラウンドロビンでの終了時刻や平均ターンアラウンドタイムの計算。</li><li>プロセスとスレッドの違い、プリエンプティブの意味、多重プログラミングの目的。</li></ul></div>
+<h3>確認問題</h3><p>答えを選ぶと、その場で正解と解説が出ます。</p>
+<div class="q qz" data-qid="問1" data-ans="エ">
+<p class="qz-stem"><strong>問1</strong>　待ち状態のプロセスで、要求していた入出力が完了したとき、次に移る状態はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 実行状態</li><li data-k="イ">イ 終了状態</li><li data-k="ウ">ウ 待ち状態のまま</li><li data-k="エ">エ 実行可能状態</li></ol>
+</div>
+<div class="q qz" data-qid="問2" data-ans="ウ">
+<p class="qz-stem"><strong>問2</strong>　実行可能状態のプロセスの中から1つを選び、CPUを割り当てて実行状態にすることを何というか。</p>
+<ol class="qz-ch"><li data-k="ア">ア スワップ</li><li data-k="イ">イ スプール</li><li data-k="ウ">ウ ディスパッチ</li><li data-k="エ">エ フェッチ（命令の取り出し）</li></ol>
+</div>
+<div class="q qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　スレッドの説明として適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア それぞれが独立したメモリ領域を持ち、互いのメモリは見えない実行の単位である</li><li data-k="イ">イ 印刷データを一時的にディスクにためる仕組み</li><li data-k="ウ">ウ 利用者から見た仕事のまとまりで、複数のプロセスからなる</li><li data-k="エ">エ 1つのプロセスの中の実行の流れで、同じプロセスのメモリを共有する</li></ol>
+</div>
+<div class="q qz" data-qid="問4" data-ans="ア">
+<p class="qz-stem"><strong>問4</strong>　プリエンプティブ方式の説明として適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア OSが実行中のプロセスからCPUを取り上げ、別のプロセスに割り当てることができる</li><li data-k="イ">イ 実行中のプロセスが自ら手放すまでCPUを割り当て続ける</li><li data-k="ウ">ウ 処理時間の長いものから順に実行する</li><li data-k="エ">エ 複数のジョブをまとめて夜間に処理する</li></ol>
+</div>
+<div class="q qz" data-qid="ボス" data-ans="エ">
+<p class="qz-stem">A（処理時間4）、B（処理時間2）、C（処理時間3）が時刻0に A→B→C の順で到着した。タイムクウォンタム2のラウンドロビンで処理するとき、各プロセスの終了時刻の組合せとして正しいものはどれか（切替えの時間は無視する）。</p>
+<ol class="qz-ch"><li data-k="ア">ア A＝4、B＝6、C＝9</li><li data-k="イ">イ A＝8、B＝2、C＝9</li><li data-k="ウ">ウ A＝9、B＝4、C＝8</li><li data-k="エ">エ A＝8、B＝4、C＝9</li></ol>
+</div>
+<div class="pager"><span><a href="ch07.html">← 第7章 OSの役割</a></span><span><a href="ch09.html">第9章 メモリ管理と仮想記憶 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch08" data-qid="問1">
+<p><strong>問1</strong>　答え：エ　入出力が終わったら実行可能状態の列に並び直す。アのように直接実行状態へは行けない（CPUが空いているとは限らないため）。イ・ウは遷移の意味に合わない。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch08" data-qid="問2">
+<p><strong>問2</strong>　答え：ウ　ディスパッチ＝CPUを割り当てること。アは主記憶とディスクの入替え（<a href="ch09.html">第9章</a>）。イは出力をためる仕組み。エは命令の取り出し（<a href="ch03.html">第3章</a>）。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch08" data-qid="問3">
+<p><strong>問3</strong>　答え：エ　スレッドはプロセスの中にあり、メモリを共有する。アはプロセスの説明。ウはジョブの説明。イはスプール。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch08" data-qid="問4">
+<p><strong>問4</strong>　答え：ア　プリエンプティブ＝OSが途中で取り上げられる。イはノンプリエンプティブ。ウはそういう方式は一般的でない（処理時間順は「短い順」）。エはバッチ処理。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch08" data-qid="ボス">
+<p><strong>まとめ問題</strong>　答え：エ　0〜2：A（残り2）、2〜4：B（Bは4で終了）、4〜6：C（残り1）、6〜8：A（Aは8で終了）、8〜9：C（Cは9で終了）。Pythonでシミュレーションして確認。アは到着順（FCFS）で処理した結果。ウはAとCの順番を逆にした誤り。</p>
+<p>イはBの開始を0とした誤り。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol2.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../motion.js"></script><script src="../app.js" defer></script></body></html>

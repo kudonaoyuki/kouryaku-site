@@ -1,0 +1,335 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5巻 第4章 データベース設計 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第5巻 第4章 データベース設計。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol5/ch04.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第5巻 データベースとCRM</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データベースとは何か</a><a class="" href="ch02.html">第2章 データモデル</a><a class="" href="ch03.html">第3章 表の基本</a><a class="cur" href="ch04.html">第4章 データベース設計</a><a class="" href="ch05.html">第5章 正規化</a><a class="" href="ch06.html">第6章 表を計算する</a><a class="" href="ch07.html">第7章 SQL（1）取り出す</a><a class="" href="ch08.html">第8章 SQL（2）まとめる</a><a class="" href="ch09.html">第9章 SQL（3）つなぐ</a><a class="" href="ch10.html">第10章 SQL（4）変える</a><a class="" href="ch11.html">第11章 表を作る・守る</a><a class="" href="ch12.html">第12章 誰が何をできるか</a><a class="" href="ch13.html">第13章 プログラムからSQLを使う</a><a class="" href="ch14.html">第14章 トランザクション</a><a class="" href="ch15.html">第15章 同時実行制御</a><a class="" href="ch16.html">第16章 速く探す</a><a class="" href="ch17.html">第17章 壊れても戻す</a><a class="" href="ch18.html">第18章 大きなデータを扱う</a><a class="" href="ch19.html">第19章 データを活かす入口</a><a class="" href="ch20.html">第20章 社内CRMのデータを読む入口</a><a class="" href="ch21.html">第21章 職場で確認すること</a><a class="" href="ch22.html">巻末 解答・解説編</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第4章 データベース設計 -->
+<h1>第4章 データベース設計</h1>
+<p class="subtitle">― 概念・論理・物理</p>
+<div class="stagehead">
+<p>表をいきなり作らず、「何を記録するか」→「どんな表にするか」→「どう置くか」の順に決める。E-R図を描き、読めるようにする。</p>
+</div>
+<div class="box skills"><h3>この章でできるようになること</h3>
+<ol><li>概念設計・論理設計・物理設計で、それぞれ何を決めるかを言える</li><li>E-R図のエンティティ・属性・リレーションシップ・多重度を読み、多対多を連関エンティティで分けられる</li><li>ディスク容量見積りを、ブロックの考え方で計算できる</li></ol></div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>4日 1日目 4-1〜4-2、2日目 4-3〜4-4、3日目 4-5、4日目 確認 問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★ 出題数・配点は公式資料に記載なし。E-R図の読み取りと、多重度・多対多の解消はよく問われる。容量見積りは計算問題として出ることがある</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul><li>データベースは概念設計 → 論理設計 → 物理設計の順に作る。前の段ほどDBMSの製品に関係なく、後の段ほど製品に合わせる。</li><li>概念設計では、記録したい「もの」（エンティティ）、その性質（属性）、ものどうしのつながり（リレーションシップ）を決め、E-R図に描く。</li><li>つながりには「何件対何件か」（多重度）がある。1対1・1対多・多対多。多対多は表にできないので、間に連関エンティティを置いて1対多に分ける。</li><li>論理設計では、E-R図を関係スキーマ（表の一覧）に直し、キーを決め、正規化（第5章）する。</li><li>物理設計では、製品の型・インデックス・置き場所を決め、ディスク容量を見積もる。論理的な表を、DBMSの物理的な置き方に対応づけることを論理データ構造のマッピングという。</li></ul>
+</div>
+<h2 id="s4-1">4-1 設計の3つの段階</h2>
+<p>家を建てるとき、いきなり柱を立てる人はいません。「家族が何人で、どんな暮らしをしたいか」を聞き（要件）、間取りを決め（設計図）、材料や工法を決めてから建てます。データベースも同じで、3つの段階で設計します。</p>
+<figure id="fig4-1"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 983 310" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図4-1" style="--mw:806px"><defs><marker id="v5f4_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><rect x="12" y="8" width="292" height="42" rx="5" fill="#1c2f5e"/><text x="158.0" y="35.9768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">概念設計</text><rect x="12" y="52" width="292" height="105" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="158.0" y="85.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">何を記録するか</text><text x="158.0" y="110.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">エンティティ・属性・</text><text x="158.0" y="135.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">リレーションシップ</text><path d="M157,157 L157,189" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f4_1a1c2f5e)"/><rect x="42" y="193" width="232" height="65" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="158.0" y="218.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">E-R図</text><text x="158.0" y="243.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">（概念データモデル）</text><rect x="335" y="8" width="292" height="42" rx="5" fill="#1c2f5e"/><text x="481.0" y="35.9768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">論理設計</text><rect x="335" y="52" width="292" height="105" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="481.0" y="85.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">どんな表にするか</text><text x="481.0" y="110.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">関係スキーマ・キー・</text><text x="481.0" y="135.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">正規化（第5章）</text><path d="M480,157 L480,189" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f4_1a1c2f5e)"/><rect x="365" y="193" width="232" height="65" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="481.0" y="218.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">表の一覧</text><text x="481.0" y="243.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">（論理データモデル）</text><rect x="657" y="8" width="292" height="42" rx="5" fill="#1c2f5e"/><text x="803.0" y="35.9768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">物理設計</text><rect x="657" y="52" width="292" height="105" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="803.0" y="85.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">どう置くか</text><text x="803.0" y="110.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">製品の型・インデックス・</text><text x="803.0" y="135.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">容量・置き場所</text><path d="M802,157 L802,189" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f4_1a1c2f5e)"/><rect x="687" y="193" width="232" height="65" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="803.0" y="218.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">CREATE TABLE文</text><text x="803.0" y="243.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">（物理データモデル）</text><path d="M305,29 L331,29" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f4_1a1c2f5e)"/><path d="M628,29 L653,29" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f4_1a1c2f5e)"/><text x="12" y="294" font-size="18.7" fill="#5f6b7e" font-weight="700" text-anchor="start">DBMSの製品に関係ない</text><text x="970" y="294" font-size="18.7" fill="#5f6b7e" font-weight="700" text-anchor="end">DBMSの製品に合わせる</text><line x1="268" y1="288" x2="706" y2="288" stroke="#d3d8e0" stroke-width="2.4"/><polygon points="702,280 718,288 702,296" fill="#1c2f5e" stroke="#1c2f5e" stroke-width="1" stroke-linejoin="round"/></svg></div><figcaption>図4-1　データベース設計の3つの段階。左ほどDBMSの製品に関係なく、右ほど製品に合わせる</figcaption></figure>
+<p class="tabcap">表4-1　3つの段階で決めること</p>
+<div class="tablewrap"><table>
+<thead><tr><th>段階</th><th>決めること</th><th>コールセンターの例</th></tr></thead>
+<tbody>
+<tr><td>概念設計</td><td>業務で記録したい「もの」とつながり。概念データモデル（E-R図）を作る</td><td>「顧客」「オペレーター」「応対」を記録する。顧客1人に応対は何件もある</td></tr>
+<tr><td>論理設計</td><td>使うデータモデル（ふつうは関係モデル）に合わせた表の形。論理データモデル（関係スキーマの一覧）を作る。キー、正規化</td><td>customers・operators・calls の3つの表。calls にcustomer_id を外部キーとして持たせる</td></tr>
+<tr><td>物理設計</td><td>DBMS製品の型、インデックス、ファイルの置き場所、容量。CREATE TABLE文（第11章）を書く</td><td>phone は VARCHAR(13)、called_at にインデックス、5年分で何GBか</td></tr>
+</tbody></table>
+</div>
+<div class="warn"><p><strong>注意：「概念データモデル」と「概念スキーマ」は別物</strong></p>
+<p>名前が似ていて混乱しやすい所です。概念データモデル（概念設計で作るE-R図）は、DBMSの種類に関係ない、業務の世界の図です。概念スキーマ（第1章の3層スキーマの真ん中）は、DBMSの中で定義された全体の論理的な構造で、関係データベースなら表の定義の一覧です。おおまかには、論理設計の結果が概念スキーマに、物理設計の結果が内部スキーマに対応します。</p></div>
+<h2 id="s4-2">4-2 エンティティ・属性・リレーションシップ</h2>
+<p>概念設計では、業務を次の3つの言葉で整理します。</p>
+<ul><li>エンティティ（entity＝実体）：記録したい「もの」や「できごと」。顧客、オペレーター、応対（できごと）、拠点。</li><li>属性（attribute）：エンティティの性質。顧客なら氏名・電話番号・都道府県。第2章の関係モデルの「属性（列）」と同じ言葉です。</li><li>リレーションシップ（relationship＝関連）：エンティティどうしのつながり。「顧客が応対を受ける」「オペレーターが応対を担当する」。</li></ul>
+<p>これを図にしたものがE-R図（Entity-Relationship Diagram＝実体関連図）です。1976年にピーター・チェンが発表した考え方が元になっています。</p>
+<figure id="fig4-2"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 985 381" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図4-2" style="--mw:808px"><text x="13" y="23" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="start">例：顧客1人に応対記録は多数（*）。応対記録1件の顧客は1人（1）</text><rect x="12" y="45" width="226" height="200" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><rect x="12" y="45" width="226" height="38" rx="5" fill="#1c2f5e"/><rect x="12" y="77" width="226" height="6" rx="0" fill="#1c2f5e"/><text x="125.0" y="70.9768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">顧客</text><text x="28" y="111.0" font-size="19.2" fill="#222" font-weight="700" text-anchor="start">顧客番号</text><line x1="28" y1="118.0" x2="103.44275200000001" y2="118.0" stroke="#1c2f5e" stroke-width="2"/><text x="28" y="140.5" font-size="19.2" fill="#222" font-weight="400" text-anchor="start">氏名</text><text x="28" y="170.0" font-size="19.2" fill="#222" font-weight="400" text-anchor="start">電話番号</text><text x="28" y="199.5" font-size="19.2" fill="#222" font-weight="400" text-anchor="start">都道府県</text><text x="28" y="229.0" font-size="19.2" fill="#222" font-weight="400" text-anchor="start">ランク</text><rect x="380" y="45" width="240" height="200" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><rect x="380" y="45" width="240" height="38" rx="5" fill="#1c2f5e"/><rect x="380" y="77" width="240" height="6" rx="0" fill="#1c2f5e"/><text x="500.0" y="70.9768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">応対記録</text><text x="396" y="111.0" font-size="19.2" fill="#222" font-weight="700" text-anchor="start">応対番号</text><line x1="396" y1="118.0" x2="471.44275200000004" y2="118.0" stroke="#1c2f5e" stroke-width="2"/><text x="396" y="140.5" font-size="19.2" fill="#222" font-weight="400" text-anchor="start">顧客番号</text><line x1="396" y1="147.5" x2="471.44275200000004" y2="147.5" stroke="#c0651a" stroke-width="2" stroke-dasharray="6 4"/><text x="396" y="170.0" font-size="19.2" fill="#222" font-weight="400" text-anchor="start">オペレーター番号</text><line x1="396" y1="177.0" x2="546.8855040000001" y2="177.0" stroke="#c0651a" stroke-width="2" stroke-dasharray="6 4"/><text x="396" y="199.5" font-size="19.2" fill="#222" font-weight="400" text-anchor="start">応対日時</text><text x="396" y="229.0" font-size="19.2" fill="#222" font-weight="400" text-anchor="start">秒数・結果</text><rect x="748" y="45" width="224" height="141" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><rect x="748" y="45" width="224" height="38" rx="5" fill="#1c2f5e"/><rect x="748" y="77" width="224" height="6" rx="0" fill="#1c2f5e"/><text x="860.0" y="70.9768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">オペレーター</text><text x="764" y="111.0" font-size="19.2" fill="#222" font-weight="700" text-anchor="start">オペレーター番号</text><line x1="764" y1="118.0" x2="914.8855040000001" y2="118.0" stroke="#1c2f5e" stroke-width="2"/><text x="764" y="140.5" font-size="19.2" fill="#222" font-weight="400" text-anchor="start">氏名</text><text x="764" y="170.0" font-size="19.2" fill="#222" font-weight="400" text-anchor="start">拠点番号</text><line x1="764" y1="177.0" x2="839.442752" y2="177.0" stroke="#c0651a" stroke-width="2" stroke-dasharray="6 4"/><rect x="748" y="258" width="224" height="110" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><rect x="748" y="258" width="224" height="38" rx="5" fill="#1c2f5e"/><rect x="748" y="290" width="224" height="6" rx="0" fill="#1c2f5e"/><text x="860.0" y="283.9768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">拠点</text><text x="764" y="323.0" font-size="19.2" fill="#222" font-weight="700" text-anchor="start">拠点番号</text><line x1="764" y1="330.0" x2="839.442752" y2="330.0" stroke="#1c2f5e" stroke-width="2"/><text x="764" y="352.5" font-size="19.2" fill="#222" font-weight="400" text-anchor="start">拠点名</text><path d="M238,126 L380,126" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="257" y="112" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">1</text><text x="360" y="112" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">*</text><text x="308" y="153" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="middle">受ける</text><path d="M620,122 L748,100" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="638" y="112" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">*</text><text x="727" y="89" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">1</text><text x="683" y="147" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="middle">担当する</text><path d="M860,186 L860,258" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="878" y="210" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">*</text><text x="879" y="245" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">1</text><text x="828" y="228" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="middle">所属</text></svg></div><figcaption>図4-2　コールセンターのE-R図（この巻の書き方）。箱がエンティティ、箱の中が属性、線がリレーションシップ、線の端の1 と * が多重度</figcaption></figure>
+<p>図4-2には、0-4の例の表にはない「拠点」のエンティティを足しました。例の表では operators の site 列に「石川」と拠点名を直接書いていますが、拠点の住所や電話番号も記録したくなったら、拠点を独立したエンティティにするほうがよいからです（第5章の正規化で理由が分かります）。</p>
+<h3>多重度 ― 何件対何件か</h3>
+<p>リレーションシップの線の両端には、相手が何件あるかを書きます。これを多重度（カーディナリティ）といいます。</p>
+<p class="tabcap">表4-2　多重度の3つの形</p>
+<div class="tablewrap"><table>
+<thead><tr><th>形</th><th>意味</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>1対1</td><td>片方の1件に、もう片方がちょうど1件</td><td>社員と、その社員のPCアカウント（1人1つと決めている場合）</td></tr>
+<tr><td>1対多</td><td>片方の1件に、もう片方が何件も。逆から見ると1件</td><td>顧客1人に応対記録が何件も。応対記録1件の顧客は1人</td></tr>
+</tbody></table>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>形</th><th>意味</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>多対多</td><td>どちらから見ても、相手が何件も</td><td>オペレーター1人が複数のスキル（英語・クレーム対応…）を持ち、1つのスキルを複数のオペレーターが持つ</td></tr>
+</tbody></table>
+</div>
+<p>この巻では、多重度を「1」と「*」（多）で書きます。「0件のこともある」を区別したいときは「0..1」「0..*」のように書く方法もあります。E-R図の書き方（記法）にはいくつかの流派があり、IPAの試験問題では、問題文の中に記法の説明（凡例）が示されます。</p>
+<figure id="fig4-3"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 940 287" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図4-3" style="--mw:771px"><text x="13" y="43" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">UML風（この巻）</text><rect x="357" y="14" width="149" height="45" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="431.5" y="42.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">顧客</text><rect x="777" y="14" width="149" height="45" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="851.5" y="42.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">応対記録</text><text x="13" y="130" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">矢印（IPAの問題で見る形）</text><rect x="357" y="101" width="149" height="45" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="431.5" y="129.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">顧客</text><rect x="777" y="101" width="149" height="45" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="851.5" y="129.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">応対記録</text><text x="13" y="217" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">鳥の足（ER図ツール）</text><rect x="357" y="188" width="149" height="45" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="431.5" y="216.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">顧客</text><rect x="777" y="188" width="149" height="45" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="851.5" y="216.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">応対記録</text><path d="M506,37 L777,37" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="524" y="25" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">1</text><text x="758" y="22" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">*</text><path d="M506,124 L762,124" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><polygon points="756,114 776,124 756,134" fill="#1c2f5e" stroke="#1c2f5e" stroke-width="1" stroke-linejoin="round"/><text x="637" y="112" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="middle">矢印の先が「多」</text><path d="M506,211 L777,211" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M522,199 L522,223" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M750,211 L777,197" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M750,211 L777,225" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="637" y="199" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="middle">3本の足の側が「多」</text><text x="13" y="272" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="start">どれも「顧客1人 対 応対記録 多数」（1対多）を表している。試験では問題文に記法の説明がつく</text></svg></div><figcaption>図4-3　同じ「1対多」を3つの記法で描いた例</figcaption></figure>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> エンティティ entity</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データベースに記録したい「もの」や「できごと」のまとまり。E-R図の箱</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：ファイル棚の引き出しのラベル。「顧客」「オペレーター」「応対」と、記録する対象ごとに引き出しを分ける</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>英語の entity（実体・存在するもの）。ラテン語の ens（存在するもの）から</dd>
+<dt>② 仕組み</dt><dd>業務の言葉から名詞を拾い、同じ種類の記録をまとめる。論理設計では、ふつう1つのエンティティが1つの表になる</dd>
+<dt>③ なぜ生まれたか</dt><dd>表をいきなり作ると、記録の漏れや重複が起きる。業務を「もの」と「つながり」で先に整理するため</dd>
+<dt>④ 世の中では</dt><dd>ネット通販なら会員・商品・注文、病院なら患者・医師・診察、学校なら生徒・科目・成績</dd>
+<dt>⑤ 会社では</dt><dd>CRMの設計で「顧客」「応対」「問い合わせカテゴリ」など何をエンティティにしたかは、設計書があれば職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>エンティティは種類（顧客というもの）。1人1人の顧客はインスタンス。表にしたものはテーブル</dd>
+<dt>⑦ よくある誤解</dt><dd>「エンティティ＝目に見える物」ではない。応対や注文のような「できごと」もエンティティになる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 記録したいものの種類。「お客さん」「電話」など</li><li><strong>中学生</strong> データベースに記録する対象の種類。E-R図の箱</li><li><strong>高校生</strong> 識別でき、記録する価値のある対象（もの・できごと）の集まり</li><li><strong>IT未経験の社会人</strong> 顧客や応対のように「台帳を1つ作るべき対象」のこと</li><li><strong>専門家</strong> 概念データモデルにおける、識別可能な実体の型（エンティティタイプ）</li></ol></div>
+<p class="drift">たとえのずれ：引き出しのラベルは中身と関係なく貼れるが、エンティティは属性とキーがそろって初めて記録の対象として成り立つ</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> リレーションシップ relationship</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：エンティティどうしのつながり。E-R図の線で、両端に多重度を書く</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：人と人の「担当」「紹介」の関係。担任の先生1人に生徒が何人もいる、というつながり</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>relation（関係）＋ship（状態を表す語尾）。「関連」とも訳す。関係モデルの「関係（表）」とは別の言葉</dd>
+<dt>② 仕組み</dt><dd>1対1・1対多・多対多のどれかを決める。関係データベースでは、多側の表に相手の主キーを外部キーとして持たせて表す</dd>
+<dt>③ なぜ生まれたか</dt><dd>「もの」だけでなく、ものどうしのつながりを記録しないと、「この顧客を誰が対応したか」に答えられないため</dd>
+<dt>④ 世の中では</dt><dd>会員と注文（1対多）、生徒と科目（多対多→成績で分ける）、夫婦（1対1）など</dd>
+<dt>⑤ 会社では</dt><dd>CRMの顧客と応対記録は1対多のはず。顧客とオペレーターが多対多で、それを応対記録が分けている、と読める</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>リレーションシップはE-R図のつながり。リレーションは関係モデルの表（第2章）。外部キーはつながりを表に実装したもの</dd>
+<dt>⑦ よくある誤解</dt><dd>「関係データベースのリレーション＝リレーションシップ」は誤解。名前は似ているが、表と、つながりの違い</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> ものとものの、つながりのこと。線で描く</li><li><strong>中学生</strong> エンティティ同士の関連。何件対何件かも一緒に決める</li><li><strong>高校生</strong> 実体間の関連と、その多重度（1対1・1対多・多対多）</li><li><strong>IT未経験の社会人</strong> 「顧客が応対を受ける」のような台帳どうしのつながり</li><li><strong>専門家</strong> エンティティ間の関連型。カーディナリティと参加制約を持つ</li></ol></div>
+<p class="drift">たとえのずれ：人間関係は気持ちで変わるが、リレーションシップは業務のきまり（1人に何件まで）として決めて守らせるもの</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 多重度 multiplicity / cardinality</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：リレーションシップで、片方の1件に、もう片方が何件対応するか。1対1・1対多・多対多</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：座席のきまり。「1席に1人」（1対1）、「1つのテーブルに何人も」（1対多）</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>multiplicity（多重であること）。cardinality（基数＝集合の要素の数）とも呼ぶ。「カーディナリティ」とカタカナでも書く</dd>
+<dt>② 仕組み</dt><dd>線の両端に1や*を書く。論理設計で、1対多は多側に外部キー、多対多は間に新しい表、1対1は片方に外部キー（一意）で表す</dd>
+<dt>③ なぜ生まれたか</dt><dd>多重度を決めないと、外部キーをどちらの表に置くか、何件まで記録できるかが決まらない</dd>
+<dt>④ 世の中では</dt><dd>「1つの注文に商品は何個まで」「1人の会員にメールアドレスは1つ」など、業務のきまりそのもの</dd>
+<dt>⑤ 会社では</dt><dd>「顧客1人に担当オペレーターは1人に決まっているか」などは業務のきまりなので、現場の人と職場で確認する</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>多重度は件数のきまり。関数従属（第5章）は値が値を決めるきまり。どちらもデータの性質を表す</dd>
+<dt>⑦ よくある誤解</dt><dd>「今のデータで1件しかないから1対1」は誤り。将来も含めて業務のきまりとして1件か、で決める</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 1つに対して、相手が1つか、たくさんか、のこと</li><li><strong>中学生</strong> つながりで、片方1件に相手が何件あるかの決まり</li><li><strong>高校生</strong> 関連の両端で、対応するインスタンス数の範囲を示すもの</li><li><strong>IT未経験の社会人</strong> 「顧客1人に応対は何件でも」のような件数のルール</li><li><strong>専門家</strong> 関連の各端におけるインスタンス数の制約（基数制約）</li></ol></div>
+<p class="drift">たとえのずれ：座席は数えれば分かるが、多重度は今の件数ではなく「何件まで許されるか」という将来のルールを表す</p>
+</div>
+</div>
+<h2 id="s4-3">4-3 多対多を分ける ― 連関エンティティ</h2>
+<p>関係データベースの表は、1つのマスに1つの値しか入れられません（第5章の第1正規形）。そのため、多対多のつながりを、そのまま表にすることはできません。「オペレーターの表に、スキルの列を3つ（スキル1・スキル2・スキル3）作る」という方法は、4つ目のスキルを持つ人が現れた瞬間に破綻します。</p>
+<p>解決方法は、2つのエンティティの間に、つながりそのものを記録するエンティティを置くことです。これを連関エンティティ（関連エンティティ、交差エンティティ）といいます。</p>
+<figure id="fig4-4"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 926 357" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図4-4" style="--mw:759px"><defs><marker id="v5f4_4ac0651a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0651a"/></marker></defs><rect x="12" y="6" width="240" height="111" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><rect x="12" y="6" width="240" height="40" rx="5" fill="#1c2f5e"/><rect x="12" y="40" width="240" height="6" rx="0" fill="#1c2f5e"/><text x="132.0" y="32.9768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">オペレーター</text><text x="28" y="71.0" font-size="19.2" fill="#222" font-weight="700" text-anchor="start">オペレーター番号</text><line x1="28" y1="78.0" x2="178.88550400000003" y2="78.0" stroke="#1c2f5e" stroke-width="2"/><text x="28" y="100.5" font-size="19.2" fill="#222" font-weight="400" text-anchor="start">氏名</text><rect x="357" y="6" width="180" height="81" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><rect x="357" y="6" width="180" height="40" rx="5" fill="#1c2f5e"/><rect x="357" y="40" width="180" height="6" rx="0" fill="#1c2f5e"/><text x="447.0" y="32.9768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">スキル</text><text x="373" y="71.0" font-size="19.2" fill="#222" font-weight="700" text-anchor="start">スキル名</text><line x1="373" y1="78.0" x2="448.44275200000004" y2="78.0" stroke="#1c2f5e" stroke-width="2"/><path d="M252,62 L357,47" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="270" y="47" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">*</text><text x="339" y="33" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">*</text><text x="305" y="86" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="middle">持つ</text><text x="613" y="56" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="start">多対多のままでは</text><text x="613" y="83" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="start">表にできない</text><path d="M491,130 L491,166" fill="none" stroke="#c0651a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f4_4ac0651a)"/><rect x="12" y="177" width="240" height="111" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><rect x="12" y="177" width="240" height="40" rx="5" fill="#1c2f5e"/><rect x="12" y="211" width="240" height="6" rx="0" fill="#1c2f5e"/><text x="132.0" y="203.9768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">オペレーター</text><text x="28" y="242.0" font-size="19.2" fill="#222" font-weight="700" text-anchor="start">オペレーター番号</text><line x1="28" y1="249.0" x2="178.88550400000003" y2="249.0" stroke="#1c2f5e" stroke-width="2"/><text x="28" y="271.5" font-size="19.2" fill="#222" font-weight="400" text-anchor="start">氏名</text><rect x="357" y="177" width="270" height="111" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><rect x="357" y="177" width="270" height="40" rx="5" fill="#1c2f5e"/><rect x="357" y="211" width="270" height="6" rx="0" fill="#1c2f5e"/><text x="492.0" y="203.9768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">オペレーター_スキル</text><text x="373" y="242.0" font-size="19.2" fill="#222" font-weight="700" text-anchor="start">オペレーター番号</text><line x1="373" y1="249.0" x2="523.8855040000001" y2="249.0" stroke="#1c2f5e" stroke-width="2"/><line x1="373" y1="254.0" x2="523.8855040000001" y2="254.0" stroke="#c0651a" stroke-width="2" stroke-dasharray="6 4"/><text x="373" y="271.5" font-size="19.2" fill="#222" font-weight="700" text-anchor="start">スキル名</text><line x1="373" y1="278.5" x2="448.44275200000004" y2="278.5" stroke="#1c2f5e" stroke-width="2"/><line x1="373" y1="283.5" x2="448.44275200000004" y2="283.5" stroke="#c0651a" stroke-width="2" stroke-dasharray="6 4"/><rect x="732" y="177" width="180" height="81" rx="5" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><rect x="732" y="177" width="180" height="40" rx="5" fill="#1c2f5e"/><rect x="732" y="211" width="180" height="6" rx="0" fill="#1c2f5e"/><text x="822.0" y="203.9768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">スキル</text><text x="748" y="242.0" font-size="19.2" fill="#222" font-weight="700" text-anchor="start">スキル名</text><line x1="748" y1="249.0" x2="823.442752" y2="249.0" stroke="#1c2f5e" stroke-width="2"/><path d="M252,232 L357,232" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="271" y="223" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">1</text><text x="339" y="217" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">*</text><path d="M627,232 L732,218" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><text x="645" y="217" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">*</text><text x="712" y="206" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">1</text><text x="492" y="342" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">間に「連関エンティティ」を置き、1対多＋多対1に分ける</text></svg></div><figcaption>図4-4　多対多の解消。オペレーターとスキルの間に「オペレーター_スキル」を置き、1対多と多対1に分ける連関エンティティの主キーは、ふつう両側の主キーの組（複合キー、第3章）です。(オペレーター番号, スキル名) の組で1行が決まり、どちらも外部キーです。</figcaption></figure>
+<p>実は、0-4の例の表にも同じ形が隠れています。顧客とオペレーターは、「顧客は何人ものオペレーターに応対され、オペレーターは何人もの顧客に応対する」多対多です。それを分けているのが calls（応対記録）です。ただし callsは、つながりだけでなく、日時・秒数・結果という自分の属性も持つので、独立したエンティティ（できごと）として扱い、主キーに call_id を持たせています。</p>
+<p class="tabcap">表 operator_skills（オペレーターのスキル。この章と第6章で使う連関エンティティの表）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>operator_id</th><th>skill</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>クレーム対応</td></tr>
+<tr><td>1</td><td>英語</td></tr>
+<tr><td>2</td><td>クレーム対応</td></tr>
+<tr><td>3</td><td>英語</td></tr>
+<tr><td>3</td><td>クレーム対応</td></tr>
+<tr><td>3</td><td>料金案内</td></tr>
+<tr><td>4</td><td>料金案内</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（7行）</p>
+<div class="codeblock"><div class="codecap">SQL 4-1　1人のオペレーターが持つスキルを取り出す</div><pre><code>SELECT operator_id, skill
+FROM operator_skills
+WHERE operator_id = 3;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>operator_id</th><th>skill</th></tr></thead>
+<tbody>
+<tr><td>3</td><td>クレーム対応</td></tr>
+<tr><td>3</td><td>料金案内</td></tr>
+<tr><td>3</td><td>英語</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（3行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>オペレーター番号とスキルを取り出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>operator_skills（連関エンティティの表）から</td><td>オペレーターとスキルのつながりは、ここにだけ書かれている</td></tr>
+<tr><td>3</td><td>オペレーター番号が3（上田 美咲さん）の行に絞る</td><td>1人のスキルが何件あっても、行が増えるだけで表の形は変わらない</td></tr>
+</tbody></table>
+</div>
+<p>スキルが4つ目、5つ目と増えても、行を足すだけで、表の形（列）は変わりません。これが連関エンティティの強みです。</p>
+<p class="memo"><strong>言葉メモ</strong> 連関（れんかん）：互いにつながり合うこと ／ 複合キー：複数の列を組み合わせたキー（第3章）</p>
+<h2 id="s4-4">4-4 論理設計 ― E-R図を表に直す</h2>
+<p>論理設計では、E-R図を関係スキーマの一覧に直します。基本のルールは3つです。</p>
+<p class="tabcap">表4-3　E-R図から表への直し方</p>
+<div class="tablewrap"><table>
+<thead><tr><th>E-R図</th><th>表にするとき</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>エンティティ</td><td>1つの表にする。属性が列になり、主キーを決める</td><td>顧客 → customers(customer_id, name,…)</td></tr>
+<tr><td>1対多のリレーションシップ</td><td>多の側の表に、1の側の主キーを外部キーとして持たせる</td><td>応対記録の側に customer_id を持たせる</td></tr>
+</tbody></table>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>E-R図</th><th>表にするとき</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>多対多のリレーションシップ</td><td>連関エンティティの表を作り、両側の主キーを外部キーとして持たせる</td><td>operator_skills(operator_id, skill)</td></tr>
+</tbody></table>
+</div>
+<p>「1対多なら、なぜ多の側に外部キーを置くのか」は、逆を考えると分かります。顧客の表の側に「応対番号」を持たせると、応対が何件もある顧客では、列が足りなくなるか、同じ顧客の行を何度も書くことになります。多の側に置けば、応対1件につき顧客番号は1つなので、1マスに1つの値で収まります。</p>
+<div class="codeblock"><div class="codecap">SQL 4-2　1対多を確かめる ― 1人の顧客の応対記録</div><pre><code>SELECT customer_id, call_id, called_at
+FROM calls
+WHERE customer_id = 102;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>customer_id</th><th>call_id</th><th>called_at</th></tr></thead>
+<tbody>
+<tr><td>102</td><td>2</td><td>2026-10-05 09:40</td></tr>
+<tr><td>102</td><td>4</td><td>2026-10-05 13:30</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（2行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>顧客番号・応対番号・日時を取り出す</td><td>同じ顧客番号に、違う応対番号が並ぶことを見る</td></tr>
+<tr><td>2</td><td>calls（応対記録。多の側）から</td><td>外部キー customer_id は、多の側のこの表にある</td></tr>
+<tr><td>3</td><td>顧客番号が102（鈴木 花子さん）の行に絞る</td><td>1の側（顧客）の1件に、多の側の行が何件あるかが分かる</td></tr>
+</tbody></table>
+</div>
+<h2 id="s4-5">4-5 物理設計 ― 製品に合わせて置き方を決める</h2>
+<p>物理設計では、論理設計で決めた表を、実際のDBMS製品の上でどう実現するかを決めます。</p>
+<ul><li>型：VARCHAR(13) にするか TEXT にするか。製品で使える型が違います（第3章の表3-2）。</li><li>インデックス：どの列で速く探せるようにするか（第16章）。</li><li>置き場所と分け方：どのディスクに置くか、大きな表を月ごとに分けるか（パーティション、第18章の入口）。</li><li>ディスク容量見積り：何年分で、どれだけの容量が必要か。</li></ul>
+<h3>論理データ構造のマッピング</h3>
+<p>マッピング（mapping）は「対応づけ」です。論理設計で決めた表・列・キーを、DBMSの物理的な格納の仕組み（どのファイルに、どの形のページ（ブロック）で、どんな索引の構造で置くか）に対応づけることを、論理データ構造のマッピングといいます。たとえば、第1章のSQLiteなら「データベース全体を1つのファイルに、表と索引をB木（第4巻 第9章）のページとして置く」というように、製品ごとに対応のさせ方が決まっています。設計者が選べる部分（表をどのファイルに置くか、パーティションで分けるか）と、製品が決めている部分があります。</p>
+<h3>ディスク容量見積り ― ブロックで数える</h3>
+<p>ディスクは、1バイトずつではなく、ブロック（ページ）という決まった大きさのかたまりで読み書きされます。だから容量は「レコードが何件入るブロックが、いくつ必要か」で計算します。ブロックを少し空けておく（あとで行が長くなったり、途中に追加されたりするのに備える）ことも多く、詰めてよい割合を格納効率（充填率）と呼ぶことがあります。</p>
+<p>例として、応対記録の容量を見積もります。条件は次のとおりとします（例のための仮の数字です）。</p>
+<ul><li>1件（1行）の長さ：100バイト</li><li>1ブロックの大きさ：4,096バイト。ブロックの80％まで詰める</li><li>1件はブロックをまたがない（ブロックに入りきらない端数は使わない）</li><li>1日3,000件、5年分（1年＝365日）を保存する</li></ul>
+<p>手順は、①1ブロックに何件入るか→②全部で何件か→③ブロックがいくつ要るか→④バイトに直す、です。①は4,096×0.8＝3,276.8バイトに100バイトが何件入るかなので、端数を切り捨てて32件。③は件数÷32の端数を切り上げます（端数の行のためにも1ブロック要るから）。</p>
+<div class="codeblock"><div class="codecap">コード 4-3　ディスク容量見積りを検算する</div><pre><code>import math
+
+rec = 100 # 1件のバイト数
+block = 4096 # 1ブロックのバイト数
+use = 0.8 # ブロックに詰めてよい割合
+per_block = math.floor(block * use / rec)
+rows = 3000 * 365 * 5
+blocks = math.ceil(rows / per_block)
+print('1ブロックの件数:', per_block)
+print('全件数:', rows, '／ ブロック数:', blocks)
+print('バイト数:', blocks * block)
+print('GB（10の9乗）:', round(blocks * block / 10**9, 2))</code></pre></div>
+<p class="runnote">▶ 実行結果（Python 3.13.18＋SQLite 3.53.1で動作確認済み）</p>
+<pre class="out"><code>1ブロックの件数: 32
+全件数: 5475000 ／ ブロック数: 171094
+バイト数: 700801024
+GB（10の9乗）: 0.7</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>math（数学の関数の部品）を使えるようにする</td><td>切り捨て floor と切り上げ ceil を使うため（第4巻 第15章）</td></tr>
+<tr><td>2</td><td>空行</td><td>読みやすさのため</td></tr>
+<tr><td>3〜5</td><td>条件を名前のついた変数に入れる</td><td>数字に名前をつけると、条件を変えて計算し直しやすい</td></tr>
+<tr><td>6</td><td>1ブロックに入る件数を計算し、端数を切り捨てる</td><td>1件はブロックをまたがないので、入りきらない端数は使えない</td></tr>
+<tr><td>7</td><td>全件数＝1日の件数×365日×5年</td><td class="blank"></td></tr>
+<tr><td>8</td><td>必要なブロック数を計算し、端数を切り上げる</td><td>最後の半端な件数のためにも、ブロックが1つ要る</td></tr>
+<tr><td>9〜10</td><td>途中の値を表示する</td><td>答えだけでなく途中を見ると、間違いに気づける</td></tr>
+<tr><td>11〜12</td><td>バイト数と、GBに直した値を表示する</td><td>GBは10の9乗バイトとして計算した。2の30乗で数える流儀もある（第2巻）</td></tr>
+</tbody></table>
+</div>
+<p>約0.7GBです。実際には、インデックス（第16章）、ログ（第17章）、バックアップ（第17章）の分も必要で、表の本体の何倍もの容量を見込むことがあります。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 物理設計 physical design</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：論理設計で決めた表を、DBMS製品の型・インデックス・置き場所・容量に落とし込む設計</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：家の施工図。間取り（論理設計）は同じでも、木造か鉄骨か、配管をどこに通すかを決める</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>physical（物理的な・物としての）＋design（設計）。論理（logical）設計の次の段階</dd>
+<dt>② 仕組み</dt><dd>製品の型を選び、インデックスを決め、容量を見積もり、表を物理的な格納構造に対応づける（マッピング）。CREATE TABLE文に表れる</dd>
+<dt>③ なぜ生まれたか</dt><dd>同じ表の形でも、置き方しだいで速さと費用が大きく変わる。製品と運用に合わせた最適化が必要だから</dd>
+<dt>④ 世の中では</dt><dd>大きなWebサービスでは、表を月ごとに分ける、速いディスクに置く、などで応答時間を保っている</dd>
+<dt>⑤ 会社では</dt><dd>CRMのデータが何年分で何GBあるか、どこに置いているか（サーバー・クラウド）は職場で確認。ディスク増設の判断にも使う</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>物理設計は製品依存の段階。論理設計は表の形まで（製品にほぼ依存しない）。物理データ独立性（第1章）は物理設計を変えても上の層が困らない性質</dd>
+<dt>⑦ よくある誤解</dt><dd>「物理設計＝サーバーの機械を選ぶこと」は誤解。主に、データの置き方（型・索引・ファイル）を決めること</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データを実際にどこへ、どうしまうかを決めること</li><li><strong>中学生</strong> 使う製品に合わせて、型・索引・容量を決める設計</li><li><strong>高校生</strong> 論理構造を、特定DBMSの格納構造と性能要件に合わせる設計</li><li><strong>IT未経験の社会人</strong> 表の置き方と容量を決め、速さと費用を見積もる段階</li><li><strong>専門家</strong> 格納構造・索引・分割・容量計画を決定する、DBMS依存の設計</li></ol></div>
+<p class="drift">たとえのずれ：施工図は家が建てば変えにくいが、物理設計（インデックスの追加など）は運用中にも変えられ、上の層に影響しにくい</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> E-R図 Entity-Relationship Diagram</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：エンティティ（箱）・属性・リレーションシップ（線）と多重度で、業務のデータの全体像を描いた図</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：家族の相関図。人（箱）と関係（線）を描き、「親1人に子が何人」を書き込む</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Entity（実体）＋Relationship（関連）＋Diagram（図）。「実体関連図」。1976年のチェンの論文が元</dd>
+<dt>② 仕組み</dt><dd>エンティティを箱、リレーションシップを線で描き、線の端に多重度を書く。主キーに下線、外部キーに破線などで区別する</dd>
+<dt>③ なぜ生まれたか</dt><dd>業務の人と技術者が、同じ図を見てデータの範囲とつながりを確認するため。言葉だけでは漏れや食い違いに気づけない</dd>
+<dt>④ 世の中では</dt><dd>システム開発の設計書の定番。最近はER図を描くツールや、データベースから自動で描くツールもある</dd>
+<dt>⑤ 会社では</dt><dd>内製CRMのE-R図（関係図）があるかは職場で確認（第21章）。なければ表の一覧と外部キーから自分で描ける（ワークシート専用1）</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>E-R図はデータの構造の図。DFD（データの流れの図）やフローチャート（処理の順番の図）とは描くものが違う（第7巻（システム開発））</dd>
+<dt>⑦ よくある誤解</dt><dd>「E-R図は1種類の書き方しかない」は誤解。記法の流派がいくつもあり、試験では問題ごとに凡例が示される</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データの種類を箱、つながりを線で描いた地図</li><li><strong>中学生</strong> もの（箱）とつながり（線）と件数で、データを描いた図</li><li><strong>高校生</strong> 実体・属性・関連とその多重度で、データ構造を表す図</li><li><strong>IT未経験の社会人</strong> どんな台帳があり、どうつながるかを1枚にした設計図</li><li><strong>専門家</strong> 概念データモデルを、実体・関連・属性・基数で図示したもの</li></ol></div>
+<p class="drift">たとえのずれ：相関図は人を描くが、E-R図の箱は1人ではなく「顧客というもの全体」（エンティティタイプ）を表す★ 試験ではこう出る</p>
+</div>
+</div>
+<ul><li>E-R図を見て「1人の顧客に対して応対記録は何件か」「外部キーはどちらの表に置くか」を答える問題や、多対多を解消した図を選ぶ問題が出ます。凡例を最初に読むのがコツです。</li><li>容量見積りは、ブロックあたりの件数は切り捨て、ブロック数は切り上げ、で解けます。</li></ul>
+<h2 id="s4-6">4-6 SQLを読む練習</h2>
+<div class="codeblock"><div class="codecap">SQL 4-4　1対多の「多」の側を読む</div><pre><code>SELECT call_id, customer_id, operator_id
+FROM calls
+WHERE customer_id = 106;</code></pre></div>
+<p class="runnote">▶ 結果の表：自分で予想して書き込む（答えは巻末の解答・解説編。制作時にSQLiteで実行して確かめた結果を載せています）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>応対番号・顧客番号・オペレーター番号を取り出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>calls（応対記録）から</td><td class="blank"></td></tr>
+<tr><td>3</td><td>顧客番号が106（渡辺 由美さん）の行に絞る</td><td>1人の顧客に何件の応対があり、誰が担当したかが分かる</td></tr>
+</tbody></table>
+</div>
+<p>0-4の calls の表で、customer_id が 106 の行に印をつけ、結果の表を書いてみてください。行は何行で、operator_idはいくつになりますか。</p>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　データベース設計の段階と、その段階で行うことの組合せとして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 概念設計 ― 使うDBMS製品のデータ型を決める</li><li data-k="イ">イ 物理設計 ― 業務で記録したいエンティティを洗い出すために、現場に聞き取りをする</li><li data-k="ウ">ウ 論理設計 ― E-R図を関係スキーマに直し、キーを決めて正規化する</li><li data-k="エ">エ 概念設計 ― インデックスを作る列を決める</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="イ">
+<p class="qz-stem"><strong>問2</strong>　「1人の学生は複数の科目を履修し、1つの科目は複数の学生に履修される」というつながりを関係データベースで表すとき、最も適切な方法はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 学生の表に、科目1・科目2・科目3の列を作ることで、3科目まで記録する</li><li data-k="イ">イ 学生番号と科目番号を組にして主キーとする「履修」の表を作る</li><li data-k="ウ">ウ 科目の表に、学生番号の列を1つ作る</li><li data-k="エ">エ 学生の表と科目の表を1つの表にまとめる</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong>　E-R図で、エンティティ「顧客」とエンティティ「注文」が1対多のリレーションシップにあるとき、関係データベースで外部キーを置く表として適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 注文の表に、顧客番号を外部キーとして置く</li><li data-k="イ">イ 顧客の表に、注文番号を外部キーとして置く</li><li data-k="ウ">ウ 両方の表に、互いの主キーを外部キーとして置く</li><li data-k="エ">エ 外部キーは置かず、新しい表を作る</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　レコード長が200バイトのレコード10万件を、1ブロック4,000バイトのブロックに格納する。各ブロックには容量の80％までしか格納せず、レコードはブロックをまたがないとき、必要な容量は何バイトか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 20,000,000</li><li data-k="イ">イ 25,000,000</li><li data-k="ウ">ウ 31,250,000</li><li data-k="エ">エ 2,500,000</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ア">
+<p class="qz-stem"><strong>まとめ問題</strong>　先輩から「オペレーターが持っている資格を、着信の振り分けに使いたいんだ。オペレーターの表に『資格1』『資格2』『資格3』の列を足せばいいかな？」と聞かれた。最も適切な返事はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア オペレーターと資格は多対多なので、オペレーター番号と資格を組にした表（連関エンティティ）を別に作るほうが、資格が増えても表の形を変えずに済みます</li><li data-k="イ">イ それで十分です。資格は3つより多く持つ人はいないはずです</li><li data-k="ウ">ウ 資格をすべてカンマで区切って、1つの列にまとめて入れるのがよいです</li><li data-k="エ">エ 資格ごとにオペレーターの表を複製して、資格別の表を作るのがよいです</li></ol>
+</div>
+<div class="pager"><span><a href="ch03.html">← 第3章 表の基本</a></span><span><a href="ch05.html">第5章 正規化 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch04" data-qid="問1">
+<p>問1 答え ウ　論理設計では、E-R図を関係スキーマに直し、キーと正規化を決める（4-1、表4-1）。アとエは物理設計の仕事。イは概念設計の仕事。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch04" data-qid="問2">
+<p>問2 答え イ　学生と科目は多対多なので、連関エンティティ「履修」（学生番号, 科目番号）を作る（4-3）。アは科目が4つ以上になると破綻し、空欄も増える。ウは1つの科目に学生が1人しか書けない。エは同じデータを何度も書くことになる（第5章の正規化に反する）。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch04" data-qid="問3">
+<p>問3 答え ア　1対多では、多の側（注文）に1の側（顧客）の主キーを外部キーとして置く（4-4、表4-3）。イは、注文が何件もある顧客で列が足りなくなる。ウは不要な重複で、食い違いの元。エは多対多のときの方法。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch04" data-qid="問4">
+<p>問4 答え イ　①1ブロックに入る件数＝4,000×0.8÷200＝16件（切り捨て）。②ブロック数＝100,000÷16＝6,250（割り切れる）。③容量＝6,250×4,000＝25,000,000バイト（4-5）。アは80％を考えずに計算した値（4,000÷200＝20件/ブロック → 5,000ブロック → 20,000,000）。ウは容量を80％で割ってしまった値。エは桁の間違い。検算：</p>
+<div class="codeblock"><div class="codecap">コード 4-5　問4の検算</div><pre><code>import math
+per_block = math.floor(4000 * 0.8 / 200)
+blocks = math.ceil(100000 / per_block)
+print(per_block, blocks, blocks * 4000)</code></pre></div>
+<p class="runnote">▶ 実行結果（Python 3.13.18＋SQLite 3.53.1で動作確認済み）</p>
+<pre class="out"><code>16 6250 25000000</code></pre>
+<div class="ans-item" data-ch="ch04" data-qid="ボス">
+<p>まとめ問題 答え ア　オペレーターと資格は多対多（4-2）。「資格1〜3」の列は、4つ目の資格で表の形を変えることにな
+り、空欄（NULL）も増え、「英語を持つ人」を探すのに3つの列を全部調べる必要がある。連関エンティティ
+（4-3、operator_skills と同じ形）なら行を足すだけで済む。イは「3つより多く持たない」と決めつけてい
+る。ウは1マスに複数の値を入れる形で、第5章の第1正規形に反し、検索も更新も難しい。エは同じオペレー
+ターの情報が何か所にもでき、不整合の元。</p>
+</div>
+<p>練習 答え 下の表　SQL 4-4。customer_id が 106 の応対は call_id 8（operator_id 1）と 9（operator_id 4）の2
+行。1人の顧客に2件、別々のオペレーター＝1対多と、顧客とオペレーターの多対多が、calls で分けられて
+いることが分かる。検算：制作時にSQLiteで実行して確認した。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>call_id</th><th>customer_id</th><th>operator_id</th></tr></thead>
+<tbody>
+<tr><td>8</td><td>106</td><td>1</td></tr>
+<tr><td>9</td><td>106</td><td>4</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（2行）</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch04" data-qid="ボス">
+<p>まとめ問題 答え ア　オペレーターと資格は多対多（4-2）。「資格1〜3」の列は、4つ目の資格で表の形を変えることにな
+り、空欄（NULL）も増え、「英語を持つ人」を探すのに3つの列を全部調べる必要がある。連関エンティティ
+（4-3、operator_skills と同じ形）なら行を足すだけで済む。イは「3つより多く持たない」と決めつけてい
+る。ウは1マスに複数の値を入れる形で、第5章の第1正規形に反し、検索も更新も難しい。エは同じオペレー
+ターの情報が何か所にもでき、不整合の元。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol5.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

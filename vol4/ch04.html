@@ -1,0 +1,501 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 第4章　選択と繰返し | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 第4章　選択と繰返し。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch04.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="cur" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第4章　選択と繰返し -->
+<h1>第4章　選択と繰返し</h1>
+<p>― 分かれ道とくり返し</p>
+<p><strong>「もし〜なら」と「〜の間くり返す」。プログラムの流れを変える2つの道具を読めるようにする。</strong></p>
+<h3>この章でできるようになること</h3>
+<ul>
+<li>if・elif・else の流れを、流れ図とコードの両方で追える</li>
+<li>for と while を使い分け、継続条件と終了条件を言い換えられる</li>
+<li>二重の繰返し（ネスト）を、トレース表で追える</li>
+</ul>
+<table>
+<tr><th><strong>目安日数（1日30分の場合）</strong><strong>3日</strong><br>1日目 4-1〜4-2、2日目 4-3〜4-5、3日目 4-6〜確認問題</th><th><strong>試験での重要度</strong><strong>★★★</strong><br>出題数・配点は公式資料に記載なし。科目Bのほぼすべての問題に、選択と繰返しが出てくる</th></tr>
+</table>
+<div class="point">
+<p><strong>■ この章のポイント</strong></p>
+<ul>
+<li><strong>条件分岐</strong>（選択）は、条件が真か偽かで、実行する命令を選ぶこと。Pythonは <strong>if</strong>・<strong>elif</strong>・<strong>else</strong>、擬似言語は<strong>if</strong>・<strong>elseif</strong>・<strong>else</strong>・<strong>endif</strong>。<strong>上から順に調べ、最初に真になった所だけ</strong>を実行する。</li>
+<li><strong>繰返し</strong>は、同じ命令を何度も実行すること。回数や対象が決まっていれば <strong>for</strong>、条件で続けるなら <strong>while</strong>。</li>
+<li><strong>while</strong> に書くのは<strong>継続条件</strong>（この間は続ける）。その反対が<strong>終了条件</strong>（こうなったら止める）。</li>
+<li>終わる条件が来ないと<strong>無限ループ</strong>になる。繰返しの中の「変わる値」を必ず確かめる。</li>
+<li>流れを目で見るときは<strong>流れ図</strong>（フローチャート）を使う。</li>
+</ul>
+</div>
+<h2>4-1 条件分岐 ― もし〜なら</h2>
+<p>プログラムは上から順に実行されますが、「待ち時間が60秒以上なら警告を出す」のように、<strong>条件によって、する・しないを選びたい</strong>ことがあります。これを<strong>条件分岐</strong>（conditional branch）、シラバスや擬似言語では<strong>選択処理</strong>と呼びます。branch は「枝分かれ」です。</p>
+<p><strong>コード4-1 待ち時間で、ランクを分ける</strong> <small>（Python）</small></p>
+<pre><code>wait = 75
+if wait &gt;= 120:
+    rank = "危険"
+elif wait &gt;= 60:
+    rank = "要注意"
+else:
+    rank = "通常"
+print(wait, rank)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>75 要注意</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>待ち時間（秒）75 を wait に入れる</td><td>判定の材料。値を変えると結果が変わる</td></tr>
+<tr><td><strong>2</strong></td><td>「120秒以上か」を調べる。真なら3行目へ</td><td><code>if 条件:</code> の行末の <code>:</code> は「ここから中身」の印。75≧120 は偽なので3行目は飛ばす</td></tr>
+<tr><td><strong>3</strong></td><td>rank に "危険" を入れる</td><td>字下げ（4文字の空白）で、2行目の if の中身だと示している</td></tr>
+<tr><td><strong>4</strong></td><td>前の条件が偽のとき、「60秒以上か」を調べる</td><td>elif＝else if（そうでなくて、もし）。75≧60 は真なので5行目を実行</td></tr>
+<tr><td><strong>5</strong></td><td>rank に "要注意" を入れる</td><td>ここを実行したら、残りの elif・else は調べずに8行目へ進む</td></tr>
+<tr><td><strong>6</strong></td><td>どの条件も偽だったとき</td><td>else＝それ以外。条件は書かない</td></tr>
+<tr><td><strong>7</strong></td><td>rank に "通常" を入れる</td><td>今回は実行されない</td></tr>
+<tr><td><strong>8</strong></td><td>wait と rank を表示する</td><td>字下げがないので、if の外。どの道を通っても必ず実行される</td></tr>
+</table>
+<p><strong>大事な決まり：上から順に調べ、最初に真になった1か所だけを実行します。</strong> 75秒は「60秒以上」にも当てはまりますが、もし <code>wait</code> が130なら「120秒以上」が先に真になるので、「要注意」にはなりません。だから、<strong>厳しい条件（120以上）を先に書く</strong>のです。順番を逆にすると、130秒でも「要注意」になってしまいます。</p>
+<figure><svg class="redrawn" viewBox="0 0 380 372" role="img" aria-label="図4-1 「60秒以上なら要注意、それ以外は通常」の流れ図。ひし形の判断で、道が" style="max-width:100%;height:auto"><g data-step="1"><rect x="70.0" y="8" width="120" height="36" rx="18.0" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="130.0" y="30.7" font-size="12" fill="#1a1a1a" text-anchor="middle">始め</text><path d="M130,44 L130.0,66.0" fill="none" stroke="#2c3e66" stroke-width="2" stroke-linejoin="round"/><polygon points="130,72 125.8,65.0 134.2,65.0" fill="#2c3e66"/><polygon points="130,72.0 230.0,104 130,136.0 30.0,104" fill="#eaf0fa" stroke="#2f5ea8" stroke-width="2"/><text x="130" y="108.7" font-size="13" fill="#1f4e9c" font-weight="700" text-anchor="middle">wait ≧ 60 ?</text></g><g data-step="2"><path d="M130,136 L130.0,174.0" fill="none" stroke="#2c3e66" stroke-width="2" stroke-linejoin="round"/><polygon points="130,180 125.8,173.0 134.2,173.0" fill="#2c3e66"/><text x="140" y="164.0" font-size="12.5" fill="#1e8a7a" font-weight="700">はい（真）</text><rect x="50" y="180" width="160" height="40" rx="8" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="130.0" y="204.7" font-size="12" fill="#1a1a1a" text-anchor="middle">rank ← "要注意"</text></g><g data-step="3"><path d="M230,104 L300,104 L300.0,174.0" fill="none" stroke="#2c3e66" stroke-width="2" stroke-linejoin="round"/><polygon points="300,180 295.8,173.0 304.2,173.0" fill="#2c3e66"/><text x="232" y="94.0" font-size="12.5" fill="#c42b1c" font-weight="700">いいえ（偽）</text><rect x="230" y="180" width="140" height="40" rx="8" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="300.0" y="204.7" font-size="12" fill="#1a1a1a" text-anchor="middle">rank ← "通常"</text></g><g data-step="4"><path d="M300,220 L300,246 L130,246" fill="none" stroke="#2c3e66" stroke-width="2"/><path d="M130,220 L130.0,262.0" fill="none" stroke="#2c3e66" stroke-width="2" stroke-linejoin="round"/><polygon points="130,268 125.8,261.0 134.2,261.0" fill="#2c3e66"/><polygon points="59.0,268 215.0,268 201.0,308 45.0,308" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="130" y="293.0" font-size="13" fill="#1a1a1a" text-anchor="middle">rank を表示</text></g><g data-step="5"><path d="M130,308 L130.0,322.0" fill="none" stroke="#2c3e66" stroke-width="2" stroke-linejoin="round"/><polygon points="130,328 125.8,321.0 134.2,321.0" fill="#2c3e66"/><rect x="70.0" y="328" width="120" height="36" rx="18.0" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="130.0" y="350.7" font-size="12" fill="#1a1a1a" text-anchor="middle">終わり</text></g></svg><figcaption>図4-1 「60秒以上なら要注意、それ以外は通常」の流れ図。ひし形の判断で、道が2つに分かれ、また1つに合流する</figcaption></figure>
+<p><strong>コード4-2 条件分岐を3つの書き方で</strong> <small>（同じ意味の行を横にそろえて並べています）</small></p>
+<table>
+<tr><th>擬似言語</th><th>Python</th><th>TypeScript</th></tr>
+<tr><td><code style="white-space:pre">整数型: wait ←  75</code></td><td><code style="white-space:pre">wait = 75</code></td><td><code style="white-space:pre"> const wait: number = 75;</code></td></tr>
+<tr><td><code style="white-space:pre">文字列型: rank</code></td><td><code style="white-space:pre">rank = ""</code></td><td><code style="white-space:pre"> let rank: string;</code></td></tr>
+<tr><td><code style="white-space:pre">if (wait ≧  120)</code></td><td><code style="white-space:pre">if wait &gt;= 120:</code></td><td><code style="white-space:pre"> if (wait &gt;= 120) {</code></td></tr>
+<tr><td><code style="white-space:pre"> rank ←  "危険"</code></td><td><code style="white-space:pre">    rank = "危険"</code></td><td><code style="white-space:pre">   rank = "危険";</code></td></tr>
+<tr><td><code style="white-space:pre">elseif (wait ≧  60)</code></td><td><code style="white-space:pre">elif wait &gt;= 60:</code></td><td><code style="white-space:pre"> } else if (wait &gt;= 60) {</code></td></tr>
+<tr><td><code style="white-space:pre"> rank ←  "要注意"</code></td><td><code style="white-space:pre">    rank = "要注意"</code></td><td><code style="white-space:pre">   rank = "要注意";</code></td></tr>
+<tr><td><code style="white-space:pre">else</code></td><td><code style="white-space:pre">else:</code></td><td><code style="white-space:pre"> } else {</code></td></tr>
+<tr><td><code style="white-space:pre"> rank ←  "通常"</code></td><td><code style="white-space:pre">    rank = "通常"</code></td><td><code style="white-space:pre">   rank = "通常";</code></td></tr>
+<tr><td><code style="white-space:pre">endif</code></td><td><code style="white-space:pre"></code></td><td><code style="white-space:pre"> }</code></td></tr>
+<tr><td><code style="white-space:pre">（表示する）</code></td><td><code style="white-space:pre">print(wait, rank)</code></td><td><code style="white-space:pre"> console.log(wait, rank);</code></td></tr>
+</table>
+<p><strong>▶ Python列の実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>75 要注意</code></pre>
+<p><strong>▶ TypeScript列の実行結果（TypeScript 7.0＋Node.jsで動作確認済み）</strong></p>
+<pre><code>75 要注意</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>3つの違い</strong></th></tr>
+<tr><td>3</td><td>条件の書き方。擬似言語とTypeScriptは条件を <code>( )</code> で囲む。Pythonは囲まず、行末に <code>:</code></td></tr>
+<tr><td>5</td><td>「そうでなくて、もし」が、擬似言語 <code>elseif</code> 、Python <code>elif</code> 、TypeScript <code>else if</code> と3つとも違う</td></tr>
+<tr><td>9</td><td>終わりの印。擬似言語は <code>endif</code> 、TypeScriptは <code>}</code> 。Pythonは<strong>字下げが戻った所</strong>が終わり（4-2）</td></tr>
+<tr><td>2</td><td>Pythonは<ins class="fix" title="修正 4-022: 型注釈だけの宣言はできるが、値を入れる前に使えない、が正確">変数を使う前に値を入れておく必要があり（<code>x: str</code> のような型注釈だけの宣言はできるが、値は入らない）</ins>ので、空の文字列 <code>""</code> を入れておいた</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">条件分岐<small>　conditional branch</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>条件が真か偽かで、実行する命令を選ぶこと</p>
+<p class="tc-ana"><strong>たとえ：</strong>駅の分岐点。行き先（条件）によって、電車の進む線路が切りかわる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>conditional＝条件つきの、branch＝枝分かれ。シラバス・擬似言語では「選択処理」。if は英語の「もし」</dd>
+<dt><strong>② 仕組み</strong></dt><dd>条件を上から順に評価し、最初に真になった枝だけを実行して、endif（字下げの終わり）の次へ進む。どれも偽なら else を実行</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>いつも同じ順番の計算しかできないと、「場合によって違うこと」ができない。判断を書けるようにして、機械に場合分けを任せた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>ATMの「残高が足りなければ引き出せない」、通販の「3000円以上なら送料無料」、改札の「残高不足なら扉を閉める」</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>内製CRMの「架電同意がなければ発信ボタンを押せない」「権限が管理者なら削除ボタンを表示」のような画面の制御</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>条件分岐</strong>は道を選ぶ（1回だけ）。<strong>繰返し</strong>（4-3）は同じ道を何度も通る。<strong>多分岐</strong>は3つ以上に分かれる if…elif…else</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「当てはまる条件を全部実行する」は誤解。最初に真になった1つだけ。条件の順番を間違えると、結果が変わる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　「もし〇〇なら、こうする」と道をえらぶこと</li>
+<li><strong>中学生</strong>　条件が正しいか正しくないかで、する命令を変えるしくみ</li>
+<li><strong>高校生</strong>　条件式の真偽で実行経路を選ぶ制御構造。if-elif-else</li>
+<li><strong>IT未経験の社会人</strong>　「〇〇の場合はA、それ以外はB」という業務ルールを書く部分</li>
+<li><strong>専門家</strong>　選択の制御構造。条件は上から評価し、最初に真の節のみ実行</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：線路は物理的に1本を選ぶが、条件分岐は条件の書き方しだいで、思わぬ枝に入る。順番も意味を持つ</p>
+</div>
+</div>
+</div>
+<h2>4-2 ブロックと字下げ</h2>
+<p>「if の中身はどこまでか」を表すまとまりを<strong>ブロック</strong>（block）と呼びます。言語によって、ブロックの表し方が違います。</p>
+<table>
+<tr><th><strong>言語</strong></th><th><strong>ブロックの表し方</strong></th><th><strong>字下げの意味</strong></th></tr>
+<tr><td>Python</td><td><strong>字下げ</strong>（インデント）そのもの</td><td>字下げを間違えると、意味が変わるかエラーになる</td></tr>
+<tr><td>TypeScript</td><td><code>{</code> と <code>}</code> で囲む</td><td>読みやすさのため。意味は変わらない</td></tr>
+<tr><td>擬似言語</td><td><code>if</code> 〜 <code>endif</code> のように始めと終わりの語</td><td>読みやすさのため（問題文は字下げしてある）</td></tr>
+</table>
+<p><strong>コード4-3 字下げを間違えると、Pythonは止まる</strong> <small>（Python）</small></p>
+<pre><code>wait = 30
+if wait &gt;= 60:
+print("要注意")</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で実行。わざとエラーを出しています）</strong></p>
+<pre><code>  File "main.py", line 3
+    print("要注意")
+    ^^^^^
+IndentationError: expected an indented block after 'if' statement on line 2</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>wait に 30 を入れる</td><td></td></tr>
+<tr><td><strong>2</strong></td><td>60秒以上かを調べる</td><td>行末の <code>:</code> で、次の行から字下げしたブロックが来ることを約束している</td></tr>
+<tr><td><strong>3</strong></td><td>「要注意」と表示する……つもりが、字下げを忘れている</td><td>わざと間違えている。Pythonは、ブロックがないので文法エラー（IndentationError）にする</td></tr>
+</table>
+<p>エラーは「2行目の if のあとに、字下げしたブロックがあるはず」（expected an indented block after 'if' statement on line 2）という意味です。<strong>実行する前に</strong>（1行目も実行せずに）止まっていることに注目してください。文法の誤りは、Pythonがバイトコードに変換する段階（第1章1-3）で見つかるからです。</p>
+<h2>4-3 繰返し ― for と while</h2>
+<p>同じ処理を何度も行うのが<strong>繰返し</strong>（シラバス・擬似言語では<strong>繰返し処理</strong>、英語では loop＝輪）です。</p>
+<h3>■ for ― 決まった回数・決まった並びをくり返す</h3>
+<p><strong>コード4-4 1から5までを足す（for）</strong> <small>（Python）</small></p>
+<pre><code>total = 0
+for i in range(1, 6):
+    total = total + i
+    print(i, total)
+print("合計", total)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>1 1
+2 3
+3 6
+4 10
+5 15
+合計 15</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>合計を入れる total を 0 で始める</td><td>足し算の「入れ物」は、最初に0にしておく（初期化）</td></tr>
+<tr><td><strong>2</strong></td><td>i を 1, 2, 3, 4, 5 と順に変えながら、3〜4行目をくり返す</td><td><code>range(1, 6)</code> は「1から、6の<strong>手前</strong>まで」の数の並び。6は含まない</td></tr>
+<tr><td><strong>3</strong></td><td>total に i を足す</td><td>1回目は 0＋1、2回目は 1＋2 … と、合計がふくらむ</td></tr>
+<tr><td><strong>4</strong></td><td>途中の i と total を表示する</td><td>トレース表の代わりに、毎回の値を見るための行</td></tr>
+<tr><td><strong>5</strong></td><td>最後に合計を表示する</td><td>字下げが戻っているので、繰返しが全部終わってから1回だけ実行</td></tr>
+</table>
+<table>
+<tr><th><strong>回</strong></th><th><strong>i</strong></th><th><strong>3行目の計算</strong></th><th><strong>total（後）</strong></th><th><strong>表示</strong></th></tr>
+<tr><td>1</td><td>1</td><td>0 ＋ 1</td><td>1</td><td>1 1</td></tr>
+<tr><td>2</td><td>2</td><td>1 ＋ 2</td><td>3</td><td>2 3</td></tr>
+<tr><td>3</td><td>3</td><td>3 ＋ 3</td><td>6</td><td>3 6</td></tr>
+<tr><td>4</td><td>4</td><td>6 ＋ 4</td><td>10</td><td>4 10</td></tr>
+<tr><td>5</td><td>5</td><td>10 ＋ 5</td><td>15</td><td>5 15</td></tr>
+<tr><td>終了</td><td>5</td><td>−</td><td>15</td><td>合計 15</td></tr>
+</table>
+<h3>■ while ― 条件が真の間、くり返す</h3>
+<p><strong>コード4-5 1から5までを足す（while）</strong> <small>（Python）</small></p>
+<pre><code>total = 0
+i = 1
+while i &lt;= 5:
+    total = total + i
+    i = i + 1
+print("合計", total, "i は", i)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>合計 15 i は 6</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>total を 0 で始める</td><td>for と同じ</td></tr>
+<tr><td><strong>2</strong></td><td>数える役の i を 1 で始める</td><td>while では、数える変数を自分で用意する</td></tr>
+<tr><td><strong>3</strong></td><td>「i が5以下」の間、4〜5行目をくり返す</td><td><code>i &lt;= 5</code> が<strong>継続条件</strong>。毎回、ブロックに入る前に調べる</td></tr>
+<tr><td><strong>4</strong></td><td>total に i を足す</td><td></td></tr>
+<tr><td><strong>5</strong></td><td>i を1増やす</td><td>これを忘れると i がずっと1のままで、永遠に終わらない（4-5）</td></tr>
+<tr><td><strong>6</strong></td><td>合計と、終わったときの i を表示する</td><td>i が 6 になって <code>6 &lt;= 5</code> が偽になり、繰返しを抜けた</td></tr>
+</table>
+<figure><svg class="redrawn" viewBox="0 0 380 482" role="img" aria-label="図4-2 whileの流れ図。判断で「はい」の間は下へ進んで戻り、「いいえ」にな" style="max-width:100%;height:auto"><text x="258" y="22" font-size="12.5" fill="#c96a12" font-weight="700">継続条件</text><text x="258" y="40" font-size="12" fill="#555">「i ≦ 5 の間」</text><text x="258" y="56" font-size="12" fill="#555">くり返す</text><g data-step="1"><rect x="90.0" y="8" width="120" height="34" rx="17.0" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="150.0" y="29.7" font-size="12" fill="#1a1a1a" text-anchor="middle">始め</text><path d="M150,42 L150.0,56.0" fill="none" stroke="#2c3e66" stroke-width="2" stroke-linejoin="round"/><polygon points="150,62 145.8,55.0 154.2,55.0" fill="#2c3e66"/><rect x="60" y="62" width="180" height="38" rx="8" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="150.0" y="85.7" font-size="12" fill="#1a1a1a" text-anchor="middle">total ← 0, i ← 1</text><path d="M150,100 L150.0,114.0" fill="none" stroke="#2c3e66" stroke-width="2" stroke-linejoin="round"/><polygon points="150,120 145.8,113.0 154.2,113.0" fill="#2c3e66"/></g><g data-step="2"><polygon points="150,120.0 240.0,150 150,180.0 60.0,150" fill="#eaf0fa" stroke="#2f5ea8" stroke-width="2"/><text x="150" y="154.7" font-size="13" fill="#1f4e9c" font-weight="700" text-anchor="middle">i ≦ 5 ?</text></g><g data-step="3"><path d="M150,180 L150.0,206.0" fill="none" stroke="#2c3e66" stroke-width="2" stroke-linejoin="round"/><polygon points="150,212 145.8,205.0 154.2,205.0" fill="#2c3e66"/><text x="160" y="200.0" font-size="12.5" fill="#1e8a7a" font-weight="700">はい</text><rect x="60" y="212" width="180" height="38" rx="8" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="150.0" y="235.7" font-size="12" fill="#1a1a1a" text-anchor="middle">total ← total ＋ i</text><path d="M150,250 L150.0,262.0" fill="none" stroke="#2c3e66" stroke-width="2" stroke-linejoin="round"/><polygon points="150,268 145.8,261.0 154.2,261.0" fill="#2c3e66"/><rect x="60" y="268" width="180" height="38" rx="8" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="150.0" y="291.7" font-size="12" fill="#1a1a1a" text-anchor="middle">i ← i ＋ 1</text></g><g data-step="4"><path d="M150,306 L150,326 L22,326 L22,150 L52.0,150.0" fill="none" stroke="#2c3e66" stroke-width="2" stroke-linejoin="round"/><polygon points="58,150 51.0,154.2 51.0,145.8" fill="#2c3e66"/><text x="30" y="348" font-size="12.5" fill="#2c3e66" font-weight="700">戻る（くり返す）</text></g><g data-step="5"><path d="M240,150 L306,150 L306.0,376.0" fill="none" stroke="#2c3e66" stroke-width="2" stroke-linejoin="round"/><polygon points="306,382 301.8,375.0 310.2,375.0" fill="#2c3e66"/><text x="248" y="140.0" font-size="12.5" fill="#c42b1c" font-weight="700">いいえ</text><polygon points="251.0,382 375.0,382 361.0,420 237.0,420" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="306" y="406.0" font-size="13" fill="#1a1a1a" text-anchor="middle">total を表示</text><path d="M306,420 L306.0,430.0" fill="none" stroke="#2c3e66" stroke-width="2" stroke-linejoin="round"/><polygon points="306,436 301.8,429.0 310.2,429.0" fill="#2c3e66"/><rect x="251.0" y="436" width="110" height="34" rx="17.0" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="306.0" y="457.7" font-size="12" fill="#1a1a1a" text-anchor="middle">終わり</text></g></svg><figcaption>図4-2 whileの流れ図。判断で「はい」の間は下へ進んで戻り、「いいえ」になったら右へ抜ける</figcaption></figure>
+<table>
+<tr><th></th><th><strong>for</strong></th><th><strong>while</strong></th></tr>
+<tr><td>向いている所</td><td>回数や、処理する並び（リスト・文字列など）が決まっている</td><td>「〜になるまで」のように、何回かが前もって分からない</td></tr>
+<tr><td>数える変数</td><td>自動で変わる</td><td>自分で増やす（忘れると無限ループ）</td></tr>
+<tr><td>例</td><td>全オペレーターの件数を合計する</td><td>入力が正しくなるまで、もう一度聞く</td></tr>
+</table>
+<p><strong>コード4-6 繰返しを3つの書き方で</strong> <small>（同じ意味の行を横にそろえて並べています）</small></p>
+<table>
+<tr><th>擬似言語</th><th>Python</th><th>TypeScript</th></tr>
+<tr><td><code style="white-space:pre">整数型: total ←  0</code></td><td><code style="white-space:pre">total = 0</code></td><td><code style="white-space:pre"> let total: number = 0;</code></td></tr>
+<tr><td><code style="white-space:pre">整数型: i</code></td><td><code style="white-space:pre"></code></td><td><code style="white-space:pre"></code></td></tr>
+<tr><td><code style="white-space:pre">for (i を 1 から 5 まで 1 ずつ増やす)</code></td><td><code style="white-space:pre">for i in range(1, 6):</code></td><td><code style="white-space:pre"> for (let i = 1; i &lt;= 5; i++) {</code></td></tr>
+<tr><td><code style="white-space:pre"> total ←  total ＋ i</code></td><td><code style="white-space:pre">    total = total + i</code></td><td><code style="white-space:pre">   total = total + i;</code></td></tr>
+<tr><td><code style="white-space:pre">endfor</code></td><td><code style="white-space:pre"></code></td><td><code style="white-space:pre"> }</code></td></tr>
+<tr><td><code style="white-space:pre">（表示する）</code></td><td><code style="white-space:pre">print(total)</code></td><td><code style="white-space:pre"> console.log(total);</code></td></tr>
+</table>
+<p><strong>▶ Python列の実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>15</code></pre>
+<p><strong>▶ TypeScript列の実行結果（TypeScript 7.0＋Node.jsで動作確認済み）</strong></p>
+<pre><code>15</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>3つの違い</strong></th></tr>
+<tr><td>3</td><td><code>擬似言語は日本語で「1か</code>ら5まで1ずつ増<code>やす</code>」。Pythonは <code>range(1, 6)</code> （6の手前まで）。TypeScriptは (始め;<code>続ける条件; 毎回すること)</code> の3つを書く。 <code>i++</code> は「i を1増やす」</td></tr>
+<tr><td>3</td><td>「5まで」を、擬似言語は 5、Pythonは 6（手前まで）、TypeScriptは <code>i &lt;= 5</code> と書く。<strong>境目の数の書き方が言語</strong><strong>で違う</strong>ので、いちばん間違えやすい所</td></tr>
+<tr><td>5</td><td>終わりの印。擬似言語は <code>endfor</code> 、TypeScriptは <code>}</code> 、Pythonは字下げの終わり</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">繰返し<small>　loop / iteration</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>同じ命令の並びを、条件や回数に従って何度も実行すること</p>
+<p class="tc-ana"><strong>たとえ：</strong>校庭を走る周回。「5周」（for）か「チャイムが鳴るまで」（while）かで、やめる時が決まる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>loop＝輪・環。流れ図で線が輪になることから。iteration＝反復（iterate＝くり返す）。シラバス・擬似言語では「繰返し処理」</dd>
+<dt><strong>② 仕組み</strong></dt><dd>ブロックの終わりで条件を調べる場所に戻り、条件が真なら中身をもう一度、偽なら抜けて次へ進む。for は数える変数が自動で変わる</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>1万件のデータに同じ処理をするのに、命令を1万回書くわけにはいかない。短いコードで大量の仕事をさせるために生まれた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>メールの一斉送信、全商品の在庫の確認、動画の1コマずつの表示。コンピューターが得意な「同じことを何度も」の正体</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>全顧客に同じ処理をする（例：電話番号のハイフンを消す）、毎日の応対件数を合計する、アカウント一覧を1件ずつ確認する</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>for</strong> は回数・並びが決まっている繰返し。<strong>while</strong> は条件で続ける繰返し。<strong>再帰</strong>（第10章）は関数が自分を呼ぶことでくり返す</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「for の range(1, 5) は1〜5」は誤解。5は含まず1〜4。終わりの数の扱いが、いちばん多い間違いの原因</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　同じことを、何回もくりかえすこと</li>
+<li><strong>中学生</strong>　決まった回数や、条件が正しい間、同じ命令を何度も実行すること</li>
+<li><strong>高校生</strong>　条件または反復対象に基づき、ブロックを反復実行する制御構造</li>
+<li><strong>IT未経験の社会人</strong>　名簿の上から下まで、1行ずつ同じ作業をくり返す仕組み</li>
+<li><strong>専門家</strong>　反復の制御構造。ループ不変条件と停止性で正しさを示す</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：人は走りながら疲れて止まるが、プログラムは条件が偽にならない限り、何万周でも止まらない</p>
+</div>
+</div>
+</div>
+<h2>4-4 継続条件と終了条件</h2>
+<p><code>while</code> に書く条件は「<strong>この条件が真の間は続ける</strong>」という<strong>継続条件</strong>です。その反対の「<strong>この条件になったら止める</strong>」を<strong>終了条件</strong>と呼びます。</p>
+<table>
+<tr><th></th><th><strong>継続条件（続ける）</strong></th><th><strong>終了条件（止める）</strong></th></tr>
+<tr><td>1から5まで数える</td><td><code>i &lt;= 5</code></td><td><code>i &gt; 5</code></td></tr>
+<tr><td>在庫がある間、出荷する</td><td><code>stock &gt; 0</code></td><td><code>stock &lt;= 0</code> （ <code>stock == 0</code> ）</td></tr>
+<tr><td>正しい入力が来るまで聞く</td><td>入力が正しくない</td><td>入力が正しい</td></tr>
+</table>
+<p><strong>継続条件と終了条件は、ちょうど反対（否定）の関係</strong>です。 <code>i &lt;= 5</code> の否定は <code>i &gt; 5</code> です（「以下」の反対は「より大きい」。「以上」ではありません）。問題文が「〜になるまで繰り返す」と終了条件で書いていたら、プログラムの<code>while</code> には、その<strong>否定</strong>を書きます。</p>
+<h3>■ 前判定と後判定</h3>
+<p>擬似言語には、条件をいつ調べるかで2種類の繰返しがあります。</p>
+<table>
+<tr><th></th><th><strong>前判定（while）</strong></th><th><strong>後判定（do〜while）</strong></th></tr>
+<tr><td>擬似言語</td><td><code>while (条件)</code> … <code>endwhile</code></td><td><code>do</code> … <code>while (条件)</code></td></tr>
+<tr><td>いつ調べるか</td><td>中身を実行する<strong>前</strong></td><td>中身を実行した<strong>後</strong></td></tr>
+<tr><td>最初から条件が偽のとき</td><td>1回も実行しない</td><td><strong>1回は必ず</strong>実行する</td></tr>
+<tr><td>Python</td><td><code>while 条件:</code></td><td>専用の文はない（ <code>while True:</code> と <code>break</code> で書く）</td></tr>
+<tr><td>TypeScript</td><td><code>while (条件) { … }</code></td><td><code>do { … } while (条件);</code></td></tr>
+</table>
+<p><strong>コード4-7 後判定は、最初から偽でも1回は実行する</strong> <small>（TypeScript）</small></p>
+<pre><code>let n = 10;
+do {
+  console.log("do の中", n);
+  n = n + 1;
+} while (n &lt; 5);
+while (n &lt; 5) {
+  console.log("while の中", n);
+}
+console.log("終わり", n);</code></pre>
+<p><strong>▶ 実行結果（TypeScript 7.0＋Node.jsで動作確認済み）</strong></p>
+<pre><code>do の中 10
+終わり 11</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>n に 10 を入れる</td><td>最初から「n &lt; 5」は偽になるように選んだ</td></tr>
+<tr><td><strong>2</strong></td><td>do ブロックの始め。まず中身を実行する</td><td>後判定なので、条件はまだ見ない</td></tr>
+<tr><td><strong>3</strong></td><td>「do の中 10」と表示する</td><td>1回は必ず実行されることを確かめる行</td></tr>
+<tr><td><strong>4</strong></td><td>n を1増やして 11 にする</td><td></td></tr>
+<tr><td><strong>5</strong></td><td>ここで初めて「n &lt; 5」を調べる。偽なので繰返しを抜ける</td><td><code>while (条件);</code> で終わるのが後判定の形</td></tr>
+<tr><td><strong>6</strong></td><td>前判定の while。最初に「n &lt; 5」を調べる</td><td>11 &lt; 5 は偽なので、中身は1回も実行されない</td></tr>
+<tr><td><strong>7</strong></td><td>（実行されない）</td><td>前判定と後判定の違いを見せるための行</td></tr>
+<tr><td><strong>8</strong></td><td>ブロックの終わり</td><td></td></tr>
+<tr><td><strong>9</strong></td><td>「終わり 11」と表示する</td><td>do は1回、while は0回実行されたことが分かる</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">継続条件と終了条件<small>　continuation / termination condition</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>繰返しを「続ける条件」と「止める条件」。ちょうど反対の関係</p>
+<p class="tc-ana"><strong>たとえ：</strong>「雨が降っている間は、かさをさす」（継続）と「雨がやんだら、かさを閉じる」（終了）</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>continuation＝続くこと、termination＝終わらせること（terminal＝端）。擬似言語の while には継続条件を書く</dd>
+<dt><strong>② 仕組み</strong></dt><dd>前判定は中身の前に、後判定は中身の後に条件を調べる。継続条件が偽（＝終了条件が真）になると抜ける</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>繰返しは「いつ止まるか」がはっきりしないと終わらない。止まる条件を明確に書くため、2つの見方が使い分けられてきた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>自動改札の「人がいる間は扉を開けておく」、エレベーターの「呼ばれた階がなくなるまで動く」</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>「未処理の申込みが残っている間、1件ずつ処理する」バッチ処理は、継続条件で書かれる</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>継続条件</strong>は while に書く（真なら続ける）。<strong>終了条件</strong>はその否定。<strong>ループ不変条件</strong>は、毎回の繰返しで変わらず成り立つ性質</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「i &lt;= 5 の反対は i &gt;= 5」は誤解。正しくは i &gt; 5。否定すると、等号のある・なしも入れ替わる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　「つづける」きまりと「やめる」きまり</li>
+<li><strong>中学生</strong>　くり返しを続ける条件と、やめる条件。2つは反対になっている</li>
+<li><strong>高校生</strong>　反復の継続判定式と、その否定である停止判定式</li>
+<li><strong>IT未経験の社会人</strong>　作業を続けてよい条件と、打ち切る条件。片方の否定がもう片方</li>
+<li><strong>専門家</strong>　ループ条件とその否定。ド・モルガンの法則で相互に変換できる</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：雨は自然にやむが、プログラムの繰返しは、中で値を変えなければ条件は永遠に変わらない</p>
+</div>
+</div>
+</div>
+<h2>4-5 無限ループ</h2>
+<p>終了条件がいつまでも来ない繰返しを<strong>無限ループ</strong>（infinite loop）と呼びます。4-3の while で、 <code>i = i + 1</code> を書き忘れると、i はずっと1のままで、 <code>i &lt;= 5</code> はずっと真。プログラムは止まらず、CPUを使い続けます（「PCが重い」の原因の1つ。第2巻（コンピューターとOS）第15章）。</p>
+<p>ただし、<strong>わざと無限ループにする</strong>こともあります。「Ctrl＋Cが押されるまで、着信を待ち続ける」サーバーのようなプログラムです。その場合は、中で <code>break</code> （抜け出す）を使って、終わる道を用意します。</p>
+<p><strong>コード4-8 break で、無限ループから抜ける</strong> <small>（Python）</small></p>
+<pre><code>count = 0
+while True:
+    count = count + 1
+    if count % 3 == 0:
+        print(count, "は3の倍数。終わる")
+        break
+    print(count)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>1
+2
+3 は3の倍数。終わる</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>count を 0 で始める</td><td></td></tr>
+<tr><td><strong>2</strong></td><td>条件が <code>True</code> （いつも真）なので、ずっとくり返す</td><td>わざと無限ループにする書き方。後判定の繰返しをPythonで書くときにも使う</td></tr>
+<tr><td><strong>3</strong></td><td>count を1増やす</td><td></td></tr>
+<tr><td><strong>4</strong></td><td>count が3で割り切れるかを調べる</td><td><code>% 3 == 0</code> は「3で割ったあまりが0」＝3の倍数（第3章）</td></tr>
+<tr><td><strong>5</strong></td><td>3の倍数なら、メッセージを表示する</td><td></td></tr>
+<tr><td><strong>6</strong></td><td>繰返しを抜ける</td><td>break＝壊す・抜け出す。いちばん内側の繰返しを、その場で終わらせる</td></tr>
+<tr><td><strong>7</strong></td><td>3の倍数でなければ、count を表示する</td><td>1 と 2 が表示され、3 で終わる</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">無限ループ<small>　infinite loop</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>終わる条件が来ないため、いつまでも終わらない繰返し</p>
+<p class="tc-ana"><strong>たとえ：</strong>回し車のハムスター。走り続けても、どこにも着かない</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>infinite＝無限の（in＝否定＋finite＝限りのある）、loop＝輪</dd>
+<dt><strong>② 仕組み</strong></dt><dd>継続条件がずっと真のまま。原因は、数える変数を変え忘れる、条件の向き（&lt; と &gt;）の間違い、浮動小数点の誤差で値がぴったりにならない、など</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>意図せず起きる「バグ」として生まれたが、サーバーやゲームのように「ずっと動き続ける」プログラムでは、わざと使う</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>アプリが固まって応答しない（「応答なし」）原因の1つ。スマホが急に熱くなるのも、裏で無限ループが回っていることがある</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>「PCのファンがずっと回っている」相談のとき、タスクマネージャーでCPUを使い続けているプロセスを探す（第2巻第15章）</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>無限ループ</strong>は止まらない繰返し。<strong>デッドロック</strong>は、2つの処理がお互いを待って両方止まる（第2巻第8章の関連）</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「無限ループは必ずバグ」は誤解。サーバーの待ち受けのように、break や終了の仕組みとセットで意図的に使う</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　いつまでもおわらない、くりかえし</li>
+<li><strong>中学生</strong>　やめる条件がこないので、ずっと終わらないくり返し</li>
+<li><strong>高校生</strong>　停止条件が成立しない反復。意図的な場合は break 等で脱出する</li>
+<li><strong>IT未経験の社会人</strong>　「終わり」の合図が来ないまま、同じ作業を回し続ける状態</li>
+<li><strong>専門家</strong>　停止しない反復。停止性は一般には決定不能（停止問題）</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：ハムスターは疲れて止まるが、無限ループは電源を切るか、外から止める（Ctrl＋Cなど）まで止まらない</p>
+</div>
+</div>
+</div>
+<h2>4-6 ネスト ― 繰返しの中の繰返し</h2>
+<p>if の中に if、for の中に for のように、ブロックの中にブロックを入れることを<strong>ネスト</strong>（nest＝入れ子。鳥の巣の意味から）と呼びます。</p>
+<p><strong>コード4-9 二重の繰返しで、表を作る</strong> <small>（Python）</small></p>
+<pre><code>for row in range(1, 4):
+    line = ""
+    for col in range(1, 5):
+        line = line + str(row * col) + " "
+    print(line)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>1 2 3 4
+2 4 6 8
+3 6 9 12</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>外側の繰返し。row を 1, 2, 3 と変える</td><td>表の「行」を担当する</td></tr>
+<tr><td><strong>2</strong></td><td>その行の文字を入れる line を空にする</td><td>行ごとに作り直すので、外側の繰返しの中に書く</td></tr>
+<tr><td><strong>3</strong></td><td>内側の繰返し。col を 1, 2, 3, 4 と変える</td><td>表の「列」を担当する。外側が1回進むたびに、内側は4回まわる</td></tr>
+<tr><td><strong>4</strong></td><td>row×col を文字にして、空白とともに line の後ろにつなぐ</td><td><code>str()</code> で数を文字列に変換してから連結する（第3章）</td></tr>
+<tr><td><strong>5</strong></td><td>できた1行を表示する</td><td>字下げが内側の for より浅いので、内側が終わってから表示</td></tr>
+</table>
+<p>外側が3回、内側が4回なので、4行目は全部で <strong>3×4＝12回</strong>実行されます。この「回数の掛け算」は、計算量（第12章）を考えるときの基本になります。</p>
+<p>ネストが深くなる（3重、4重…）と、読むのがとても難しくなります。コーディング標準では、ネストの深さを制限することがあります（第17章）。</p>
+<h2>4-7 流れ図（フローチャート）</h2>
+<p><strong>流れ図</strong>（flowchart＝流れの図）は、処理の流れを記号と矢印で描いた図です。4-1と4-3の図のように、上から下へ、判断で分かれ、繰返しで戻る様子が、目で見て分かります。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 1019 856 108" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図4-3 流れ図の主な記号（JIS X 0121の考え方による）" style="--mw:702px"><rect x="38" y="1027" width="111" height="48" rx="24" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="93" y="1056" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">端子</text><rect x="172" y="1027" width="109" height="48" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="226" y="1056" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">処理</text><polygon points="323,1027 430,1027 402,1075 289,1075" fill="#fff" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round"/><text x="360" y="1056" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">データ</text><polygon points="438,1051 494,1027 550,1051 494,1075" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round"/><text x="494" y="1056" font-size="15.1" fill="#1c2f5e" font-weight="700" text-anchor="middle">判断</text><polygon points="585,1027 670,1027 683,1040 683,1075 572,1075 572,1040" fill="#fff" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round"/><text x="627" y="1056" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">ループ始端</text><polygon points="705,1027 815,1027 815,1062 802,1075 718,1075 705,1062" fill="#fff" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round"/><text x="760" y="1056" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">ループ終端</text><text x="93" y="1099" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">始め・終わり</text><text x="226" y="1099" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">計算・代入</text><text x="360" y="1099" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">入力・出力</text><text x="494" y="1099" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">条件で分かれる</text><text x="627" y="1099" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">くり返しの始め</text><text x="760" y="1099" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">くり返しの終わり</text></svg></div><figcaption>図4-3 流れ図の主な記号（JIS X 0121の考え方による）</figcaption></figure>
+<ul>
+<li><strong>ひし形（判断）</strong>から出る線には、必ず「はい／いいえ」（真／偽）を書く。</li>
+<li><strong>繰返し</strong>は、判断から上へ戻る線で描くか、ループ始端・ループ終端の記号ではさんで描く。</li>
+<li>線は原則として<strong>上から下、左から右</strong>。それ以外の向きには矢印をつける。</li>
+</ul>
+<p>科目Bでは、流れ図はあまり出ず、擬似言語が中心です。それでも、複雑なコードを読むときに、紙に流れ図を描いて整理すると、分岐のもれに気づけます。</p>
+<div class="tc">
+<h3 class="term tc-name">流れ図<small>　flowchart</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>処理の流れを、決まった記号と矢印で描いた図</p>
+<p class="tc-ana"><strong>たとえ：</strong>地下鉄の路線図。駅（処理）と分岐（判断）を、線でたどれる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>flow（流れ）＋chart（図表）。日本ではJIS X 0121で記号が決められている</dd>
+<dt><strong>② 仕組み</strong></dt><dd>端子で始めと終わり、長方形で処理、ひし形で判断、平行四辺形で入出力を描き、矢印でつなぐ。繰返しは戻る線かループ記号</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>コードの文字だけでは流れがつかみにくい。プログラムを書く前に、手順を絵で確かめ、人と共有するために使われてきた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>家電の取扱説明書の「故障かな？と思ったら」の図、業務マニュアルの手順図も、流れ図の考え方</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>ヘルプデスクの切り分け手順（第1巻・第2巻の切り分けフローチャート）は、まさに流れ図</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>流れ図</strong>は処理の順番。<strong>状態遷移図</strong>（第14章のオートマトン）は状態の移り変わり。<strong>業務フロー図</strong>は人と部署の仕事の流れ</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「流れ図は古いので不要」は言いすぎ。複雑な条件分岐を整理したり、現場の人に説明したりするのに今も役立つ</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　「やること」の順番を、記号と矢じるしでかいた図</li>
+<li><strong>中学生</strong>　処理の順番や分かれ道を、記号と矢印で表した図</li>
+<li><strong>高校生</strong>　処理・判断・入出力を規格の記号で表し、制御の流れを示す図</li>
+<li><strong>IT未経験の社会人</strong>　作業手順を「はい／いいえ」の分岐つきで描いた手順図</li>
+<li><strong>専門家</strong>　制御フローの図式表現。構造化定理の三構造で表せる</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：路線図は全部の駅が一度に見えるが、流れ図は大きくなると見通せない。大きな処理は部品（関数）に分けて描く</p>
+</div>
+</div>
+</div>
+<div class="tip">
+<p><strong>● 今の会社では：待ち時間のランク分けを読む</strong></p>
+<ul>
+<li>4-1のコードは、電話システムの「待ち時間が長い着信を色で目立たせる」機能を、まねして作った例です。実際の電話システムで、どの値を境目にしているかは<strong>職場で確認</strong>します。</li>
+<li>境目の数（60秒「以上」か「より大きい」か）は、業務の決まりそのものです。コードを読むときは「 <code>&gt;=</code>か <code>&gt;</code> か」を必ず確かめます。</li>
+</ul>
+</div>
+<div class="box">
+<p><strong>★ 試験ではこう出る</strong></p>
+<ul>
+<li>科目Bでは、for の「1からnまで」と、配列の要素番号（第6章）を組み合わせた問題が多い。<strong>繰返しが何回まわるか</strong>と、<strong>最後の1回で変数がいくつになるか</strong>を、トレース表で確実に数える。</li>
+</ul>
+</div>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong> 次のコードで「B」と表示されるのは、score がどの値のときか。</p>
+<div class="box">
+
+<pre><code>if score &gt;= 80:
+    print("A")
+elif score &gt;= 60:
+    print("B")
+else:
+    print("C")</code></pre>
+</div>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 85</li><li data-k="イ"><strong>イ</strong> 80</li><li data-k="ウ"><strong>ウ</strong> 60</li><li data-k="エ"><strong>エ</strong> 59</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="イ">
+<p class="qz-stem"><strong>問2</strong> <code>for i in range(2, 7):</code> の繰返しで、ブロックは何回実行されるか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 4回</li><li data-k="イ"><strong>イ</strong> 5回</li><li data-k="ウ"><strong>ウ</strong> 6回</li><li data-k="エ"><strong>エ</strong> 7回</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ウ">
+<p class="qz-stem"><strong>問3</strong> 「残高が0以下になるまで、引き落としを繰り返す」を while（継続条件）で書くとき、条件として正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> <code>while balance &lt;= 0:</code></li><li data-k="イ"><strong>イ</strong> <code>while balance &gt;= 0:</code></li><li data-k="ウ"><strong>ウ</strong> <code>while balance &gt; 0:</code></li><li data-k="エ"><strong>エ</strong> <code>while balance &lt; 0:</code></li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="エ">
+<p class="qz-stem"><strong>問4</strong> 次のコードを実行したとき、最後に表示される count の値はどれか。</p>
+<div class="box">
+
+<pre><code>count = 0
+for a in range(3):
+    for b in range(4):
+        count = count + 1
+print(count)</code></pre>
+</div>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 3</li><li data-k="イ"><strong>イ</strong> 4</li><li data-k="ウ"><strong>ウ</strong> 7</li><li data-k="エ"><strong>エ</strong> 12</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="エ">
+<p class="qz-stem"><strong>問5</strong> 擬似言語の do〜while（後判定）の説明として、正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 最初から条件が偽なら、中身は1回も実行されない</li><li data-k="イ"><strong>イ</strong> 条件が偽の間、くり返す</li><li data-k="ウ"><strong>ウ</strong> 中身の実行回数は、前判定の while と必ず同じになる</li><li data-k="エ"><strong>エ</strong> 最初から条件が偽でも、中身は1回は実行される</li></ol>
+</div>
+<div class="box">
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong> 次のコードは、1から n までの奇数の合計を求めるつもりで書かれた。n が 7 のとき、表示される値と、意図どおりかの組合せとして正しいものはどれか。</p>
+<div class="box">
+
+<pre><code>n = 7
+total = 0
+i = 1
+while i &lt; n:
+    total = total + i
+    i = i + 2
+print(total)</code></pre>
+</div>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 16。意図どおり</li><li data-k="イ"><strong>イ</strong> 9。7が足されず、意図と違う</li><li data-k="ウ"><strong>ウ</strong> 9。意図どおり</li><li data-k="エ"><strong>エ</strong> 16。7が足されず、意図と違う</li></ol>
+</div>
+</div>
+<div class="pager"><span><a href="ch03.html">← 第3章　演算と式</a></span><span><a href="ch05.html">第5章　関数 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch04" data-qid="問1">
+<p><strong>問1 答え ウ</strong>上から順に調べ、最初に真の所だけ実行する（4-1）。85と80は最初の <code>&gt;= 80</code> が真で「A」。60は2つ目の <code>&gt;= 60</code>が真で「B」。59はどれも偽で「C」。検算：Python 3.14で4つの値を実際に入れて確認。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch04" data-qid="問2">
+<p><strong>問2 答え イ</strong></p>
+<p><code>range(2, 7)</code> は 2, 3, 4, 5, 6 の5つ（7の手前まで）（4-3）。検算： <code>len(range(2, 7))</code> が 5。ウは7も含めた誤り、</p>
+<p>エは0から数えた誤り、アは2も含めなかった誤り。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch04" data-qid="問3">
+<p><strong>問3 答え ウ</strong>終了条件「0以下」の否定が継続条件。「以下（&lt;=）」の否定は「より大きい（&gt;）」（4-4）。アは終了条件をそのまま書いた誤りで、最初から残高があると1回も実行されない。イは等号を残した誤りで、残高がちょうど0でも続けてしまう。エは向きが逆。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch04" data-qid="問4">
+<p><strong>問4 答え エ</strong>外側が3回、内側が4回なので、4行目は 3×4＝12回実行される（4-6）。検算：Python 3.14で実行し 12 を確認。ウは回数を足し算にした誤り。アとイは片方の繰返しだけ数えた誤り。</p>
+</div></template><template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch04" data-qid="問5">
+<p><strong>問5 答え エ</strong>後判定は中身を実行した後に条件を調べるので、少なくとも1回は実行される（4-4）。アは前判定の説明。イは擬似言語の while には継続条件（真の間続ける）を書くので誤り。ウは最初から偽のとき、前判定は0回・後判定は1回で違う。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch04" data-qid="ボス">
+<p><strong>まとめ問題 答え イ</strong> i は 1→3→5→7 と変わる。i が7のとき <code>7 &lt; 7</code> は偽なので、7は足されずに抜ける。合計は 1＋3＋5＝9。意図（1〜7の奇数の合計＝16）と違う。継続条件は <code>i &lt;= n</code> が正しい（4-4の等号の注意）。検算：Python 3.14で実行し9、 <code>i &lt;= n</code> に直すと 16 になることを確認。ア・エの16は直した後の値。ウは値は合っているが、意図と違うことを見落としている。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol4.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

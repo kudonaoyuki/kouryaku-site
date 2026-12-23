@@ -1,0 +1,82 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第2巻 第4章 メモリ | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第2巻 第4章 メモリ。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol2/ch04.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第2巻 コンピューターとOSの基礎</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 コンピューターの全体像</a><a class="" href="ch02.html">第2章 データの表し方</a><a class="" href="ch03.html">第3章 CPU</a><a class="cur" href="ch04.html">第4章 メモリ</a><a class="" href="ch05.html">第5章 ストレージとファイルシステム</a><a class="" href="ch06.html">第6章 バスと入出力</a><a class="" href="ch07.html">第7章 OSの役割</a><a class="" href="ch08.html">第8章 プロセスとタスク管理</a><a class="" href="ch09.html">第9章 メモリ管理と仮想記憶</a><a class="" href="ch10.html">第10章 Windowsを分解する</a><a class="" href="ch11.html">第11章 ソフトウェアの導入と管理</a><a class="" href="ch12.html">第12章 ターミナルとコマンド入門</a><a class="" href="ch13.html">第13章 システム構成と信頼性・仮想化</a><a class="" href="ch14.html">第14章 PCのスペック表を読む</a><a class="" href="ch15.html">第15章 「PCが重い・動かない」を切り分ける</a><a class="" href="ch16.html">第16章 職場で確認すること</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録 解答・解説／シラバス対応表／用語集／出典</a></nav><main><!-- title: 第4章 メモリ -->
+<h1>第4章　メモリ</h1>
+<p><em>― 作業机の広さ</em></p>
+<p>机が広いほど、たくさんの書類を同時に広げられる。</p>
+<div class="box"><h3>この章でできるようになること</h3><ul><li>DRAMとSRAMの違いを説明できる</li><li>キャッシュの実効アクセス時間を計算できる</li><li>メモリ8GBと16GBの選び方を説明できる</li></ul><p>目安日数（1日30分の場合）：3日　／　試験での重要度：★★★（出題数・配点は公式資料に記載なし。シラバス案の用語の多さと計算問題の有無から判断）</p></div>
+<div class="point"><h3>この章のポイント</h3><ul><li>記憶装置は速いものほど小さくて高い。だから速い順に重ねて使う（記憶階層）。</li><li>主記憶はDRAM（安くて大容量、定期的に書き直しが必要）、キャッシュはSRAM（速くて高い）。</li><li>キャッシュの効果は実効アクセス時間＝ヒット率×キャッシュの時間＋（1−ヒット率）×主記憶の時間で計算する。</li></ul></div>
+<h2>4-1 記憶階層 ― 机・引き出し・倉庫</h2>
+<p>CPUはとても速いので、主記憶から毎回データを取りに行くと待ち時間ばかりになります。そこで、速くて小さい記憶を手前に、遅くて大きい記憶を奥に重ねます。これを記憶階層と呼びます。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 832 272" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図4-1 記憶階層" style="--mw:682px"><defs><marker id="v2f4_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><text x="8" y="34" font-size="17.3" fill="#1c2f5e" font-weight="700" text-anchor="start">速い・小さい・高い</text><path d="M65,58 L65,230" fill="none" stroke="#1c2f5e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v2f4_1a1c2f5e)"/><text x="8" y="254" font-size="17.3" fill="#1c2f5e" font-weight="700" text-anchor="start">遅い・大きい・安い</text><polygon points="425,8 493,66 357,66" fill="#1c2f5e"/><polygon points="351,72 499,72 590,130 260,130" fill="#34497a"/><polygon points="255,136 595,136 665,196 185,196" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><polygon points="185,204 665,204 740,262 110,262" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-dasharray="6 5"/><text x="425" y="56" font-size="17.3" fill="#fff" font-weight="700" text-anchor="middle">レジスタ</text><text x="425" y="108" font-size="17.3" fill="#fff" font-weight="700" text-anchor="middle">キャッシュ（SRAM）</text><text x="425" y="173" font-size="17.3" fill="#1c2f5e" font-weight="700" text-anchor="middle">主記憶（DRAM）</text><text x="425" y="240" font-size="17.3" fill="#1c2f5e" font-weight="700" text-anchor="middle">補助記憶（SSD・HDD）</text><text x="697" y="54" font-size="16.2" fill="#333" font-weight="400" text-anchor="start">手に持っている</text><text x="697" y="109" font-size="16.2" fill="#333" font-weight="400" text-anchor="start">机の上</text><text x="757" y="172" font-size="16.2" fill="#333" font-weight="400" text-anchor="start">引き出し</text><text x="787" y="238" font-size="16.2" fill="#333" font-weight="400" text-anchor="start">倉庫</text></svg></div><figcaption>図4-1　記憶階層。上ほど速く小さい。電源を切ると消えるのは<ins class="fix" title="修正 2-007: 「より上」は主記憶を含まないとも読めるため">主記憶から上（レジスタ・キャッシュ・主記憶）。補助記憶は残る</ins>（上から レジスタ＝手に持っている／キャッシュ（SRAM）＝机の上／主記憶（DRAM）＝引き出し／補助記憶（SSD・HDD）＝倉庫）</figcaption></figure>
+<h2>4-2 メモリの種類 ― DRAM・SRAM・SDRAM</h2>
+<p>RAM（Random Access Memory）は読み書きができ、電源を切ると内容が消える（揮発性）メモリです。ROM（Read Only Memory）はもともと読み出し専用で、電源を切っても消えません。UEFI（<a href="ch01.html">第1章</a>）の入っているフラッシュメモリはROMの仲間です。</p>
+<table><tr><th></th><th>DRAM（Dynamic RAM）</th><th>SRAM（Static RAM）</th></tr><tr><td>記憶のしかた</td><td>小さなコンデンサ（電気をためる部品）に電気をためる</td><td>フリップフロップ（0か1を保持し続ける回路）</td></tr><tr><td>リフレッシュ</td><td>電気が漏れるので、定期的に書き直しが必要</td><td>不要（電源が入っている間は保持）</td></tr><tr><td>速さ・値段</td><td>SRAMより遅い。安く、大容量にしやすい</td><td>速い。高く、大容量にしにくい</td></tr><tr><td>使い道</td><td>主記憶（PCの「メモリ16GB」）</td><td>キャッシュメモリ</td></tr></table>
+<p>SDRAM（Synchronous DRAM）は、CPU側のクロックに同期して動くDRAMです。PCでよく聞くDDR4・DDR5は、クロックの上がりと下がりの両方でデータを送るSDRAMの規格です（DDR＝Double Data Rate）。</p>
+<p>メモリは基板に部品を並べたモジュールの形で売られています。</p>
+<p>DIMM（Dual In-line Memory Module）：デスクトップPC・サーバー用の長いモジュール。</p>
+<p>SO-DIMM（Small Outline DIMM）：ノートPC用の小さいモジュール。DIMMとは形が違い、差し替えられない。</p>
+<p class="memo"><strong>言葉メモ</strong>　揮発性：電源を切ると内容が消える性質。消えないものは不揮発性 ／ モジュール：部品をまとめて交換できる単位にしたもの</p>
+<h2>4-3 キャッシュメモリとヒット率</h2>
+<div class="tc">
+<h3 class="tc-name">重要用語　キャッシュメモリ　cache memory（cache＝隠し場所・貯蔵所）</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>① 一言で</strong>CPUと主記憶の間に置く、小さくて速い一時置き場</p>
+<p class="tc-ana"><strong>② たとえ</strong>よく使う書類を、引き出しから出して机の上に置いておく</p>
+<dl class="tc-seven"><dt>③ 仕組み</dt><dd>主記憶から読んだデータの写しを置き、次に同じデータが要れば写しを使う。L1・L2・L3と段がある</dd><dt>④ なぜ必要か</dt><dd>CPUに比べて主記憶が遅く、待ち時間が性能を落とすから</dd><dt>⑤ 現場では</dt><dd>CPUのスペック表の「キャッシュ 12MB」。ブラウザのキャッシュも同じ考え方</dd><dt>⑥ 関連用語</dt><dd>ヒット率、実効アクセス時間、ライトスルー、ライトバック、ディスクキャッシュ</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong>よく使うものを手の届くところに置いておく小さな箱</li><li><strong>中学生</strong>よく使うデータの写しを、CPUのすぐそばに置いておく場所</li><li><strong>高校生</strong>主記憶の一部の写しを持つ高速メモリ。当たれば速く、外れれば主記憶へ</li><li><strong>IT未経験の社会人</strong>CPUの中の小さな速いメモリ。容量が大きいほど同じ作業が速くなりやすい</li><li><strong>専門家</strong>参照の局所性を利用する階層記憶。ヒット率と書込み方式が性能を決める</li></ol></div>
+<h4>たとえの「ずれ」</h4>
+<p>机の上の書類は自分で選ぶが、キャッシュは回路が自動で入れ替える。写しなので元（主記憶）との食い違いの管理も要る</p>
+</div>
+</div>
+<p>必要なデータがキャッシュにあることを<strong>ヒット</strong>、ないことを<strong>ミス</strong>（ミスヒット）と呼び、ヒットする割合を<strong>ヒット率</strong>と呼びます。平均してどれくらいの時間で読めるかを<strong>実効アクセス時間</strong>（平均アクセス時間）と呼びます。</p>
+<p>実効アクセス時間 ＝ ヒット率 × キャッシュの時間 ＋（1 − ヒット率）× 主記憶の時間</p>
+<div class="box"><p><strong>例：キャッシュ10ナノ秒、主記憶60ナノ秒、ヒット率90%</strong></p><p><strong>手順1</strong>　ヒットしたとき：0.9 × 10 ＝ 9</p><p><strong>手順2</strong>　ミスしたとき：（1−0.9）× 60 ＝ 0.1 × 60 ＝ 6</p><p><strong>答え</strong>　9 ＋ 6 ＝ 15ナノ秒</p><p><strong>検算</strong>　キャッシュなし（60）より速く、キャッシュだけ（10）より遅い範囲に入っている ✓（Pythonで15.0）</p></div>
+<div class="box"><p><strong>例：逆にヒット率を求める（キャッシュ10、主記憶60、実効アクセス時間20ナノ秒）</strong></p><p><strong>手順1</strong>　10h ＋ 60(1−h) ＝ 20 → 60 − 50h ＝ 20</p><p><strong>手順2</strong>　50h ＝ 40 → h ＝ 0.8</p><p><strong>答え</strong>　ヒット率 80%</p><p><strong>検算</strong>　0.8×10 ＋ 0.2×60 ＝ 8＋12 ＝ 20 ✓</p></div>
+<div class="anim" data-anim="cache"></div>
+<h2>4-4 書き込みの方式 ― ライトスルーとライトバック</h2>
+<p>キャッシュは写しなので、書き換えたときに元（主記憶）をいつ直すかを決めておく必要があります。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 917 186" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図4-2" style="--mw:752px"><defs><marker id="v2f4_2a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker><marker id="v2f4_2ac0651a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0651a"/></marker></defs><text x="200" y="22" font-size="18.4" fill="#1c2f5e" font-weight="700" text-anchor="middle">ライトスルー</text><rect x="8" y="44" width="117" height="50" rx="4" fill="#1c2f5e"/><text x="66.5" y="74.8" font-size="17.3" fill="#fff" font-weight="400" text-anchor="middle">CPU</text><rect x="157" y="44" width="135" height="50" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.4"/><text x="224" y="75" font-size="17.3" fill="#222" font-weight="400" text-anchor="middle">キャッシュ</text><rect x="157" y="128" width="135" height="50" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.4"/><text x="224" y="159" font-size="17.3" fill="#222" font-weight="400" text-anchor="middle">主記憶</text><path d="M125,62 L153,62" fill="none" stroke="#1c2f5e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v2f4_2a1c2f5e)"/><text x="680" y="22" font-size="18.4" fill="#1c2f5e" font-weight="700" text-anchor="middle">ライトバック</text><rect x="488" y="44" width="117" height="50" rx="4" fill="#1c2f5e"/><text x="546.5" y="74.8" font-size="17.3" fill="#fff" font-weight="400" text-anchor="middle">CPU</text><rect x="637" y="44" width="135" height="50" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.4"/><text x="704" y="75" font-size="17.3" fill="#222" font-weight="400" text-anchor="middle">キャッシュ</text><rect x="637" y="128" width="135" height="50" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.4"/><text x="704" y="159" font-size="17.3" fill="#222" font-weight="400" text-anchor="middle">主記憶</text><path d="M605,62 L633,62" fill="none" stroke="#1c2f5e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v2f4_2a1c2f5e)"/><path d="M125,80 L140,80 L140,152 L153,152" fill="none" stroke="#1c2f5e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v2f4_2a1c2f5e)"/><text x="308" y="116" font-size="17.3" fill="#222" font-weight="400" text-anchor="start">両方に同時に書く</text><path d="M705,96 L705,124" fill="none" stroke="#c0651a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3" marker-end="url(#v2f4_2ac0651a)"/><text x="790" y="97.8" font-size="17.3" fill="#c0651a" font-weight="400" text-anchor="start">追い出すときに</text><text x="790" y="121.8" font-size="17.3" fill="#c0651a" font-weight="400" text-anchor="start">まとめて書く</text></svg></div><figcaption>図4-2　ライトスルーは毎回両方へ（実線）、ライトバックは後で（点線）（ライトスルー：CPU→キャッシュと主記憶の両方に同時に書く／ライトバック：CPU→キャッシュに書き、追い出すときにまとめて主記憶に書く）</figcaption></figure>
+<table><tr><th></th><th>ライトスルー</th><th>ライトバック</th></tr><tr><td>書き方</td><td>キャッシュと主記憶の両方に同時に書く</td><td>キャッシュにだけ書き、そのデータをキャッシュから追い出すときに主記憶に書く</td></tr><tr><td>長所</td><td>主記憶がいつも最新。仕組みが単純</td><td>主記憶への書き込みが減り、速い</td></tr><tr><td>短所</td><td>毎回主記憶に書くので遅い</td><td>主記憶が古いままの時間がある。制御が複雑</td></tr></table>
+<h2>4-5 ディスクキャッシュ</h2>
+<p>ディスクキャッシュは、主記憶の一部（またはディスク装置の中のメモリ）を、補助記憶（SSD・HDD）のキャッシュとして使う仕組みです。考え方はキャッシュメモリと同じで、段が1つ下にずれただけです。Windowsも空いているメモリをディスクキャッシュに使っているため、タスクマネージャーで「メモリが使われている」と見えても、すぐに問題とは限りません。</p>
+<div class="tip"><p><strong>● 今の会社では：「メモリ8GBと16GB、どちらを買う？」</strong></p><ul><li>Windows 11の最小要件はメモリ4GB。 　ただし最小要件は「起動できる」水準で、快適さの保証ではない。</li><li>オペレーター席では、ブラウザ（CRM・管理画面のタブ多数）、ソフトフォン、チャットツールなどを同時に開くので、新しく買うなら16GBを目安にする。メモリが足りないと何が起きるかは<a href="ch09.html">第9章</a>。</li><li>ノートPCは、メモリが基板に直接付いていて（オンボード）後から増やせない機種が多い。スペック表の「空きスロット」「オンボード」を確認。増設できる場合はSO-DIMMの規格（DDR4／DDR5）を合わせる。</li><li>会社の標準のメモリ容量と、増設してよいかのルールは職場で確認。</li></ul></div>
+<div class="box"><p><strong>★ 試験ではこう出る</strong></p><ul><li>実効アクセス時間の計算と、その逆（ヒット率を求める）。2つの構成のどちらが速いかの比較。</li><li>DRAMとSRAMの特徴（リフレッシュの有無、用途）。ライトスルーとライトバックの説明の組合せ。</li></ul></div>
+<h3>確認問題</h3><p>答えを選ぶと、その場で正解と解説が出ます。</p>
+<div class="q qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong>　キャッシュのアクセス時間5ナノ秒、主記憶のアクセス時間50ナノ秒、ヒット率95%のときの実効アクセス時間は何ナノ秒か。</p>
+<ol class="qz-ch"><li data-k="ア">ア 4.75</li><li data-k="イ">イ 7.25</li><li data-k="ウ">ウ 27.5</li><li data-k="エ">エ 47.75</li></ol>
+</div>
+<div class="q qz" data-qid="問2" data-ans="ウ">
+<p class="qz-stem"><strong>問2</strong>　キャッシュ10ナノ秒、主記憶70ナノ秒で、実効アクセス時間が16ナノ秒だった。ヒット率は何%か。</p>
+<ol class="qz-ch"><li data-k="ア">ア 80</li><li data-k="イ">イ 85</li><li data-k="ウ">ウ 90</li><li data-k="エ">エ 95</li></ol>
+</div>
+<div class="q qz" data-qid="問3" data-ans="イ">
+<p class="qz-stem"><strong>問3</strong>　DRAMの説明として適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア フリップフロップで記憶し、リフレッシュは不要である</li><li data-k="イ">イ コンデンサに電荷をためて記憶し、定期的なリフレッシュが必要である</li><li data-k="ウ">ウ 電源を切っても内容が消えない</li><li data-k="エ">エ SRAMより高速なので、キャッシュメモリに使われることが多い、高価なメモリである</li></ol>
+</div>
+<div class="q qz" data-qid="問4" data-ans="ウ">
+<p class="qz-stem"><strong>問4</strong>　ライトバック方式の説明として適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 書き込みのたびにキャッシュと主記憶の両方を更新する</li><li data-k="イ">イ キャッシュを使わずに主記憶に直接書き込む</li><li data-k="ウ">ウ キャッシュだけを更新し、そのデータをキャッシュから追い出すときに主記憶に書き戻す</li><li data-k="エ">エ 主記憶だけを更新し、キャッシュの内容は捨てる</li></ol>
+</div>
+<div class="q qz" data-qid="問5" data-ans="ア">
+<p class="qz-stem"><strong>問5</strong>　ノートPCで使われる小型のメモリモジュールはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア SO-DIMM</li><li data-k="イ">イ DIMM</li><li data-k="ウ">ウ SSD</li><li data-k="エ">エ SRAM（静的なメモリ）</li></ol>
+</div>
+<div class="q qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem">主記憶のアクセス時間はどちらも60ナノ秒である。構成A（キャッシュ8ナノ秒、ヒット率90%）と構成B（キャッシュ10ナノ秒、ヒット率95%）の実効アクセス時間について正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア キャッシュが速いAの方が必ず速い</li><li data-k="イ">イ Aが12.5ナノ秒、Bが13.2ナノ秒で、Aの方が速い</li><li data-k="ウ">ウ Aが13.2ナノ秒、Bが12.5ナノ秒で、Bの方が速い</li><li data-k="エ">エ どちらも同じ時間になる</li></ol>
+</div>
+<div class="pager"><span><a href="ch03.html">← 第3章 CPU</a></span><span><a href="ch05.html">第5章 ストレージとファイルシステム →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch04" data-qid="問1">
+<p><strong>問1</strong>　答え：イ　0.95×5＋0.05×50＝4.75＋2.5＝7.25（Pythonで確認）。アはヒットした分だけ。ウは単純平均 (5＋50)÷2。エはヒット率を逆に当てはめた 0.05×5＋0.95×50。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch04" data-qid="問2">
+<p><strong>問2</strong>　答え：ウ　10h＋70(1−h)＝16 → 70−60h＝16 → h＝0.9。検算：0.9×10＋0.1×70＝16 ✓。ほかの値を入れると、80%→22、85%→19、95%→13 で合わない。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch04" data-qid="問3">
+<p><strong>問3</strong>　答え：イ　DRAMはコンデンサの電荷で記憶し、漏れるのでリフレッシュが必要。アとエはSRAMの説明。ウは不揮発性メモリ（フラッシュメモリなど）の説明。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch04" data-qid="問4">
+<p><strong>問4</strong>　答え：ウ　ライトバック＝後でまとめて書き戻す。アはライトスルー。イ・エはキャッシュの書き込み方式ではない。</p>
+</div></template><template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch04" data-qid="問5">
+<p><strong>問5</strong>　答え：ア　SO-DIMM＝Small Outline DIMM。イはデスクトップ・サーバー用。ウは補助記憶。エはメモリの種類（素子）でモジュールの形ではない。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch04" data-qid="ボス">
+<p><strong>まとめ問題</strong>　答え：ウ　A：0.9×8＋0.1×60＝7.2＋6＝13.2。B：0.95×10＋0.05×60＝9.5＋3＝12.5。ヒット率の差（ミス5%減＝主記憶へ行く回数が半分）の効果が、キャッシュの速さの差より大きいのでBが速い。イは数値の取り違え、アは「キャッシュの速さだけで決まる」という思い込み、エは計算していない。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol2.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../motion.js"></script><script src="../app.js" defer></script></body></html>

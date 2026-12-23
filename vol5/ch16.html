@@ -1,0 +1,361 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5巻 第16章 速く探す | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第5巻 第16章 速く探す。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol5/ch16.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第5巻 データベースとCRM</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データベースとは何か</a><a class="" href="ch02.html">第2章 データモデル</a><a class="" href="ch03.html">第3章 表の基本</a><a class="" href="ch04.html">第4章 データベース設計</a><a class="" href="ch05.html">第5章 正規化</a><a class="" href="ch06.html">第6章 表を計算する</a><a class="" href="ch07.html">第7章 SQL（1）取り出す</a><a class="" href="ch08.html">第8章 SQL（2）まとめる</a><a class="" href="ch09.html">第9章 SQL（3）つなぐ</a><a class="" href="ch10.html">第10章 SQL（4）変える</a><a class="" href="ch11.html">第11章 表を作る・守る</a><a class="" href="ch12.html">第12章 誰が何をできるか</a><a class="" href="ch13.html">第13章 プログラムからSQLを使う</a><a class="" href="ch14.html">第14章 トランザクション</a><a class="" href="ch15.html">第15章 同時実行制御</a><a class="cur" href="ch16.html">第16章 速く探す</a><a class="" href="ch17.html">第17章 壊れても戻す</a><a class="" href="ch18.html">第18章 大きなデータを扱う</a><a class="" href="ch19.html">第19章 データを活かす入口</a><a class="" href="ch20.html">第20章 社内CRMのデータを読む入口</a><a class="" href="ch21.html">第21章 職場で確認すること</a><a class="" href="ch22.html">巻末 解答・解説編</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第16章 速く探す -->
+<h1>第16章 速く探す</h1>
+<p class="subtitle">― インデックスと性能</p>
+<div class="stagehead">
+<p>100万件の応対記録から、1人の顧客の記録を一瞬で探せるのはなぜか。本の索引と同じ「インデックス」の種類と、効かなくなる書き方を、実際の実行計画で確かめる。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>3日 1日目 16-1〜16-2、2日目 16-3、3日目 16-4〜確認問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆ 出題数・配点は公式資料に記載なし。インデックスの種類と特徴、インデックスを作ると遅くなる処理が問われる</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul><li>インデックス（索引）は、列の値から行の置き場所をすぐ探せるようにした、本の索引のような仕組み。多くはB+木（第4巻（プログラミング）第9章）で作られる。</li><li>探すのは速くなるが、行を追加・変更・削除するたびにインデックスも直すので書き込みは遅くなり、容量も増える。インデックスの数は、使い方に合わせて決める。</li><li>種類：ユニーク（重複を許さない）、クラスタ化（行そのものをその順番に並べる）、ビットマップ（値の種類が少ない列向き）、ハッシュ（等しいものを探すのが速いが範囲は苦手）、カバリング（必要な列が全部インデックスにある）、転置（単語から文書を引く。全文検索）。</li><li>列に関数をかける・前方が % のLIKE などでは、インデックスが使われないことがある。実行計画（EXPLAIN）で確かめる。</li></ul>
+</div>
+<h2 id="s16-1">16-1 インデックスとは</h2>
+<p>本の中から「トランザクション」という言葉の説明を探すとき、1ページ目から順に読む人はいません。巻末の索引を引けば、何ページにあるかがすぐ分かります。データベースのインデックス（index＝索引）も同じで、列の値から、その行がどこにあるかをすぐ探せるようにした仕組みです。</p>
+<p>インデックスがないと、DBMSは表の全部の行を順に調べるしかありません（全件走査、フルスキャン）。インデックスがあれば、B+木をたどって、数回の読み出しで目的の行にたどり着けます。</p>
+<div class="anim" data-anim="index"></div>
+<details class="mo-alt"><summary>図16-1（同じ内容の、動かない図）を見る</summary><figure id="fig16-1"><svg class="redrawn" viewBox="0 0 380 394" role="img" aria-label="図16-1" style="max-width:100%;height:auto"><g data-step="1"><text x="8" y="20" font-size="13" fill="#c96a12" font-weight="700">インデックスなし：全件を順に調べる（SCAN）</text><rect x="8" y="32" width="32" height="30" rx="3" fill="#fff" stroke="#2c3e66" stroke-width="1.6"/><rect x="44" y="32" width="32" height="30" rx="3" fill="#fff" stroke="#2c3e66" stroke-width="1.6"/><rect x="80" y="32" width="32" height="30" rx="3" fill="#fff" stroke="#2c3e66" stroke-width="1.6"/><rect x="116" y="32" width="32" height="30" rx="3" fill="#fff" stroke="#2c3e66" stroke-width="1.6"/><rect x="152" y="32" width="32" height="30" rx="3" fill="#fff" stroke="#2c3e66" stroke-width="1.6"/><rect x="188" y="32" width="32" height="30" rx="3" fill="#fff" stroke="#2c3e66" stroke-width="1.6"/><rect x="224" y="32" width="32" height="30" rx="3" fill="#fdf1e4" stroke="#c96a12" stroke-width="1.6"/><rect x="260" y="32" width="32" height="30" rx="3" fill="#fff" stroke="#2c3e66" stroke-width="1.6"/><rect x="296" y="32" width="32" height="30" rx="3" fill="#fff" stroke="#2c3e66" stroke-width="1.6"/><rect x="332" y="32" width="32" height="30" rx="3" fill="#fff" stroke="#2c3e66" stroke-width="1.6"/></g><g data-step="2"><path d="M8,76 L357.0,76.0" fill="none" stroke="#c96a12" stroke-width="2.5" stroke-linejoin="round"/><polygon points="364,76 356.0,80.8 356.0,71.2" fill="#c96a12"/><text x="372" y="100" font-size="12.5" fill="#555" text-anchor="end">…100万件なら最大100万回</text></g><g data-step="3"><text x="8" y="136" font-size="13" fill="#1e8a7a" font-weight="700">インデックスあり：B+木をたどる（SEARCH）</text><text x="8" y="154" font-size="12" fill="#555">（第4巻 第9章）</text><rect x="105" y="168" width="170" height="34" rx="8" fill="#4a5a7a"/><text x="190.0" y="189.7" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">根：～05｜～08</text><path d="M190,202 L64,240" fill="none" stroke="#9aa5b8" stroke-width="1.5"/><path d="M190,202 L190,240" fill="none" stroke="#9aa5b8" stroke-width="1.5"/><path d="M190,202 L316,240" fill="none" stroke="#9aa5b8" stroke-width="1.5"/><rect x="6" y="240" width="116" height="34" rx="8" fill="#eaf0fa" stroke="#2f5ea8" stroke-width="2"/><text x="64.0" y="261.3" font-size="11" fill="#1f4e9c" text-anchor="middle">…-0001～0004</text><rect x="132" y="240" width="116" height="34" rx="8" fill="#e6f5f2" stroke="#1e8a7a" stroke-width="2"/><text x="190.0" y="261.3" font-size="13" fill="#1e8a7a" font-weight="700" text-anchor="middle">…-0005～0008</text><rect x="258" y="240" width="116" height="34" rx="8" fill="#eaf0fa" stroke="#2f5ea8" stroke-width="2"/><text x="316.0" y="261.3" font-size="11" fill="#1f4e9c" text-anchor="middle">…-0009～</text></g><g data-step="4"><path d="M190,202 L190,240" fill="none" stroke="#1e8a7a" stroke-width="3"/><path d="M190,274 L190.0,295.4" fill="none" stroke="#1e8a7a" stroke-width="3" stroke-linejoin="round"/><polygon points="190,304 184.2,294.4 195.8,294.4" fill="#1e8a7a"/><rect x="120" y="304" width="140" height="34" rx="8" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="190.0" y="325.7" font-size="12" fill="#1a1a1a" text-anchor="middle">行の置き場所へ</text></g><g data-step="5"><text x="190" y="364" font-size="13" fill="#1e8a7a" font-weight="700" text-anchor="middle">100万件でも数回たどるだけ</text><text x="190" y="384" font-size="12" fill="#555" text-anchor="middle">（計算量 O(log n)、第4巻 第12章）</text></g></svg><figcaption>図16-1　インデックスなし（上）は全件を順に調べ、インデックスあり（下）はB+木を数回たどるだけ</figcaption></figure></details>
+
+<p>第4巻（プログラミング）第12章の計算量で言えば、全件走査は O(n)、B+木の探索は O(log n) です。100万件でも、B+木なら数回のブロックの読み出しで済みます。ディスクの読み出し（第2巻（コンピューターとOS））は、メモリの計算よりずっと遅いので、読み出しの回数を減らすことが、データベースの速さの決め手になります。</p>
+<h2 id="s16-2">16-2 インデックスを作り、使われているか確かめる</h2>
+<p>インデックスは CREATE INDEX（DDLの一種）で作ります。作ったインデックスが使われているかは、実行計画（DBMSが「どうやって探すか」を決めた手順）で確かめます。SQLiteでは EXPLAIN QUERY PLAN を前につけると、実行計画が表示されます（SQLite独自の書き方。ほかの製品では EXPLAIN など）。</p>
+<div class="codeblock"><div class="codecap">SQL 16-1　インデックスを作る前と後で、実行計画を比べる</div><pre><code>EXPLAIN QUERY PLAN
+SELECT name FROM customers WHERE phone = '090-0000-0002';
+CREATE INDEX idx_customers_phone ON customers(phone);
+EXPLAIN QUERY PLAN
+SELECT name FROM customers WHERE phone = '090-0000-0002';</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>id</th><th>parent</th><th>notused</th><th>detail</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>0</td><td>216</td><td>SCAN customers</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>id</th><th>parent</th><th>notused</th><th>detail</th></tr></thead>
+<tbody>
+<tr><td>3</td><td>0</td><td>62</td><td>SEARCH customers USING INDEX idx_customers_phone (phone=?)</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1〜2</td><td>電話番号で顧客を探すSQLの、実行計画を表示する</td><td>SQL自体は実行せず、「どう探すつもりか」だけを返す</td></tr>
+<tr><td>3</td><td>customers の phone 列に、idx_customers_phone という名前のインデックスを作る</td><td>CREATE INDEX 名前 ON 表(列)。名前は、表と列が分かるようにつける</td></tr>
+<tr><td>4〜5</td><td>同じSQLの実行計画を、もう一度表示する</td><td>インデックスを使う計画に変わったかを見る</td></tr>
+</tbody></table>
+</div>
+<p>結果の detail の列を見ます。作る前は SCAN customers（全件を順に調べる）、作ったあとは SEARCH customers USING INDEX idx_customers_phone (phone=?)（インデックスで探す）に変わりました。</p>
+<div class="warn"><p><strong>注意：実行計画は、データの量で変わる</strong></p>
+<p>DBMSは、表の行数や値の散らばり具合（統計情報）を見て、計画を決めます。この巻の例の表は8行しかないので、実際の業務の何十万行の表とは、選ばれる計画が違うことがあります。会社のデータベースで実行計画を見てよいか、どの環境で見るかは職場で確認します。</p>
+</div>
+<h3>インデックス数 ― 多ければよいわけではない</h3>
+<p>インデックスは、探すときには速くなりますが、次の代わりがあります。</p>
+<ul><li>書き込みが遅くなる：行を INSERT・UPDATE・DELETE するたびに、その表のすべてのインデックスも直す必要があります。</li><li>容量が増える：インデックスも、ディスクの容量を使います（第4章の容量見積り）。</li></ul>
+<p>そのため、1つの表に作るインデックスの数は、「よく探す列か」「書き込みが多い表か」で決めます。応対記録のように書き込みが多い表に、使わないインデックスを何本も作ると、オペレーターが応対を保存するたびに遅くなります。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> インデックス index</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：列の値から行の置き場所をすぐ探せるようにした、本の索引のような仕組み。多くはB+木で作られる</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：本の巻末の索引。「ロック → 312ページ」のように、言葉からページへ直接飛べる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>index（索引・指し示すもの）。ラテン語の index（人さし指）から。日本語では「索引」</dd>
+<dt>② 仕組み</dt><dd>列の値と、行の置き場所の組を、探しやすい形（B+木・ハッシュ表など）で別に持つ。DBMSは実行計画で使うかを決める</dd>
+<dt>③ なぜ生まれたか</dt><dd>全件を順に調べると、行が増えるほど遅くなる。行が何百万あっても、探す時間をほとんど増やさないため</dd>
+<dt>④ 世の中では</dt><dd>会員番号やメールアドレスでのログイン、商品コードでの検索。主キーには、多くの製品が自動でインデックスを作る</dd>
+<dt>⑤ 会社では</dt><dd>CRMの「電話番号で顧客を探す」「日付で応対を探す」が遅いとき、インデックスの有無が最初の確認点（第20章）</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>インデックスは探す道具。主キーは行を決めるきまり（インデックスで実現されることが多い）。ORDER BY は並べ方の指定で、インデックスがあっても書かないと順番は約束されない</dd>
+<dt>⑦ よくある誤解</dt><dd>「インデックスを作れば何でも速くなる」は誤解。書き込みは遅くなり、使われない書き方（16-4）もある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> ほしいデータの場所がすぐ分かる「さくいん」</li><li><strong>中学生</strong> 列の値から行の場所をすぐ探せる、本の索引のような仕組み</li><li><strong>高校生</strong> 探索を高速化する補助的なデータ構造（主にB+木）</li><li><strong>IT未経験の社会人</strong> 大量のデータから一瞬で探すための、DBの「索引」</li><li><strong>専門家</strong> キー値から行位置への写像を保持する二次的なアクセス構造</li></ol></div>
+<p class="drift">たとえのずれ：本の索引は一度作れば変わらないが、インデックスは行が変わるたびに自動で作り直され、その分の時間がかかる</p>
+</div>
+</div>
+<h2 id="s16-3">16-3 インデックスの種類</h2>
+<h3>ユニークインデックス</h3>
+<p>ユニークインデックスは、インデックスを作る列の値に重複を許さないインデックスです。探すのが速くなるのと同時に、一意性制約（第11章）を守る道具にもなります。 CREATE UNIQUE INDEX 名前 ON 表(列) で作ります。主キーやUNIQUE の制約には、多くの製品が自動でユニークインデックスを作ります。</p>
+<h3>クラスタ化インデックス</h3>
+<p>クラスタ化インデックスは、行そのものを、インデックスの列の順番に並べて置くインデックスです。クラスタ（cluster）は「房・かたまり」の意味で、近い値の行が近くに固まって置かれます。</p>
+<figure id="fig16-4"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 962 209" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図16-4" style="--mw:789px"><defs><marker id="v5f16_4a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><text x="13" y="20" font-size="20.4" fill="#1c2f5e" font-weight="700" text-anchor="start">クラスタ化インデックス</text><text x="523" y="20" font-size="20.4" fill="#1c2f5e" font-weight="700" text-anchor="start">ふつう（非クラスタ化）のインデックス</text><rect x="13" y="36" width="450" height="45" rx="5" fill="#1c2f5e"/><text x="238.0" y="65.4768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">インデックスの順番 ＝ 行そのものの並び</text><rect x="27" y="96" width="103" height="42" rx="2" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="78.5" y="122.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">101 佐藤…</text><rect x="134" y="96" width="103" height="42" rx="2" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="185.5" y="122.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">102 鈴木…</text><rect x="241" y="96" width="103" height="42" rx="2" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="292.5" y="122.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">103 高橋…</text><rect x="348" y="96" width="103" height="42" rx="2" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="399.5" y="122.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">104 田中…</text><text x="13" y="167" font-size="19.8" fill="#2f7a52" font-weight="700" text-anchor="start">範囲の検索（101〜103）は、続けて読むだけ</text><text x="13" y="193" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="start">1つの表に1つだけ</text><rect x="522" y="36" width="103" height="41" rx="2" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="573.5" y="62.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">rank A</text><rect x="630" y="36" width="103" height="41" rx="2" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="681.5" y="62.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">rank A</text><rect x="738" y="36" width="103" height="41" rx="2" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="789.5" y="62.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">rank B</text><rect x="846" y="36" width="103" height="41" rx="2" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="897.5" y="62.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">rank B</text><rect x="522" y="122" width="103" height="43" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="573.5" y="149.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">103…</text><rect x="630" y="122" width="103" height="43" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="681.5" y="149.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">101…</text><rect x="738" y="122" width="103" height="43" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="789.5" y="149.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">105…</text><rect x="846" y="122" width="103" height="43" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="897.5" y="149.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">102…</text><path d="M577,79 L680,120" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f16_4a1c2f5e)"/><path d="M680,79 L790,120" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f16_4a1c2f5e)"/><path d="M790,79 L576,120" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f16_4a1c2f5e)"/><path d="M897,79 L897,120" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f16_4a1c2f5e)"/><text x="523" y="193" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="start">行は別の順番。行の置き場所を指すだけ</text></svg></div><figcaption>図16-4　クラスタ化インデックス（左）は行そのものがその順に並ぶ。ふつうのインデックス（右）は、別の順番の行の置き場所を指すだけ</figcaption></figure>
+<p>行の並び方は1通りしかないので、クラスタ化インデックスは1つの表に1つだけです。範囲の検索（顧客番号101〜103）では、並んだ行を続けて読むだけなので速くなります。MySQLのInnoDBでは、主キーがそのままクラスタ化インデックスになります。SQL Serverでは、どの列をクラスタ化インデックスにするかを選べます。</p>
+<h3>ビットマップインデックス</h3>
+<p>ビットマップインデックスは、列の値ごとに、「各行がその値か」を 1／0 の並び（ビット列）で持つインデックスです。</p>
+<p>rank の値ごとに、「その値の行か」を 1／0 の並び（ビット列）で持つ</p>
+<p>101 102 103 104 105 106 107 108</p>
+<p>rank = A 1 0 0 0 1 0 0 0</p>
+<p>rank = B 0 1 1 0 0 0 1 0</p>
+<p>rank = C 0 0 0 1 0 1 0 1</p>
+<p>「AまたはB」は、Aの列とBの列のビットごとの OR（第2巻 2-5）で一度に求まる：</p>
+<figure id="fig16-2"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 800 314" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図16-2" style="--mw:656px"><text x="13" y="20" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="start">rank の値ごとに、「その値の行か」を 1／0 の並び（ビット列）で持つ</text><text x="207" y="60" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="middle">101</text><text x="285" y="60" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="middle">102</text><text x="363" y="60" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="middle">103</text><text x="441" y="60" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="middle">104</text><text x="519" y="60" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="middle">105</text><text x="597" y="60" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="middle">106</text><text x="675" y="60" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="middle">107</text><text x="753" y="60" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="middle">108</text><rect x="13" y="78" width="150" height="38" rx="5" fill="#1c2f5e"/><text x="88.0" y="103.9768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">rank = A</text><rect x="174" y="78" width="67" height="38" rx="2" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="207" y="103" font-size="19.8" fill="#222" font-weight="700" text-anchor="middle">1</text><rect x="252" y="78" width="67" height="38" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="285" y="103" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="330" y="78" width="67" height="38" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="363" y="103" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="408" y="78" width="67" height="38" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="441" y="103" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="486" y="78" width="67" height="38" rx="2" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="519" y="103" font-size="19.8" fill="#222" font-weight="700" text-anchor="middle">1</text><rect x="564" y="78" width="67" height="38" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="597" y="103" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="642" y="78" width="67" height="38" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="675" y="103" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="720" y="78" width="67" height="38" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="753" y="103" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="13" y="123" width="150" height="38" rx="5" fill="#1c2f5e"/><text x="88.0" y="148.9768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">rank = B</text><rect x="174" y="123" width="67" height="38" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="207" y="148" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="252" y="123" width="67" height="38" rx="2" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="285" y="148" font-size="19.8" fill="#222" font-weight="700" text-anchor="middle">1</text><rect x="330" y="123" width="67" height="38" rx="2" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="363" y="148" font-size="19.8" fill="#222" font-weight="700" text-anchor="middle">1</text><rect x="408" y="123" width="67" height="38" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="441" y="148" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="486" y="123" width="67" height="38" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="519" y="148" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="564" y="123" width="67" height="38" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="597" y="148" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="642" y="123" width="67" height="38" rx="2" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="675" y="148" font-size="19.8" fill="#222" font-weight="700" text-anchor="middle">1</text><rect x="720" y="123" width="67" height="38" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="753" y="148" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="13" y="168" width="150" height="38" rx="5" fill="#1c2f5e"/><text x="88.0" y="193.9768" font-size="19.8" fill="#fff" font-weight="700" text-anchor="middle">rank = C</text><rect x="174" y="168" width="67" height="38" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="207" y="193" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="252" y="168" width="67" height="38" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="285" y="193" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="330" y="168" width="67" height="38" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="363" y="193" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="408" y="168" width="67" height="38" rx="2" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="441" y="193" font-size="19.8" fill="#222" font-weight="700" text-anchor="middle">1</text><rect x="486" y="168" width="67" height="38" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="519" y="193" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="564" y="168" width="67" height="38" rx="2" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="597" y="193" font-size="19.8" fill="#222" font-weight="700" text-anchor="middle">1</text><rect x="642" y="168" width="67" height="38" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="675" y="193" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="720" y="168" width="67" height="38" rx="2" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="753" y="193" font-size="19.8" fill="#222" font-weight="700" text-anchor="middle">1</text><text x="20" y="249" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="start">「AまたはB」は、Aの列とBの列のビットごとの OR（第2巻 2-5）で一度に求まる：</text><rect x="13" y="265" width="150" height="37" rx="6" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="88.0" y="289.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">A OR B</text><rect x="174" y="265" width="67" height="37" rx="2" fill="#e8f5ec" stroke="#2f7a52" stroke-width="1.6"/><text x="207" y="290" font-size="19.8" fill="#222" font-weight="700" text-anchor="middle">1</text><rect x="252" y="265" width="67" height="37" rx="2" fill="#e8f5ec" stroke="#2f7a52" stroke-width="1.6"/><text x="285" y="290" font-size="19.8" fill="#222" font-weight="700" text-anchor="middle">1</text><rect x="330" y="265" width="67" height="37" rx="2" fill="#e8f5ec" stroke="#2f7a52" stroke-width="1.6"/><text x="363" y="290" font-size="19.8" fill="#222" font-weight="700" text-anchor="middle">1</text><rect x="408" y="265" width="67" height="37" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="441" y="290" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="486" y="265" width="67" height="37" rx="2" fill="#e8f5ec" stroke="#2f7a52" stroke-width="1.6"/><text x="519" y="290" font-size="19.8" fill="#222" font-weight="700" text-anchor="middle">1</text><rect x="564" y="265" width="67" height="37" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="597" y="290" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text><rect x="642" y="265" width="67" height="37" rx="2" fill="#e8f5ec" stroke="#2f7a52" stroke-width="1.6"/><text x="675" y="290" font-size="19.8" fill="#222" font-weight="700" text-anchor="middle">1</text><rect x="720" y="265" width="67" height="37" rx="2" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="753" y="290" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">0</text></svg></div><figcaption>図16-2　rank 列のビットマップインデックス。「AまたはB」は、2つのビット列の OR で一度に求まる</figcaption></figure>
+<p>ランク（A・B・C）や性別、都道府県のように、値の種類が少ない列に向いています。複数の条件（ランクがAで、かつ石川県）を、ビット列の AND・OR（第2巻 2-5）でまとめて計算できるので、集計や分析が速くなります。一方、行を書き換えるたびにビット列を直す手間が大きいので、書き込みが多い表には向きません。Oracle Databaseなどが持っています。</p>
+<p>図16-2のビット列は、0-4の customers の rank から作ったものです。Pythonで検算しました。</p>
+<div class="codeblock"><div class="codecap">コード 16-2　ビットマップを作って、AまたはBの行を求める（検算）</div><pre><code>ranks = {101: "A", 102: "B", 103: "B", 104: "C",
+ 105: "A", 106: "C", 107: "B", 108: "C"}
+bits = {}
+for r in "ABC":
+bits[r] = "".join("1" if v == r else "0" for v in ranks.values())
+print(r, bits[r])
+a_or_b = "".join("1" if x == "1" or y == "1" else "0"
+ for x, y in zip(bits["A"], bits["B"]))
+print("A OR B", a_or_b)</code></pre></div>
+<p class="runnote">▶ 実行結果（Python 3.13.18＋SQLite 3.53.1で動作確認済み）</p>
+<pre class="out"><code>A 10001000
+B 01100010
+C 00010101
+A OR B 11101010</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1〜2</td><td>顧客番号とランクの組を、辞書（第4巻 第9章）に入れる</td><td>0-4の customers と同じ値</td></tr>
+<tr><td>3</td><td>ビット列を入れる空の辞書を作る</td><td class="blank"></td></tr>
+<tr><td>4</td><td>A・B・Cの順にくり返す</td><td class="blank"></td></tr>
+<tr><td>5</td><td>各顧客のランクが r なら "1"、違えば "0" を並べた文字列を作る</td><td>顧客番号の順（101〜108）に並ぶ</td></tr>
+<tr><td>6</td><td>ランクとビット列を表示する</td><td class="blank"></td></tr>
+<tr><td>7〜8</td><td>AのビットとBのビットを1文字ずつ組にして、どちらかが1なら1にする</td><td>ビットごとの OR</td></tr>
+<tr><td>9</td><td>結果を表示する</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<h3>ハッシュインデックス</h3>
+<p>ハッシュインデックスは、値をハッシュ関数（第4巻 第9章のハッシュ表）で番号に変えて、置き場所を決めるインデックスです。 = で等しいものを探すのはとても速いのですが、値の大小の順番は保たれないので、 &lt; 、 BETWEEN のような範囲の検索や並べ替えには使えません。PostgreSQLなどで作れます。</p>
+<h3>カバリングインデックス</h3>
+<p>問合せに必要な列が、すべてインデックスの中にあるとき、DBMSは表本体を読まずに、インデックスだけで答えを作れます。このように使われるインデックスをカバリングインデックス（cover＝覆う）といいます。表の行を読みに行く分の時間が省けます。</p>
+<div class="codeblock"><div class="codecap">SQL 16-3　カバリングインデックス ― インデックスだけで答えられる</div><pre><code>CREATE INDEX idx_customers_phone ON customers(phone);
+EXPLAIN QUERY PLAN
+SELECT phone FROM customers WHERE phone LIKE '090%';
+EXPLAIN QUERY PLAN
+SELECT phone FROM customers WHERE phone = '090-0000-0002';</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>id</th><th>parent</th><th>notused</th><th>detail</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>0</td><td>211</td><td>SCAN customers USING COVERING INDEX idx_customers_phone</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>id</th><th>parent</th><th>notused</th><th>detail</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>0</td><td>54</td><td>SEARCH customers USING COVERING INDEX idx_customers_phone (phone=?)</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>phone 列にインデックスを作る</td><td class="blank"></td></tr>
+<tr><td>2〜3</td><td>電話番号だけを出すSQL（前方一致のLIKE）の実行計画</td><td>ほしい列（phone）も、条件の列（phone）も、インデックスの中にある</td></tr>
+<tr><td>4〜5</td><td>電話番号だけを出すSQL（=）の実行計画</td><td>同じく、インデックスだけで答えられる</td></tr>
+</tbody></table>
+</div>
+<p>detail に USING COVERING INDEX と出ています。SQL 16-1 のように name も出すと、name はインデックスにないので、表本体を読みに行く（COVERING がつかない）計画になります。なお、1つ目は SCAN（インデックス全体を順に読む）になっています。SQLiteは、標準の設定では LIKE で大文字と小文字を区別しないため、このインデックスでLIKE の範囲を絞れないからです。それでも、表本体より小さいインデックスだけを読むほうが速い、と判断しています。</p>
+<h3>転置インデックス</h3>
+<p>転置インデックスは、文書の中の単語から、その単語を含む文書を引けるようにしたインデックスです。「文書 → 単語」の向きを逆に（転置）したものなので、この名前があります。全文検索（文章の中の言葉で探す）に使います。文書（応対メモ）  転置インデックス（単語 → 文書の番号）</p>
+<figure id="fig16-3"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 836 278" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図16-3" style="--mw:686px"><defs><marker id="v5f16_3ac0651a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0651a"/></marker></defs><text x="13" y="20" font-size="20.4" fill="#1c2f5e" font-weight="700" text-anchor="start">文書（応対メモ）</text><text x="478" y="20" font-size="18.7" fill="#1c2f5e" font-weight="700" text-anchor="start">転置インデックス（単語 → 文書の番号）</text><rect x="13" y="36" width="344" height="39" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="185.0" y="61.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">1：料金 プラン 変更 希望</text><rect x="13" y="84" width="344" height="39" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="185.0" y="109.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">2：解約 希望</text><rect x="13" y="132" width="344" height="39" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="185.0" y="157.6" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">3：料金 請求 確認</text><text x="416" y="90" font-size="19.8" fill="#c0651a" font-weight="700" text-anchor="middle">逆向き</text><path d="M372,105 L461,105" fill="none" stroke="#c0651a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f16_3ac0651a)"/><rect x="478" y="36" width="149" height="31" rx="0" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><rect x="627" y="36" width="180" height="31" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="552" y="58" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">料金</text><text x="717" y="58" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">1, 3</text><rect x="478" y="69" width="149" height="31" rx="0" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><rect x="627" y="69" width="180" height="31" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="552" y="91" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">希望</text><text x="717" y="91" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">1, 2</text><rect x="478" y="102" width="149" height="31" rx="0" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><rect x="627" y="102" width="180" height="31" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="552" y="124" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">解約</text><text x="717" y="124" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">2</text><rect x="478" y="135" width="149" height="31" rx="0" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><rect x="627" y="135" width="180" height="31" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="552" y="157" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">プラン</text><text x="717" y="157" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">1</text><rect x="478" y="168" width="149" height="31" rx="0" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><rect x="627" y="168" width="180" height="31" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="552" y="190" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">請求</text><text x="717" y="190" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">3</text><rect x="478" y="201" width="149" height="31" rx="0" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><rect x="627" y="201" width="180" height="31" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="552" y="223" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">…</text><text x="717" y="223" font-size="19.8" fill="#222" font-weight="400" text-anchor="middle">…</text><text x="13" y="264" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="start">本の巻末の「索引」と同じ向き。「料金」を含む文書が、全文を読まずにすぐ分かる</text></svg></div><figcaption>図16-3　転置インデックス。単語ごとに、その単語を含む文書の番号の一覧を持つ</figcaption></figure>
+<div class="codeblock"><div class="codecap">SQL 16-4　SQLiteの全文検索（FTS5）で、「料金」を含む応対メモを探す</div><pre><code>CREATE VIRTUAL TABLE memo_fts USING fts5(memo);
+INSERT INTO memo_fts (rowid, memo) VALUES
+(1, '料金プラン変更希望'), (2, '解約希望'), (3, '料金請求確認');
+SELECT rowid, memo
+FROM memo_fts
+WHERE memo_fts MATCH '料金';</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>rowid</th><th>memo</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>料金 プラン 変更 希望</td></tr>
+<tr><td>3</td><td>料金 請求 確認</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（2行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>全文検索用の表 memo_fts を作る</td><td>FTS5（Full-Text Search 5）は、転置インデックスを持つSQLiteの拡張機能。VIRTUAL TABLE は、特別な仕組みで動く表</td></tr>
+<tr><td>2〜3</td><td>応対メモを3件入れる</td><td>単語を空白で区切って入れている（理由は下）</td></tr>
+<tr><td>4</td><td>番号とメモを出す</td><td class="blank"></td></tr>
+<tr><td>5</td><td>memo_fts から</td><td class="blank"></td></tr>
+<tr><td>6</td><td>「料金」という単語を含む行を探す</td><td>MATCH は全文検索の条件。転置インデックスで、すぐに見つかる</td></tr>
+</tbody></table>
+</div>
+<p>英語は単語が空白で区切られていますが、日本語は区切りがありません。日本語の全文検索では、文章を単語に分ける仕組み（形態素解析）や、文字を2〜3文字ずつ区切って索引にする方法（N-gram）が使われます。この例では、仕組みを見るために、単語を空白で区切って入れました。</p>
+<p class="memo"><strong>言葉メモ</strong> 全件走査：full scan。表の全部の行を順に調べること ／ 統計情報：行数や値の分布など、DBMSが計画を決めるために集めている数字 ／ FTS：Full-Text Search＝全文検索</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> クラスタ化インデックス clustered index</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：行そのものを、インデックスの列の順番に並べて格納するインデックス。1つの表に1つだけ</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：名簿を五十音順にとじたファイル。名前の順番そのものが、紙の並び順になっている</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>clustered（房になった・かたまった）＋index。近い値の行が、ディスク上でも近くに固まる</dd>
+<dt>② 仕組み</dt><dd>行のデータ自体がインデックスの順に並ぶので、範囲の検索や並べ替えが速い。ほかのインデックスは、クラスタ化インデックスのキーを使って行を探すことがある</dd>
+<dt>③ なぜ生まれたか</dt><dd>範囲で読むことが多いデータを、ディスクの読み出しを少なくして読むため</dd>
+<dt>④ 世の中では</dt><dd>MySQL（InnoDB）では主キーがクラスタ化インデックス。日付順に並べた売上の表など</dd>
+<dt>⑤ 会社では</dt><dd>応対記録を日時の順に置けば、「今日の応対」を読むのが速くなる、などの設計の話につながる。製品の設定は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>クラスタ化インデックスは行の並びそのもの。非クラスタ化（ふつうの）インデックスは別の順で行を指す。主キーは行を決めるきまり</dd>
+<dt>⑦ よくある誤解</dt><dd>「インデックスは全部クラスタ化できる」は誤解。行の並びは1通りなので、1つの表に1つだけ</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データそのものを、決めた順番にならべておくしくみ</li><li><strong>中学生</strong> 行そのものを、指定した列の順番に並べて置くインデックス</li><li><strong>高校生</strong> 索引順にデータ行を物理的に格納する索引。表に1つのみ</li><li><strong>IT未経験の社会人</strong> 応対記録を日付順に並べて置くような、並び方そのものの索引</li><li><strong>専門家</strong> リーフに行データを持ち、キー順の物理配置を規定する索引</li></ol></div>
+<p class="drift">たとえのずれ：ファイルは人が並べ直すが、クラスタ化インデックスは行の追加のたびにDBMSが並びを保ち、その分の手間がかかる</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ビットマップインデックス bitmap index</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：列の値ごとに、各行がその値かどうかを1／0の並びで持つインデックス。値の種類が少ない列に向く</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：出席簿の○×の列。「ランクA」の列には、Aの人の所だけ○がつく</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>bit（0か1）＋map（地図・対応表）＋index。ビットの並びで行を表す地図</dd>
+<dt>② 仕組み</dt><dd>値ごとに行数分のビット列を持つ。複数の条件は、ビット列のAND・ORで高速に組み合わせられる</dd>
+<dt>③ なぜ生まれたか</dt><dd>値の種類が少ない列では、B+木の索引は効率が悪い。ビットの計算でまとめて絞り込むため</dd>
+<dt>④ 世の中では</dt><dd>データウェアハウス（第19章）での集計・分析、性別や地域での絞り込み</dd>
+<dt>⑤ 会社では</dt><dd>ランク・拠点・結果の種類のような列での分析に向く考え方。使っている製品が対応しているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ビットマップは値の種類が少ない列向き。B+木は種類が多い列や範囲検索向き。ハッシュは等しいものを探す専用</dd>
+<dt>⑦ よくある誤解</dt><dd>「どんな列でもビットマップが速い」は誤解。値の種類が多い列や、書き込みが多い表には向かない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 「その値なら1、ちがえば0」と並べた、○×の表</li><li><strong>中学生</strong> 値ごとに、各行が当てはまるかを1と0の並びで持つ索引</li><li><strong>高校生</strong> 値ごとのビット列で行の該当を表し、論理演算で絞る索引</li><li><strong>IT未経験の社会人</strong> ランクや拠点のような少ない種類の列を、速く組み合わせて絞る索引</li><li><strong>専門家</strong> 属性値ごとのビットベクトルで構成され、論理演算で選択を行う索引</li></ol></div>
+<p class="drift">たとえのずれ：出席簿の○×は人が数えるが、ビットマップはCPUが何十ビットをまとめて一度に計算できる点が速さの理由</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ハッシュインデックス hash index</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：値をハッシュ関数で番号に変えて、置き場所を直接求めるインデックス。等しいものの検索は速いが、範囲検索には使えない</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：コインロッカー。番号札を見れば、その箱にまっすぐ行ける。ただし「10番台の箱を全部」は札からは分からない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>hash（細かく切り刻む）＋index。値を切り刻むように変換して番号にする（第4巻 第9章のハッシュ表）</dd>
+<dt>② 仕組み</dt><dd>ハッシュ関数で値からバケット（入れ物）の番号を計算し、そこを見る。値の大小の順番は保たれない</dd>
+<dt>③ なぜ生まれたか</dt><dd>「この値と等しいもの」を探すことだけに特化して、さらに速くするため</dd>
+<dt>④ 世の中では</dt><dd>ログインの照合、セッション（ログイン中の状態）の検索など、完全一致の検索</dd>
+<dt>⑤ 会社では</dt><dd>顧客番号での完全一致の検索には向くが、「日付の範囲」では使えない。どの索引を使っているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ハッシュインデックスは = 専用。B+木は = も範囲も並べ替えも使える。暗号のハッシュ（第3巻）は、元に戻せない変換で、目的が違う</dd>
+<dt>⑦ よくある誤解</dt><dd>「ハッシュはB+木より常に速い」は誤解。等しいものを探すとき以外は使えない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 番号から、しまった場所をすぐに計算して探すしくみ</li><li><strong>中学生</strong> 値を番号に変えて置き場所を決める索引。一致検索が速い</li><li><strong>高校生</strong> ハッシュ関数でキーを格納位置へ写像する索引。範囲検索は不可</li><li><strong>IT未経験の社会人</strong> 「この番号と同じ」の検索だけを、とても速くする索引</li><li><strong>専門家</strong> ハッシュ値でバケットを特定する索引。等値検索のみ有効</li></ol></div>
+<p class="drift">たとえのずれ：ロッカーは1つの番号に1つの箱だが、ハッシュでは違う値が同じ番号（衝突）になることがあり、その中をさらに調べる</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> カバリングインデックス covering index</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：問合せに必要な列がすべてインデックスに含まれていて、表本体を読まずに答えられるときのインデックス</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：索引の中に、ページ番号だけでなく、ほしい説明の一文まで書いてある。本文のページを開く必要がない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>covering（覆っている）＋index。問合せの必要な列を、インデックスが覆いきっている</dd>
+<dt>② 仕組み</dt><dd>DBMSはインデックスの中の値だけで結果を作り、表本体の行を読みに行く手間を省く。SQLiteでは USING COVERING INDEX と表示される</dd>
+<dt>③ なぜ生まれたか</dt><dd>インデックスで行の場所を見つけても、表本体を読みに行く回数が多いと遅い。その読み出しをなくすため</dd>
+<dt>④ 世の中では</dt><dd>よく使う一覧の検索に必要な列を、まとめて1つのインデックスにしておく工夫</dd>
+<dt>⑤ 会社では</dt><dd>CRMの一覧画面で、表示する列を絞ると速くなることがある理由の1つ。SELECT * はカバリングを妨げやすい</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>カバリングインデックスは使われ方の名前（作り方の種類ではない）。複合インデックスは複数の列で作ったインデックス</dd>
+<dt>⑦ よくある誤解</dt><dd>「カバリングインデックスという特別な命令で作る」は誤解。ふつうのインデックスが、問合せによってカバリングとして使われる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> さくいんだけで答えが分かり、本文を見なくてすむこと</li><li><strong>中学生</strong> 必要な列が全部索引にあり、表を読まずに答えられる索引</li><li><strong>高校生</strong> 問合せの全参照列を含み、表アクセスを不要にする索引</li><li><strong>IT未経験の社会人</strong> 一覧に必要な項目が全部、索引の中にそろっている状態</li><li><strong>専門家</strong> 参照列をすべて含み、索引のみの走査で解決できる索引</li></ol></div>
+<p class="drift">たとえのずれ：索引に説明まで書くと本が厚くなるのと同じで、列を増やしたインデックスは容量と書き込みの手間が増える</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 転置インデックス inverted index</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：単語から、その単語を含む文書の一覧を引けるようにしたインデックス。全文検索に使う</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：本の巻末の索引そのもの。「ロック → 312、318ページ」のように、言葉からページの一覧を引く</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>inverted（逆にした）＋index。「文書→単語」の向きを「単語→文書」に転置（入れ替え）したもの</dd>
+<dt>② 仕組み</dt><dd>文書を単語に分け、単語ごとに文書の番号の一覧を持つ。検索語の一覧を引き、AND・ORで組み合わせる</dd>
+<dt>③ なぜ生まれたか</dt><dd>大量の文章から、言葉を含むものを全文を読まずに探すため。LIKE '%言葉%' は全件を読むので遅い</dd>
+<dt>④ 世の中では</dt><dd>検索エンジン、メールの検索、ECサイトの商品検索</dd>
+<dt>⑤ 会社では</dt><dd>応対メモの全文検索（「解約」を含むメモを探す）のような機能の裏側の仕組み。CRMにあるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>転置インデックスは単語→文書。B+木のインデックスは列の値→行。LIKEは索引を使えないことが多い</dd>
+<dt>⑦ よくある誤解</dt><dd>「日本語でもそのまま使える」は誤解。日本語は単語の区切りがないので、形態素解析やN-gramが要る</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> ことばから、そのことばがのっている文書を探す「さくいん」</li><li><strong>中学生</strong> 単語ごとに、それを含む文書の番号を並べた索引</li><li><strong>高校生</strong> 語から出現文書のリストを引く索引。全文検索の基盤</li><li><strong>IT未経験の社会人</strong> メモや文章の中の言葉で、すばやく探すための索引</li><li><strong>専門家</strong> 語彙項目から出現文書（位置）リストへの写像を持つ索引</li></ol></div>
+<p class="drift">たとえのずれ：本の索引は人が選んだ言葉だけだが、転置インデックスは文書のほぼすべての単語を機械的に索引にする</p>
+</div>
+</div>
+<h2 id="s16-4">16-4 インデックスが使われない書き方</h2>
+<p>インデックスがあっても、書き方によっては使われません。AIが書いたSQLが遅いときの、よくある原因です。</p>
+<div class="codeblock"><div class="codecap">SQL 16-5　列に関数をかけると、インデックスで探せない</div><pre><code>CREATE INDEX idx_calls_called_at ON calls(called_at);
+EXPLAIN QUERY PLAN
+SELECT call_id, duration_sec FROM calls
+WHERE date(called_at) = '2026-10-06';
+EXPLAIN QUERY PLAN
+SELECT call_id, duration_sec FROM calls
+WHERE called_at &gt;= '2026-10-06' AND called_at &lt; '2026-10-07';</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>id</th><th>parent</th><th>notused</th><th>detail</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>0</td><td>216</td><td>SCAN calls</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>id</th><th>parent</th><th>notused</th><th>detail</th></tr></thead>
+<tbody>
+<tr><td>3</td><td>0</td><td>164</td><td>SEARCH calls USING INDEX idx_calls_called_at (called_at&gt;? AND called_at&lt;?)</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>called_at 列にインデックスを作る</td><td class="blank"></td></tr>
+<tr><td>2〜4</td><td>date( ) をかけた条件の実行計画</td><td>インデックスにあるのは called_at の値そのもの。date(called_at) の値はインデックスにないので、全件を調べる（SCAN）</td></tr>
+<tr><td>5〜7</td><td>範囲で書いた条件の実行計画</td><td>第7章のSQL 7-5の書き方。インデックスの範囲をたどれる（SEARCH）</td></tr>
+</tbody></table>
+</div>
+<p class="tabcap">表16-1　インデックスが使われにくい書き方の例</p>
+<div class="tablewrap"><table>
+<thead><tr><th>書き方</th><th>理由と対策</th></tr></thead>
+<tbody>
+<tr><td>WHERE date(called_at) = …（列に関数をかける）</td><td>インデックスは列の値そのものの順。範囲の条件に書き直す（SQL 16-5）</td></tr>
+<tr><td>WHERE name LIKE '%田'（前に % があるLIKE）</td><td>先頭が決まらないので、順番をたどれない。全文検索（転置インデックス）を検討する</td></tr>
+<tr><td>WHERE duration_sec + 0 = 180（列に計算をする）</td><td>関数と同じ。列はそのままにして、反対側で計算する</td></tr>
+<tr><td>型の違う値と比べる（数値の列を文字で比べるなど）</td><td>変換が入って使えないことがある。型をそろえる</td></tr>
+</tbody></table>
+</div>
+<p>★ 試験ではこう出る</p>
+<ul><li>「インデックスを設定すると遅くなる処理（行の追加・更新・削除）」「値の種類が少ない列に向くインデックス（ビットマップ）」「範囲検索に向かないインデックス（ハッシュ）」がよく問われます。新しいシラバスでは、カバリング・転置インデックスも用語例に入っています。</li></ul>
+<h2 id="s16-5">16-5 SQLを読む練習</h2>
+<div class="codeblock"><div class="codecap">SQL 16-6　この問合せは SEARCH か SCAN か</div><pre><code>CREATE INDEX idx_calls_operator ON calls(operator_id);
+EXPLAIN QUERY PLAN
+SELECT call_id, result FROM calls WHERE operator_id = 3;
+EXPLAIN QUERY PLAN
+SELECT call_id, result FROM calls WHERE result = '転送';</code></pre></div>
+<p class="runnote">▶ 結果の表：自分で予想して書き込む（答えは巻末の解答・解説編。制作時にSQLiteで実行して確かめた結果を載せています）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>operator_id 列にインデックスを作る</td><td class="blank"></td></tr>
+<tr><td>2〜3</td><td>オペレーター番号で探すSQLの実行計画</td><td class="blank"></td></tr>
+<tr><td>4〜5</td><td>結果の種類で探すSQLの実行計画</td><td>result にはインデックスがない</td></tr>
+</tbody></table>
+</div>
+<p>2つの実行計画の detail が、それぞれ「SEARCH … USING INDEX …」と「SCAN …」のどちらになるかを予想してください。</p>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　表にインデックスを設定したときの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 行の追加だけが速くなり、検索は遅くなる</li><li data-k="イ">イ すべての処理が必ず速くなり、容量も減る</li><li data-k="ウ">ウ 検索が速くなる一方で、行の追加・更新・削除のたびにインデックスの更新が必要になり、その処理は遅くなることがある</li><li data-k="エ">エ インデックスを作ると、ORDER BY を書かなくても結果が必ずその順に並ぶようになり、追加や更新の速さには影響しない</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　「性別」や「ランク（A・B・C）」のように、値の種類が少ない列での絞り込みに向いているインデックスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア ハッシュインデックス</li><li data-k="イ">イ ユニークインデックス（重複なし）</li><li data-k="ウ">ウ 転置インデックス</li><li data-k="エ">エ ビットマップインデックス</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong>　ハッシュインデックスが苦手とする検索はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 通話秒数が100以上300以下の行の検索</li><li data-k="イ">イ 顧客番号が101と等しい行の検索</li><li data-k="ウ">ウ 顧客の表で、電話番号が完全に一致する行の検索</li><li data-k="エ">エ 主キーが一致する行の検索</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="エ">
+<p class="qz-stem"><strong>問4</strong>　文書の中に含まれる単語から、その単語を含む文書を探すために使うインデックスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア クラスタ化インデックス</li><li data-k="イ">イ カバリングインデックス</li><li data-k="ウ">ウ ビットマップインデックス</li><li data-k="エ">エ 転置インデックス</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong>　現場から「CRMで、日付を指定して応対を探す画面が、最近とても遅い」と相談があり、AIが作ったSQLを見ると WHERE date(called_at) = ? となっていた。called_at にはインデックスがある。最も適切な見立てと次の一手はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア インデックスがあるので、SQLは関係ない。サーバーを買い替える</li><li data-k="イ">イ インデックスを、思いつく全部の列に作れば必ず速くなる</li><li data-k="ウ">ウ 列に関数をかけているので、インデックスで範囲をたどれず全件を調べている可能性がある。called_at &gt;=? AND called_at &lt; ?（次の日）の形に直す案を作り、テスト環境で実行計画（EXPLAIN）を比べてから相談する</li><li data-k="エ">エ 日付の型が原因なので、called_at を数値の列に作り変える</li></ol>
+</div>
+<div class="pager"><span><a href="ch15.html">← 第15章 同時実行制御</a></span><span><a href="ch17.html">第17章 壊れても戻す →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch16" data-qid="問1">
+<p>問1 答え ウ　検索は速くなるが、書き込みのたびにインデックスも直すので、追加・更新・削除は遅くなることがある（16-2）。イは「すべて・容量も減る」が誤り（容量は増える）。アは逆。エは誤りで、並びの約束はORDER BY だけ（第7章）。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch16" data-qid="問2">
+<p>問2 答え エ　値の種類が少ない列はビットマップインデックス向き（16-3、図16-2）。アのハッシュは等しいものの検索向き。ウの転置は全文検索。イのユニークは重複を許さない列向きで、ランクのように重複だらけの列には作れない。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch16" data-qid="問3">
+<p>問3 答え ア　ハッシュは値の大小の順番を保たないので、範囲の検索には使えない（16-3）。イ・ウ・エは「等しい」の検索なので得意。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch16" data-qid="問4">
+<p>問4 答え エ　単語 → 文書を引くのが転置インデックス（16-3、図16-3）。アは行の並び、イは使われ方の名前、ウは値の種類が少ない列向き。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch16" data-qid="ボス">
+<p>まとめ問題 答え ウ　列に関数をかけると、インデックスで範囲をたどれない（16-4、SQL 16-5）。範囲の形に直し、テスト環境で実行計画を比べてから提案する。アはSQLの書き方の問題を見落としている。イは書き込みが遅くなり、容量も増える。エは根拠がなく、作り変えの影響も大きい。実際の原因は、データ量の増加など別の可能性もあるので、確かめてから判断する。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol5.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../motion.js"></script><script src="../app.js" defer></script></body></html>

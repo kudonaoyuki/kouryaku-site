@@ -1,0 +1,417 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 第2章　変数とデータ型 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 第2章　変数とデータ型。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch02.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="cur" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第2章　変数とデータ型 -->
+<h1>第2章　変数とデータ型</h1>
+<p>― 名前をつけた箱</p>
+<p><strong>値に名前をつけて覚えておく ― プログラムの「記憶」の仕組みをつかむ。</strong></p>
+<h3>この章でできるようになること</h3>
+<ul>
+<li>変数と代入を、トレース表で追える</li>
+<li>整数型・実数型・論理型・文字型を、例を挙げて区別できる</li>
+<li>型注釈・型推論・None（null）の意味を説明できる</li>
+</ul>
+<table>
+<tr><th><strong>目安日数（1日30分の場合）</strong><strong>3日</strong><br>1日目 2-1〜2-3、2日目 2-4〜2-6、3日目 2-7〜確認問題</th><th><strong>試験での重要度</strong><strong>★★★</strong><br>出題数・配点は公式資料に記載なし。科目Bの「型・変数・配列・代入」そのもの。どの問題にも出る</th></tr>
+</table>
+<div class="point">
+<p><strong>■ この章のポイント</strong></p>
+<ul>
+<li><strong>変数</strong>は、値に名前をつけて覚えておく仕組み。<strong>代入</strong>は、変数に値を入れること。Pythonでは <strong>=</strong>、擬似言語では <strong>←</strong> と書く。<strong>=</strong> は「等しい」ではなく「入れる」。</li>
+<li>値には<strong>データ型</strong>（種類）がある。<strong>整数型</strong>（1、−5）、<strong>実数型</strong>（3.14）、<strong>論理型</strong>（真か偽）、<strong>文字型・文字列</strong>（"山田"）。型によって、できる計算が違う。</li>
+<li>TypeScriptでは <strong>: number</strong> のように<strong>型注釈</strong>で型を書く。書かなくても、入れた値から<strong>型推論</strong>で決まる。</li>
+<li>「値がない」ことを表す特別な値が、Pythonの <strong>None</strong>、TypeScriptの <strong>null</strong>・<strong>undefined</strong>。擬似言語では「未定義」。</li>
+</ul>
+</div>
+<h2>2-1 変数 ― 値に名前をつける</h2>
+<p>プログラムは、計算の途中の値を覚えておく必要があります。たとえば「今日の応対件数」を数えるなら、1件終わるたびに「今いくつか」を覚えていなければいけません。この<strong>値を覚えておくために名前をつけたもの</strong>が<strong>変数</strong>（variable）です。</p>
+<p>variable は「変わりうるもの」という意味です。数学の x や y と同じで、中身が途中で変わってもかまいません。よく「変数は名前のついた箱」とたとえられます。</p>
+<p><strong>コード2-1 変数を作って、使って、変える</strong> <small>（Python）</small></p>
+<pre><code>name = "山田"
+calls = 3
+print(name, calls)
+calls = calls + 1
+print(name, calls)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>山田 3
+山田 4</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>name という変数に、文字列 "山田" を入れる</td><td>オペレーターの名前を覚えておく。名前を見れば中身の意味が分かる</td></tr>
+<tr><td><strong>2</strong></td><td>calls という変数に、整数 3 を入れる</td><td>今日の応対件数。calls＝電話の件数</td></tr>
+<tr><td><strong>3</strong></td><td>name と calls の中身を、空白で区切って表示する</td><td><code>print</code> に <code>,</code> で複数を渡すと、間に空白を入れて並べる</td></tr>
+<tr><td><strong>4</strong></td><td>calls の今の値（3）に1を足した 4 を、calls に入れ直す</td><td>「右側を先に計算してから、左の箱に入れる」という順番が大事（2-2）</td></tr>
+<tr><td><strong>5</strong></td><td>もう一度表示する。今度は 4</td><td>4行目で中身が変わったことを確かめる</td></tr>
+</table>
+<div class="box"><p><strong>言葉メモ</strong>識別子（しきべつし）：変数・関数などにつける名前のこと。英語の identifier。Pythonでは英字・数字・_ が使え、数字で始めてはいけない。日本語の名前も文法上は使えるが、ふつうは英語にする（第17章）</p></div>
+<h2>2-2 代入 ― 「=」は「等しい」ではない</h2>
+<p>変数に値を入れることを<strong>代入</strong>（assignment）と呼びます。Pythonでは <code>=</code> 、TypeScriptでも <code>=</code> 、擬似言語では <code>←</code> と書きます。</p>
+<p>数学では <code>x = x + 1</code> は成り立たない式（どんな x でも等しくならない）ですが、プログラムでは「<strong>右側の x + 1 を計算して、その結果を左側の x に入れる</strong>」という意味です。だから擬似言語は、向きがはっきり分かる矢印 <code>←</code> を使います。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 857 856 138" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図2-1 代入の順番。①右側を計算してから、②左側の変数に入れる。前の値は上書き" style="--mw:702px"><defs><marker id="v4f2_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><text x="138" y="878" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">② 左に入れる</text><text x="402" y="878" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">① 先に右側を計算</text><rect x="72" y="892" width="132" height="55" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="138.0" y="914.0" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">calls</text><text x="138.0" y="935.0" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">（今は 3）</text><path d="M272,915 L247,915" fill="none" stroke="#1c2f5e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f2_1a1c2f5e)"/><rect x="312" y="892" width="180" height="55" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="402.0" y="914.2" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">calls + 1</text><text x="402.0" y="935.2" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">→ 3 + 1 → 4</text><path d="M492,918 L572,918" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f2_1a1c2f5e)"/><rect x="576" y="892" width="132" height="55" rx="4" fill="#1c2f5e"/><text x="642" y="914.2" font-size="15.7" fill="#fff" font-weight="700" text-anchor="middle">calls</text><text x="642" y="935.2" font-size="15.7" fill="#fff" font-weight="700" text-anchor="middle">（4 になる）</text><text x="642" y="974" font-size="15.7" fill="#b8323f" font-weight="700" text-anchor="middle">前の 3 は消える</text></svg></div><figcaption>図2-1 代入の順番。①右側を計算してから、②左側の変数に入れる。前の値は上書きされて消える</figcaption></figure>
+<p>代入を追うには、0-4で学んだ<strong>トレース表</strong>を使います。2-1のコードを追うと、次のようになります。</p>
+<table>
+<tr><th><strong>手順</strong></th><th><strong>行</strong></th><th><strong>name</strong></th><th><strong>calls</strong></th><th><strong>表示</strong></th></tr>
+<tr><td>1</td><td>1</td><td>"山田"</td><td>−</td><td></td></tr>
+<tr><td>2</td><td>2</td><td>"山田"</td><td>3</td><td></td></tr>
+<tr><td>3</td><td>3</td><td>"山田"</td><td>3</td><td>山田 3</td></tr>
+<tr><td>4</td><td>4</td><td>"山田"</td><td>4</td><td></td></tr>
+<tr><td>5</td><td>5</td><td>"山田"</td><td>4</td><td>山田 4</td></tr>
+</table>
+<div class="warn">
+<p><strong>▲ 注意：「x = 5」と「x == 5」は別物</strong></p>
+<p><code>=</code> は代入（入れる）、 <code>==</code> は比較（等しいか調べる。第3章）です。擬似言語では、代入が <code>←</code> 、比較が<code>＝</code>です。<strong>擬似言語の</strong><code>＝</code><strong>はPythonの</strong> <code>==</code> にあたるので、取り違えないようにします。</p>
+</div>
+<div class="tc">
+<h3 class="term tc-name">変数<small>　variable</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>値を覚えておくために、名前をつけたもの</p>
+<p class="tc-ana"><strong>たとえ：</strong>名前を書いたラベルつきの箱。中身は入れ替えられる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>variable＝変わりうるもの（vary＝変わる）。数学の「変数 x」から。中身が途中で変わってよいことが名前の由来</dd>
+<dt><strong>② 仕組み</strong></dt><dd>代入すると、その名前で値を覚える。名前を書くと、今の値が取り出される。もう一度代入すると、前の値は上書きされる</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>計算の途中の値を覚えておかないと、複雑な処理が書けない。メモリの番地（第2巻（コンピューターとOS）第4章）を直接書く代わりに、名前で呼べるようにした</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>ゲームの得点、ネット通販のカートの合計金額、スマホの電池残量の表示。すべて変数に入った値が変わっていく</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>CRMの画面で入力した「氏名」「電話番号」は、プログラムの中では変数に入って処理される</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>変数</strong>は中身を変えられる。<strong>定数</strong>（2-5）は変えない約束の名前。<strong>値</strong>は箱の中身そのもの（3、"山田"）</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「変数は箱そのもの」と覚えすぎると、Pythonで2つの名前が同じ値を指すとき（第5章の参照）に混乱する</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　数や言葉に名前をつけて、覚えておくもの</li>
+<li><strong>中学生</strong>　値を入れておく名前つきの入れ物。中身はあとで変えられる</li>
+<li><strong>高校生</strong>　値を参照するための名前。代入で値を結びつけ、上書きできる</li>
+<li><strong>IT未経験の社会人</strong>　計算途中の数字を書いておく、名前つきのメモ欄</li>
+<li><strong>専門家</strong>　値（オブジェクト）を束縛する識別子。スコープの中で名前解決される</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：Pythonの変数は箱というより、値に貼る「名札」に近い。1つの値に名札を2枚貼ることもできる</p>
+</div>
+</div>
+</div>
+<h2>2-3 データ型 ― 値の種類</h2>
+<p>値には種類があります。この種類を<strong>データ型</strong>（data type）、略して<strong>型</strong>と呼びます。シラバスには、基本の型として整数型・実数型・論理型・文字型が挙がっています。</p>
+<table>
+<tr><th><strong>型</strong></th><th><strong>意味</strong></th><th><strong>擬似言語</strong></th><th><strong>Python</strong></th><th><strong>TypeScript</strong></th></tr>
+<tr><td>整数型</td><td>小数点のない数（0、42、−7）</td><td>整数型</td><td><code>int</code></td><td><code>number</code></td></tr>
+<tr><td>実数型</td><td>小数点のある数（3.14、−0.5）</td><td>実数型</td><td><code>float</code></td><td><code>number</code></td></tr>
+<tr><td>論理型</td><td>真（正しい）か偽（正しくない）の2つだけ</td><td>論理型（true／false）</td><td><code>bool</code> （ <code>True</code> ／ <code>False</code> ）</td><td><code>boolean</code> （ <code>true</code> ／<code>false</code> ）</td></tr>
+<tr><td>文字型</td><td>1文字（'A'、'あ'）</td><td>文字型</td><td>（1文字の <code>str</code> ）</td><td>（1文字の <code>string</code> ）</td></tr>
+<tr><td>文字列型</td><td>文字の並び（"山田"）</td><td>文字列型</td><td><code>str</code></td><td><code>string</code></td></tr>
+</table>
+<p>型によって、できる計算が違います。整数どうしは足せますが、文字列と整数は（Pythonでは）足せません（第1章1- 5）。また、TypeScript（JavaScript）は、整数と実数を区別せず、どちらも <code>number</code> （中身は浮動小数点数。第2巻（コンピューターとOS）2-2）です。</p>
+<p>Pythonでは、 <code>type()</code> で値の型を調べられます。</p>
+<p><strong>コード2-2 値の型を調べる</strong> <small>（Python）</small></p>
+<pre><code>print(type(42))
+print(type(3.14))
+print(type(True))
+print(type("山田"))
+print(type("A"))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>&lt;class 'int'&gt;
+&lt;class 'float'&gt;
+&lt;class 'bool'&gt;
+&lt;class 'str'&gt;
+&lt;class 'str'&gt;</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>42 の型を表示する</td><td>小数点がないので整数型（int＝integer＝整数）</td></tr>
+<tr><td><strong>2</strong></td><td>3.14 の型を表示する</td><td>小数点があるので実数型（float＝浮動小数点数。浮く（float）小数点）</td></tr>
+<tr><td><strong>3</strong></td><td>True の型を表示する</td><td>論理型（bool＝boole<code>an</code>。論理学者ブールの名前から）。先頭は大文字の <code>T</code></td></tr>
+<tr><td><strong>4</strong></td><td>"山田" の型を表示する</td><td>文字列型（str＝string＝ひも・つながり）</td></tr>
+<tr><td><strong>5</strong></td><td>"A" の型を表示する</td><td>Pythonには「1文字だけの型」がなく、1文字でも str になる</td></tr>
+</table>
+<h3>■ 電話番号は「数」ではなく「文字列」</h3>
+<p>コールセンターでよく問題になるのが、電話番号の型です。電話番号は数字だけでできていますが、<strong>計算しないので、文字列で持つ</strong>のが正解です。</p>
+<p><strong>コード2-3 電話番号を整数にすると何が起きるか</strong> <small>（Python）</small></p>
+<pre><code>phone = "09012345678"
+print(phone)
+print(int(phone))
+print(len(phone), len(str(int(phone))))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>09012345678
+9012345678
+11 10</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>電話番号を文字列として phone に入れる</td><td>先頭の 0 も含めて、11文字をそのまま覚える</td></tr>
+<tr><td><strong>2</strong></td><td>そのまま表示する</td><td>入れたとおり 09012345678</td></tr>
+<tr><td><strong>3</strong></td><td>整数（int）に変換して表示する</td><td><code>int()</code> は文字列を整数に変える関数。数としては先頭の0 に意味がないので消える</td></tr>
+<tr><td><strong>4</strong></td><td>元の文字数と、整数にしてから文字に戻した文字数を並べて表示する</td><td><code>len()</code> は長さ（文字数）。11 と 10 になり、0 が1文字消えたことが数で分かる</td></tr>
+</table>
+<p>Excelで電話番号の先頭の0が消える現象も、同じ理由です（セルの型が数値になっている）。CSV（第18章）を扱うときにもよく起きます。</p>
+<div class="tc">
+<h3 class="term tc-name">データ型<small>　data type</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>値の種類。整数・実数・真偽・文字など。種類によってできることが決まる</p>
+<p class="tc-ana"><strong>たとえ：</strong>荷物の種類（割れ物・冷凍・書類）。種類ごとに扱い方と入れ物が違う</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>data（データ）＋type（型・種類）。「データの種類」。型（かた）は、同じ形のものを作る「型紙」から</dd>
+<dt><strong>② 仕組み</strong></dt><dd>型ごとに、メモリでの表し方（第2巻第2章）と、使える演算が決まっている。整数は足し算、文字列は連結、論理型はAND・OR</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>同じ0と1の並びでも、数として読むか文字として読むかで意味が変わる。意味を取り違えないように、値に種類をつけた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>通販サイトの「数量」は整数、「価格」は整数（円）、「お届け日」は日付、「ギフト包装する」は論理型、のように決めて作られている</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>CRMの「電話番号」を整数型にすると先頭の0が消える。項目ごとの型は、データベースの設計（第5巻（データベースとCRM））で決める</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>整数型</strong>と<strong>実数型</strong>は、小数点の有無。<strong>文字型</strong>は1文字、<strong>文字列型</strong>は文字の並び。<strong>論理型</strong>は真か偽の2つだけ</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「数字でできていれば数の型」は誤解。電話番号・郵便番号・社員番号は、計算しないので文字列が正しい</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　あたいの「しゅるい」。数なのか、文字なのか</li>
+<li><strong>中学生</strong>　値の種類。整数・小数・真偽・文字などで、できる計算が変わる</li>
+<li><strong>高校生</strong>　値の集合と演算を定めた分類。int・float・bool・strなど</li>
+<li><strong>IT未経験の社会人</strong>　項目ごとの「書式」。金額は数、電話番号は文字、と決めるもの</li>
+<li><strong>専門家</strong>　値の集合と許される演算の組。型検査の単位になる</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：荷物は見れば種類が分かるが、値は0と1の並びなので、型を決めておかないと誰にも種類が分からない</p>
+</div>
+</div>
+</div>
+<h2>2-4 文字列 ― 文字の並び</h2>
+<p><strong>文字列</strong>（string）は、文字を並べたものです。Pythonでは <code>"</code> か <code>'</code> で囲み、TypeScriptでは <code>"</code> 、 <code>'</code> 、` ``（バッククォート）で囲みます。どちらで囲んでも同じ文字列です。</p>
+<p><strong>コード2-4 文字列の基本</strong> <small>（Python）</small></p>
+<pre><code>name = "山田"
+greeting = f"{name}さん、お電話ありがとうございます"
+print(greeting)
+print(len(name))
+print(name[0])</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>山田さん、お電話ありがとうございます
+2
+山</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>name に "山田" を入れる</td><td>あとで文の中に埋め込む名前</td></tr>
+<tr><td><strong>2</strong></td><td><code>f"…"</code> の中の <code>{name}</code> を、name の中身に置き換えた文字列を作る</td><td>f＝format（書式）。文字列の中に変数を埋め込む書き方で、「f文字列」と呼ぶ</td></tr>
+<tr><td><strong>3</strong></td><td>できた文を表示する</td><td>「山田さん、お電話ありがとうございます」になる</td></tr>
+<tr><td><strong>4</strong></td><td>name の文字数を表示する</td><td>「山」「田」の2文字なので 2。全角も半角も1文字と数える</td></tr>
+<tr><td><strong>5</strong></td><td>name の先頭の1文字を表示する</td><td><code>[0]</code> は「0番目」。<strong>Pythonは0から数える</strong>（第6章・第7章）</td></tr>
+</table>
+<p><strong>コード2-5 変数と型を3つの書き方で</strong> <small>（同じ意味の行を横にそろえて並べています）</small></p>
+<table>
+<tr><th>擬似言語</th><th>Python</th><th>TypeScript</th></tr>
+<tr><td><code style="white-space:pre"> 文字列型: name ←  "山田"</code></td><td><code style="white-space:pre"> name = "山田"</code></td><td><code style="white-space:pre"> const name: string = "山田";</code></td></tr>
+<tr><td><code style="white-space:pre"> 整数型: calls ←  3</code></td><td><code style="white-space:pre"> calls = 3</code></td><td><code style="white-space:pre"> let calls: number = 3;</code></td></tr>
+<tr><td><code style="white-space:pre"> 実数型: rate ←  0.95</code></td><td><code style="white-space:pre"> rate = 0.95</code></td><td><code style="white-space:pre"> const rate: number = 0.95;</code></td></tr>
+<tr><td><code style="white-space:pre"> 論理型: done ←  true</code></td><td><code style="white-space:pre"> done = True</code></td><td><code style="white-space:pre"> const done: boolean = true;</code></td></tr>
+<tr><td><code style="white-space:pre"> calls ←  calls ＋ 1</code></td><td><code style="white-space:pre"> calls = calls + 1</code></td><td><code style="white-space:pre"> calls = calls + 1;</code></td></tr>
+<tr><td><code style="white-space:pre"> （表示する）</code></td><td><code style="white-space:pre"> print(name, calls)</code></td><td><code style="white-space:pre"> console.log(name, calls);</code></td></tr>
+<tr><td><code style="white-space:pre"> （表示する）</code></td><td><code style="white-space:pre"> print(rate)</code></td><td><code style="white-space:pre"> console.log(rate);</code></td></tr>
+</table>
+<p><strong>▶ Python列の実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>山田 4
+0.95</code></pre>
+<p><strong>▶ TypeScript列の実行結果（TypeScript 7.0＋Node.jsで動作確認済み）</strong></p>
+<pre><code>山田 4
+0.95</code></pre>
+<p>論理型の値 <code>done</code> は表示していません。表示すると、Pythonは <code>True</code> 、TypeScriptは <code>true</code> と、書き方の違いがそのまま出るからです。</p>
+<table>
+<tr><th><strong>行</strong></th><th><strong>3つの違い</strong></th></tr>
+<tr><td><strong>1</strong></td><td>擬似言語は「型名: 変数名」の順に宣言する。TypeScriptは「<code>変数名: 型</code>」の順。Pythonは型を書かない</td></tr>
+<tr><td><strong>2</strong></td><td>TypeScriptの <code>let</code> は「あとで変えてよい変数」、<code>const</code> は「変えない変数」（2-5）。calls は5行目で変えるので <code>let</code></td></tr>
+<tr><td><strong>4</strong></td><td>論理型の値の書き方が少し違う（擬似言語とTypeScriptは <code>true</code>、Pythonは <code>True</code>）</td></tr>
+</table>
+<h2>2-5 定数 ― 変えない約束の名前</h2>
+<p>消費税率のように、プログラムの途中で変わってはいけない値には、<strong>定数</strong>（constant＝変わらないもの）を使います。</p>
+<ul>
+<li><strong>TypeScript</strong>：<code>const</code> で宣言すると、あとで代入しようとしたときに型チェックでエラーになる（入れ直しができない）。</li>
+<li><strong>Python</strong>：定数を作る専用の文法はない。<code>TAX_RATE = 0.1</code> のように<strong>全部大文字の名前</strong>にして「変えないでね」という約束を示す（PEP 8 というPythonの書き方の指針。<a href="ch17.html">第17章</a>）。</li>
+</ul>
+<p><strong>コード2-6 TypeScriptのconstは、代入しなおすと止まる</strong> <small>（TypeScript）</small></p>
+<pre><code>const TAX_RATE = 0.1;
+TAX_RATE = 0.08;
+console.log(TAX_RATE);</code></pre>
+<p><strong>▶ 型チェックの結果（TypeScript 7.0のtscで確認。わざとエラーを出しています）</strong></p>
+<pre><code>main.ts(2,1): error TS2588: Cannot assign to 'TAX_RATE' because it is a constant.</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>TAX_RATE（税率）を const で宣言し、0.1 を入れる</td><td>変わってはいけない値なので const。名前を大文字にするのもよくある習慣</td></tr>
+<tr><td><strong>2</strong></td><td>TAX_RATE に 0.08 を入れ直そうとする</td><td>わざと間違えている。const には入れ直せない</td></tr>
+<tr><td><strong>3</strong></td><td>表示する</td><td>2行目のエラーで、JavaScriptに変換されない</td></tr>
+</table>
+<p>エラーは「'TAX_RATE' は定数なので代入できません」（Cannot assign to 'TAX_RATE' because it is a constant）という意味です。</p>
+<h2>2-6 型推論と型注釈</h2>
+<p>TypeScriptでは、 <code>let calls: number = 3;</code> のように、変数名のあとに <code>: 型</code>を書けます。これを<strong>型注釈</strong>（type annotation）と呼びます。annotation は「注釈・書き込み」です。</p>
+<p>ただし、毎回書かなくてもかまいません。 <code>let calls = 3;</code> と書くと、TypeScriptは「3 を入れたから number だ」と自動で決めます。これを<strong>型推論</strong>（type inference）と呼びます。inference は「推し量ること」です。</p>
+<p><strong>コード2-7 型を書かなくても、型推論で決まる</strong> <small>（TypeScript）</small></p>
+<pre><code>let calls = 3;
+calls = "三件";
+console.log(calls);</code></pre>
+<p><strong>▶ 型チェックの結果（TypeScript 7.0のtscで確認。わざとエラーを出しています）</strong></p>
+<pre><code>main.ts(2,1): error TS2322: Type 'string' is not assignable to type 'number'.</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>calls に 3 を入れる。型は書いていない</td><td><code>tsc</code> が入れた値から number と推論する</td></tr>
+<tr><td><strong>2</strong></td><td>文字列を入れようとする</td><td>わざと間違えている。推論された型 number と合わない</td></tr>
+<tr><td><strong>3</strong></td><td>表示する</td><td>2行目で型チェックが止める</td></tr>
+</table>
+<h3>■ Pythonの型ヒントは「メモ」</h3>
+<p>Pythonでも、 <code>age: int = 30</code> のように型を書けます。これを<strong>型ヒント</strong>（type hint）と呼びます。ただし、Python自体は型ヒントを<strong>チェックしません</strong>。型ヒントは、人や道具（エディタ、mypyなどの型チェックツール）のためのメモです。</p>
+<p><strong>コード2-8 Pythonの型ヒントは、実行時には確かめられない</strong> <small>（Python）</small></p>
+<pre><code>age: int = 30
+print(age)
+age = "三十"
+print(age)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>30
+三十</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>age に 30 を入れ、「整数（int）のつもり」とメモする</td><td><code>: int</code> が型ヒント。読む人に意図を伝える</td></tr>
+<tr><td><strong>2</strong></td><td>表示する</td><td>30</td></tr>
+<tr><td><strong>3</strong></td><td>文字列 "三十" を入れる</td><td>型ヒントと違うが、Pythonは止めない。ここがTypeScript との大きな違い</td></tr>
+<tr><td><strong>4</strong></td><td>表示する</td><td>そのまま「三十」が表示される</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">型注釈<small>　type annotation</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>変数や関数に「この型を入れる」と書き添えること</p>
+<p class="tc-ana"><strong>たとえ：</strong>箱に貼る「冷凍食品専用」のシール。違う物を入れようとすると気づける</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>type（型）＋annotation（注釈。ラテン語のnota＝印から）。Pythonでは型ヒント（type hint＝型のほのめかし）と呼ぶ</dd>
+<dt><strong>② 仕組み</strong></dt><dd>TypeScriptは<code>変数: 型</code>と書き、tscが合っているか確かめる。書かなければ型推論で決まる。Pythonの型ヒントは実行時に確かめない</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>型を書いておけば、書いた人の意図が読む人に伝わり、道具が間違いを先に見つけられる。大人数・長期間の開発のために広まった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>大きなWebサービスの開発では、TypeScriptの型注釈や、Pythonの型ヒント＋型チェックツールが広く使われている</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>AI（Cursor）が書いたコードの型注釈は、「この関数は何を受け取り、何を返すか」を読む一番の手がかりになる（第19章）</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>型注釈</strong>は人が書く。<strong>型推論</strong>は道具が自動で決める。<strong>型チェック</strong>（第1章）は、それらが合っているか確かめる作業</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「Pythonで型ヒントを書けば、間違った型は入らない」は誤解。Python本体は確かめない。確かめるには別の道具が要る</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　「この箱には数だけ入れてね」と書いておくこと</li>
+<li><strong>中学生</strong>　変数に入れる値の種類を、名前の横に書き添えること</li>
+<li><strong>高校生</strong>　静的型付けのための型宣言。省略すると型推論が働く</li>
+<li><strong>IT未経験の社会人</strong>　入力欄の横の「半角数字のみ」のような、中身の種類の指定</li>
+<li><strong>専門家</strong>　型検査器に与える型情報。TSでは検査され、Pythonでは実行時無視</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：シールは誰でも読めるが、型注釈を確かめるのはtscなどの道具で、Pythonでは道具を使わなければ誰も確かめない</p>
+</div>
+</div>
+</div>
+<h2>2-7 None と null ― 「値がない」を表す値</h2>
+<p>顧客の「メモ」欄が空のとき、変数には何を入れればよいでしょう。0 でも ""（空の文字列）でもなく、「<strong>まだ何もない</strong>」ことを表したいときに使うのが、特別な値 <strong>None</strong>（Python）や <strong>null</strong>（TypeScript）です。</p>
+<table>
+<tr><th><strong>書き方</strong></th><th><strong>意味</strong></th><th><strong>注意</strong></th></tr>
+<tr><td>Python の <code>None</code></td><td>値がないことを表す、ただ1つの値</td><td>比べるときは <code>is None</code> と書く（PEP 8）</td></tr>
+<tr><td>TypeScript の <code>null</code></td><td>「ない」と、わざと入れた値</td><td>型注釈で <code>string | null</code> のように、入ってよいと書く</td></tr>
+<tr><td>TypeScript の<code>undefined</code></td><td>まだ一度も値が入っていない</td><td>宣言だけした変数の中身</td></tr>
+<tr><td>擬似言語の「未定義」</td><td>値が格納されていない状態</td><td>「未定義の値」を代入すると未定義になる</td></tr>
+</table>
+<p><strong>コード2-9 Noneを入れて調べる</strong> <small>（Python）</small></p>
+<pre><code>memo = None
+print(memo)
+print(memo is None)
+memo = "折り返し希望"
+print(memo is None)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>None
+True
+False</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>memo に None を入れる</td><td>応対メモがまだない状態を表す</td></tr>
+<tr><td><strong>2</strong></td><td>表示する</td><td><code>None</code> と表示される</td></tr>
+<tr><td><strong>3</strong></td><td>memo が None かどうかを調べて表示する</td><td><code>is</code> は「同じものか」を調べる演算子（第3章）。Noneは1つしかないので <code>is</code> で調べるのが決まり。結果はTrue</td></tr>
+<tr><td><strong>4</strong></td><td>memo に文字列を入れる</td><td>メモが書かれた</td></tr>
+<tr><td><strong>5</strong></td><td>もう一度調べる</td><td>今度は None ではないので False</td></tr>
+</table>
+<div class="warn">
+<p><strong>▲ 注意：None と 0 と "" は別物</strong></p>
+<p>「残高 0 円」と「残高が分からない」は意味が違います。0 は値がある（ゼロという値）、None は値がない。CRMの「未入力」を 0 や "" で表すと、「本当に0なのか、入力されていないのか」が区別できなくなります。</p>
+</div>
+<div class="tc">
+<h3 class="term tc-name">None・null<small>　None / null</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>「値がない」ことを表すための、特別な値</p>
+<p class="tc-ana"><strong>たとえ：</strong>アンケートの「未回答」の印。「0点」とも「空欄の書き忘れ」とも違う</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>None＝英語の「何もない」。null＝ラテン語の nullus（何もない）から。数学の「ゼロ」とは別の考え</dd>
+<dt><strong>② 仕組み</strong></dt><dd>変数に入れておき、 <code>is None</code> （Python）や <code>=== null</code> （TypeScript）で「ないかどうか」を調べてから使う</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>「値がない」を 0 や −1 で代用すると、本当の 0 と区別できなかった。区別するための専用の値が生まれた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>通販サイトで「ポイントカード番号：未登録」の状態は、裏ではnullのことが多い</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>CRMの「最終応対日」がまだない新規の顧客は None（null）。データベースではNULLと書く（第5巻（データベースとCRM））</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong> None・null</strong>は値がない。<strong>0</strong>は数のゼロ。<strong>空文字列 ""</strong>は長さ0の文字列。TypeScriptの<strong>undefined</strong>はまだ代入されていない</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「nullは便利」は半分正しい。調べずに使うと止まる原因になる。nullを作った計算機科学者自身が「10億ドルの間違い」と呼んだ</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　「なにもない」をあらわすしるし</li>
+<li><strong>中学生</strong>　まだ値がないことを表す特別な値。0や空の文字とはちがう</li>
+<li><strong>高校生</strong>　値の不在を表すシングルトン値。比較はisや===で行う</li>
+<li><strong>IT未経験の社会人</strong>　書類の「未記入」。0円や空欄の書き忘れと区別するための印</li>
+<li><strong>専門家</strong>　値の不在を表す単位値。参照前の検査を怠ると<ins class="fix" title="修正 4-027: NPEの展開を追加">NPE（NullPointerException。nullの中身を使おうとして起きるエラー）</ins>の原因になる</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：「未回答」は見ればすぐ分かるが、None は調べずに計算に使うと、その行でプログラムが止まる</p>
+</div>
+</div>
+</div>
+<div class="tip">
+<p><strong>● 今の会社では：CRMの「顧客」の項目を型で考える</strong></p>
+<p>内製CRMの「顧客」に、どんな項目があり、どの型で持っているかは<strong>職場で確認</strong>します。ここでは、一般的なコールセンターのCRMならこうなりそう、という考え方の練習です。</p>
+<table>
+<tr><td><strong>項目</strong></td><td><strong>型の候補</strong></td><td><strong>理由</strong></td></tr>
+<tr><td>顧客ID</td><td>整数型または文字列型</td><td>計算しないなら文字列でもよい。どちらかはデータベースの設計しだい</td></tr>
+<tr><td>氏名</td><td>文字列型</td><td>文字の並び</td></tr>
+<tr><td>電話番号</td><td>文字列型</td><td>先頭の0を消さない。ハイフンの有無も決めておく</td></tr>
+<tr><td>年齢</td><td>整数型（なければNone）</td><td>計算や集計に使う。未入力なら None</td></tr>
+<tr><td>架電同意</td><td>論理型</td><td>「電話してよい・だめ」の2つだけ</td></tr>
+<tr><td>最終応対日時</td><td>日付と時刻の型</td><td>Pythonでは <code>datetime</code> 。新規でまだなければ None</td></tr>
+</table>
+<p>巻末のワークシートの「質問ノート」に、「内製CRMの顧客の項目と型」を書いて、先輩に確かめてください。</p>
+</div>
+<div class="box">
+<p><strong>★ 試験ではこう出る</strong></p>
+<ul>
+<li>科目Bでは、宣言（<code>整数型: x</code> ）と代入（ <code>x ← x ＋ 1</code> ）を読んで、<strong>最後に変数に入っている値を答える</strong>問題の土台になる。擬似言語の <code>←</code> が代入、<code>＝</code>が比較であることを取り違えない。</li>
+</ul>
+</div>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="エ">
+<p class="qz-stem"><strong>問1</strong> 次のPythonのコードを実行したあと、変数 <code>n</code> に入っている値はどれか。</p>
+<div class="box">
+
+<pre><code>n = 5
+n = n + 2
+n = n * 3
+print(n)</code></pre>
+</div>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 5</li><li data-k="イ"><strong>イ</strong> 7</li><li data-k="ウ"><strong>ウ</strong> 17</li><li data-k="エ"><strong>エ</strong> 21</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong> 電話番号 "0761234567" をCRMに保存するときの型として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 整数型。数字だけでできているから</li><li data-k="イ"><strong>イ</strong> 実数型。桁数が多いから</li><li data-k="ウ"><strong>ウ</strong> 論理型。番号があるかないかを表すから</li><li data-k="エ"><strong>エ</strong> 文字列型。計算に使わず、先頭の0を残す必要があるから</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong> TypeScriptで <code>let total = 100;</code> と書いたとき、変数 total の型について正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 型推論で number になり、文字列を入れようとすると型チェックでエラーになる</li><li data-k="イ"><strong>イ</strong> 型を書いていないので、どんな値でも入れられる</li><li data-k="ウ"><strong>ウ</strong> const ではないので、型が決まらない</li><li data-k="エ"><strong>エ</strong> 実行するまで型は決まらない</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ア">
+<p class="qz-stem"><strong>問4</strong> Pythonの <code>None</code> の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 値がないことを表す特別な値で、 <code>is None</code> で調べる</li><li data-k="イ"><strong>イ</strong> 長さ0の文字列 "" と同じ意味である</li><li data-k="ウ"><strong>ウ</strong> 数の 0 と同じ意味である</li><li data-k="エ"><strong>エ</strong> 変数を作るときに、必ず最初に入れなければならない値である</li></ol>
+</div>
+<div class="box">
+<div class="qz" data-qid="ボス" data-ans="エ">
+<p class="qz-stem"><strong>まとめ問題</strong> CursorのAIが、CRMの「年齢」欄を処理する次のPythonのコードを書いた。年齢が未入力の顧客では、どうなるか。</p>
+<div class="box">
+
+<pre><code>age: int = None
+print(age + 1)</code></pre>
+</div>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 型ヒントが int なので、None は自動で 0 になり、1 と表示される</li><li data-k="イ"><strong>イ</strong> 2行目は None と表示される</li><li data-k="ウ"><strong>ウ</strong> 1行目で型が違うので、実行前に止まる</li><li data-k="エ"><strong>エ</strong> 型ヒントはPython本体がチェックしないので代入は通るが、2行目で None に1を足そうとしてエラーで止まる</li></ol>
+</div>
+</div>
+<div class="pager"><span><a href="ch01.html">← 第1章　プログラムとは何か</a></span><span><a href="ch03.html">第3章　演算と式 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch02" data-qid="問1">
+<p><strong>問1 答え エ</strong> 1行目で 5、2行目で 5＋2＝7、3行目で 7×3＝21（2-2の代入の順番）。検算：Python 3.14で実行し 21 を確認。アは代入で値が変わらないと考えた誤り、イは3行目を見落とした誤り、ウは <ins class="fix" title="修正 4-011: 17は5×3＋2。説明が計算と合っていなかった">5×3＋2＝17 のように、2を足す前に3を掛けて順番を取り違えた</ins>誤り。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch02" data-qid="問2">
+<p><strong>問2 答え エ</strong>電話番号は計算しないので文字列で持つ。整数にすると先頭の0が消える（2-3のコード）。アは「数字でできていれば数」という誤解。イは桁数と型は関係がない。ウは「あるかないか」だけを表すので、番号そのものを保存できない。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch02" data-qid="問3">
+<p><strong>問3 答え ア</strong>型を書かなくても、入れた値 100 から number と推論される（2-6）。イは型推論を知らない誤り（何でも入る<code>any</code> という型もあるが、推論ではそうならない）。ウは let／const は「代入しなおせるか」の違いで、型とは別。エは静的な型チェックなので実行前に決まる。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch02" data-qid="問4">
+<p><strong>問4 答え ア</strong> None は値の不在を表すただ1つの値で、比較は <code>is None</code> （2-7）。ウとイは「0」「空文字」と「値がない」を混同している。エは最初に何を入れてもよく、None を入れる決まりはない。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch02" data-qid="ボス">
+<p><strong>まとめ問題 答え エ</strong> Pythonは型ヒントを実行時に確かめないので1行目は通る（2-6）。2行目で None と整数を足そうとしてTypeError で止まる（2-7）。検算：Python 3.14で実行し「unsupported operand type(s) for +: 'NoneType' and 'int'」のTypeErrorを確認。アは None と 0 の混同。ウはTypeScriptのtscのような静的チェックの動きで、Python本体はしない。イは足し算の結果を表示しようとして止まるので誤り。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol4.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

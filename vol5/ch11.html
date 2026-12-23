@@ -1,0 +1,324 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5巻 第11章 表を作る・守る | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第5巻 第11章 表を作る・守る。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol5/ch11.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第5巻 データベースとCRM</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データベースとは何か</a><a class="" href="ch02.html">第2章 データモデル</a><a class="" href="ch03.html">第3章 表の基本</a><a class="" href="ch04.html">第4章 データベース設計</a><a class="" href="ch05.html">第5章 正規化</a><a class="" href="ch06.html">第6章 表を計算する</a><a class="" href="ch07.html">第7章 SQL（1）取り出す</a><a class="" href="ch08.html">第8章 SQL（2）まとめる</a><a class="" href="ch09.html">第9章 SQL（3）つなぐ</a><a class="" href="ch10.html">第10章 SQL（4）変える</a><a class="cur" href="ch11.html">第11章 表を作る・守る</a><a class="" href="ch12.html">第12章 誰が何をできるか</a><a class="" href="ch13.html">第13章 プログラムからSQLを使う</a><a class="" href="ch14.html">第14章 トランザクション</a><a class="" href="ch15.html">第15章 同時実行制御</a><a class="" href="ch16.html">第16章 速く探す</a><a class="" href="ch17.html">第17章 壊れても戻す</a><a class="" href="ch18.html">第18章 大きなデータを扱う</a><a class="" href="ch19.html">第19章 データを活かす入口</a><a class="" href="ch20.html">第20章 社内CRMのデータを読む入口</a><a class="" href="ch21.html">第21章 職場で確認すること</a><a class="" href="ch22.html">巻末 解答・解説編</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第11章 表を作る・守る -->
+<h1>第11章 表を作る・守る</h1>
+<p class="subtitle">― DDLと制約</p>
+<div class="stagehead">
+<p>表の「入れ物」を作るCREATE TABLEを1行ずつ読み、間違ったデータを入口で断る制約と、表の見え方を作るビューを理解する。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>3日 1日目 11-1、2日目 11-2、3日目 11-3〜確認問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★ 出題数・配点は公式資料に記載なし。制約の種類と、制約に違反する操作を選ぶ問題、ビューの説明が出る</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul><li>表などの入れ物を作る・変える・消す命令がDDL。CREATE（作る）、ALTER（変える）、DROP（消す）。</li><li>データを実際に持っている表を実表（基底表）、SELECT文の定義だけを持ち、使うたびに実表から結果を作る表をビュー表（ビュー）という。ビューは外部スキーマ（第1章）を作る道具。</li><li>制約は、間違ったデータを入口で断るきまり。NOT NULL、一意性制約（UNIQUE・PRIMARY KEY）、参照制約（FOREIGN KEY）、検査制約（CHECK）。</li><li>参照制約では、親の行を消したとき子をどうするか（断る・一緒に消す・NULLにする）を ON DELETE で決められる。</li><li>SQLiteのビューは読み取り専用で、ALTER TABLE でできることも限られる。製品の違いに注意する。</li></ul>
+</div>
+<h2 id="s11-1">11-1 DDL ― 表を作る・変える・消す</h2>
+<p>DDL（Data Definition Language＝データ定義言語）は、表やビュー、インデックスなどの「入れ物」を扱う命令です。中身を扱うDML（第10章）と区別します。</p>
+<p>この巻の例の表 calls は、次のSQLで作っています（0-4の表は、このSQLで作った表に行を入れたものです）。</p>
+<div class="codeblock"><div class="codecap">SQL 11-1　例の表 calls を作るCREATE TABLE文</div><pre><code>CREATE TABLE calls (
+call_id INTEGER PRIMARY KEY,
+customer_id INTEGER NOT NULL REFERENCES customers(customer_id),
+operator_id INTEGER NOT NULL REFERENCES operators(operator_id),
+called_at TEXT NOT NULL,
+direction TEXT NOT NULL CHECK (direction IN ('着信','発信')),
+duration_sec INTEGER NOT NULL CHECK (duration_sec &gt;= 0),
+result TEXT NOT NULL
+);</code></pre></div>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>calls という名前の表を作る。列の定義を（ ）の中に並べる</td><td>CREATE TABLE（表を作る）</td></tr>
+<tr><td>2</td><td>call_id は整数で、主キー</td><td>主キーは一意で、NULLにならない（第3章）。SQLiteでは自動採番にもなる（第10章）</td></tr>
+<tr><td>3</td><td>customer_id は整数で、空は許さず、customers のcustomer_id を参照する外部キー</td><td>REFERENCES（参照する）。列の後ろに書くと、その列だけの制約になる</td></tr>
+<tr><td>4</td><td>operator_id も同じく、operators を参照する外部キー</td><td class="blank"></td></tr>
+<tr><td>5</td><td>called_at は文字で、空は許さない</td><td>SQLiteには日時の型がないので、'年-月-日 時:分' の文字で持つ（第3章）</td></tr>
+<tr><td>6</td><td>direction は文字で、「着信」か「発信」のどちらかしか入れられない</td><td>CHECK（検査する）は検査制約</td></tr>
+<tr><td>7</td><td>duration_sec は整数で、0以上しか入れられない</td><td>マイナスの通話時間を入口で断る</td></tr>
+<tr><td>8</td><td>result は文字で、空は許さない</td><td>結果の種類は CHECK で決めていない（あとで種類が増えてもよいように、という設計の判断）</td></tr>
+<tr><td>9</td><td>定義の終わり</td><td>最後の列の後ろには , をつけない</td></tr>
+</tbody></table>
+</div>
+<p>このSQLは、この巻の例の表を作るときに実際に実行したものと同じです（実行結果の表はないので、「動作確認」は0-4の表がこの定義で作れたことで確かめています）。</p>
+<h3>ALTER と DROP</h3>
+<ul><li>ALTER TABLE（表を変える）：列を足す・名前を変える・消す。SQLiteは、列の追加・名前の変更・列の削除はできますが、列の型を変える ALTER COLUMN などはできません<ins class="fix" title="修正 5-014: SQLite 3.53.0（2026-04-09）以降、NOT NULLの追加・削除ができる（公式 lang_altertable で確認）。CHECKの追加・削除は一覧の指摘のみで未確認">（なお SQLite 3.53.0 以降は、ALTER COLUMN で NOT NULL の追加・削除だけはできます。使っている版を確認してください）</ins>。</li><li>DROP TABLE（表を消す）：表を、中のデータごと消します。DELETE（第10章）は行を消して表を残しますが、DROP は表の定義も消えます。</li></ul>
+<div class="codeblock"><div class="codecap">SQL 11-2　列を追加する（ALTER TABLE）</div><pre><code>ALTER TABLE customers
+ADD COLUMN email TEXT;
+SELECT customer_id, name, email
+FROM customers
+WHERE customer_id &lt;= 102;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>customer_id</th><th>name</th><th>email</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>佐藤 一郎</td><td>NULL</td></tr>
+<tr><td>102</td><td>鈴木 花子</td><td>NULL</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（2行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>customers の表の形を変える</td><td>ALTER（変える）</td></tr>
+<tr><td>2</td><td>email という文字の列を足す</td><td>今ある行の email は、すべてNULLになる</td></tr>
+<tr><td>3〜5</td><td>確かめるため、2行だけ取り出す</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<div class="warn"><p><strong>注意：運用中の表を変えるのは大仕事</strong></p>
+<p>本番で使っている表の形を変えると、その表を使うすべてのSQL・画面・ほかのシステムに影響する可能性があります（第1章のデータ独立性）。列の追加でも、表が大きいと時間がかかったり、その間ほかの人が使えなくなったりすることがあります。会社で表の形を変えるときの手順（誰が決め、どこで試し、いつ本番に反映するか）は職場で確認します。</p>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> DDL Data Definition Language</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：表・ビュー・インデックスなどの入れ物を、作る（CREATE）・変える（ALTER）・消す（DROP）SQLの命令</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：帳簿の様式を作る仕事。何の欄を何列にするかを決める。記入（DML）とは別の仕事</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Data（データ）＋Definition（定義）＋Language（言語）。データ定義言語。スキーマ（第1章）を定義する</dd>
+<dt>② 仕組み</dt><dd>CREATE TABLE で列・型・制約を宣言する。DBMSは定義をデータ辞書（第19章のメタデータ）に記録し、以後の操作をその定義でチェックする</dd>
+<dt>③ なぜ生まれたか</dt><dd>データの形と守るべききまりを、プログラムではなくデータベースの側で宣言して、全員に守らせるため</dd>
+<dt>④ 世の中では</dt><dd>新しいサービスを作るときの表の作成、機能追加のときの列の追加（スキーマ変更）</dd>
+<dt>⑤ 会社では</dt><dd>内製CRMの表を作ったDDL（CREATE TABLE文）が残っていれば、表の定義を正確に読める。どこにあるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>DDLは入れ物。DMLは中身。DCLは権限。ALTER TABLE（形を変える）と UPDATE（値を変える）を混同しない</dd>
+<dt>⑦ よくある誤解</dt><dd>「DROP TABLE は取り消せる」は誤解。製品や設定によってはトランザクションで戻せることもあるが、基本は戻せないと考える</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データを入れる表を、作ったり変えたり消したりする命令</li><li><strong>中学生</strong> 表やビューの形を決めて作る・変える・消すSQLの命令</li><li><strong>高校生</strong> CREATE・ALTER・DROPで、スキーマ（表などの定義）を操作する言語</li><li><strong>IT未経験の社会人</strong> 表の項目や決まりを作る命令。中身の登録とは別物</li><li><strong>専門家</strong> スキーマオブジェクトを定義・変更・削除する言語要素</li></ol></div>
+<p class="drift">たとえのずれ：帳簿の様式は印刷し直せばよいが、使用中の表の形を変えると、表を使うプログラムすべてに影響が及ぶ</p>
+</div>
+</div>
+<h2 id="s11-2">11-2 制約 ― 間違ったデータを入口で断る</h2>
+<p>制約（constraint）は、表に入れてよいデータのきまりです。DBMSは、制約に反する INSERT・UPDATE・DELETE を断ります。プログラムの側でチェックしても、別のプログラムや手作業のSQLがすり抜けることがあるので、データベースの側でも守らせるのが基本です。</p>
+<p class="tabcap">表11-1　主な制約</p>
+<div class="tablewrap"><table>
+<thead><tr><th>制約</th><th>書き方</th><th>断るもの</th></tr></thead>
+<tbody>
+<tr><td>NOT NULL</td><td>列名 型 NOT NULL</td><td>NULLを入れる操作</td></tr>
+<tr><td>一意性制約</td><td>UNIQUE、PRIMARY KEY</td><td>すでにある値と同じ値を入れる操作（主キーはさらにNULLも断る）</td></tr>
+<tr><td>参照制約</td><td>REFERENCES 表(列)、FOREIGN KEY</td><td>参照先にない値を入れる操作、参照されている行を消す操作</td></tr>
+<tr><td>検査制約</td><td>CHECK (条件)</td><td>条件が偽になる値を入れる操作（不明（NULL）は断らない）</td></tr>
+<tr><td>既定値</td><td>DEFAULT 値</td><td>（断るのではなく、値を書かなかったときに入れる値を決める）</td></tr>
+</tbody></table>
+</div>
+<div class="codeblock"><div class="codecap">SQL 11-3　検査制約に反する値は断られる</div><pre><code>INSERT INTO customers
+(customer_id, name, phone, prefecture, rank, created_at)
+VALUES (110, '試し 太郎', NULL, '石川県', 'S', '2026-11-04');</code></pre></div>
+<p class="runnote">▶ 実行結果（わざとエラーを出す例）（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<pre class="out"><code>sqlite3.IntegrityError: CHECK constraint failed: rank IN ('A','B','C')</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>customers に行を入れる</td><td class="blank"></td></tr>
+<tr><td>2</td><td>列を並べる</td><td class="blank"></td></tr>
+<tr><td>3</td><td>ランクに 'S' を入れようとする</td><td>customers の rank には CHECK (rank IN ('A','B','C')) があるので断られるはず</td></tr>
+</tbody></table>
+</div>
+<div class="codeblock"><div class="codecap">SQL 11-4　一意性制約 ― ログインIDの重複を断る</div><pre><code>CREATE TABLE accounts (
+account_id INTEGER PRIMARY KEY,
+login_id TEXT NOT NULL UNIQUE,
+operator_id INTEGER REFERENCES operators(operator_id)
+);
+INSERT INTO accounts VALUES (1, 'aoki', 1);
+INSERT INTO accounts VALUES (2, 'aoki', 2);</code></pre></div>
+<p class="runnote">▶ 実行結果（わざとエラーを出す例）（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<pre class="out"><code>sqlite3.IntegrityError: UNIQUE constraint failed: accounts.login_id</code></pre>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>accounts（アカウント）の表を作る</td><td>この例のためだけの表</td></tr>
+<tr><td>2</td><td>主キーは account_id</td><td class="blank"></td></tr>
+<tr><td>3</td><td>login_id は空を許さず、重複も許さない</td><td>UNIQUE（一意）。主キーではない列にも、一意性を守らせられる（第3章の候補キー）</td></tr>
+<tr><td>4</td><td>operator_id は operators を参照する</td><td class="blank"></td></tr>
+<tr><td>5</td><td>表の定義の終わり</td><td class="blank"></td></tr>
+<tr><td>6</td><td>1行目：ログインID aoki を入れる</td><td>成功する</td></tr>
+<tr><td>7</td><td>2行目：同じ aoki を入れる</td><td>一意性制約に反するので断られるはず</td></tr>
+</tbody></table>
+</div>
+<h3>参照制約と、親を消したときの動き</h3>
+<p>参照制約では、参照される側（親：顧客）の行を消そうとしたとき、参照する側（子：応対記録）をどうするかを ON DELETE で決められます。</p>
+<figure id="fig11-2"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 974 211" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図11-2" style="--mw:799px"><rect x="13" y="3" width="306" height="45" rx="6" fill="#1c2f5e"/><rect x="13" y="40" width="306" height="8" rx="0" fill="#1c2f5e"/><text x="166.0" y="32" font-size="20.4" fill="#fff" font-weight="700" text-anchor="middle">RESTRICT（既定に近い）</text><rect x="13" y="48" width="306" height="64" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="166.0" y="85.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">親を消そうとすると断る</text><rect x="13" y="114" width="306" height="50" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="166.0" y="144.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">顧客101 × 削除できない</text><rect x="334" y="3" width="306" height="45" rx="6" fill="#1c2f5e"/><rect x="334" y="40" width="306" height="8" rx="0" fill="#1c2f5e"/><text x="487.0" y="32" font-size="20.4" fill="#fff" font-weight="700" text-anchor="middle">CASCADE（連鎖）</text><rect x="334" y="48" width="306" height="64" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="487.0" y="85.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">親を消すと、子も一緒に消える</text><rect x="334" y="114" width="306" height="50" rx="4" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="487.0" y="144.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">顧客101と応対2件が消える</text><rect x="654" y="3" width="306" height="45" rx="6" fill="#1c2f5e"/><rect x="654" y="40" width="306" height="8" rx="0" fill="#1c2f5e"/><text x="807.0" y="32" font-size="20.4" fill="#fff" font-weight="700" text-anchor="middle">SET NULL</text><rect x="654" y="48" width="306" height="64" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="807.0" y="73.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">親を消すと、子の外部</text><text x="807.0" y="98.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">キーをNULLにする</text><rect x="654" y="114" width="306" height="50" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="807.0" y="144.9" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">応対2件の顧客番号がNULLに</text><text x="487" y="197" font-size="19.8" fill="#5f6b7e" font-weight="400" text-anchor="middle">ON DELETE のあとに書く。親＝参照される側（顧客）、子＝参照する側（応対記録）</text></svg></div><figcaption>図11-2　ON DELETE の3つの動き。顧客101（応対2件あり）を消そうとした場合</figcaption></figure>
+<div class="codeblock"><div class="codecap">SQL 11-5　ON DELETE CASCADE ― 親を消すと子も消える</div><pre><code>CREATE TABLE notes (
+note_id INTEGER PRIMARY KEY,
+customer_id INTEGER
+REFERENCES customers(customer_id) ON DELETE CASCADE,
+memo TEXT);
+INSERT INTO notes VALUES (1, 108, '資料を郵送希望'),
+ (2, 108, '平日夜が希望');
+DELETE FROM customers WHERE customer_id = 108;
+SELECT COUNT(*) AS notes_left FROM notes;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table class="result">
+<thead><tr><th>notes_left</th></tr></thead>
+<tbody>
+<tr><td>0</td></tr>
+</tbody></table></div>
+<p class="rowcount">（1行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>notes（顧客メモ）の表を作る</td><td>この例のためだけの表</td></tr>
+<tr><td>2</td><td>note_id は主キー</td><td class="blank"></td></tr>
+<tr><td>3〜4</td><td>customer_id は customers を参照し、親が消えたら一緒に消える</td><td>ON DELETE CASCADE（cascade＝滝のように連鎖する）</td></tr>
+<tr><td>5</td><td>memo（メモの文）の列と、定義の終わり</td><td class="blank"></td></tr>
+<tr><td>6〜7</td><td>中村さん（108）のメモを2件入れる</td><td>中村さんには応対記録がない（応対記録があると、callsの参照制約で顧客を消せない）</td></tr>
+<tr><td>8</td><td>中村さんを消す</td><td>notes の参照制約が CASCADE なので、メモ2件も一緒に消えるはず</td></tr>
+<tr><td>9</td><td>残ったメモの数を数える</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>CASCADE は便利ですが、1つの DELETE で、気づかないうちに多くの表の行が消えることがあります。応対記録のような大事な記録には、ふつうは使いません。</p>
+<p class="memo"><strong>言葉メモ</strong> 制約（せいやく）：してはいけないこと・守るべきことのきまり ／ CASCADE（カスケード）：小さな滝が段々に続くこと。1つの操作が連鎖して広がること ／ 既定値：何も指定しなかったときに使われる値</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 一意性制約 unique constraint</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：列（または列の組）の値が、表の中で重複しないことを守らせる制約。UNIQUEやPRIMARY KEYで書く</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：会員証の番号。同じ番号のカードを2枚発行しない、という決まり</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>unique（唯一の・ほかにない）＋constraint（制約）。一意（いちい）＝1つに決まること</dd>
+<dt>② 仕組み</dt><dd>すでにある値と同じ値を入れる・変える操作を断る。UNIQUEの列にNULLを入れることは、多くの製品で許され、NULLどうしは重複とみなされない</dd>
+<dt>③ なぜ生まれたか</dt><dd>メールアドレスやログインIDのように、主キーでなくても重複してはいけない値があるから（第3章の候補キー）</dd>
+<dt>④ 世の中では</dt><dd>会員のメールアドレス、社員番号、商品のJANコードなど</dd>
+<dt>⑤ 会社では</dt><dd>アカウントのログインID、内線番号の割り当て（同じ内線を2人に割り当てない）などで使われていそう。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>一意性制約は重複を断る。主キーは一意＋NOT NULLで、表に1つ。ユニークインデックス（第16章）は一意性を速く確かめる仕組み</dd>
+<dt>⑦ よくある誤解</dt><dd>「UNIQUEならNULLも1つしか入らない」は製品によって違う。標準ではNULLは何個でも入れられる扱いが多い</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 同じものを2つ入れてはいけない、という決まり</li><li><strong>中学生</strong> 列の値が重複しないように、DBMSが守らせる決まり</li><li><strong>高校生</strong> 指定した列の値の重複を禁止する制約。主キーもその一種</li><li><strong>IT未経験の社会人</strong> ログインIDやメールが他の人とかぶらないようにする決まり</li><li><strong>専門家</strong> 指定属性集合上の値の一意性を保証する整合性制約</li></ol></div>
+<p class="drift">たとえのずれ：会員証は発行係が気をつけるが、一意性制約は誰が・どのプログラムから入れても、DBMSが必ず断る</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 参照制約 referential constraint</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：外部キーの値が、参照先の表に実在する値（かNULL）であることを守らせる制約。参照整合性制約とも</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：宅配便の送り状。存在しない住所には発送を受け付けず、住んでいる人がいる家は勝手に取り壊せない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>referential（参照の）＋constraint（制約）。外部キー（第3章）で表す</dd>
+<dt>② 仕組み</dt><dd>子の追加・変更で参照先にない値を断り、親の削除・変更では ON DELETE／ON UPDATEの指定（断る・連鎖・NULLにする）に従う</dd>
+<dt>③ なぜ生まれたか</dt><dd>番号で表をつなぐ関係モデルで、行き先のない記録（孤児レコード）ができるのを防ぐため</dd>
+<dt>④ 世の中では</dt><dd>存在しない商品の注文、存在しない会員の注文を断る</dd>
+<dt>⑤ 会社では</dt><dd>応対記録の顧客番号・担当者番号に参照制約があるかは職場で確認。ないと、顧客の削除で行き先のない応対記録ができうる</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>参照制約はきまり。外部キーはそのきまりをかける列。ON DELETE CASCADEは親の削除を子に連鎖させる指定</dd>
+<dt>⑦ よくある誤解</dt><dd>「参照制約があると、親は絶対に消せない」は誤解。CASCADE や SET NULL を指定すれば消せる（子がどうなるかは指定しだい）</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> ない番号は書けず、使われている番号は消せない、という決まり</li><li><strong>中学生</strong> 外部キーに、参照先に実在する値だけを許す決まり</li><li><strong>高校生</strong> 外部キー値が被参照表の候補キー値に一致することを保証する制約</li><li><strong>IT未経験の社会人</strong> 応対記録の顧客番号が、実在する顧客を指すように守る決まり</li><li><strong>専門家</strong> 参照整合性を保証する制約。参照動作で削除・更新の扱いを定める</li></ol></div>
+<p class="drift">たとえのずれ：宅配便は住所が変われば転送してくれることもあるが、参照制約は指定がなければ、親の番号の変更を断るだけ</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 検査制約 check constraint</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：列の値が、CHECK の条件を満たすことを守らせる制約。ランクはA・B・Cのどれか、秒数は0以上、など</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：申込書の「年齢は0〜120で記入」という注意書きを、受付が必ず確かめる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>check（確かめる・検査する）＋constraint（制約）</dd>
+<dt>② 仕組み</dt><dd>行を入れる・変えるたびに条件を評価し、偽になれば断る。条件が不明（NULLが絡む）のときは断らない</dd>
+<dt>③ なぜ生まれたか</dt><dd>型だけでは防げない「ありえない値」（マイナスの秒数、決まっていないランク）を、入口で止めるため</dd>
+<dt>④ 世の中では</dt><dd>価格は0以上、性別のコードは決まった値、終了日は開始日より後、など</dd>
+<dt>⑤ 会社では</dt><dd>応対の結果の種類、通話秒数、ランクなどに検査制約をかけているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>検査制約は値の条件。データ型（第3章）は値の種類。参照制約は他の表との対応</dd>
+<dt>⑦ よくある誤解</dt><dd>「CHECK を書けば NULL も断れる」は誤解。NULL を断るには NOT NULL を一緒に書く</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 「この欄には決まった値しか書けない」という決まり</li><li><strong>中学生</strong> 列の値が条件に合わないとき、追加や変更を断る決まり</li><li><strong>高校生</strong> 行ごとに評価される条件式で、偽となる値を拒否する制約</li><li><strong>IT未経験の社会人</strong> ランクはA〜Cだけ、秒数は0以上、のような入力の決まり</li><li><strong>専門家</strong> 行単位の述語制約。偽のとき拒否、不明のときは受理される</li></ol></div>
+<p class="drift">たとえのずれ：受付の人は書き間違いを直してくれることもあるが、検査制約は断るだけで、正しい値を推測して直すことはない</p>
+</div>
+</div>
+<h2 id="s11-3">11-3 実表とビュー表</h2>
+<p>ビュー表（ビュー、view＝眺め）は、SELECT文に名前をつけて保存したものです。データそのものは持たず、使うたびに、元の表（実表、基底表）から結果を作ります。</p>
+<figure id="fig11-1"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 957 335" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図11-1" style="--mw:785px"><defs><marker id="v5f11_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><rect x="148" y="7" width="464" height="82" rx="4" fill="#fff" stroke="#5f6b7e" stroke-width="1.6" stroke-dasharray="6 4"/><text x="380" y="42" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">ビュー表 call_list</text><text x="380" y="66" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">（定義＝SELECT文だけを保存。データは持たない）</text><path d="M822,47 L616,47" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f11_1a1c2f5e)"/><text x="718" y="38" font-size="19.2" fill="#5f6b7e" font-weight="400" text-anchor="middle">SELECT</text><ellipse cx="852" cy="20" rx="12" ry="12" fill="#1c2f5e"/><path d="M835,53 a17,17 0 0 1 34,0 z" fill="#1c2f5e"/><text x="851" y="85" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">利用者・アプリ</text><text x="852" y="142" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="middle">ビュー＝外部スキーマ</text><text x="852" y="168" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">（第1章）</text><path d="M125,187 L380,92" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f11_1a1c2f5e)"/><path d="M380,187 L380,92" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f11_1a1c2f5e)"/><path d="M635,187 L380,92" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f11_1a1c2f5e)"/><path d="M13,197 L13,278 A112,11 0 0 0 237,278 L237,197" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><ellipse cx="125" cy="197" rx="112" ry="11" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><path d="M268,197 L268,278 A112,11 0 0 0 492,278 L492,197" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><ellipse cx="380" cy="197" rx="112" ry="11" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><path d="M523,197 L523,278 A112,11 0 0 0 747,278 L747,197" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><ellipse cx="635" cy="197" rx="112" ry="11" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="125" y="237" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">実表 calls</text><text x="125" y="262" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">（データの実体）</text><text x="380" y="250" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">実表 customers</text><text x="635" y="250" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">実表 operators</text><text x="383" y="320" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="middle">↑ 使うたびに、実表から結果を作る（データはコピーしない）</text></svg></div><figcaption>図11-1　実表とビュー表。ビューはSELECT文の定義だけを持ち、使うたびに実表から結果を作る</figcaption></figure>
+<div class="codeblock"><div class="codecap">SQL 11-6　応対の一覧をビューにする</div><pre><code>CREATE VIEW call_list AS
+SELECT c.call_id, c.called_at, cu.name AS customer,
+o.name AS operator, c.result
+FROM calls AS c
+JOIN customers AS cu ON c.customer_id = cu.customer_id
+JOIN operators AS o ON c.operator_id = o.operator_id;
+SELECT * FROM call_list WHERE result = '転送';</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>call_id</th><th>called_at</th><th>customer</th><th>operator</th><th>result</th></tr></thead>
+<tbody>
+<tr><td>5</td><td>2026-10-05 15:02</td><td>田中 美穂</td><td>上田 美咲</td><td>転送</td></tr>
+<tr><td>12</td><td>2026-10-07 14:00</td><td>伊藤 翔</td><td>青木 さくら</td><td>転送</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（2行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>call_list という名前のビューを作る。中身は AS のあとのSELECT</td><td>CREATE VIEW（ビューを作る）</td></tr>
+<tr><td>2〜6</td><td>第9章のSQL 9-2と同じ、3つの表を結合するSELECT</td><td>このSELECTの結果が、ビューの「見え方」になる</td></tr>
+<tr><td>7</td><td>ビューを、ふつうの表と同じように使って、転送の行を取り出す</td><td>使う人は、結合の書き方を知らなくてよい</td></tr>
+</tbody></table>
+</div>
+<h3>ビューの使い道</h3>
+<ul><li>複雑なSQLを隠す：結合や集計を毎回書かずに済む。</li><li>見せる列・行を絞る（セキュリティ）：電話番号の列を含まないビューだけを使わせ、実表には権限を与えない（第12章）。</li><li>外部スキーマを作る：第1章の3層スキーマの「利用者ごとの見え方」は、ビューで作る。実表の形が変わっても、ビューの定義を直せば、ビューを使うアプリはそのまま動く（論理的データ独立性）。</li></ul>
+<h3>ビューを通した更新</h3>
+<p>ビューに対して INSERT・UPDATE・DELETE ができるか（更新可能なビューか）は、製品とビューの形によって違います。SQLiteのビューは読み取り専用です。ほかの製品では、1つの表から列を選んだだけの単純なビューなら更新できることが多い一方、結合や集計を含むビューは更新できない、または制限があります。また、ビューの結果を実際に保存しておき、決まったときに作り直すマテリアライズドビューという仕組みを持つ製品もあります（PostgreSQL・Oracle Databaseなど）。集計を速く見せるための非正規化（第5章）の一種です。</p>
+<p class="memo"><strong>言葉メモ</strong> 実表（じつひょう）：base table。実際にデータを格納している表。基底表とも ／ マテリアライズド（materialized）：「実体化された」の意味</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ビュー表 view</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：SELECT文に名前をつけて保存した仮想の表。データは持たず、使うたびに実表から結果を作る</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：窓。部屋（実表）の中身はそのままで、窓の位置と大きさで、外から見える範囲が変わる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>view（眺め・見え方）。試験では「ビュー表」、実データを持つ表は「実表」</dd>
+<dt>② 仕組み</dt><dd>定義（SELECT文）だけがデータ辞書に保存され、ビューへの問合せは、実表への問合せに置き換えて実行される</dd>
+<dt>③ なぜ生まれたか</dt><dd>利用者ごとに必要な見え方を作り、複雑さと見せたくない列を隠すため。3層スキーマの外部スキーマを実現する手段</dd>
+<dt>④ 世の中では</dt><dd>社員の給与の列を除いた「社員一覧」ビュー、集計済みの「月別売上」ビューなど</dd>
+<dt>⑤ 会社では</dt><dd>オペレーターには電話番号の下4桁だけ見せる、などの見え方はビューで作れる。CRMで使っているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ビュー表は定義だけ。実表はデータを持つ。マテリアライズドビューは結果を保存する（その分、古くなることがある）</dd>
+<dt>⑦ よくある誤解</dt><dd>「ビューを作るとデータがコピーされる」は誤解。ふつうのビューはコピーせず、毎回実表から作る</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 本当の表から、見たい所だけを見せる「窓」のような表</li><li><strong>中学生</strong> SELECT文に名前をつけた、データを持たない仮想の表</li><li><strong>高校生</strong> 問合せ定義に基づく仮想表。参照時に実表から導出される</li><li><strong>IT未経験の社会人</strong> 必要な列だけを見せる、データを持たない表の見え方</li><li><strong>専門家</strong> 導出表の定義を名前付きで保存したもの。外部スキーマを構成する</li></ol></div>
+<p class="drift">たとえのずれ：窓から見える景色は窓の外にしかないが、ビューは実表の中身を加工（結合・集計）した結果も見せられる</p>
+</div>
+</div>
+<p>★ 試験ではこう出る</p>
+<ul><li>「ビューの説明として適切なもの」「制約に違反する操作はどれか」がよく出ます。ビューは定義だけでデータを持たない、検査制約は条件に反する値を断る、参照制約は参照先にない値と参照されている行の削除を断る、を言えれば解けます。</li></ul>
+<h2 id="s11-4">11-4 SQLを読む練習</h2>
+<div class="codeblock"><div class="codecap">SQL 11-7　ビューを作って、そこから取り出す</div><pre><code>CREATE VIEW long_calls AS
+SELECT call_id, operator_id, duration_sec
+FROM calls
+WHERE duration_sec &gt;= 400;
+SELECT operator_id, COUNT(*) AS long_count
+FROM long_calls
+GROUP BY operator_id
+ORDER BY operator_id;</code></pre></div>
+<p class="runnote">▶ 結果の表：自分で予想して書き込む（答えは巻末の解答・解説編。制作時にSQLiteで実行して確かめた結果を載せています）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>long_calls という名前のビューを作る</td><td class="blank"></td></tr>
+<tr><td>2</td><td>応対番号・オペレーター番号・秒数の列を見せる</td><td class="blank"></td></tr>
+<tr><td>3</td><td>calls の表から</td><td class="blank"></td></tr>
+<tr><td>4</td><td>秒数が400以上の行だけを見せる</td><td>ビューの定義の中の WHERE</td></tr>
+<tr><td>5</td><td>ビューから、オペレーター番号と件数を出す</td><td>ビューを、ふつうの表と同じように使う</td></tr>
+<tr><td>6</td><td>long_calls（ビュー）から</td><td>使うたびに calls から結果が作られる</td></tr>
+<tr><td>7</td><td>オペレーターごとにまとめる</td><td class="blank"></td></tr>
+<tr><td>8</td><td>番号の順に並べる</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>0-4の calls の表で、秒数が400以上の行を探してから、オペレーター別の件数を書いてみてください。</p>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong>　DDLに分類されるSQLの命令の組合せとして、適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア SELECT、INSERT、UPDATE</li><li data-k="イ">イ CREATE、ALTER、DROP</li><li data-k="ウ">ウ GRANT、REVOKE</li><li data-k="エ">エ COMMIT、ROLLBACK</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ウ">
+<p class="qz-stem"><strong>問2</strong>　ビュー表の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 実表のデータをコピーして保存した、別の実表であるので、元の表を変えても結果は変わらない</li><li data-k="イ">イ 表の列の型を決めるための制約である</li><li data-k="ウ">ウ SELECT文の定義を持ち、使うたびに実表から結果を作る仮想的な表である</li><li data-k="エ">エ 表を速く探すための索引である</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong>　表「応対」の列「通話秒数」に CHECK (通話秒数 &gt;= 0) が定義されているとき、断られる操作はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 通話秒数に−5を入れる</li><li data-k="イ">イ 通話秒数に 300 を入れる</li><li data-k="ウ">ウ 通話秒数に 0 を入れる</li><li data-k="エ">エ 通話秒数を120から60に変える</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ウ">
+<p class="qz-stem"><strong>問4</strong>　表「顧客」と、それを参照する表「メモ」がある。メモの外部キーには ON DELETE CASCADE が指定されている。メモが3件ある顧客の行を顧客の表から削除したときの結果として、適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 顧客の削除が断られる</li><li data-k="イ">イ 顧客の行が消え、メモ3件の顧客番号がNULLになる</li><li data-k="ウ">ウ 顧客の行が消え、メモ3件も消える</li><li data-k="エ">エ 顧客の行だけが消え、メモ3件はそのまま残る</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ア">
+<p class="qz-stem"><strong>まとめ問題</strong>　不要になった顧客を DELETE しようとしたら、参照制約の違反でエラーになった。AIに相談すると「外部キーの制約を外せばエラーは出なくなります」と返ってきた。先輩への報告として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア エラーは、その顧客を参照する応対記録があるために出ています。制約を外すと、行き先のない応対記録ができてしまいます。応対記録をどう扱うか（残す・論理削除にする等）と、削除してよいかの決まりを確認させてください</li><li data-k="イ">イ AIの言うとおり制約を外して、すぐに削除を実行しておきます</li><li data-k="ウ">ウ エラーはSQLiteの不具合なので、別の製品で実行します</li><li data-k="エ">エ DROP TABLE で顧客の表ごと消せば、エラーは出ません</li></ol>
+</div>
+<div class="pager"><span><a href="ch10.html">← 第10章 SQL（4）変える</a></span><span><a href="ch12.html">第12章 誰が何をできるか →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch11" data-qid="問1">
+<p>問1 答え イ　DDLは入れ物を扱う CREATE・ALTER・DROP（11-1）。アはDML（第10章）、ウはDCL（第12章）、エはトランザクションの制御（第14章）。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch11" data-qid="問2">
+<p>問2 答え ウ　ビューは定義（SELECT文）だけを持ち、使うたびに実表から結果を作る（11-3）。アはデータのコピー（マテリアライズドビューでも、元の定義を持つ点が違う）。イは制約、エはインデックス（第16章）。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch11" data-qid="問3">
+<p>問3 答え ア　−5 は 通話秒数 &gt;= 0 が偽になるので断られる（11-2）。ウ（0）は条件を満たす（&gt;= は「以上」）。イ・エも0以上なので受け付けられる。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch11" data-qid="問4">
+<p>問4 答え ウ　ON DELETE CASCADE は、親の削除を子に連鎖させる（11-2、図11-2、SQL 11-5）。アは RESTRICT（既定に近い動き）、イは SET NULL、エは参照制約がない場合で、行き先のないメモが残る。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch11" data-qid="ボス">
+<p>まとめ問題 答え ア　エラーは参照制約が「行き先のない応対記録」を防いでいる証拠（11-2、第10章のSQL 10-5）。制約を外すのは、データの正しさを守る仕組みを捨てること。顧客と応対記録をどう扱うか（論理削除にする・記録を残す期間など、第10章）は業務の決まりなので、確認してから進める。イはAIの提案を確かめずに実行している。ウは製品の不具合ではない。エは顧客の表全体が消える、取り返しのつかない操作。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol5.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

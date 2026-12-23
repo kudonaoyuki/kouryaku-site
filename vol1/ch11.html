@@ -1,0 +1,125 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第1巻 第11章 メールの仕組み ― 先輩が聞かれた質問に答える | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第1巻 第11章 メールの仕組み ― 先輩が聞かれた質問に答える。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol1/ch11.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第1巻 ネットワークの基礎</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 ネットワークとは何か ― 全体像</a><a class="" href="ch02.html">第2章 数の準備 ― ビット・2進数・通信速度</a><a class="" href="ch03.html">第3章 LANの中身 ― ケーブル・スイッチ・無線LAN</a><a class="" href="ch04.html">第4章 通信の「階層」 ― OSI参照モデルとTCP/IP</a><a class="" href="ch05.html">第5章 IPアドレス ― ネットワークの住所</a><a class="" href="ch06.html">第6章 ルーターと住所の変換 ― 外へ出る道</a><a class="" href="ch07.html">第7章 TCP・UDP・ポート番号 ― 届け方と部屋番号</a><a class="" href="ch08.html">第8章 DHCP ― 設定を自動で配る係</a><a class="" href="ch09.html">第9章 DNS ― 名前を住所に変える</a><a class="" href="ch10.html">第10章 Webの仕組み ― ブラウザで何が起きているか</a><a class="cur" href="ch11.html">第11章 メールの仕組み ― 先輩が聞かれた質問に答える</a><a class="" href="ch12.html">第12章 回線と拠点をつなぐ ― WAN・インターネット回線・VPN・モバイル</a><a class="" href="ch13.html">第13章 ネットワークの入口を守る ― セキュリティへの橋渡し</a><a class="" href="ch14.html">第14章 「ネットが見られない」を切り分ける ― 実践とネットワーク管理</a><a class="" href="ch15.html">第15章 職場で確認すること ― 自分の会社のネットワーク図を描く</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録（シラバス対応表・用語集・出典一覧）</a></nav><main><!-- title: 第11章 メールの仕組み ― 先輩が聞かれた質問に答える -->
+<h1>第11章　メールの仕組み ― 先輩が聞かれた質問に答える</h1>
+<p>送るのは「郵便局どうしのリレー」、受け取るのは「私書箱を見に行く」。</p>
+<div class="point">
+<p><strong>この章のポイント</strong></p>
+<p>メールは送る決まり（SMTP）と受け取る決まり（POP3・IMAP）が別々。</p>
+<p>送信者のメールサーバーは、DNSのMXレコードで相手のメールサーバーを調べ、SMTPでバケツリレーする。</p>
+<p>添付ファイルはMIMEとbase64で文字に変えて送る。なりすまし対策の入口がSPF・DKIM・OP25B・SMTP-AUTH。</p>
+</div>
+<div class="box">
+<h3>先輩が聞かれた「メールの仕組み」に、一言で答えるなら</h3>
+<p>「メールは、自分の会社のメールサーバーにSMTPで預け、そのサーバーがDNSで相手のメールサーバーを調べてSMTPで届け、相手は自分のメールサーバーにPOP3かIMAPで取りに行く仕組みです」。この章は、この一文を図で説明できるようにするためにあります。</p>
+</div>
+
+<h2>11-1 送る（SMTP）と受け取る（POP3・IMAP）</h2>
+<div class="anim" data-anim="mail"></div>
+<details class="mo-alt"><summary>図11-1（同じ内容の、動かない図）を見る</summary><figure><svg class="redrawn" viewBox="0 0 380 716" role="img" aria-label="図11-1 メールの旅の図" style="max-width:100%;height:auto"><text x="190" y="22" font-size="14" fill="#1a1a1a" font-weight="700" text-anchor="middle">メールの旅：送信者 → 自社のメールサーバー</text><text x="190" y="42" font-size="14" fill="#1a1a1a" font-weight="700" text-anchor="middle">→ 相手のメールサーバー → 受信者</text><rect x="6" y="56" width="368" height="200" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 4"/><text x="16" y="78" font-size="13" fill="#555" font-weight="700">送る側の会社（a.example）</text><rect x="6" y="340" width="368" height="212" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 4"/><text x="364" y="544" font-size="13" fill="#555" font-weight="700" text-anchor="end">受け取る側の会社（b.example）</text><g data-step="1"><rect x="40" y="90" width="170" height="52" rx="8" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="125.0" y="110.5" font-size="15" fill="#1a1a1a" font-weight="700" text-anchor="middle">送信者</text><text x="125.0" y="131.5" font-size="13" fill="#555" text-anchor="middle">メールソフト</text></g><g data-step="2"><path d="M125,142 L125.0,179.4" fill="none" stroke="#1f4e9c" stroke-width="3" stroke-linejoin="round"/><polygon points="125,188 119.2,178.4 130.8,178.4" fill="#1f4e9c"/><text x="136" y="162" font-size="13" fill="#1f4e9c" font-weight="700">①SMTP</text><text x="136" y="180" font-size="12" fill="#6b7280">587番など</text><rect x="40" y="188" width="170" height="54" rx="8" fill="#eaf0fa" stroke="#2f5ea8" stroke-width="2"/><text x="125.0" y="220.0" font-size="15" fill="#1f4e9c" font-weight="700" text-anchor="middle">自社のメールサーバー</text></g><g data-step="3"><path d="M212,232 L245.1,265.1" fill="none" stroke="#c96a12" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="6 4"/><polygon points="250,270 240.9,267.7 247.7,260.9" fill="#c96a12"/><text x="236" y="246" font-size="13" fill="#c96a12" font-weight="700">②</text><rect x="232" y="270" width="140" height="56" rx="8" fill="#4a5a7a"/><text x="302.0" y="292.7" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">DNS</text><text x="302.0" y="312.7" font-size="12" fill="#e5e7eb" text-anchor="middle">b.example のMXは？</text></g><g data-step="4"><path d="M125,242 L125.0,365.4" fill="none" stroke="#1f4e9c" stroke-width="3" stroke-linejoin="round"/><polygon points="125,374 119.2,364.4 130.8,364.4" fill="#1f4e9c"/><text x="136" y="290" font-size="13" fill="#1f4e9c" font-weight="700">③SMTP</text><text x="136" y="308" font-size="12" fill="#6b7280">25番</text><rect x="40" y="374" width="170" height="56" rx="8" fill="#eaf0fa" stroke="#2f5ea8" stroke-width="2"/><text x="125.0" y="407.0" font-size="15" fill="#1f4e9c" font-weight="700" text-anchor="middle">相手のメールサーバー</text><rect x="232" y="386" width="132" height="32" rx="8" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="298.0" y="406.3" font-size="11" fill="#1a1a1a" text-anchor="middle">受信者の私書箱</text></g><g data-step="5"><rect x="40" y="484" width="170" height="52" rx="8" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="125.0" y="504.5" font-size="15" fill="#1a1a1a" font-weight="700" text-anchor="middle">受信者</text><text x="125.0" y="525.5" font-size="13" fill="#555" text-anchor="middle">メールソフト</text><path d="M125,484 L125.0,440.6" fill="none" stroke="#1e8a7a" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 4"/><polygon points="125,432 130.8,441.6 119.2,441.6" fill="#1e8a7a"/><text x="136" y="456" font-size="13" fill="#1e8a7a" font-weight="700">④取りに行く</text><text x="136" y="474" font-size="12" fill="#6b7280">POP3/IMAP</text></g><text x="14" y="578" font-size="12.5" fill="#1a1a1a">① 自社サーバーに預ける</text><text x="14" y="598" font-size="12.5" fill="#1a1a1a">② 相手のメールサーバーをDNSで調べる</text><text x="14" y="618" font-size="12.5" fill="#1a1a1a">③ サーバー間で届ける</text><text x="14" y="638" font-size="12.5" fill="#1a1a1a">④ 受信者が取りに行く</text><text x="14" y="666" font-size="11.5" fill="#6b7280">実線の矢印＝SMTP（押し出す）</text><text x="14" y="684" font-size="11.5" fill="#6b7280">点線（緑）＝POP3/IMAP（取りに行く）</text><text x="14" y="702" font-size="11.5" fill="#6b7280">点線（オレンジ）＝DNSへの問い合わせ</text></svg><figcaption>図11-1　メールの旅の図。a.example・b.example は説明用の名前（図の中身：メールの旅：送信者 → 自社のメールサーバー → 相手のメールサーバー → 受信者。送る側の会社（a.example）／受け取る側の会社（b.example）。①SMTP（587番など）送信者のメールソフトから自社メールサーバーへ　②DNSに「b.example のMXは？」と問い合わせ　③SMTP（25番）自社サーバーから相手のメールサーバーへ　④受信者が私書箱（POP3/IMAP）へ取りに行く。実線の矢印＝SMTP（押し出す）、点線（緑）＝POP3/IMAP（取りに行く）、点線（オレンジ）＝DNSへの問い合わせ。① 自社サーバーに預ける　② 相手のメールサーバーをDNSで調べる　③ サーバー間で届ける　④ 受信者が取りに行く）</figcaption></figure></details>
+
+<p>SMTP（Simple Mail Transfer Protocol）：メールを送る・サーバー間で転送する決まり。メールソフトから自社サーバーへ預けるとき（サブミッション）は587番や465番、サーバー間は25番が使われます。</p>
+<p>POP3（Post Office Protocol version 3）：自分の私書箱から、メールを手元のPCにダウンロードして持ち帰る決まり。ふつうはダウンロード後にサーバーから消す（設定で残すこともできる）。110番、暗号化すると995番。</p>
+<p>IMAP（Internet Message Access Protocol）：メールをサーバーに置いたまま、フォルダごと見に行く決まり。PCとスマホで同じ状態（既読・フォルダ）が見える。143番、暗号化すると993番。シラバスでは「IMAP」「IMAP4」の両方が出ます（IMAP4はバージョン4の意味）。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 1019 329" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図11-2 POP3とIMAPの違い" style="--mw:836px"><defs><marker id="v1f11_2a1e8a7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e8a7a"/></marker><marker id="v1f11_2ac0651a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0651a"/></marker></defs><rect x="8" y="8" width="490" height="315" rx="12" fill="#fdf1e4" stroke="#c0651a" stroke-width="2.5"/><text x="253" y="46" font-size="20.5" fill="#c0651a" font-weight="700" text-anchor="middle">POP3＝持ち帰る</text><rect x="45" y="75" width="165" height="125" rx="6" fill="#fff" stroke="#5a7aa8" stroke-width="1.6" stroke-dasharray="6 4"/><text x="127" y="110" font-size="17.3" fill="#222" font-weight="700" text-anchor="middle">サーバー</text><text x="127" y="146" font-size="16.2" fill="#9aa3b2" font-weight="400" text-anchor="middle">（空になる）</text><path d="M222,141 L280,141" fill="none" stroke="#c0651a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v1f11_2ac0651a)"/><rect x="290" y="75" width="175" height="125" rx="8" fill="#fff" stroke="#222" stroke-width="2.5"/><text x="377" y="110" font-size="17.3" fill="#222" font-weight="700" text-anchor="middle">PC</text><rect x="318" y="128" width="36" height="26" rx="2" fill="#fde3a7" stroke="#8a6a2a" stroke-width="1"/><rect x="359" y="128" width="36" height="26" rx="2" fill="#fde3a7" stroke="#8a6a2a" stroke-width="1"/><rect x="400" y="128" width="36" height="26" rx="2" fill="#fde3a7" stroke="#8a6a2a" stroke-width="1"/><text x="253" y="250.4" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">メールはPCの中にある。</text><text x="253" y="275.4" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">スマホから見ても、PCに持ち帰った</text><text x="253" y="300.4" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">メールは見えない。PCが壊れると消える</text><rect x="521" y="8" width="490" height="315" rx="12" fill="#e6f4f1" stroke="#1e8a7a" stroke-width="2.5" stroke-dasharray="8 6"/><text x="766" y="46" font-size="20.5" fill="#1e8a7a" font-weight="700" text-anchor="middle">IMAP＝預けたまま見る</text><rect x="562" y="75" width="175" height="125" rx="8" fill="#fff" stroke="#2f4f8f" stroke-width="2.5"/><text x="649" y="110" font-size="17.3" fill="#222" font-weight="700" text-anchor="middle">サーバー</text><rect x="583" y="128" width="36" height="26" rx="2" fill="#fde3a7" stroke="#8a6a2a" stroke-width="1"/><rect x="624" y="128" width="36" height="26" rx="2" fill="#fde3a7" stroke="#8a6a2a" stroke-width="1"/><rect x="665" y="128" width="36" height="26" rx="2" fill="#fde3a7" stroke="#8a6a2a" stroke-width="1"/><rect x="817" y="68" width="158" height="58" rx="8" fill="#fff" stroke="#222" stroke-width="1.3"/><text x="896" y="102" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">PC（操作できる）</text><rect x="817" y="152" width="158" height="58" rx="8" fill="#fff" stroke="#222" stroke-width="1.3"/><text x="896" y="186" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">スマホ（同じ状態）</text><path d="M745,97 L810,97" fill="none" stroke="#1e8a7a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6"/><path d="M810,181 L746,181" fill="none" stroke="#1e8a7a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#v1f11_2a1e8a7a)"/><text x="766" y="250.4" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">メールはサーバーにある。</text><text x="766" y="275.4" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">どの端末からでも同じ状態が見える。</text><text x="766" y="300.4" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">サーバーの容量に注意</text></svg></div><figcaption>図11-2　POP3とIMAPの違い（持ち帰る vs 預けたまま見る）。左は実線の枠、右は点線の枠（図の中身：POP3＝持ち帰る：サーバー（空になる）→PC。メールはPCの中にある。スマホから見ても、PCに持ち帰ったメールは見えない。PCが壊れると消える。IMAP＝預けたまま見る：サーバー、PC（操作できる）、スマホ（同じ状態）。メールはサーバーにある。どの端末からでも同じ状態が見える。サーバーの容量に注意）</figcaption></figure>
+<div class="box">
+<h3>Webメール・クラウドのメールでは</h3>
+<p>ブラウザでメールを見るWebメールでは、ブラウザとメールサービスの間はHTTPS（第10章）でやり取りし、メールそのものはサービスのサーバーに置かれています（考え方はIMAPに近い）。サーバー間の配送には、やはりSMTPが使われます。</p>
+</div>
+
+<h2>11-2 メールサーバーの役割とDNSの関係</h2>
+<p>メールアドレス「taro@b.example」の@の右側はドメイン名です。送信者側のメールサーバーは、DNSに「b.example宛てのメールを受け取るサーバー（MXレコード）はどれ？」と問い合わせ、返ってきたサーバーにSMTPで届けます（図11-1の②③）。</p>
+<p>つまり、DNSが止まるとメールも届かない。会社のドメインのMXレコードの設定を間違えると、世界中から会社宛てのメールが届かなくなる。</p>
+<p>メールを送り出す・中継するソフトをMTA（Mail Transfer Agent）、利用者が使うメールソフトをMUA（Mail User Agent）と呼びます。</p>
+<p>相手のサーバーが一時的に止まっていると、送信側のサーバーはしばらく再送を繰り返し、それでもだめなら送信者にエラーメール（バウンスメール）を返します。</p>
+
+<h2>11-3 添付ファイルが届く仕組み（MIME・base64）</h2>
+<p>SMTPは、もともと英数字の文字（テキスト）だけを送る決まりとして作られました。日本語や画像・PDFのようなバイナリ（0と1の生のデータ）はそのまま送れません。そこで2つの仕組みを使います。</p>
+<ul>
+<li>MIME（Multipurpose Internet Mail Extensions＝多目的インターネットメール拡張）：1通のメールの中を「本文」「添付ファイル1」「添付ファイル2」…と区切って入れ、それぞれの種類（テキスト、画像、PDF…）と変換方法を書き添える決まり。</li>
+<li>base64：バイナリを、64種類の安全な文字（A〜Z、a〜z、0〜9、＋、／）だけで表す変換方法。3バイト（24ビット）を6ビットずつ4つに分け、それぞれを1文字にします。</li>
+</ul>
+<div class="box">
+<p><strong>例：base64で大きさはどう変わるか</strong></p>
+<table>
+<tr><td>しくみ</td><td>3バイト → 4文字（4バイト）。例："Man"（3バイト）→ "TWFu"（4文字）、"Hi"（2バイト）→ "SGk="（足りない分は＝で埋める）</td></tr>
+<tr><td>計算</td><td>3MBの添付ファイル → 3 × 4/3 ＝ 約4MB（さらに改行などで少し増える）</td></tr>
+<tr><td>検算</td><td>Pythonの base64 で "Man"→TWFu、"Hi"→SGk=、300バイト→400文字 ✓</td></tr>
+</table>
+</div>
+<p>「添付が5MBまで」の制限があると、元のファイルは約3.7MB程度までしか送れないことがある、というのはこのためです（5÷4/3≒3.75）。</p>
+
+<h2>11-4 迷惑メール・なりすまし対策の入り口</h2>
+<p>SMTPはもともと「差出人を名乗るのは自由」な仕組みで、他人のふり（なりすまし）が簡単でした。そこで、あとからいくつもの対策が足されています。詳しくは第3巻（セキュリティ）で扱い、ここでは名前と役割だけ押さえます。どれもシラバス中分類25の用語例です。</p>
+<table>
+<tr><th>対策</th><th>何をする？（一言で）</th><th>誰が設定する？</th></tr>
+<tr><td>SMTP-AUTH</td><td>メールを送る前に、ユーザー名とパスワードで本人確認する（SMTP認証）。勝手に送信に使われるのを防ぐ</td><td>メールサーバー・メールソフト</td></tr>
+<tr><td>OP25B</td><td>Outbound Port 25 Blocking。プロバイダが、契約者のPCから外部への25番ポートの送信を止める。ウイルスに感染したPCが直接迷惑メールをばらまくのを防ぐ。正規の送信は587番（サブミッションポート）＋SMTP-AUTHで行う</td><td>プロバイダ</td></tr>
+<tr><td>SPF</td><td>Sender Policy Framework。「このドメインのメールを送ってよいサーバーはこれ」とDNS（TXTレコード）で公開し、受信側が送信元サーバーを確かめる</td><td>送信側のドメインのDNS</td></tr>
+<tr><td>DKIM</td><td>DomainKeys Identified Mail。送信側がメールに電子署名をつけ、受信側がDNSに公開された鍵で改ざんされていないか・本物かを確かめる</td><td>送信側のメールサーバーとDNS</td></tr>
+<tr><td>S/MIME</td><td>メール自体を暗号化・電子署名する方式（個人や組織の証明書を使う）</td><td>利用者のメールソフト</td></tr>
+</table>
+<p>SPFとDKIMの結果をもとに、受信側の扱い（受け取る・迷惑メールにする・拒否する）をドメイン側が宣言するDMARCという仕組みもあります。シラバス案Ver.0.1の中分類25の用語例には含まれていませんが、実務ではよく出てきます。</p>
+
+<div class="tc">
+<h3 class="tc-name">重要用語　SMTP　Simple Mail Transfer Protocol（簡易メール転送プロトコル）</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>① 一言で</strong>メールを送る・サーバー間でリレーするための決まり</p>
+<p class="tc-ana"><strong>② たとえ</strong>郵便ポストに投函し、郵便局どうしが手紙をリレーして相手の局まで運ぶ</p>
+<dl class="tc-seven"><dt>③ 仕組み</dt><dd>メールソフトから自社サーバーへ（587・465番、SMTP-AUTH）、サーバー間はDNSのMXで相手を調べて25番で転送する</dd><dt>④ なぜ必要か</dt><dd>違う会社・違うサービスのメールサーバーどうしでもメールを届けるため</dd><dt>⑤ 現場では</dt><dd>メールソフトの「送信サーバー（SMTP）」設定、送信だけできないトラブル、複合機のスキャンtoメール設定</dd><dt>⑥ 関連用語</dt><dd>POP3、IMAP、MXレコード、SMTP-AUTH、OP25B、SPF、DKIM</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong>メールを「送る」ときのルール。ポストに入れた手紙を、郵便局どうしがバトンタッチで運ぶみたい。</li><li><strong>中学生</strong>送るのはSMTP、受け取るのはPOP3やIMAP。送る用と受け取る用で、ルールが別々になっている。</li><li><strong>高校生</strong>自分のメールサーバーに預けると、サーバーがDNSで相手のサーバーを調べ、SMTPで転送する。</li><li><strong>IT未経験の社会人</strong>「受信はできるのに送信だけできない」ときは、送信サーバー（SMTP）の設定・ポート番号・認証を確認する。</li><li><strong>専門家</strong>MTA間のメッセージ転送プロトコル。MUAからのサブミッションは587（STARTTLS）または465（暗黙のTLS）で認証付きが推奨され、MTA間は25番で中継される。</li></ol></div>
+<h4>たとえの「ずれ」</h4>
+<p>郵便は消印や差出人を局が確認しますが、SMTPは差出人の名乗りを確かめない作りでした。だからSPF・DKIMなどを後から足しています。</p>
+</div>
+</div>
+
+<div class="tc">
+<h3 class="tc-name">重要用語　IMAP　Internet Message Access Protocol（IMAP4はそのバージョン4）</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>① 一言で</strong>メールをサーバーに置いたまま、どの端末からでも読む・整理するための決まり</p>
+<p class="tc-ana"><strong>② たとえ</strong>私書箱の中身を持ち帰らず、局の中で読んだり仕分けしたりする</p>
+<dl class="tc-seven"><dt>③ 仕組み</dt><dd>メールボックス（フォルダ）をサーバー側に持ち、既読・フォルダ移動などの操作もサーバーに反映する。143番、TLSでは993番</dd><dt>④ なぜ必要か</dt><dd>PC・スマホなど複数の端末で同じメールを同じ状態で扱うため</dd><dt>⑤ 現場では</dt><dd>スマホのキッティングでのメール設定、「PCで読んだのにスマホで未読のまま」の原因の切り分け（POP3との違い）</dd><dt>⑥ 関連用語</dt><dd>POP3、SMTP、メールボックス、TLS、Webメール</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong>メールをネットの上の箱に置いたまま見るルール。どのスマホやパソコンからでも同じメールが見えるよ。</li><li><strong>中学生</strong>POP3はメールを持って帰る。IMAPは置いたまま見に行く。だからスマホとPCで同じ。</li><li><strong>高校生</strong>受信用のプロトコルで、フォルダや既読の状態もサーバーで管理する。端末を替えても状態が保たれる。</li><li><strong>IT未経験の社会人</strong>PCとスマホで同じメールを見る人はIMAPが向く。ただしサーバーの容量がいっぱいになると受け取れなくなる。</li><li><strong>専門家</strong>サーバー側メールボックスへのアクセスプロトコル（現行はIMAP4rev2）。フォルダ操作・フラグ・部分取得・検索をサーバー上で行える。</li></ol></div>
+<h4>たとえの「ずれ」</h4>
+<p>私書箱は局に行かないと見られませんが、IMAPのメールソフトは一部を手元にコピー（キャッシュ）しているため、つながっていなくても少し見られることがあります。</p>
+</div>
+</div>
+
+<h3>■ 今の会社ではどこで出てくるか</h3>
+<ul>
+<li>会社のメールがどこのサービスで動いているか（自社サーバーか、クラウドのメールサービスか、プロバイダのメールか）、メールソフトは何か（ブラウザか、アプリか）、受信はPOP3かIMAPかは職場で確認（第15章のリストに入っています）。</li>
+<li>スマホのキッティングでメールを設定するときに、受信サーバー（IMAP/POP3）・送信サーバー（SMTP）・ポート番号・暗号化（SSL/TLS）の欄が出てくる。</li>
+<li>コールセンターでは顧客とのメール対応の仕組み（問い合わせメールの受付システムなど）がある可能性もあります。第5巻（データベースとCRM）とつながる話です。</li>
+</ul>
+
+<h2>確認問題　第11章</h2>
+<p>計算問題を含む</p>
+<div class="qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong>　メールソフトからメールサーバーへのメールの送信、およびメールサーバー間の転送に使われるプロトコルはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　SMTP</li><li data-k="イ">イ　IMAP</li><li data-k="ウ">ウ　POP3</li><li data-k="エ">エ　HTTP</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　メールをサーバー上に保存したまま、複数の端末から同じ状態で閲覧・管理できるプロトコルはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　POP3</li><li data-k="イ">イ　FTP</li><li data-k="ウ">ウ　SMTP</li><li data-k="エ">エ　IMAP</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong>　送信元のドメインが、そのドメインのメールを送信してよいサーバーをDNSで公開し、受信側が確認する仕組みはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　SPF</li><li data-k="イ">イ　DKIM</li><li data-k="ウ">ウ　OP25B</li><li data-k="エ">エ　MIME</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　base64で符号化すると、データの大きさは元のおよそ何倍になるか（改行などは考えない）。</p>
+<ol class="qz-ch"><li data-k="ア">ア　0.75倍</li><li data-k="イ">イ　約1.33倍</li><li data-k="ウ">ウ　2倍</li><li data-k="エ">エ　8倍</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="エ">
+<p class="qz-stem"><strong>問5</strong>　OP25Bの説明として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　メールに電子署名を付けて改ざんを検知する</li><li data-k="イ">イ　添付ファイルを文字に変換して送る</li><li data-k="ウ">ウ　メール送信時に、利用者をユーザー名とパスワードで認証する</li><li data-k="エ">エ　プロバイダが、契約者のネットワークから外部の25番ポートへの通信を制限する</li></ol>
+</div>
+<div class="box ans">
+<h3>答えと解説（第11章）</h3>
+<div class="ans-item" data-qid="問1"><p><strong>問1　ア</strong>　イ・ウは受信用、エはWeb用です。</p></div>
+<div class="ans-item" data-qid="問2"><p><strong>問2　エ</strong>　アのPOP3は手元に持ち帰る方式。ウは送信、イはファイル転送です。</p></div>
+<div class="ans-item" data-qid="問3"><p><strong>問3　ア</strong>　イのDKIMは電子署名で確かめる方式（公開鍵をDNSに置くが、「送ってよいサーバーの一覧」ではない）。ウは25番ポートの制限、エは添付の決まりです。</p></div>
+<div class="ans-item" data-qid="問4"><p><strong>問4　イ</strong>　3バイト→4文字なので 4÷3≒1.33倍。検算：300バイト→400文字（Python）。アは逆の比、ウ・エは根拠のない値です。</p></div>
+<div class="ans-item" data-qid="問5"><p><strong>問5　エ</strong>　アはDKIM（またはS/MIME）、ウはSMTP-AUTH、イはbase64・MIMEの説明です。</p></div>
+</div>
+<div class="pager"><span><a href="ch10.html">← 第10章 Webの仕組み ― ブラウザで何が起きているか</a></span><span><a href="ch12.html">第12章 回線と拠点をつなぐ ― WAN・インターネット回線・VPN・モバイル →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol1.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../motion.js"></script><script src="../app.js" defer></script></body></html>

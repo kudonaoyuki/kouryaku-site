@@ -1,0 +1,385 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 第17章　読みやすく、直しやすいコード | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 第17章　読みやすく、直しやすいコード。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch17.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="cur" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第17章　読みやすく、直しやすいコード -->
+<h1>第17章　読みやすく、直しやすいコード</h1>
+<p>― コーディング標準・テスト・デバッグ</p>
+<p><strong>動くコードと、読める・直せるコードは違う。決まりに沿って書き、テストで確かめ、エラーを読んで直す。</strong></p>
+<h3>この章でできるようになること</h3>
+<ul>
+<li>字下げ・命名規則・コメントなどのコーディング標準と、使用禁止命令の理由を説明できる</li>
+<li>同値分割と限界値分析で、正常系・異常系のテストケースを作れる</li>
+<li>エラーメッセージ（Traceback）を下から読み、原因の行と種類を言える</li>
+</ul>
+<table>
+<tr><th><strong>目安日数（1日30分の場合）</strong><strong>3日</strong><br>1日目 17-1〜17-3、2日目 17-4〜17-5、3日目 17-6〜確認問題</th><th><strong>試験での重要度</strong><strong>★★★</strong><br>出題数・配点は公式資料に記載なし。コーディング標準の用語がシラバスに多く並ぶ。科目Bの「テスト」「デバッグ」そのもの</th></tr>
+</table>
+<div class="point">
+<p><strong>■ この章のポイント</strong></p>
+<ul>
+<li><strong>コーディング標準</strong>は、チームでコードの書き方をそろえる決まり。<strong>字下げ</strong>、<strong>ネストの深さ</strong>、<strong>命名規則</strong>（<strong>キャメルケース</strong>・<strong>スネークケース</strong>）、<strong>コメントの書き方</strong>、<strong>使用禁止命令</strong>（goto・グローバル変数・マクロ・直接メモリアクセスの制限）などを決める。</li>
+<li>目的は、プログラムの<strong>機能適合性・性能効率性・使用性・保守性</strong>を高めること。特に、あとから読んで直しやすい<strong>保守性</strong>。</li>
+<li><strong>テストケース</strong>は、入力と、期待する結果の組。<strong>同値分割</strong>（同じ扱いになる範囲から代表を選ぶ）と<strong>限界値分析</strong>（境目の値を選ぶ）で作り、<strong>正常系</strong>と<strong>異常系</strong>の両方を確かめる。</li>
+<li><strong>デバッグ</strong>は、誤りの場所と原因を見つけて直すこと。Pythonのエラーは<strong>いちばん下の行から</strong>読む。</li>
+</ul>
+</div>
+<h2>17-1 コーディング標準 ― 書き方をそろえる</h2>
+<p><strong>コーディング標準</strong>（コーディング規約）は、プログラムの書き方について、チームや会社で決めた約束です。同じ意味のコードでも、人によって書き方がばらばらだと、読むのに時間がかかり、間違いも見落とします。シラバスには、次のような項目が挙がっています。</p>
+<table>
+<tr><th><strong>項目</strong></th><th><strong>決めること</strong></th></tr>
+<tr><td>字下げ（インデンテーション）</td><td>1段の字下げを何文字にするか。Pythonの公式の指針PEP 8は、空白4つ</td></tr>
+<tr><td>ネストの深さ</td><td>if や for の入れ子を何段までにするか（例：3段まで）。深すぎると読めない</td></tr>
+<tr><td>命名規則</td><td>変数・関数・クラスの名前のつけ方（17-2）</td></tr>
+<tr><td>コメント記述規則</td><td>何を、どこに、どう書くか（17-3）</td></tr>
+<tr><td>使用禁止命令</td><td>危険・読みにくい書き方の制限（17-4）</td></tr>
+<tr><td>1行の長さ</td><td>PEP 8は79文字まで。横に長い行は読みにくい</td></tr>
+</table>
+<p>PythonにはPEP 8（Python Enhancement Proposal 8＝Pythonのコードの書き方の指針）という公式の指針があり、多くの会社がこれを元にしています。書き方を自動でそろえる道具（<strong>フォーマッタ</strong>。Black、Ruff、Prettierなど）や、決まりに反する所を指摘する道具（<strong>リンタ</strong>）もあります。内製CRMの開発で、どの規約・道具を使っているかは<strong>職場で確認</strong>（第20章）。</p>
+<h3>■ ネストを浅くする ― 早めに抜ける</h3>
+<p><strong>コード17-1 ネストが深いコードと、浅くしたコード</strong> <small>（Python）</small></p>
+<pre><code>def can_call_deep(c):
+    if c is not None:
+        if c["consent"]:
+            if c["phone"] != "":
+                return True
+    return False
+
+def can_call(c):
+    if c is None:
+        return False
+    if not c["consent"]:
+        return False
+    return c["phone"] != ""
+
+x = {"consent": True, "phone": "0761234567"}
+print(can_call_deep(x), can_call(x), can_call(None))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>True True False</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>顧客 c に電話してよいかを返す関数（深い版）</td><td></td></tr>
+<tr><td><strong>2〜5</strong></td><td>「顧客がいて」「同意があって」「番号があれば」と3段の ifが入れ子になっている</td><td>条件が増えるたびに右へずれていき、どこまでが何の条件か追いにくい</td></tr>
+<tr><td><strong>6</strong></td><td>どれかが当てはまらなければ False</td><td></td></tr>
+<tr><td><strong>8</strong></td><td>同じ判定の関数（浅い版）</td><td></td></tr>
+<tr><td><strong>9〜10</strong></td><td>顧客がいなければ、すぐ False を返して終わる</td><td>「だめな場合を先に返す」書き方を<strong>早期リターン</strong>（ガード節）と呼ぶ</td></tr>
+<tr><td><strong>11〜12</strong></td><td>同意がなければ、すぐ False</td><td>入れ子にせず、上から順に「だめな場合」を外していく</td></tr>
+<tr><td><strong>13</strong></td><td>残った場合だけ、番号があるかを返す</td><td>最後まで来たら、前の条件はすべて満たしている</td></tr>
+<tr><td><strong>15〜16</strong></td><td>同じ結果になることを確かめる</td><td>True True False</td></tr>
+</table>
+<h2>17-2 命名規則 ― 名前で意味を伝える</h2>
+<p>名前は、コードの意味を伝えるいちばんの手がかりです。 <code>x</code> や <code>tmp</code> より、 <code>wait_seconds</code> や <code>customer_count</code> の方が、読んだ瞬間に分かります。</p>
+<table>
+<tr><th><strong>書き方</strong></th><th><strong>例</strong></th><th><strong>よく使われる所</strong></th></tr>
+<tr><td>スネークケース</td><td><code>call_count</code></td><td>Pythonの変数・関数（PEP 8）。単語を <code>_</code> でつなぐ。ヘビ（snake）のように低く長い</td></tr>
+<tr><td>キャメルケース</td><td><code>callCount</code></td><td>TypeScript・Javaの変数・関数。2つ目以降の単語の先頭を大文字に。ラクダ（camel）のこぶのよう</td></tr>
+<tr><td>パスカルケース</td><td><code>CallCount</code></td><td>クラス名（PythonのCapWordsも同じ）。先頭も大文字のキャメルケース</td></tr>
+<tr><td>大文字スネークケース</td><td><code>MAX_WAIT</code></td><td>定数（第2章2-5）</td></tr>
+<tr><td>ケバブケース</td><td><code>call-count</code></td><td>URLやファイル名、CSSのクラス名。串（kebab）に刺したよう</td></tr>
+</table>
+<p><strong>コード17-2 同じ意味の名前を、言語の習慣に合わせて書く</strong> <small>（同じ意味の行を横にそろえて並べています）</small></p>
+<table>
+<tr><th>Python</th><th>TypeScript</th></tr>
+<tr><td><code style="white-space:pre"> MAX_WAIT = 120</code></td><td><code style="white-space:pre">const MAX_WAIT = 120;</code></td></tr>
+<tr><td><code style="white-space:pre"> call_count = 3</code></td><td><code style="white-space:pre">const callCount = 3;</code></td></tr>
+<tr><td><code style="white-space:pre"> def is_over(wait_sec):</code></td><td><code style="white-space:pre">function isOver(waitSec: number): boolean {</code></td></tr>
+<tr><td><code style="white-space:pre">    return wait_sec &gt; MAX_WAIT</code></td><td><code style="white-space:pre">  return waitSec &gt; MAX_WAIT;</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">}</code></td></tr>
+<tr><td><code style="white-space:pre"> print(call_count, is_over(130))</code></td><td><code style="white-space:pre">console.log(callCount, isOver(130));</code></td></tr>
+</table>
+<p><strong>▶ Python列の実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>3 True</code></pre>
+<p><strong>▶ TypeScript列の実行結果（TypeScript 7.0＋Node.jsで動作確認済み）</strong></p>
+<pre><code>3 true</code></pre>
+<p><code>True</code> と <code>true</code> の違いで、表示だけ Python が <code>3 True</code> 、TypeScript が <code>3 true</code> になります（それ以外は同じ意味です）。</p>
+<div class="tc">
+<h3 class="term tc-name">命名規則<small>　naming convention</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>変数・関数・クラスなどの名前のつけ方の決まり</p>
+<p class="tc-ana"><strong>たとえ：</strong>会社の書類のファイル名の決まり（「日付_取引先_内容」）。決まっていれば、誰でも探せて、意味が分かる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>naming（名づけ）＋convention（慣習・約束）。キャメルケース・スネークケースなどの書き方の型を含む</dd>
+<dt><strong>② 仕組み</strong></dt><dd>単語のつなぎ方（_ か大文字か）、種類ごとの書き分け（関数は小文字、クラスは先頭大文字、定数は全部大文字）、使う単語（is_〜は真偽を返す）を決める</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>名前がばらばらだと、同じものを違う名前で呼んだり、意味を取り違えたりする。読む人が迷わないために、言語ごと・チームごとに決められてきた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>PythonのPEP 8、Googleなどの会社が公開しているスタイルガイド。多くのオープンソースが、命名の決まりを文書にしている</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>内製CRMの関数名を見て「is_ で始まるから真偽を返すな」「大文字だから定数だな」と読める。AIに書かせるときも、規約に合わせるよう頼める</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>スネークケース</strong>は <code>_</code> でつなぐ。<strong>キャメルケース</strong>は大文字でつなぐ。<strong>パスカルケース</strong>は先頭も大文字。どれを使うかは言語の習慣と規約で決まる</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「短い名前ほどよい」は誤解。短すぎると意味が伝わらない。範囲の狭いループの i などを除き、意味の分かる名前にする</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　なまえのつけかたの、きまり</li>
+<li><strong>中学生</strong>　変数や関数の名前を、決まった形でつけるためのルール</li>
+<li><strong>高校生</strong>　識別子の表記と語彙の規約。可読性と一貫性のために定める</li>
+<li><strong>IT未経験の社会人</strong>　誰が見ても意味の分かる名前をつけるための社内ルール</li>
+<li><strong>専門家</strong>　識別子の命名規約。種別ごとのケース・接頭辞・語彙を統一する</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：書類のファイル名は間違えても中身は無事だが、プログラムでは名前を1文字間違えると、別の変数になるかエラーになる</p>
+</div>
+</div>
+</div>
+<h2>17-3 コメント記述規則 ― 「なぜ」を書く</h2>
+<p><strong>コメント</strong>は、プログラムの実行には関係しない、人のためのメモです（Pythonは <code>#</code> 、TypeScriptは <code>//</code> と <code>/* */</code> 、擬似言語は <code>/* */</code> と <code>//</code> ）。</p>
+<ul>
+<li><strong>「何をしているか」はコードで分かるように書き、コメントには「なぜそうしているか」を書く</strong>。例： # 先頭の0<code>を残すため、文字列で持つ</code>。</li>
+<li>コードを直したら、コメントも直す。PEP 8は「コードと矛盾するコメントは、コメントがないより悪い」と書いています。</li>
+<li>関数の最初に、何を受け取り、何を返すかを書く（Pythonでは<strong>docstring</strong>＝ドックストリング、 <code>"""…"""</code> で書く説明文）。</li>
+<li>会社のパスワードや、個人の名前・電話番号をコメントに書かない（第3巻（セキュリティ））。</li>
+</ul>
+<h2>17-4 使用禁止命令 ― 危ない書き方を制限する</h2>
+<p>シラバスには、使用を制限する例として、<strong>goto文</strong>・<strong>グローバル変数</strong>・<strong>マクロ</strong>・<strong>直接メモリアクセス</strong>が挙がっています。</p>
+<table>
+<tr><th><strong>制限するもの</strong></th><th><strong>何が困るか</strong></th><th><strong>代わりに</strong></th></tr>
+<tr><td>goto文</td><td>プログラムの好きな所へ飛べるので、流れが絡み合い、読めなくなる（スパゲッティコード）</td><td>if・for・while・関数の呼出し（構造化。第16章）</td></tr>
+<tr><td>グローバル変数</td><td>どこからでも書きかえられ、どこで値が変わったか追えない。同時に動かすと壊れる（再入可能でない。第5章）</td><td>引数と戻り値で受け渡す</td></tr>
+<tr><td>マクロ</td><td>C言語などで、コンパイルの前に文字を置きかえる仕組み。見た目と実際の動きがずれ、思わぬ誤りを生む</td><td>関数や定数</td></tr>
+<tr><td>直接メモリアクセス</td><td>番地を直接さわると、ほかのデータやプログラムを壊す。セキュリティの穴になる（第8章、第3巻（セキュリティ））</td><td>言語が用意した安全な仕組み（配列・参照）</td></tr>
+</table>
+<p>Pythonには goto やマクロはありません。Python・TypeScriptで特に気をつけるのは、グローバル変数と、 <code>eval()</code>のように<strong>文字列をプログラムとして実行する</strong>命令です（入力された文字を実行すると、攻撃に使われる。第3巻（セキュリティ）のインジェクション）。</p>
+<h2>17-5 プログラムの品質 ― 4つの観点</h2>
+<p>シラバスには、コーディング標準の目的として「プログラムの機能適合性・性能効率性・使用性・保守性の向上」が挙がっています。これは、ソフトウェアの品質を表す国際規格（ISO/IEC 25010、日本ではJIS X 25010）の言葉です。</p>
+<table>
+<tr><th><strong>品質特性</strong></th><th><strong>意味</strong></th><th><strong>コードでの例</strong></th></tr>
+<tr><td>機能適合性</td><td>決められた機能を、正しく満たしているか</td><td>仕様どおりの計算結果になる。テストで確かめる</td></tr>
+<tr><td>性能効率性</td><td>時間やメモリを、むだに使っていないか</td><td>計算量（第12章）の小さい方法を選ぶ</td></tr>
+<tr><td>使用性</td><td>使う人にとって、分かりやすく使いやすいか</td><td>分かりやすいエラーメッセージを出す</td></tr>
+<tr><td>保守性</td><td>あとから読んで、直しやすいか</td><td>名前・字下げ・コメント・関数の分け方（この章のすべて）</td></tr>
+</table>
+<h2>17-6 テストケース ― 何を入れて、何を確かめるか</h2>
+<p><strong>テスト</strong>は、プログラムが仕様どおりに動くかを確かめることです。テストのために用意する「入力と、期待する結果の組」を<strong>テストケース</strong>と呼びます。全部の入力を試すことはできないので、<strong>少ない数で、誤りを見つけやすい値</strong>を選びます。シラバスの科目Bには、同値分割・限界値分析、正常系・異常系のテストデータが挙がっています。</p>
+<h3>■ 同値分割と限界値分析</h3>
+<p>例：「年齢を受け取り、0〜17なら『未成年』、18〜120なら『成人』、それ以外は『エラー』を返す関数」をテストします。</p>
+<table>
+<tr><th><strong>方法</strong></th><th><strong>選ぶ値</strong></th><th><strong>考え方</strong></th></tr>
+<tr><td><strong>同値分割</strong></td><td>−5、10、50、200</td><td>同じ結果になる範囲（同値クラス）を「エラー（0未満）・未成年・成人・エラー（121以上）」に分け、それぞれから代表を1つ選ぶ</td></tr>
+<tr><td><strong>限界値分析</strong></td><td>−1、0、17、18、120、121</td><td>範囲の<strong>境目とその隣</strong>を選ぶ。誤りは境目（ <code>&lt;</code> と <code>&lt;=</code> の取り違え）に多い</td></tr>
+</table>
+<p><strong>正常系</strong>は、仕様どおりの正しい入力（10、50など）。<strong>異常系</strong>は、仕様の外の入力（−1、200、文字列、空欄など）で、正しくエラーになるかを確かめます。</p>
+<p><strong>コード17-3 テストケースを並べて、自動で確かめる</strong> <small>（Python）</small></p>
+<pre><code>def age_group(age):
+    if age &lt; 0 or age &gt; 120:
+        return "エラー"
+    if age &lt; 18:
+        return "未成年"
+    return "成人"
+
+cases = [(-1, "エラー"), (0, "未成年"), (17, "未成年"),
+         (18, "成人"), (120, "成人"), (121, "エラー")]
+for age, expected in cases:
+    actual = age_group(age)
+    mark = "OK" if actual == expected else "NG"
+    print(mark, age, actual)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>OK -1 エラー
+OK 0 未成年
+OK 17 未成年
+OK 18 成人
+OK 120 成人
+OK 121 エラー</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>年齢を区分に分ける、テストされる関数</td><td></td></tr>
+<tr><td><strong>2〜3</strong></td><td>0未満か120より大きければエラー</td><td>異常系の処理</td></tr>
+<tr><td><strong>4〜5</strong></td><td>18未満なら未成年</td><td>境目は「18より小さい」。17と18が分かれ目</td></tr>
+<tr><td><strong>6</strong></td><td>それ以外は成人</td><td></td></tr>
+<tr><td><strong>8〜9</strong></td><td>（入力, 期待する結果）の組を、限界値分析で6つ並べる</td><td>テストケースの一覧そのもの</td></tr>
+<tr><td><strong>10</strong></td><td>1つずつ取り出す</td><td></td></tr>
+<tr><td><strong>11</strong></td><td>実際に関数を呼んで、結果を得る</td><td></td></tr>
+<tr><td><strong>12</strong></td><td>期待どおりなら OK、違えば NG</td><td>人が目で見比べなくても、正しいかが分かる</td></tr>
+<tr><td><strong>13</strong></td><td>判定と、入力と、結果を表示する</td><td>全部 OK なら、境目の誤りはない</td></tr>
+</table>
+<p>このように、テストをプログラムで書いて自動で実行する仕組みを<strong>自動テスト</strong>（単体テスト）と呼びます。Pythonには <code>unittest</code> （標準ライブラリ）や <code>pytest</code> があります。プログラムを直したあとに、前のテストをもう一度全部実行して、壊れていないか確かめることを<strong>回帰テスト</strong>（リグレッションテスト）と呼びます。</p>
+<div class="tc">
+<h3 class="term tc-name">限界値分析<small>　boundary value analysis</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>入力の範囲の境目と、その隣の値を選んでテストする方法</p>
+<p class="tc-ana"><strong>たとえ：</strong>「身長120cm以上なら乗れる」乗り物で、119cm・120cmの子どもを試す</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>boundary（境目）＋value（値）＋analysis（分析）。境界値分析とも。同値分割とセットで使う</dd>
+<dt><strong>② 仕組み</strong></dt><dd>同値分割で分けた範囲の、最小値・最大値と、その1つ外側の値をテストケースにする。0〜17なら−1, 0, 17, 18</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>誤りは、範囲の真ん中より、境目（「以上」と「より大きい」、配列の最初と最後）に多いことが、経験的に知られていた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>「3000円以上で送料無料」のネット通販で、2999円・3000円の注文を試す。ATMの「1回の引き出しの上限」の確認</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>CRMの入力欄（電話番号の桁数、年齢、日付の範囲）のテストで、境目の値を入れて確かめる。第4章の <code>&gt;=</code> と <code>&gt;</code> の違いが効く所</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>限界値分析</strong>は境目を選ぶ。<strong>同値分割</strong>は範囲ごとの代表を選ぶ。<strong>正常系・異常系</strong>は、仕様の内側か外側か</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「境目の値だけ試せば十分」は誤解。境目は誤りが多い所というだけで、ほかの誤り（計算の間違いなど）は、別のテストで確かめる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　さかいめのあたいを、ためしてみること</li>
+<li><strong>中学生</strong>　範囲の境目と、そのすぐ隣の値を入れて確かめるテストの方法</li>
+<li><strong>高校生</strong>　同値クラスの境界とその前後の値をテストデータに選ぶ技法</li>
+<li><strong>IT未経験の社会人</strong>　「〇以上」の決まりの境目ちょうどと、1つ手前を必ず試す確認方法</li>
+<li><strong>専門家</strong>　境界値近傍のテストデータ設計。off-by-one誤りの検出に有効</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：乗り物の身長は人が測ってその場で判断するが、テストでは期待する結果を前もって書き、プログラムの結果と機械的に比べる</p>
+</div>
+</div>
+</div>
+<h2>17-7 デバッグとエラーメッセージの読み方</h2>
+<p><strong>バグ</strong>（bug＝虫）はプログラムの誤り、<strong>デバッグ</strong>（debug）はバグを見つけて取り除くことです。手順は、①再現する（同じ入力で同じ誤りを起こす）→②場所を絞る→③原因を見つける→④直す→⑤直ったことと、ほかが壊れていないことを確かめる（回帰テスト）、です。</p>
+<h3>■ Tracebackは下から読む</h3>
+<p>Pythonがエラーで止まると、<strong>Traceback</strong>（たどった跡）が表示されます。これは、エラーが起きた瞬間のコールスタック（第10章）の中身です。</p>
+<p><strong>コード17-4 関数の中でエラーが起きたときの表示</strong> <small>（Python）</small></p>
+<pre><code>def average(total, count):
+    return total / count
+
+def report(calls):
+    return average(sum(calls), len(calls))
+
+print(report([3, 5, 4]))
+print(report([]))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で実行。わざとエラーを出しています）</strong></p>
+<pre><code>4.0
+Traceback (most recent call last):
+  File "main.py", line 8, in &lt;module&gt;
+    print(report([]))
+          ~~~~~~^^^^
+  File "main.py", line 5, in report
+    return average(sum(calls), len(calls))
+  File "main.py", line 2, in average
+    return total / count
+           ~~~~~~^~~~~~~
+ZeroDivisionError: division by zero</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1〜2</strong></td><td>合計÷件数で平均を返す関数</td><td>件数が0のときを考えていない（ここが原因）</td></tr>
+<tr><td><strong>4〜5</strong></td><td>件数のリストから平均を求める関数</td><td>average を呼んでいる</td></tr>
+<tr><td><strong>7</strong></td><td>件数があるときは、ふつうに 4.0 が表示される</td><td></td></tr>
+<tr><td><strong>8</strong></td><td>空のリストで呼ぶ</td><td>わざと間違えている。len([]) が0なので、0で割るエラー</td></tr>
+</table>
+<table>
+<tr><th><strong>読む順</strong></th><th><strong>実行結果の読み方</strong></th></tr>
+<tr><td>① いちばん下</td><td><code>ZeroDivisionError: division by zero</code> ― <strong>エラーの種類</strong>（0で割った）と説明。まずここを読む</td></tr>
+<tr><td>② その上</td><td><code>File "main.py", line 2, in average</code> ― <strong>エラーが起きた場所</strong>（average 関数の2行目）。その下の行が実際のコード</td></tr>
+<tr><td>③ さらに上</td><td><code>line 5, in report</code> → <code>line 8, in &lt;module&gt;</code> ― <strong>そこへ来るまでの呼出しの道すじ</strong>。8行目から report、reportから average を呼んだ</td></tr>
+<tr><td>④ 考える</td><td>エラーが起きた行（2行目）が悪いとは限らない。<strong>0を渡した呼び出し元</strong>（8行目）や、0を考えていない設計（1〜2行目）が原因</td></tr>
+</table>
+<h3>■ よく見るエラーの種類</h3>
+<p><strong>コード17-5 よく見るエラーを、わざと起こして種類と説明を表示する</strong> <small>（Python）</small></p>
+<pre><code>tests = ['print("a"', 'x = y + 1', '"5" + 3', 'int("五")',
+         '[1, 2][5]', '{"a": 1}["b"]', '10 / 0', 'None.upper()']
+for t in tests:
+    try:
+        exec(t)
+    except Exception as e:
+        print(type(e).__name__, "|", e)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>SyntaxError | '(' was never closed (&lt;string&gt;, line 1)
+NameError | name 'y' is not defined
+TypeError | can only concatenate str (not "int") to str
+ValueError | invalid literal for int() with base 10: '五'
+IndexError | list index out of range
+KeyError | 'b'
+ZeroDivisionError | division by zero
+AttributeError | 'NoneType' object has no attribute 'upper'</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1〜2</strong></td><td>エラーになる短いコードを、文字列で8つ並べる</td><td>1つずつ試すため</td></tr>
+<tr><td><strong>3</strong></td><td>1つずつ取り出す</td><td></td></tr>
+<tr><td><strong>4</strong></td><td>ここから先でエラーが起きたら、止まらずに except へ進む</td><td>try（試す）〜except（例外を捕まえる）は<strong>例外処理</strong>。エラーを予想して受け止める書き方</td></tr>
+<tr><td><strong>5</strong></td><td>文字列をPythonのコードとして実行する</td><td><code>exec</code> は、この表を作るためだけに使っている。17-4のとおり、入力された文字を実行するのは危険なので、ふつうは使わない</td></tr>
+<tr><td><strong>6</strong></td><td>エラーが起きたら、それを e に入れる</td><td>Exception は「たいていのエラー」をまとめた種類</td></tr>
+<tr><td><strong>7</strong></td><td>エラーの種類の名前と、説明を表示する</td><td><code>type(e).__name__</code> はエラーの種類の名前</td></tr>
+</table>
+<table>
+<tr><th><strong>エラーの種類</strong></th><th><strong>意味と、よくある原因</strong></th></tr>
+<tr><td>SyntaxError</td><td>文法の誤り。かっこ・引用符の閉じ忘れ、 <code>:</code> の忘れ。実行前に見つかる</td></tr>
+<tr><td>NameError</td><td>その名前が定義されていない。名前のつづり間違い、代入する前に使った、スコープの外（第5章）</td></tr>
+<tr><td>TypeError</td><td>型が合わない演算や呼出し（第1章1-5）</td></tr>
+<tr><td>ValueError</td><td>型は合っているが、値がおかしい。 <code>int("五")</code> のように数に変換できない文字</td></tr>
+<tr><td>IndexError</td><td>配列の範囲の外の番号（第6章の1ずれ）</td></tr>
+<tr><td>KeyError</td><td>辞書にないキー（第7章）。 <code>get()</code> で防げる</td></tr>
+<tr><td>ZeroDivisionError</td><td>0で割った</td></tr>
+<tr><td>AttributeError</td><td>その値に、その属性・メソッドがない。None に対してメソッドを呼んだときによく出る（第2章のNone）</td></tr>
+</table>
+<div class="warn">
+<p><strong>▲ 注意：原因の行と、エラーの行は違うことが多い</strong></p>
+<p><code>AttributeError: 'NoneType' object has no attribute 'upper'</code> は、「None に upper はない」という意味です。エラーの行は <code>.upper()</code> を呼んだ所ですが、原因は「なぜそこに None が入っていたか」で、もっと前の行にあります。トレース（第6章）で、値がどこで None になったかをさかのぼります。</p>
+</div>
+<div class="tc">
+<h3 class="term tc-name">デバッグ<small>　debugging</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>プログラムの誤り（バグ）の場所と原因を見つけて、直すこと</p>
+<p class="tc-ana"><strong>たとえ：</strong>体調不良の原因探し。症状（エラー）から、いつ・どこで・なぜを順に絞り込み、治したあとに再発しないか確かめる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>de（取り除く）＋bug（虫）。昔の計算機に虫が入り込んで故障した話が有名だが、bug という言葉自体はそれ以前から機械の不具合に使われていた</dd>
+<dt><strong>② 仕組み</strong></dt><dd>①再現 ②エラーメッセージや print・デバッガ（1行ずつ止めて値を見る道具）で場所を絞る ③原因を特定 ④直す ⑤回帰テスト、の順に進める</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>プログラムは書いたとおりにしか動かないので、思いどおりに動かない原因は、必ずコードかデータか環境のどこかにある。それを順序立てて探す技術が必要だった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>アプリの更新で「不具合を修正しました」と書かれているのは、デバッグの結果。大きな会社では、バグの受付から修正までを管理するシステムを使う</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>「CRMでこの操作をするとエラーになる」と現場から聞いたら、①同じ操作で再現できるか、②エラーの画面・時刻・操作の手順を記録する、がヘルプデスクとしての最初の一歩</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>デバッグ</strong>は原因を見つけて直す。<strong>テスト</strong>は誤りがないか確かめる（見つけるまで）。<strong>トレース</strong>（第6章）は、デバッグの中で値を追う方法</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「エラーが出た行を直せばよい」は誤解。エラーが出た行は症状の場所で、原因はたいてい、その前の別の行や、渡されたデータにある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　プログラムのまちがいを見つけて、なおすこと</li>
+<li><strong>中学生</strong>　プログラムの間違いの場所と理由を見つけて、直すこと</li>
+<li><strong>高校生</strong>　不具合の再現・局所化・原因特定・修正・確認を行う作業</li>
+<li><strong>IT未経験の社会人</strong>　不具合の原因を順に絞り込んで直し、再発しないか確かめる作業</li>
+<li><strong>専門家</strong>　欠陥の局所化と除去。再現手順・最小再現例・回帰テストを伴う</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：体調不良は自然に治ることもあるが、バグは原因を取り除かない限り、何度でも同じ条件で起きる</p>
+</div>
+</div>
+</div>
+<div class="tip">
+<p><strong>● 今の会社では：現場からの「エラーが出ました」への最初の一歩</strong></p>
+<ul>
+<li>①いつ（日時）②誰が③どの画面で④どの操作をしたら⑤どんな表示が出たか（スクリーンショット）を聞き取ると、開発の担当者が再現しやすくなります。第2巻・第3巻の切り分けと同じ考え方です。</li>
+<li>内製CRMのエラーの記録（ログ）がどこに残るか、不具合の報告の流れ（チケット、チャットツールなど）は<strong>職場で確認</strong>（第20章）。</li>
+</ul>
+</div>
+<p><strong>★ 試験ではこう出る</strong></p>
+<ul>
+<li>科目Aでは「キャメルケース・スネークケースの例」「同値分割・限界値分析でのテストデータの選び方」を問う問題が出る。科目Bでは、テスト結果やエラーから誤りの箇所を特定し、修正する問題（デバッグ）がシラバスに挙がっている。</li>
+</ul>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong> キャメルケースで書かれた名前はどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> call_count</li><li data-k="イ"><strong>イ</strong> callCount</li><li data-k="ウ"><strong>ウ</strong> CALL_COUNT</li><li data-k="エ"><strong>エ</strong> call-count</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong> 「入力が1〜100の整数なら受け付ける」仕様に、限界値分析でテストデータを選ぶとき、最も適切な組合せはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 1, 50, 100</li><li data-k="イ"><strong>イ</strong> 50 だけ</li><li data-k="ウ"><strong>ウ</strong> −50, 50, 150</li><li data-k="エ"><strong>エ</strong> 0, 1, 100, 101</li></ol>
+</div>
+
+<pre><code>Traceback (most recent call last):
+  File "main.py", line 3, in &lt;module&gt;
+    print(names[3])
+          ~~~~~^^^
+IndexError: list index out of range</code></pre>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong> Pythonで次のエラーが表示された。原因として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> names の要素数が3以下で、3番の要素がない</li><li data-k="イ"><strong>イ</strong> names という名前が定義されていない</li><li data-k="ウ"><strong>ウ</strong> names が文字列ではなく、数である</li><li data-k="エ"><strong>エ</strong> 0で割り算をした</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ウ">
+<p class="qz-stem"><strong>問4</strong> コーディング標準でグローバル変数の使用を制限する主な理由として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> グローバル変数は、Pythonでは使えないから</li><li data-k="イ"><strong>イ</strong> グローバル変数を使うと、必ず実行速度が10倍遅くなるから</li><li data-k="ウ"><strong>ウ</strong> どこからでも書きかえられ、値がどこで変わったか追いにくく、同時に動かすと壊れやすいから</li><li data-k="エ"><strong>エ</strong> グローバル変数には、文字列を入れられないから</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong> 「0〜59点は『不合格』、60〜100点は『合格』、それ以外は『エラー』」を返す関数を、次のように書いた。限界値分析のテストで見つかる誤りとして、正しいものはどれか。</p>
+
+<pre><code>def judge(score):
+    if score &lt; 0 or score &gt; 100:
+        return "エラー"
+    if score &gt; 60:
+        return "合格"
+    return "不合格"</code></pre>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> score が 0 のとき「エラー」になる</li><li data-k="イ"><strong>イ</strong> score が 100 のとき「エラー」になる</li><li data-k="ウ"><strong>ウ</strong> score が 60 のとき「不合格」になる</li><li data-k="エ"><strong>エ</strong> score が 59 のとき「合格」になる</li></ol>
+</div>
+<div class="pager"><span><a href="ch16.html">← 第16章　オブジェクト指向とプログラミングパラダイム</a></span><span><a href="ch18.html">第18章　データの書き方とプログラム言語の地図 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch17" data-qid="問1">
+<p><strong>問1 答え イ</strong> 2つ目以降の単語の先頭を大文字にするのがキャメルケース（17-2）。アはスネークケース。ウは大文字スネークケース（定数）。エはケバブケース。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch17" data-qid="問2">
+<p><strong>問2 答え エ</strong>境目（1と100）と、その1つ外側（0と101）を選ぶ（17-6）。アは境目の外側（異常系）を試していない。ウは同値分割の代表値で、境目を試していない。イは正常系の代表1つだけ。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch17" data-qid="問3">
+<p><strong>問3 答え ア</strong> IndexError はリストの範囲の外の番号を使ったエラー。0から数えるので、3番があるには要素数が4以上必要（17-7の表、第6章）。検算： <code>names = ["a", "b", "c"]</code> で <code>print(names[3])</code> を実行し、同じ IndexError を確認。イはNameError。ウは数に [ ] を使うと TypeError。エは ZeroDivisionError。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch17" data-qid="問4">
+<p><strong>問4 答え ウ</strong>影響範囲が広く、保守性と再入可能性を下げるから（17-4、第5章）。アはPythonでも使える（第10章の fib の例）。イとエのような決まりはない。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch17" data-qid="ボス">
+<p><strong>まとめ問題 答え ウ</strong></p>
+<p><code>score &gt; 60</code> では、60ちょうどが「合格」に入らず「不合格」になる。正しくは <code>score &gt;= 60</code> （17-6の限界値分析）。検算：Python 3.14で、−1, 0, 59, 60, 100, 101 を入れて結果を調べ、60だけが期待（合格）と違うことを確認。アは0は範囲内なので「不合格」になり正しい。イは100は「合格」で正しい。エは59は「不合格」で正しい。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

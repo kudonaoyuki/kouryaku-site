@@ -1,0 +1,112 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第1巻 第9章 DNS ― 名前を住所に変える | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第1巻 第9章 DNS ― 名前を住所に変える。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol1/ch09.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第1巻 ネットワークの基礎</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 ネットワークとは何か ― 全体像</a><a class="" href="ch02.html">第2章 数の準備 ― ビット・2進数・通信速度</a><a class="" href="ch03.html">第3章 LANの中身 ― ケーブル・スイッチ・無線LAN</a><a class="" href="ch04.html">第4章 通信の「階層」 ― OSI参照モデルとTCP/IP</a><a class="" href="ch05.html">第5章 IPアドレス ― ネットワークの住所</a><a class="" href="ch06.html">第6章 ルーターと住所の変換 ― 外へ出る道</a><a class="" href="ch07.html">第7章 TCP・UDP・ポート番号 ― 届け方と部屋番号</a><a class="" href="ch08.html">第8章 DHCP ― 設定を自動で配る係</a><a class="cur" href="ch09.html">第9章 DNS ― 名前を住所に変える</a><a class="" href="ch10.html">第10章 Webの仕組み ― ブラウザで何が起きているか</a><a class="" href="ch11.html">第11章 メールの仕組み ― 先輩が聞かれた質問に答える</a><a class="" href="ch12.html">第12章 回線と拠点をつなぐ ― WAN・インターネット回線・VPN・モバイル</a><a class="" href="ch13.html">第13章 ネットワークの入口を守る ― セキュリティへの橋渡し</a><a class="" href="ch14.html">第14章 「ネットが見られない」を切り分ける ― 実践とネットワーク管理</a><a class="" href="ch15.html">第15章 職場で確認すること ― 自分の会社のネットワーク図を描く</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録（シラバス対応表・用語集・出典一覧）</a></nav><main><!-- title: 第9章 DNS ― 名前を住所に変える -->
+<h1>第9章　DNS ― 名前を住所に変える</h1>
+<p>人は名前で覚え、機械は番号で届ける。その間をつなぐ、世界規模の電話帳。</p>
+<div class="point">
+<p><strong>この章のポイント</strong></p>
+<p>DNSは、ドメイン名（例：www.example.jp）をIPアドレスに変える仕組み（名前解決）。</p>
+<p>ドメイン名は右から左へ読む（jp → example → www）。世界中のDNSサーバーが階層ごとに手分けして答える。</p>
+<p>名前解決はキャッシュ → フルリゾルバ → 権威サーバー（ルート→TLD→担当）のリレー。DNSで止まると「IPアドレスなら届くのに、名前だと届かない」になる。</p>
+</div>
+
+<h2>9-1 ドメイン名の読み方</h2>
+<p>ドメイン名は、IPアドレスの代わりに人が覚えやすい名前です。ドメイン（domain）はもともと「領地・管轄の範囲」という意味で、「この名前の範囲はこの組織が管理する」という区切りを表します。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 869 292" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図9-1 ドメイン名の読み方" style="--mw:713px"><defs><marker id="v1f9_1ac0651a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0651a"/></marker></defs><text x="425" y="48" font-size="49.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">www . example . co . jp</text><rect x="155" y="78" width="110" height="88" rx="8" fill="#fff" stroke="#666" stroke-width="1.4" stroke-dasharray="6 4"/><text x="210" y="105.4" font-size="16.2" fill="#222" font-weight="700" text-anchor="middle">www</text><text x="210" y="127.0" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">機器・サービス</text><text x="210" y="149.0" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">の名前</text><rect x="292" y="78" width="192" height="88" rx="8" fill="#e6f4f1" stroke="#1e8a7a" stroke-width="1.6"/><text x="388" y="105.4" font-size="16.2" fill="#222" font-weight="700" text-anchor="middle">example</text><text x="388" y="127.0" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">組織の名前</text><text x="388" y="149.0" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">（申し込んで取得）</text><rect x="509" y="78" width="90" height="88" rx="8" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="554" y="105.4" font-size="16.2" fill="#222" font-weight="700" text-anchor="middle">co</text><text x="554" y="127.0" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">種類</text><text x="554" y="149.0" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">（企業）</text><rect x="625" y="78" width="88" height="88" rx="8" fill="#1c2f5e"/><text x="669" y="105.4" font-size="16.2" fill="#fff" font-weight="700" text-anchor="middle">jp</text><text x="669" y="127.0" font-size="15.1" fill="#fff" font-weight="400" text-anchor="middle">国</text><text x="669" y="149.0" font-size="15.1" fill="#fff" font-weight="400" text-anchor="middle">（日本）</text><path d="M732,205 L140,205" fill="none" stroke="#c0651a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v1f9_1ac0651a)"/><text x="434" y="236" font-size="17.3" fill="#c0651a" font-weight="700" text-anchor="middle">右（大きい範囲）から左（小さい範囲）へ読む ＝ 住所の「日本 → 石川県 → 金沢市 → 番地」と逆順</text><text x="528" y="278" font-size="16.2" fill="#555" font-weight="400" text-anchor="middle">「example.co.jp」が組織のドメイン　TLD（トップレベルドメイン）</text></svg></div><figcaption>図9-1　ドメイン名の読み方（example は説明用の名前）。濃い色ほど大きい範囲（図の中身：www . example . co . jp ／ www＝機器の名前・サービス名、example＝組織の名前（申し込んで取得）、co＝組織の種類（企業）、jp＝国（日本）。右（大きい範囲）から左（小さい範囲）へ読む＝住所の「日本 → 石川県 → 金沢市 → 番地」と逆順。「example.co.jp」が組織のドメイン、jp＝TLD（トップレベルドメイン））</figcaption></figure>
+<p>一番右をTLD（Top Level Domain）といいます。国を表すもの（.jp など）と、分野を表すもの（.com、.org など）があります。</p>
+<p>さらにその上（右端の見えない「.」）に、全体の根っこであるルートがあります。</p>
+<p>「www.example.co.jp」のように、機器の名前まで全部書いた形をFQDN（Fully Qualified Domain Name＝完全修飾ドメイン名）といいます。</p>
+<p>メールアドレスの「@」の右側（例：taro@example.co.jp）もドメイン名です（第11章）。</p>
+<h3>DNSに登録されている主な情報（リソースレコード）</h3>
+<table>
+<tr><th>種類</th><th>意味</th><th>章</th></tr>
+<tr><td>A</td><td>名前 → IPv4アドレス</td><td>この章</td></tr>
+<tr><td>AAAA</td><td>名前 → IPv6アドレス</td><td>第5章</td></tr>
+<tr><td>CNAME</td><td>別名 → 本当の名前（あだ名を本名に変える）</td><td>—</td></tr>
+<tr><td>MX</td><td>そのドメイン宛てのメールを受け取るサーバー（Mail eXchanger）</td><td>第11章</td></tr>
+<tr><td>NS</td><td>そのドメインを担当するDNSサーバー（Name Server）</td><td>この章</td></tr>
+<tr><td>TXT</td><td>自由な文字列。SPFなどメールのなりすまし対策に使う</td><td>第11章</td></tr>
+</table>
+<p>レコードの種類と意味は教科書的な内容です。</p>
+
+<h2>9-2 名前解決の流れ</h2>
+<p>名前からIPアドレスを調べることを名前解決といいます。PCがブラウザで「www.example.jp」を開くとき、裏では次のリレーが起きています。DNSはよく「インターネットの電話帳」にたとえられます。それを、実際の流れに近づけた図です。</p>
+<div class="anim" data-anim="dns"></div>
+<details class="mo-alt"><summary>図9-2（同じ内容の、動かない図）を見る</summary><figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 913 577" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図9-2 問い合わせリレー（名前解決の流れ）" style="--mw:749px"><defs><marker id="v1f9_2a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker><marker id="v1f9_2a1e8a7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e8a7a"/></marker></defs><rect x="8" y="158" width="172" height="118" rx="10" fill="#fff" stroke="#222" stroke-width="2.5"/><text x="94" y="188" font-size="18.4" fill="#222" font-weight="700" text-anchor="middle">PC</text><rect x="17" y="203" width="154" height="58" rx="6" fill="#f3f6fa" stroke="#8a94a6" stroke-width="1.3" stroke-dasharray="5 4"/><text x="94" y="225.7" font-size="14.0" fill="#222" font-weight="400" text-anchor="middle">⓪ 自分の手帳</text><text x="94" y="247.7" font-size="14.0" fill="#222" font-weight="400" text-anchor="middle">（キャッシュ・hosts）</text><path d="M183,212 L274,212" fill="none" stroke="#1c2f5e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v1f9_2a1c2f5e)"/><text x="229" y="198" font-size="16.2" fill="#222" font-weight="700" text-anchor="middle">①</text><path d="M275,268 L186,268" fill="none" stroke="#1e8a7a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#v1f9_2a1e8a7a)"/><text x="229" y="294" font-size="16.2" fill="#1e8a7a" font-weight="700" text-anchor="middle">⑤ 答え</text><rect x="280" y="158" width="203" height="128" rx="10" fill="#e9eef7" stroke="#2f5ea8" stroke-width="2.5"/><text x="381" y="191.0" font-size="19.4" fill="#1f4e9c" font-weight="700" text-anchor="middle">フルリゾルバ</text><text x="381" y="214.5" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">（キャッシュDNSサーバー）</text><text x="381" y="239.5" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">＝代わりに調べてくれる</text><text x="381" y="264.5" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">電話番号案内係</text><rect x="627" y="8" width="272" height="86" rx="8" fill="#1c2f5e"/><text x="763" y="42.8" font-size="17.3" fill="#fff" font-weight="700" text-anchor="middle">ルートサーバー</text><text x="763" y="70.4" font-size="16.2" fill="#fff" font-weight="400" text-anchor="middle">「.jpの担当はあっち」</text><rect x="627" y="180" width="272" height="86" rx="8" fill="#2c5491"/><text x="763" y="214.8" font-size="17.3" fill="#fff" font-weight="700" text-anchor="middle">jp の権威サーバー</text><text x="763" y="242.4" font-size="16.2" fill="#fff" font-weight="400" text-anchor="middle">「example.jpの担当はあっち」</text><rect x="627" y="352" width="272" height="86" rx="8" fill="#1e8a7a"/><text x="763" y="386.8" font-size="17.3" fill="#fff" font-weight="700" text-anchor="middle">example.jp の権威サーバー</text><text x="763" y="414.4" font-size="16.2" fill="#fff" font-weight="400" text-anchor="middle">「www は 192.0.2.10 です」</text><path d="M483,188 L620,70" fill="none" stroke="#1c2f5e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v1f9_2a1c2f5e)"/><text x="546" y="112" font-size="16.2" fill="#222" font-weight="700" text-anchor="middle">②</text><path d="M483,220 L620,220" fill="none" stroke="#1c2f5e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v1f9_2a1c2f5e)"/><text x="558" y="212" font-size="16.2" fill="#222" font-weight="700" text-anchor="middle">③</text><path d="M483,258 L618,382" fill="none" stroke="#1c2f5e" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v1f9_2a1c2f5e)"/><text x="546" y="342" font-size="16.2" fill="#222" font-weight="700" text-anchor="middle">④</text><rect x="8" y="455" width="900" height="114" rx="6" fill="#fafbfc" stroke="#c9d0da" stroke-width="1.2"/><text x="22" y="480" font-size="16.2" fill="#222" font-weight="400" text-anchor="start">⓪ 最近調べた名前なら、PCの手帳（キャッシュ）で即答</text><text x="22" y="505" font-size="16.2" fill="#222" font-weight="400" text-anchor="start">① なければ、フルリゾルバに「www.example.jp の住所は？」と頼む</text><text x="22" y="530" font-size="16.2" fill="#222" font-weight="400" text-anchor="start">②〜④ フルリゾルバが、ルート→jp→example.jp と順に聞いて回る</text><text x="22" y="555" font-size="16.2" fill="#222" font-weight="400" text-anchor="start">⑤ 答えをPCに返し、フルリゾルバもPCも一定時間（TTL）覚えておく</text></svg></div><figcaption>図9-2　問い合わせリレー（名前解決の流れ）。192.0.2.x は説明用の番号。実線＝問い合わせ、点線＝答え（図の中身：PC（⓪自分の手帳＝キャッシュ・hosts）→①→フルリゾルバ（キャッシュDNSサーバー）＝代わりに調べて案内してくれる係→②ルートサーバー「.jpの担当はあっち」／③jpの権威サーバー「example.jpの担当はあっち」／④example.jpの権威サーバー「www は 192.0.2.10 です」→⑤答え。⓪最近調べた名前なら、PCの手帳（キャッシュ）で即答　①なければ、フルリゾルバに「www.example.jp の住所は？」と頼む　②〜④フルリゾルバが、ルート→jp→example.jp と順に聞いて回る　⑤答えをPCに返し、フルリゾルバもPCも一定時間（TTL）覚えておく）</figcaption></figure></details>
+
+<ul>
+<li>キャッシュ（cache＝隠しておく場所）：一度調べた答えを一時的に覚えておくこと。覚えておく時間はTTL（Time To Live＝生存時間）で決まります。Windowsでは ipconfig /displaydns で見られ、ipconfig /flushdns で消せます。</li>
+<li>hostsファイル：PCの中にある「名前とIPアドレスの対応表」のファイル。DNSより先に見られることがあり、ここに古い情報が書いてあるとおかしなことになります。</li>
+<li>フルリゾルバ（キャッシュDNSサーバー）：PCの代わりに最後まで調べてくれるDNSサーバー。PCの「DNSサーバー」の設定（DHCPで配られる）はこれを指しています。PC→フルリゾルバの頼み方を再帰問い合わせ、フルリゾルバが順に聞いて回るやり方を反復問い合わせといいます。</li>
+<li>権威サーバー（権威DNSサーバー）：そのドメインの正式な情報を持っているDNSサーバー。ドメインを持つ組織（またはその委託先）が管理します。</li>
+</ul>
+<p>DNSはふつうUDPの53番で問い合わせ、大きな応答やサーバー間のゾーン転送にはTCPの53番も使います（RFC 1035）。</p>
+
+<h2>9-3 DNSで止まるとどうなるか</h2>
+<p>DNSが答えられないと、回線もLANも正常なのに、名前で指定したサイトやサービスに一切つながらない状態になります。利用者からは「ネットが全部見られない」に見えますが、実はIPアドレスを直接指定すれば届く、というのが特徴です。</p>
+<table>
+<tr><th>症状</th><th>原因の候補</th></tr>
+<tr><td>どのサイトも名前で開けない。ping 8.8.8.8 などIPなら通る</td><td>PCのDNSサーバー設定の誤り、フルリゾルバの停止</td></tr>
+<tr><td>特定のサイトだけ開けない、古い場所に行ってしまう</td><td>キャッシュに古い答えが残っている、hostsファイル、相手側のDNS設定の誤り</td></tr>
+<tr><td>社内のサーバー名だけ引けない</td><td>社内用のDNSサーバー（あれば）を見ていない</td></tr>
+</table>
+<div class="box">
+<h3>DNSの答えを偽造されないために：DNSSEC</h3>
+<p>DNSの答えに電子署名をつけて、途中で書き換えられていないか確かめられるようにする仕組みをDNSSEC（DNS Security Extensions）といいます。シラバスでは中分類25（情報セキュリティ対策）にあります。第3巻（セキュリティ）で扱います。</p>
+</div>
+
+<div class="tc">
+<h3 class="tc-name">重要用語　DNS　Domain Name System（ドメイン名の仕組み）</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>① 一言で</strong>ドメイン名をIPアドレスに変える、世界規模の仕組み</p>
+<p class="tc-ana"><strong>② たとえ</strong>電話帳と電話番号案内。名前を言うと番号を教えてくれる</p>
+<dl class="tc-seven"><dt>③ 仕組み</dt><dd>階層ごとに担当の権威サーバーがいて、フルリゾルバがルートから順にたどって答えを集め、キャッシュする</dd><dt>④ なぜ必要か</dt><dd>人は数字の住所を覚えられないため。サーバーの住所が変わっても、名前はそのまま使えるようにするため</dd><dt>⑤ 現場では</dt><dd>「名前だと届かない」トラブル、nslookup、メールの届け先（MX）、なりすまし対策（SPFのTXT）</dd><dt>⑥ 関連用語</dt><dd>ドメイン、FQDN、フルリゾルバ、権威サーバー、キャッシュ、TTL、DNSSEC</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong>インターネットにも「住所」があるんだけど、数字ばっかりで覚えられない。だから「名前を言うと住所を教えてくれる係」がいるんだよ。</li><li><strong>中学生</strong>スマホの電話帳と同じ。名前で選ぶと、裏で番号にかけている。DNSは「サイトの名前」を「サイトの番号（IPアドレス）」に変える電話帳。</li><li><strong>高校生</strong>ブラウザに名前を打つと、PCはまずDNSサーバーに「この名前の番号は？」と問い合わせる。返ってきたIPアドレスに接続して、やっとページが表示される。</li><li><strong>IT未経験の社会人</strong>「ネットが見られない」とき、回線は生きていても、この名前→番号の変換で止まっていることがある。だから原因の切り分けでDNSを確認する。</li><li><strong>専門家</strong>DNSは階層構造の分散データベースで、問い合わせはキャッシュ→フルリゾルバ→権威サーバーの順にたどられる。UDP/TCP 53を使い、TTLに基づいてキャッシュされる。</li></ol></div>
+<h4>たとえの「ずれ」</h4>
+<p>電話帳は自分のスマホの中にありますが、DNSは世界中のサーバーに分かれて置かれていて、手分けして答えています。また、答えには「いつまで覚えていてよいか（TTL）」がついていて、古い答えが残ると「引っ越した後の旧住所」に行ってしまうことがあります。</p>
+</div>
+</div>
+
+<div class="tc">
+<h3 class="tc-name">重要用語　ドメイン（ドメイン名）　domain name（domain＝領地・管轄の範囲）</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>① 一言で</strong>インターネット上の名前で、どの組織の管轄かを表すもの</p>
+<p class="tc-ana"><strong>② たとえ</strong>住所の「国・県・市・町」。ただし書く順番は逆（小さい→大きい）</p>
+<dl class="tc-seven"><dt>③ 仕組み</dt><dd>「.」で区切られた階層構造。右端のTLDから順に管理が任され（委任）、組織は自分のドメインの下に自由に名前（www、mailなど）をつけられる</dd><dt>④ なぜ必要か</dt><dd>覚えやすく、世界で重ならない名前を、組織ごとに責任を分けて管理するため</dd><dt>⑤ 現場では</dt><dd>会社のメールアドレスの@の右、クラウドサービスのURL、ドメインの更新費用の請求</dd><dt>⑥ 関連用語</dt><dd>DNS、TLD、FQDN、URL、メールアドレス</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong>ネットの上の「名前」。会社や学校が自分の名前を持っているよ。</li><li><strong>中学生</strong>example.co.jpなら「日本の・会社の・example」。右から読むと分かりやすい。</li><li><strong>高校生</strong>ドットで区切られた階層の名前で、TLDの管理者から順に管理を任されている。重複しないよう登録制。</li><li><strong>IT未経験の社会人</strong>会社のメールやWebの「看板の名前」。毎年の更新を忘れると、メールもWebも止まる。</li><li><strong>専門家</strong>DNSの名前空間における部分木。ゾーンとして権威サーバーに委任され、レジストリ・レジストラを通じて登録・更新される。</li></ol></div>
+<h4>たとえの「ずれ」</h4>
+<p>住所は国が決めますが、ドメインは申し込みと更新（費用）で借りるものです。更新を忘れると他人に取られることもあります。</p>
+</div>
+</div>
+
+<h3>■ 今の会社ではどこで出てくるか</h3>
+<ul>
+<li>「IPアドレスなら届くのに、名前だと届かない」：PCのDNSサーバーの設定（ipconfig /all）→ nslookupで引けるか → ipconfig /flushdns の順に確かめる（第14章）。</li>
+<li>会社のドメイン名、DNSを誰が管理しているか（社内か、業者か、ドメインを買ったサービスか）、更新の請求がどこから来るかは職場で確認。請求書管理の担当として知っておくと役立ちます。</li>
+</ul>
+
+<h2>確認問題　第9章</h2>
+<div class="qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong>　DNSの役割として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　IPアドレスからMACアドレスを求める</li><li data-k="イ">イ　ドメイン名とIPアドレスを対応づける</li><li data-k="ウ">ウ　IPアドレスを自動で割り当てる</li><li data-k="エ">エ　プライベートIPをグローバルIPに変換する</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="イ">
+<p class="qz-stem"><strong>問2</strong>　「www.example.co.jp」で、トップレベルドメインはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　www</li><li data-k="イ">イ　jp</li><li data-k="ウ">ウ　co</li><li data-k="エ">エ　example</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ウ">
+<p class="qz-stem"><strong>問3</strong>　PCからの依頼を受けて、ルートサーバーから順に問い合わせて名前解決の結果を返すDNSサーバーはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　権威サーバー</li><li data-k="イ">イ　メールサーバー</li><li data-k="ウ">ウ　フルリゾルバ</li><li data-k="エ">エ　DHCPサーバー</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ア">
+<p class="qz-stem"><strong>問4</strong>　あるドメイン宛ての電子メールを受け取るサーバーを示すDNSのレコードはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　MX</li><li data-k="イ">イ　CNAME</li><li data-k="ウ">ウ　A</li><li data-k="エ">エ　NS</li></ol>
+</div>
+<div class="box ans">
+<h3>答えと解説（第9章）</h3>
+<div class="ans-item" data-qid="問1"><p><strong>問1　イ</strong>　アはARP、ウはDHCP、エはNATの役割です。</p></div>
+<div class="ans-item" data-qid="問2"><p><strong>問2　イ</strong>　一番右がTLD。ウのcoは「企業」を表す第2レベル、エは組織名、アは機器・サービスの名前です。</p></div>
+<div class="ans-item" data-qid="問3"><p><strong>問3　ウ</strong>　アは自分の担当範囲の正式な答えを持つ側で、他を聞いて回る役ではありません。イ・エはDNSサーバーではありません。</p></div>
+<div class="ans-item" data-qid="問4"><p><strong>問4　ア</strong>　ウは名前→IPv4アドレス、イは別名、エは担当のDNSサーバーを示します。</p></div>
+</div>
+<div class="pager"><span><a href="ch08.html">← 第8章 DHCP ― 設定を自動で配る係</a></span><span><a href="ch10.html">第10章 Webの仕組み ― ブラウザで何が起きているか →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol1.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../motion.js"></script><script src="../app.js" defer></script></body></html>

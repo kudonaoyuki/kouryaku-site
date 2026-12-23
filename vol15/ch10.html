@@ -1,0 +1,619 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第15巻 第10章 データ処理とアルゴリズム | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第15巻 第10章 データ処理とアルゴリズム。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol15/ch10.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第15巻 高度試験（新制度）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><h4>システム区分</h4><a class="" href="ch01.html">第1章 システムの要件を決める</a><a class="" href="ch02.html">第2章 アーキテクチャを設計する</a><a class="" href="ch03.html">第3章 ネットワーク基盤を設計し、運用する</a><a class="" href="ch04.html">第4章 フィジカルコンピューティング</a><a class="" href="ch05.html">第5章 作って、確かめて、動かし続ける</a><h4>データ・AI区分</h4><a class="" href="ch06.html">第6章 データマネジメントの方針と体制</a><a class="" href="ch07.html">第7章 データ活用を支え、組織に根づかせる</a><a class="" href="ch08.html">第8章 データ分析とAIの活用</a><a class="" href="ch09.html">第9章 データ基盤とデータパイプライン</a><a class="cur" href="ch10.html">第10章 データ処理とアルゴリズム</a><h4>マネジメント区分</h4><a class="" href="ch11.html">第11章 ビジネスの変革とデジタル戦略</a><a class="" href="ch12.html">第12章 サービスマネジメント</a><a class="" href="ch13.html">第13章 プロジェクトマネジメント</a><a class="" href="ch14.html">第14章 ガバナンス・内部統制・監査</a></nav><main>
+<h1>第10章 データ処理とアルゴリズム</h1>
+<p class="subtitle">― CRUD・データ構造・アルゴリズム</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 10</p>
+<p>データ・AI区分の章です。データを「正しく、速く」扱う手の力を学びます。SQLで表を定義して登録・参照・更新・削除をすること、集計やウィンドウ関数で一段深い計算をすること、場面に合ったデータ構造とアルゴリズムを選び、プログラムを読み、直し、テストで確かめることを、コールセンターの応対記録を例に考えます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>6日　1日目 10-1、2日目 10-2、3日目 10-3、4日目 10-4、5日目 10-5、6日目 10-6〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆（この本の目安） <span data-src="ipa-minaoshi-2026">データ・AI区分の科目B（技能）の出題範囲の大項目4。小項目ごとの配点の割合は公式資料に書かれていない。科目Bは12問</span>。CRUDとSQLの文、ACID特性、GROUP BYとウィンドウ関数の違い、スタックとキュー、データ構造ごとの得意な操作、整列・探索の計算量、2分探索の前提と終わり方、境界値のテストを結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>CRUD（登録・参照・更新・削除）は、SQLのINSERT・SELECT・UPDATE・DELETE（DML）で行う。表やインデックスやビューの定義はDDL、権限はDCL。</li>
+<li>更新と削除は、同じ条件でまず参照して件数を確かめ、トランザクション（ひとまとまりの処理）の中で実行し、全部うまくいったら確定（COMMIT）、だめなら取り消す（ROLLBACK）。</li>
+<li>集約関数＋GROUP BYは行を1つにまとめる。ウィンドウ関数は行を残したまま、その行の仲間（区切り・並び・範囲）を見て計算する。階層は再帰構文でたどる。</li>
+<li>データ構造は「どの操作を速くしたいか」で選ぶ。順番どおり処理はキュー、戻る操作はスタック、キーで1件をすぐ引くならハッシュ表、範囲や順序なら探索木。</li>
+<li>アルゴリズムは計算量（データが増えたときの手間の増え方）で比べる。2分探索は整列ずみが前提。整列は速さのほかに「安定か」も見る。</li>
+<li>プログラムは変数の値を表にして追い（トレース）、境界（空・1個・先頭・末尾・見つからない）で確かめる。直したら、直す前と同じ結果になるかをテストで確かめる。</li>
+</ul>
+</div>
+<p>範囲は、IPA『プロフェッショナルデジタルスキル（データ・AI）試験（仮称） シラバス（案）』Ver.0.1（2026年10月30日掲載）の、<span data-src="ipa-pd-d-0.1">目標とする技能 大項目4「データ処理とアルゴリズムに関すること」の小項目4-1「データの CRUD（登録，参照，更新，削除）の操作」、4-2「データ構造（スタック，キュー，木構造，グラフ，連結リストなど）とプログラミング」、4-3「アルゴリズム（再帰，整列，探索，文字列処理など）とプログラミング」</span>と、それに関わる目標とする知識（専門知識）の<span data-src="ipa-pd-d-0.1">中分類22「アルゴリズム・プログラミング」（小分類「情報理論」の計算量、「データ構造」「アルゴリズム」「プログラミング」）と、中分類17「データベース」の小分類「データ操作」「トランザクション処理」</span>です。<span data-src="ipa-pd-syllabus-page">IPAは、内容を変更する可能性があると明記しています。</span>SQLの基本は<a href="../vol5/ch07.html">第5巻第7章（SQL（1）取り出す）</a>と<a href="../vol5/ch10.html">第5巻第10章（SQL（4）変える）</a>、トランザクションは<a href="../vol5/ch14.html">第5巻第14章（トランザクション）</a>、データ構造は<a href="../vol4/ch08.html">第4巻第8章（データ構造（1））</a>と<a href="../vol4/ch09.html">第4巻第9章（データ構造（2））</a>、再帰は<a href="../vol4/ch10.html">第4巻第10章（再帰と分割統治）</a>、整列と探索は<a href="../vol4/ch11.html">第4巻第11章（整列と探索）</a>で学びました。この章はその上に「場面に合わせて選び、読み、直す」力を積みます。表の設計（データモデル）は<a href="ch09.html">第9章</a>で扱いました。</p>
+
+<h2 id="s10-1">10-1 表を定義し、CRUDで操作する</h2>
+<div class="memo"><p><strong>シラバス案が求める力（4-1の前半をやさしく言い直すと）</strong></p>
+<p><span data-src="ipa-pd-d-0.1">①テーブル・インデックス・ビューなどのデータベースの部品を定義するSQL文（DDL）を書いて実行する。②表の行の追加・参照・更新・削除を行うSQL文（DML）を書いて実行する。</span>入れ物を正しく作り、中身を壊さずに出し入れする力です。</p></div>
+<h3>CRUDとSQLの文</h3>
+<p>CRUD（クラッド）は、Create（登録）・Read（参照）・Update（更新）・Delete（削除）の頭文字で、データに対する基本の4つの操作のことです。SQL（Structured Query Language＝関係データベースを操作する言語）では、この4つをDML（Data Manipulation Language＝データ操作言語）の文で行います。表そのものを作るのはDDL（Data Definition Language＝データ定義言語）、誰に何を許すかはDCL（Data Control Language＝データ制御言語）です。</p>
+<p class="tabcap">表10-1 SQLの文の種類とCRUDの対応（シラバス案の用語例から）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>種類</th><th>主な文</th><th>何をするか</th></tr></thead>
+<tbody>
+<tr><td>DDL（定義）</td><td>CREATE TABLE／CREATE INDEX／CREATE VIEW など</td><td>表（実表）・インデックス・ビュー（ビュー表）や、一意性制約・参照制約・検査制約、トリガー（TRIGGER）を定義する</td></tr>
+<tr><td>DML（操作）</td><td>INSERT（C）・SELECT（R）・UPDATE（U）・DELETE（D）</td><td>行を加える・取り出す・書き換える・消す</td></tr>
+<tr><td>DCL（制御）</td><td>GRANT・REVOKE</td><td>表ごとの操作の権限を与える・取り上げる</td></tr>
+</tbody></table></div>
+<h3>入れ物を定義する ― DDL</h3>
+<p>次は、架空の応対記録の表を定義する例です。</p>
+<div class="tablewrap"><pre><code>CREATE TABLE 応対記録 (
+  記録番号  INTEGER PRIMARY KEY,
+  顧客番号  INTEGER NOT NULL REFERENCES 顧客(顧客番号),
+  担当者    VARCHAR(20) NOT NULL,
+  応対日    DATE NOT NULL,
+  通話秒数  INTEGER CHECK (通話秒数 &gt;= 0)
+);
+CREATE INDEX 応対記録_顧客 ON 応対記録(顧客番号);
+CREATE VIEW 長い通話 AS
+  SELECT 記録番号, 担当者, 通話秒数 FROM 応対記録
+  WHERE 通話秒数 &gt;= 1800;</code></pre></div>
+<ul>
+<li><strong>PRIMARY KEY（主キー）</strong>：行を1つに決める列。同じ値は入らない。</li>
+<li><strong>NOT NULL</strong>：空（NULL＝値がない印）を許さない。</li>
+<li><strong>REFERENCES（参照制約）</strong>：顧客の表にない顧客番号は入れられない。逆に、応対記録から参照されている顧客は、そのままでは消せない。</li>
+<li><strong>CHECK（検査制約）</strong>：通話秒数がマイナスにならないよう、入口で止める。</li>
+<li><strong>INDEX（インデックス）</strong>：本のさくいんのように、行をすばやく探す仕組み。登録・更新のたびに直すので、その分は遅くなる。</li>
+<li><strong>VIEW（ビュー）</strong>：SELECT文に名前を付けた「見せ方」。</li>
+</ul>
+<p>親の行を消すと子の行も自動で消す指定（ON DELETE CASCADE）は便利ですが、顧客1件の削除で、残すべき応対記録まで消えることがあります。データを残すルールと合わせて決めます。</p>
+<h3>中身を出し入れする ― DML</h3>
+<div class="tablewrap"><pre><code>INSERT INTO 応対記録 (記録番号, 顧客番号, 担当者, 応対日, 通話秒数)
+  VALUES (1001, 52, '担当A', '2026-12-01', 240);
+SELECT 担当者, 通話秒数 FROM 応対記録
+  WHERE 応対日 = '2026-12-01' ORDER BY 通話秒数 DESC;
+UPDATE 応対記録 SET 担当者 = '担当B' WHERE 記録番号 = 1001;
+DELETE FROM 応対記録 WHERE 記録番号 = 1001;</code></pre></div>
+<p>UPDATEとDELETEで一番こわいのは、WHERE（どの行か）の書き忘れや書きまちがいです。WHEREがないと、全部の行が書き換わる・消えます。次の順で進めます。</p>
+<ol>
+<li>同じWHEREでSELECTを実行し、対象の行と件数を目で確かめる。</li>
+<li>トランザクションを始めてからUPDATE・DELETEを実行する。</li>
+<li>「何行変わったか」の件数が、手順1で確かめた数と同じなら確定（COMMIT）、違えば取り消す（ROLLBACK）。</li>
+</ol>
+<p>行を本当に消すのが物理削除、「退会」などの印（フラグ）を書き換えて、ふだんの参照から外すのが論理削除です。論理削除は記録が残り、あとから調べられます。その代わり、印の条件の付け忘れを防ぐ工夫（ビューなど）と、保存期間が来たら本当に消す手順が要ります。</p>
+<h3>ひとまとまりにする ― トランザクション</h3>
+<p>トランザクションは、「全部やるか、全部やらないか」のひとまとまりの処理です。たとえば「応対記録を1行追加し、顧客の最終応対日を書き換える」は2つの文ですが、片方だけ成功すると、データが食い違います。</p>
+<figure id="fig10-1"><svg viewBox="0 0 380 400" role="img" aria-label="上にCRUDの4つとSQLの文の対応。下にトランザクションの流れ。開始、2つの処理、全部成功ならCOMMIT、途中で失敗ならROLLBACK" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="120" height="40" rx="6" fill="#1f4e9c"/><text x="70" y="36" font-size="16" fill="#fff" text-anchor="middle">C 登録</text><text x="145" y="36" font-size="16" fill="#1a1a1a">INSERT　行を加える</text>
+<rect x="10" y="58" width="120" height="40" rx="6" fill="#3d6bb3"/><text x="70" y="84" font-size="16" fill="#fff" text-anchor="middle">R 参照</text><text x="145" y="84" font-size="16" fill="#1a1a1a">SELECT　取り出す</text>
+<rect x="10" y="106" width="120" height="40" rx="6" fill="#6b8fc9"/><text x="70" y="132" font-size="16" fill="#fff" text-anchor="middle">U 更新</text><text x="145" y="132" font-size="16" fill="#1a1a1a">UPDATE　書き換える</text>
+<rect x="10" y="154" width="120" height="40" rx="6" fill="#a9c0e4"/><text x="70" y="180" font-size="16" fill="#1a1a1a" text-anchor="middle">D 削除</text><text x="145" y="180" font-size="16" fill="#1a1a1a">DELETE　消す</text>
+<text x="10" y="226" font-size="16" fill="#1f4e9c" font-weight="bold">トランザクション（ひとまとまり）</text>
+<rect x="10" y="238" width="360" height="36" rx="6" fill="#fff" stroke="#1f4e9c" stroke-width="2"/><text x="190" y="262" font-size="15" fill="#1a1a1a" text-anchor="middle">① 開始</text>
+<line x1="190" y1="274" x2="190" y2="286" stroke="#1a1a1a" stroke-width="2"/><polygon points="184,284 196,284 190,291" fill="#1a1a1a"/>
+<rect x="10" y="291" width="360" height="36" rx="6" fill="#fff" stroke="#1f4e9c" stroke-width="2"/><text x="190" y="315" font-size="15" fill="#1a1a1a" text-anchor="middle">② 応対記録を追加＋顧客の最終応対日を更新</text>
+<line x1="100" y1="327" x2="100" y2="341" stroke="#1a1a1a" stroke-width="2"/><polygon points="94,339 106,339 100,346" fill="#1a1a1a"/>
+<line x1="280" y1="327" x2="280" y2="341" stroke="#1a1a1a" stroke-width="2"/><polygon points="274,339 286,339 280,346" fill="#1a1a1a"/>
+<rect x="10" y="346" width="175" height="48" rx="6" fill="#1f4e9c"/><text x="97" y="366" font-size="14" fill="#fff" text-anchor="middle">全部成功</text><text x="97" y="386" font-size="15" fill="#fff" text-anchor="middle">COMMIT（確定）</text>
+<rect x="195" y="346" width="175" height="48" rx="6" fill="#6b8fc9"/><text x="282" y="366" font-size="14" fill="#fff" text-anchor="middle">途中で失敗</text><text x="282" y="386" font-size="15" fill="#fff" text-anchor="middle">ROLLBACK（全部戻す）</text>
+</svg><figcaption>図10-1 CRUDとSQLの文の対応、トランザクションの流れ（開始の書き方は製品によって違う。例は架空）</figcaption></figure>
+<p>トランザクションが守るべき性質は、頭文字をとってACID（アシッド）特性と呼ばれます。Atomicity（原子性：全部か無しか）、Consistency（一貫性：決まりに反した状態で終わらない）、Isolation（独立性：同時に動くほかの処理の途中の状態に振り回されない）、Durability（永続性：確定した結果は障害が起きても失われない）です。</p>
+<p>同時に多くの処理が同じ表を使うと、未確定の値を読むダーティリード、2回読んだら値が変わっていたノンリピータブルリード、2回数えたら行が増えていたファントムリードが起こりえます。どこまで防ぐかを選ぶのが隔離性水準（isolation level）で、強く防ぐほど待ちが増えて遅くなります。互いに相手のロック（使用中の印）が外れるのを待って止まるのがデッドロックです。これらは<span data-src="ipa-pd-d-0.1">シラバス案の中分類17の「トランザクション処理」の用語例</span>に並んでいます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> トランザクション transaction</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：「全部やるか、全部やらないか」で扱う、データベースへのひとまとまりの処理</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：銀行の振込。片方の口座から引いて、もう片方に入れる。片方だけで終わったら困るので、2つで1つとして扱う</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>transaction は「取引・やりとり」という英語。取引は途中で止まると成り立たないことから</dd>
+<dt>② 仕組み</dt><dd>開始してから複数の文を実行し、全部成功したらCOMMITで確定、失敗したらROLLBACKで開始前に戻す。ログを使って障害のあとも戻せるようにする</dd>
+<dt>③ なぜ生まれたか</dt><dd>途中で止まったり、同時に書き換えたりすると、データが食い違う。食い違いを防ぐ約束が必要だった</dd>
+<dt>④ 世の中では</dt><dd>守るべき性質はACID特性（原子性・一貫性・独立性・永続性）と呼ばれ、<span data-src="ipa-pd-d-0.1">シラバス案の用語例にも入っている</span></dd>
+<dt>⑤ 会社では</dt><dd>CRMで応対記録の追加と顧客情報の更新を同時に行う処理など。手作業で本番のデータを直すときの手順があるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>バックアップは「あとで元に戻す」ための写し。トランザクションは「処理の途中で食い違わない」ための約束</dd>
+<dt>⑦ よくある誤解</dt><dd>「1つのSQL文なら関係ない」は誤解。1文でも何万行を変えることがあり、途中で止まったら全部戻す必要がある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 全部できたら決定、とちゅうで失敗したら全部やり直しにするきまり</li><li><strong>中学生</strong> いくつかの処理を1つにまとめ、全部成功か全部取り消しにする仕組み</li><li><strong>高校生</strong> 複数の更新を不可分な単位で扱い、確定か取消しかを選ぶ処理単位</li><li><strong>IT未経験の社会人</strong> 記録の追加と顧客の更新を、片方だけで終わらせないための約束</li><li><strong>専門家</strong> ACID特性を満たすよう同時実行制御と障害回復で保証される処理単位</li></ol></div>
+<p class="drift">たとえのずれ：振込は人の目で確かめられるが、トランザクションは1秒に何百件も同時に動くので、同時に読み書きしたときの決まり（隔離性水準）まで考える</p>
+</div>
+</div>
+<p class="tabcap">表10-2 判断の分かれ目：データを変える・消すとき（場面は架空）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>場面・条件</th><th>選ぶ手</th><th>選ばない手とその理由</th></tr></thead>
+<tbody>
+<tr><td>本番の表で、条件に合う行をまとめて書き換える</td><td>同じ条件でSELECTして件数を確かめ、トランザクションの中で実行し、件数が合えばCOMMIT</td><td>いきなりUPDATEする：条件の誤りに気づけず、全部の行が変わることがある</td></tr>
+<tr><td>退会した顧客を消したいが、応対記録が参照している</td><td>保存のルールを確かめ、残すなら論理削除（退会の印）で扱う</td><td>参照制約を外す・CASCADEで一緒に消す：残すべき記録まで消え、食い違いも生まれる</td></tr>
+<tr><td>保存期間が過ぎ、記録を本当に消す</td><td>ルールに沿って物理削除し、消した件数と日付を記録する</td><td>印を付けたまま残し続ける：使わない個人情報が残り、費用と漏えいの危険が増える</td></tr>
+<tr><td>よく使う検索が遅い</td><td>検索の条件に使う列にインデックスを作り、登録の速さへの影響も測る</td><td>すべての列にインデックスを作る：登録・更新のたびの手間が増え、かえって遅くなる</td></tr>
+<tr><td>集計担当に、一部の列だけ見せたい</td><td>必要な列だけのビューを作り、GRANTでビューだけに権限を与える</td><td>元の表の全部の権限を与える：見せなくてよい個人情報まで見える</td></tr>
+</tbody></table></div>
+
+<h2 id="s10-2">10-2 集計・ウィンドウ関数・再帰でSQLの計算を深める</h2>
+<div class="memo"><p><strong>シラバス案が求める力（4-1の後半をやさしく言い直すと）</strong></p>
+<p><span data-src="ipa-pd-d-0.1">③集約関数・Window関数（ウィンドウ関数）・統計関数・再帰構文などを使って、高度な計算をするSQL文を書いて実行する。</span>データを取り出してから表計算ソフトで加工するのではなく、データベースの中で正しく速く計算する力です。</p></div>
+<h3>集約関数とGROUP BY ― 行をまとめる</h3>
+<p>集約関数は、たくさんの行から1つの値を出す関数です（COUNT・SUM・AVG・MAX・MINなど）。GROUP BYで「担当者ごと」のように分けると、グループごとに1行の結果になります。グループの結果に条件を付けるときはHAVINGを使います（WHEREはまとめる前の行の条件）。</p>
+<div class="tablewrap"><pre><code>SELECT 担当者, COUNT(*) AS 件数, AVG(通話秒数) AS 平均秒数
+FROM 応対記録
+WHERE 応対日 &gt;= '2026-12-01'
+GROUP BY 担当者
+HAVING COUNT(*) &gt;= 10;</code></pre></div>
+<p>注意したいのはNULL（値がない）の扱いです。COUNT(*)は行の数を数えますが、COUNT(通話秒数)は通話秒数がNULLの行を数えません。AVGもNULLの行を除いて平均します。「通話秒数が記録されていない行」をどう扱うかは、数字の意味を左右するので、集計の定義として決めておきます（定義のそろえ方は<a href="ch07.html">第7章</a>）。</p>
+<h3>ウィンドウ関数 ― 行を残したまま、仲間を見て計算する</h3>
+<p>「担当者ごとの日別件数の横に、直近7日の平均と、その日の中での順位を付けたい」。GROUP BYでは日ごとの行が消えます。ここで使うのがウィンドウ関数です。</p>
+<div class="tablewrap"><pre><code>SELECT 担当者, 応対日, 件数,
+  AVG(件数) OVER (PARTITION BY 担当者 ORDER BY 応対日
+    ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS 直近7日平均,
+  RANK() OVER (PARTITION BY 応対日 ORDER BY 件数 DESC) AS 日内順位
+FROM 日別件数;</code></pre></div>
+<ul>
+<li><strong>OVER（…）</strong>：ここからが「窓（ウィンドウ）」の指定。この行と一緒に計算する仲間の行を決める。</li>
+<li><strong>PARTITION BY</strong>：仲間を区切る（担当者ごと）。区切りをまたいでは計算しない。</li>
+<li><strong>ORDER BY</strong>：区切りの中での並び（日付の順）。累計・順位・前の行との差の計算に使う。</li>
+<li><strong>ROWS BETWEEN 6 PRECEDING AND CURRENT ROW</strong>：並びの中で「6行前から今の行まで」の範囲（フレーム）。</li>
+</ul>
+<figure id="fig10-2"><svg viewBox="0 0 380 345" role="img" aria-label="上に元の6行。左下はGROUP BYで2行にまとまった結果。右下はウィンドウ関数で6行が残り、担当者ごとの累計の列が加わった結果" style="max-width:100%;height:auto">
+<text x="190" y="16" font-size="15" fill="#1a1a1a" text-anchor="middle">元の行（担当・日・件数）</text>
+<rect x="110" y="24" width="160" height="22" fill="#1f4e9c"/><text x="190" y="40" font-size="14" fill="#fff" text-anchor="middle">担当　日　件数</text>
+<text x="190" y="62" font-size="14" fill="#1a1a1a" text-anchor="middle">A　1日　10</text>
+<text x="190" y="82" font-size="14" fill="#1a1a1a" text-anchor="middle">A　2日　14</text>
+<text x="190" y="102" font-size="14" fill="#1a1a1a" text-anchor="middle">A　3日　12</text>
+<text x="190" y="122" font-size="14" fill="#555" text-anchor="middle">B　1日　 8</text>
+<text x="190" y="142" font-size="14" fill="#555" text-anchor="middle">B　2日　 6</text>
+<text x="190" y="162" font-size="14" fill="#555" text-anchor="middle">B　3日　10</text>
+<line x1="150" y1="170" x2="95" y2="192" stroke="#1a1a1a" stroke-width="2"/><polygon points="92,186 100,196 89,197" fill="#1a1a1a"/>
+<line x1="230" y1="170" x2="285" y2="192" stroke="#1a1a1a" stroke-width="2"/><polygon points="288,186 280,196 291,197" fill="#1a1a1a"/>
+<text x="95" y="214" font-size="15" fill="#1f4e9c" text-anchor="middle">GROUP BY 担当</text>
+<rect x="15" y="222" width="160" height="22" fill="#3d6bb3"/><text x="95" y="238" font-size="14" fill="#fff" text-anchor="middle">担当　合計</text>
+<text x="95" y="260" font-size="14" fill="#1a1a1a" text-anchor="middle">A　36</text>
+<text x="95" y="280" font-size="14" fill="#555" text-anchor="middle">B　24</text>
+<text x="95" y="306" font-size="14" fill="#1a1a1a" text-anchor="middle">2行にまとまる</text>
+<text x="285" y="214" font-size="15" fill="#1f4e9c" text-anchor="middle">SUM() OVER (…)</text>
+<rect x="200" y="222" width="170" height="22" fill="#6b8fc9"/><text x="285" y="238" font-size="14" fill="#fff" text-anchor="middle">担当　日　件数　累計</text>
+<text x="285" y="260" font-size="14" fill="#1a1a1a" text-anchor="middle">A　1日　10　10</text>
+<text x="285" y="278" font-size="14" fill="#1a1a1a" text-anchor="middle">A　2日　14　24</text>
+<text x="285" y="296" font-size="14" fill="#1a1a1a" text-anchor="middle">A　3日　12　36</text>
+<text x="285" y="314" font-size="14" fill="#555" text-anchor="middle">B　1日　 8　 8</text>
+<text x="285" y="332" font-size="14" fill="#555" text-anchor="middle">B　2日　 6　14 …</text>
+</svg><figcaption>図10-2 GROUP BYとウィンドウ関数の違い。右はPARTITION BY 担当 ORDER BY 日 で累計を出した例（数字は架空）</figcaption></figure>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ウィンドウ関数 window function</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：行をまとめずに残したまま、区切り・並び・範囲で決めた「仲間の行」を見て、累計・順位・移動平均などを計算するSQLの関数</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：クラスの成績表。一人ひとりの行は消さずに、横に「クラス内の順位」や「前回との差」を書き足す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>window（窓）。各行から、計算に使う範囲を窓のように切り取って見ることから</dd>
+<dt>② 仕組み</dt><dd>関数のあとのOVER（…）で、PARTITION BY（区切り）、ORDER BY（並び）、ROWS BETWEEN など（範囲）を指定する</dd>
+<dt>③ なぜ生まれたか</dt><dd>GROUP BYでは行が消え、元の行と集計値を並べるには副問合せなどが必要で、書くのも実行も重かったため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="ipa-pd-d-0.1">シラバス案は、技能の例に「Window 関数」、知識の用語例に「ウィンドウ関数」を挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>オペレーターごとの日別件数の移動平均、時間帯別の着信の前週比など。使っているデータベースが対応しているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>集約関数＋GROUP BYは行を1つにまとめる。ウィンドウ関数は行の数が変わらない。同じSUMでもOVERの有無で動きが変わる</dd>
+<dt>⑦ よくある誤解</dt><dd>「ORDER BYを書けば並び替えになる」は誤解。OVERの中のORDER BYは計算の順番で、結果の表示順は外側のORDER BYで決める</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 一人ずつの記録をのこしたまま、となりに順位や合計を書きたす計算</li><li><strong>中学生</strong> 行をまとめずに、グループ内の順位や累計を横に付ける計算方法</li><li><strong>高校生</strong> 各行に対し区切りと順序で決めた範囲を集計し、結果を行ごとに返す</li><li><strong>IT未経験の社会人</strong> 担当者別の日別件数に、直近7日の平均を横に並べられるSQLの機能</li><li><strong>専門家</strong> OVER句で区画・順序・フレームを定め、行を保ったまま集計する関数</li></ol></div>
+<p class="drift">たとえのずれ：成績表の順位は1回付ければ終わりだが、ウィンドウ関数は区切り方や範囲を変えるだけで、何通りもの見方をすぐ作れる</p>
+</div>
+</div>
+<h3>統計関数・副問合せ・再帰構文</h3>
+<p><strong>統計関数</strong>は、標準偏差（ばらつきの大きさ）などを計算する関数で、名前は製品ごとに違います（統計の意味は<a href="ch08.html">第8章</a>）。<strong>副問合せ</strong>はSQL文の中に入れたSELECT文で、外側の行ごとに動くものを<strong>相関副問合せ</strong>と呼びます。行の数だけ動くと遅くなることがあり、結合やウィンドウ関数で書き直せないかを考えます。</p>
+<p><strong>再帰構文</strong>（WITH RECURSIVE など）は、自分自身を参照する問合せで、親子関係をたどるのに使います。次は、親の部署IDを持つ架空の部署の表から、組織の階層を上から順にたどる例です。</p>
+<div class="tablewrap"><pre><code>WITH RECURSIVE 階層 (部署ID, 部署名, 深さ) AS (
+  SELECT 部署ID, 部署名, 1 FROM 部署 WHERE 親ID IS NULL
+  UNION ALL
+  SELECT b.部署ID, b.部署名, h.深さ + 1
+  FROM 部署 b JOIN 階層 h ON b.親ID = h.部署ID
+  WHERE h.深さ &lt; 10
+)
+SELECT * FROM 階層 ORDER BY 深さ;</code></pre></div>
+<p>最初のSELECTが出発点（いちばん上の部署）、UNION ALLのあとが「1段下をたどる」くり返しです。親子が誤って輪になっていると終わらないので、深さの上限（10）で止めています。</p>
+
+<h2 id="s10-3">10-3 データ構造の性質を知り、場面で選ぶ</h2>
+<div class="memo"><p><strong>シラバス案が求める力（4-2の前半をやさしく言い直すと）</strong></p>
+<p><span data-src="ipa-pd-d-0.1">①データ構造の種類と性質を理解して使う。②データ構造の特徴を踏まえて、使う場面に合った最適なデータ構造を選ぶ。</span>「何を速くしたいか」から入れ物を選ぶ力です。</p></div>
+<p>データ構造は、データをメモリの上にどう並べ、どうつなぐかの形です。どれにも得意な操作と苦手な操作があります。</p>
+<h3>配列と連結リスト</h3>
+<p><strong>配列</strong>は、同じ型の値を番号（要素番号）順にすき間なく並べたものです。番号を指定すれば一発で読めます。大きさが決まっている静的配列と、あとから伸び縮みできる動的配列があり、表のように縦と横の番号で指す多次元配列もあります。苦手なのは、途中への挿入と削除です。後ろの要素を全部ずらす必要があります。</p>
+<p><strong>連結リスト</strong>は、各要素が「値」と「次の要素の場所（ポインタ）」を持ち、くさりのようにつながったものです。途中への挿入と削除は、つなぎ替えだけで済みます。その代わり、何番目かを指定して読むには、先頭から順にたどる必要があります。最後の要素が先頭につながるものを環状リストと呼びます。</p>
+<h3>スタックとキュー</h3>
+<p><strong>スタック</strong>は、最後に入れたものを最初に取り出す（後入れ先出し、LIFO：Last In First Out）入れ物です。入れる操作をプッシュ（push）、取り出す操作をポップ（pop）と呼びます。「元に戻す」の履歴や、関数の呼び出しの記録に使われます。</p>
+<p><strong>キュー</strong>は、最初に入れたものを最初に取り出す（先入れ先出し、FIFO：First In First Out）入れ物です。入れるのがエンキュー（enqueue）、取り出すのがデキュー（dequeue）です。受け付けた順に処理する待ち行列そのものです。</p>
+<figure id="fig10-3"><svg viewBox="0 0 380 330" role="img" aria-label="左にスタック。上から出し入れする。右にキュー。後ろから入れて前から出す。下に連結リスト。値と次の場所の組がつながり、最後は未定義" style="max-width:100%;height:auto">
+<text x="80" y="20" font-size="16" fill="#1f4e9c" text-anchor="middle" font-weight="bold">スタック</text>
+<text x="80" y="42" font-size="14" fill="#1a1a1a" text-anchor="middle">push ↓　↑ pop</text>
+<rect x="40" y="52" width="80" height="34" fill="#1f4e9c"/><text x="80" y="75" font-size="16" fill="#fff" text-anchor="middle">C（最後）</text>
+<rect x="40" y="86" width="80" height="34" fill="#3d6bb3"/><text x="80" y="109" font-size="16" fill="#fff" text-anchor="middle">B</text>
+<rect x="40" y="120" width="80" height="34" fill="#6b8fc9"/><text x="80" y="143" font-size="16" fill="#fff" text-anchor="middle">A（最初）</text>
+<text x="80" y="176" font-size="14" fill="#555" text-anchor="middle">Cから出る</text>
+<text x="270" y="20" font-size="16" fill="#1f4e9c" text-anchor="middle" font-weight="bold">キュー</text>
+<rect x="175" y="70" width="60" height="40" fill="#6b8fc9"/><text x="205" y="96" font-size="16" fill="#fff" text-anchor="middle">A</text>
+<rect x="240" y="70" width="60" height="40" fill="#3d6bb3"/><text x="270" y="96" font-size="16" fill="#fff" text-anchor="middle">B</text>
+<rect x="305" y="70" width="60" height="40" fill="#1f4e9c"/><text x="335" y="96" font-size="16" fill="#fff" text-anchor="middle">C</text>
+<text x="205" y="60" font-size="14" fill="#1a1a1a" text-anchor="middle">← dequeue</text>
+<text x="335" y="60" font-size="14" fill="#1a1a1a" text-anchor="middle">enqueue ←</text>
+<text x="270" y="134" font-size="14" fill="#555" text-anchor="middle">前から出る。Aが最初</text>
+<text x="10" y="222" font-size="16" fill="#1f4e9c" font-weight="bold">連結リスト</text>
+<rect x="10" y="236" width="50" height="40" fill="#a9c0e4"/><text x="35" y="262" font-size="16" fill="#1a1a1a" text-anchor="middle">A</text><rect x="60" y="236" width="30" height="40" fill="#fff" stroke="#1f4e9c"/>
+<line x1="80" y1="256" x2="118" y2="256" stroke="#1a1a1a" stroke-width="2"/><polygon points="116,250 116,262 125,256" fill="#1a1a1a"/>
+<rect x="125" y="236" width="50" height="40" fill="#a9c0e4"/><text x="150" y="262" font-size="16" fill="#1a1a1a" text-anchor="middle">B</text><rect x="175" y="236" width="30" height="40" fill="#fff" stroke="#1f4e9c"/>
+<line x1="195" y1="256" x2="233" y2="256" stroke="#1a1a1a" stroke-width="2"/><polygon points="231,250 231,262 240,256" fill="#1a1a1a"/>
+<rect x="240" y="236" width="50" height="40" fill="#a9c0e4"/><text x="265" y="262" font-size="16" fill="#1a1a1a" text-anchor="middle">C</text><rect x="290" y="236" width="30" height="40" fill="#fff" stroke="#1f4e9c"/>
+<text x="326" y="262" font-size="14" fill="#555">未定義</text>
+<text x="10" y="304" font-size="14" fill="#1a1a1a">値＋次の場所（next）。途中の出し入れは</text>
+<text x="10" y="324" font-size="14" fill="#1a1a1a">つなぎ替えだけ。何番目かは先頭からたどる</text>
+</svg><figcaption>図10-3 スタック・キュー・連結リスト（最後の要素の「次」は、どこも指さない印。擬似言語では未定義の値で表す）</figcaption></figure>
+<p>同じキューでも、作り方で速さが変わります。<span data-src="py-collections">Pythonの公式ドキュメントは、list（リスト型）は pop(0) や insert(0, v) で O(n) のメモリの移動が起き、deque（両端キュー）は両端の出し入れがどちらもほぼ O(1) だと説明しています</span>。先頭から取り出すと、後ろのデータを全部動かすからです。O(1)・O(n) の意味は10-5で説明します。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> キュー queue</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：先に入れたものから順に取り出す（先入れ先出し、FIFO）データ構造。待ち行列</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：レジの行列。後から来た人は列の後ろに並び、前の人から会計する</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>queue は「列・行列」という英語。順番待ちの列のこと</dd>
+<dt>② 仕組み</dt><dd>後ろに入れる（enqueue）、前から出す（dequeue）の2つの操作。配列で作るなら、端まで来たら最初に戻る形（リングバッファ、10-4）にする</dd>
+<dt>③ なぜ生まれたか</dt><dd>処理が追いつかないときに、受け付けた順番を守ったまま、ためておく必要があったため</dd>
+<dt>④ 世の中では</dt><dd>印刷の順番待ち、メッセージを順に受け渡す仕組み、データパイプラインの受け渡し（<a href="ch09.html">第9章</a>）など</dd>
+<dt>⑤ 会社では</dt><dd>着信の待ち行列（電話システムの待ち呼）や、折り返しの依頼の順番。システムがどう順番を決めているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>スタックは最後に入れたものから出る（後入れ先出し）。優先度付きキューは、入れた順ではなく優先度の高い順に出る</dd>
+<dt>⑦ よくある誤解</dt><dd>「配列の先頭から取り出せばよい」は危うい。作り方によっては取り出すたびに全部をずらし、件数が増えると遅くなる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 先にならんだ人から順番に呼ばれる、行列のような入れもの</li><li><strong>中学生</strong> 先に入れたデータから順に取り出す、先入れ先出しのデータ構造</li><li><strong>高校生</strong> 末尾に追加し先頭から取り出すFIFO型の線形データ構造</li><li><strong>IT未経験の社会人</strong> 電話の待ち呼のように、受け付けた順に処理するための入れもの</li><li><strong>専門家</strong> 挿入を末尾、削除を先頭に限るFIFOの抽象データ型。両端O(1)で実装</li></ol></div>
+<p class="drift">たとえのずれ：レジの行列は割り込みが起きることがあるが、キューは決まった操作以外では順番が変わらない。順番を変えたいなら別の構造を選ぶ</p>
+</div>
+</div>
+<h3>木構造とハッシュ表</h3>
+<p><strong>木構造</strong>は、1つの根から枝分かれする親子の形です。部署の階層やフォルダがその例です。子の並びに順番がある木を順序木、子をいくつも持てる木を多分木と呼びます。<strong>探索木</strong>は探しやすく並べた木で、2分探索木は「左の子孫は自分より小さく、右の子孫は自分より大きい」形にします。片側に偏らなければ、比べるたびに候補が半分になります。データベースのB木インデックスも、多分木の探索木の仲間です。</p>
+<p><strong>ハッシュ表</strong>は、キー（顧客番号など）からハッシュ関数で格納場所の番号を計算し、そこに置く表です。キーが分かれば、件数が増えても、ほぼ一定の手間で1件を引けます。ただし、別のキーが同じ場所になる「衝突」への対処が必要で、キーの大小の順に並べたり、範囲で探したりは苦手です。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ハッシュ表 hash table</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：キーから計算した番号の場所に値を置き、キーで1件をすばやく引けるようにした表</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：名字の頭文字で分けたロッカー。「く」で始まる人は「く」の棚を見ればよく、全部の棚を探さなくてよい</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>hash は「細かく刻んで混ぜる」という英語。キーを刻んで混ぜたような数（ハッシュ値）を作ることから</dd>
+<dt>② 仕組み</dt><dd>ハッシュ関数でキーを場所の番号に変えて置く。同じ番号になる衝突は、同じ場所にリストでつなぐ、別の空きを探す、などで解決する</dd>
+<dt>③ なぜ生まれたか</dt><dd>先頭から順に探すと件数に比例して遅くなる。キーで1件を引く操作を、件数によらず速くしたかったため</dd>
+<dt>④ 世の中では</dt><dd>プログラム言語の辞書型（キーと値の組）、データベースのハッシュインデックス、重複チェックなどに広く使われる</dd>
+<dt>⑤ 会社では</dt><dd>大量の通話ログを顧客番号で突き合わせる処理など。使っているツールが内部でどうしているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>探索木は順序を保つので範囲検索や並べた取り出しが得意。ハッシュ表は1件を引くのが得意で順序は持たない</dd>
+<dt>⑦ よくある誤解</dt><dd>「いつでも一瞬」は誤解。衝突が多い、表がいっぱいに近い、ハッシュ関数が偏る、などで遅くなる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 名前から入れる場所を決めておき、すぐに見つけられるようにした表</li><li><strong>中学生</strong> キーから計算した番号の場所に入れて、探す手間を少なくする表</li><li><strong>高校生</strong> ハッシュ関数でキーを格納位置に写し、平均一定時間で検索する構造</li><li><strong>IT未経験の社会人</strong> 顧客番号から、その人の記録の場所をすぐ計算できる仕組みの表</li><li><strong>専門家</strong> 衝突処理を伴い、平均O(1)で挿入・検索・削除を行う連想配列の実装</li></ol></div>
+<p class="drift">たとえのずれ：ロッカーは同じ頭文字の人が多いと棚があふれて探しにくくなる。ハッシュ表も同じで、偏りが少ない関数と、余裕のある大きさが要る</p>
+</div>
+</div>
+<h3>グラフ</h3>
+<p><strong>グラフ</strong>は、点（ノード）と、点どうしを結ぶ線（エッジ）で、つながりを表す形です。線に向きがある有向グラフ、線に距離や費用などの重みがある重み付きグラフがあります。拠点どうしの回線や電話の転送の道すじを表せます。点ごとにつながる相手の一覧を持つ隣接リストか、点×点の表で持つ隣接行列で表します。</p>
+<p class="tabcap">表10-3 判断の分かれ目：データ構造を選ぶ（場面は架空）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>場面・条件</th><th>選ぶ手</th><th>選ばない手とその理由</th></tr></thead>
+<tbody>
+<tr><td>折り返しの依頼を受け付けた順に処理する</td><td>キュー</td><td>スタック：新しい依頼から処理され、古い依頼が待たされ続ける</td></tr>
+<tr><td>画面の操作を「1つ前に戻す」</td><td>スタック</td><td>キュー：いちばん古い操作から戻ってしまう</td></tr>
+<tr><td>顧客番号で1件を何度も引く。順番は要らない</td><td>ハッシュ表</td><td>配列を先頭から探す：件数に比例して遅くなる</td></tr>
+<tr><td>番号の範囲で探す、小さい順に取り出す</td><td>探索木（整列ずみの配列でもよい）</td><td>ハッシュ表：順序を持たないので、範囲を探すには全部を見る</td></tr>
+<tr><td>途中への挿入と削除が多く、番号で読むことは少ない</td><td>連結リスト</td><td>配列：挿入・削除のたびに後ろを全部ずらす</td></tr>
+<tr><td>番号で読むことが多く、件数はほぼ変わらない</td><td>配列</td><td>連結リスト：何番目かを読むたびに先頭からたどる</td></tr>
+<tr><td>拠点と回線のつながりから道すじを求める</td><td>グラフ（隣接リストなど）</td><td>ただの表の一覧：つながりをたどる処理を毎回書くことになる</td></tr>
+</tbody></table></div>
+
+<h2 id="s10-4">10-4 データ構造を操作するプログラムを読み、書く</h2>
+<div class="memo"><p><strong>シラバス案が求める力（4-2の後半をやさしく言い直すと）</strong></p>
+<p><span data-src="ipa-pd-d-0.1">③データ構造の操作の説明や、操作するプログラムを読み解き、データがどう変わるかを正しくつかむ。④データ構造を操作してデータを整理・活用するプログラムを正しく作る。⑤データ構造とその操作を、プログラム言語を使いこなして正しく作る。</span>頭の中ではなく、値の変化を紙に書いて追える力です。</p></div>
+<h3>擬似言語の書き方</h3>
+<p>IPAの試験のプログラムは、擬似言語（特定の言語ではない、試験用の書き方）で示されます。擬似言語の入口は第4巻第6章（擬似言語とトレース）で学びました。ここでは、<span data-src="ipa-shiken-yougo-5.1">IPA「試験で使用する情報技術に関する用語・プログラム言語など」Ver.5.1 の、基本情報技術者試験向けの擬似言語の記述形式</span>と、<span data-src="ipa-fe-b-sample">基本情報技術者試験の科目Bのサンプル問題で使われている書き方</span>のうち、この章で使うものをまとめます。</p>
+<p class="tabcap">表10-4 この章で使う擬似言語の書き方</p>
+<div class="tablewrap"><table>
+<thead><tr><th>書き方</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td>○整数型: 関数名(整数型: x)<br>○手続名(整数型: n)</td><td>関数（値を返す）・手続（値を返さない）の宣言。値は return で返す</td></tr>
+<tr><td>整数型: x ← 0<br>大域: 整数型: count ← 0</td><td>変数の宣言（型名: 変数名）と代入（←）。大域は手続の外からも使える変数</td></tr>
+<tr><td>/* 注釈 */　// 注釈</td><td>説明のための注釈。処理には関係しない</td></tr>
+<tr><td>if (条件式) … elseif (条件式) … else … endif</td><td>上から順に条件を調べ、最初に真になった所の処理をする</td></tr>
+<tr><td>while (条件式) … endwhile<br>do … while (条件式)</td><td>前判定のくり返し（先に調べる）と、後判定のくり返し（1回はやる）</td></tr>
+<tr><td>for (i を 1 から n まで 1 ずつ増やす) … endfor</td><td>決めた回数のくり返し</td></tr>
+<tr><td>a[i]　aの要素数　{1, 2, 3}　{}<br>aの末尾 に x を追加する</td><td>配列の要素、要素の数、配列の中身、要素数0の配列、末尾への追加</td></tr>
+<tr><td>p.next　未定義の値</td><td>メンバ変数（部品の中の値）の参照、値が入っていない状態</td></tr>
+<tr><td>mod　÷　＝ ≠ ＜ ≦ ＞ ≧　and or not　true false</td><td>剰余（割った余り）、割り算（「÷ 2 の商」で商）、比べる記号、論理の演算、論理型の定数</td></tr>
+</tbody></table></div>
+<p>記述形式の表には、配列の要素番号を何から数えるかは書かれていません。<span data-src="ipa-fe-b-sample">科目Bのサンプル問題では、問題文に「配列の要素番号は 1 から始まる」と書かれています</span>。この章の例も、要素番号は1から始まるものとします。本番では、問題文の前提を必ず読みます。</p>
+<h3>キューを配列で作る ― リングバッファ</h3>
+<p>配列の先頭から取り出すたびに全部をずらすと遅くなります。そこで、「次に取り出す位置（head）」と「入っている個数（count）」を覚えておき、配列の端まで来たら最初に戻って使い回します。輪のように使うので、リングバッファ（環状バッファ）と呼びます。</p>
+<div class="tablewrap"><pre><code>大域: 整数型の配列: buf ← {0, 0, 0, 0}  // 入れ物（4個）
+大域: 整数型: head ← 1    // 次に取り出す位置
+大域: 整数型: count ← 0   // 入っている個数
+
+○enqueue(整数型: x)
+  整数型: pos
+  if (count ＜ bufの要素数)   // いっぱいでなければ入れる
+    pos ← ((head － 1 ＋ count) mod bufの要素数) ＋ 1
+    buf[pos] ← x
+    count ← count ＋ 1
+  endif
+
+○整数型: dequeue()   // 呼ぶ側が count ＞ 0 を確かめる
+  整数型: x ← buf[head]
+  head ← (head mod bufの要素数) ＋ 1
+  count ← count － 1
+  return x</code></pre></div>
+<p>mod（割った余り）で、位置を「4の次は1」と輪にしています。たとえば head が1、count が3なら、次に入れる位置は ((1－1＋3) mod 4)＋1 ＝ 4 です。変数の値を表にして追う（トレースする）と、次のようになります。</p>
+<div class="tablewrap"><pre><code>操作          buf            head  count  取り出した値
+最初          {0, 0, 0, 0}    1     0
+enqueue(5)    {5, 0, 0, 0}    1     1
+enqueue(7)    {5, 7, 0, 0}    1     2
+enqueue(9)    {5, 7, 9, 0}    1     3
+dequeue()     {5, 7, 9, 0}    2     2      5</code></pre></div>
+<p>buf[1] の5は残っていますが、head が2に進んだので、もう「入っている」扱いではありません。値を消さずに位置だけ動かすので速いのです。このあと入れると、位置は4、その次は1に戻ります。</p>
+<h3>連結リストに要素を入れる</h3>
+<p>連結リストの要素を、メンバ変数 val（値）と next（次の要素）を持つクラス ListElement で表すとします（この章で決めた例です）。要素 p の次に、新しい要素 q を入れる手続は次のとおりです。</p>
+<div class="tablewrap"><pre><code>○insertAfter(ListElement: p, ListElement: q)
+  q.next ← p.next   // ① q の次を、今の p の次にする
+  p.next ← q        // ② p の次を q にする</code></pre></div>
+<p>①と②の順番が大事です。先に②をすると、p の元の次の要素の場所がどこにも残らず、後ろのくさりが失われます。「つなぎ替えの前に、失う場所を覚えているか」「最後の要素（next が未定義の値）で動くか」を確かめます。</p>
+<h3>読み解くときのコツ</h3>
+<ul>
+<li>変数ごとに列を作り、1行実行するたびに値を書く（トレース表）。頭の中だけで追わない。</li>
+<li>境界で試す：空、1個、いっぱい、端（先頭・末尾）、輪の継ぎ目（4の次の1）。</li>
+<li>くり返しは「何回まわるか」「最後の1回で何が起きるか」を確かめる。</li>
+</ul>
+
+<h2 id="s10-5">10-5 アルゴリズムの性質を知り、場面で選ぶ</h2>
+<div class="memo"><p><strong>シラバス案が求める力（4-3の前半をやさしく言い直すと）</strong></p>
+<p><span data-src="ipa-pd-d-0.1">①アルゴリズムの性質や特徴を理解して使う。②アルゴリズムの特徴を踏まえて、使う場面に合った最適なアルゴリズムを選ぶ。③アルゴリズムの説明や、それを実装したプログラムを読み解き、動きを正しくつかむ。</span>「正しく動く」だけでなく「データが増えても間に合う」方法を選ぶ力です。</p></div>
+<h3>計算量 ― データが増えたときの手間の増え方</h3>
+<p>アルゴリズム（問題を解く手順）の速さは、「データの件数 n が増えると、手間がどう増えるか」で比べます。これを計算量と呼び、O（オー）を使ったオーダ記法で書きます。</p>
+<ul>
+<li><strong>O(1)</strong>：件数によらず一定。配列の番号指定、ハッシュ表で1件を引く（平均）。</li>
+<li><strong>O(log n)</strong>：件数が2倍になっても、手間は1回分ほどしか増えない。2分探索。</li>
+<li><strong>O(n)</strong>：件数に比例。線形探索、全件を1回読む処理。</li>
+<li><strong>O(n log n)</strong>：速い整列（マージソートなど）。</li>
+<li><strong>O(n²)</strong>：件数が10倍で手間は100倍。二重のくり返しで全部の組を比べる処理。</li>
+</ul>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 計算量（オーダ記法） computational complexity</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データの件数が増えたとき、処理の手間がどんな割合で増えるかを、O(n) のような形で表したもの</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：名簿から1人を探す手間。1ページずつめくるなら名簿が厚いほど比例して増えるが、五十音で半分ずつ開くなら少ししか増えない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>O は「order（程度・規模）」の頭文字。細かい回数ではなく、増え方の大まかな程度を表す</dd>
+<dt>② 仕組み</dt><dd>手間の式のうち、件数が大きいときに効く部分だけを残す。3n²＋5n なら O(n²)。最悪の場合と平均の場合を分けて考えることもある</dd>
+<dt>③ なぜ生まれたか</dt><dd>パソコンの速さに左右されずに、方法そのものの良し悪しを比べたかったため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="ipa-pd-d-0.1">シラバス案の中分類22の小分類「情報理論」の用語例に「計算量（オーダ記法）」がある</span></dd>
+<dt>⑤ 会社では</dt><dd>テストの100件では一瞬だった集計が、本番の何十万件で夜間に終わらない、という形で表れる。本番の件数がどれくらいかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>実行時間は秒で測った実際の時間。計算量は増え方の形。件数が少ないうちは、計算量が大きい方法のほうが速いこともある</dd>
+<dt>⑦ よくある誤解</dt><dd>「速いサーバに替えれば解決」は誤解。O(n²) の処理は件数が10倍で手間が100倍になり、機械の速さの差を簡単に追い越す</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データがふえたとき、作業がどれくらいふえるかを表すしるし</li><li><strong>中学生</strong> 件数が2倍、10倍になったとき、手間が何倍になるかの目安</li><li><strong>高校生</strong> 入力の大きさnに対する手間の増え方を、主要な項で表す記法</li><li><strong>IT未経験の社会人</strong> 本番の件数で処理が間に合うかを、作る前に見積もるための物差し</li><li><strong>専門家</strong> 入力規模に対する時間・領域の漸近的な上界を示すオーダ記法</li></ol></div>
+<p class="drift">たとえのずれ：名簿は人が手でめくるが、計算量は1回の比べる手間が同じとみなした数え方で、実際の機械では記憶の置き場所などで差が出る</p>
+</div>
+</div>
+<h3>再帰と分割統治</h3>
+<p><strong>再帰</strong>は、関数が自分自身を呼んで、問題を一回り小さい同じ形の問題にして解く方法です。次は、配列の1番目からn番目までの合計を再帰で求める例です。</p>
+<div class="tablewrap"><pre><code>○整数型: total(整数型の配列: a, 整数型: n)
+  if (n ＝ 0)
+    return 0                    // 止まる条件
+  endif
+  return total(a, n － 1) ＋ a[n]  // 1つ小さい問題に任せる</code></pre></div>
+<p>a が {4, 2, 6} なら、total(a, 3) → total(a, 2)＋6 → (total(a, 1)＋2)＋6 → ((total(a, 0)＋4)＋2)＋6 ＝ 12 と進みます。呼び出しの途中の状態は、スタックに積まれて覚えておかれます。止まる条件がない、または n が小さくならないと、いつまでも呼び続けて止まりません。</p>
+<p><strong>分割統治</strong>は、問題を小さく分けて、それぞれを解き、結果を合わせる方法です。マージソート（半分に分けて整列し、整列ずみの2つを併合する）やクイックソートが代表です。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 再帰 recursion</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：関数が自分自身を呼び出し、問題を一回り小さい同じ形に分けて解く方法</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：列の人数を数えるとき、前の人に「あなたから前は何人？」と聞き、返ってきた数に1を足す。いちばん前の人は「1人」と答える</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>recursion は「くり返し戻ってくること」という意味の英語</dd>
+<dt>② 仕組み</dt><dd>「止まる条件」と「小さくして自分を呼ぶ部分」の2つで作る。呼び出しの途中の状態はスタックに積まれ、戻るときに順に取り出される</dd>
+<dt>③ なぜ生まれたか</dt><dd>木や階層のように、部分が全体と同じ形をしているものは、くり返しよりも素直に書けるため</dd>
+<dt>④ 世の中では</dt><dd>木構造をたどる処理、マージソートなどの分割統治、SQLの再帰構文（10-2）など</dd>
+<dt>⑤ 会社では</dt><dd>部署の階層、フォルダの中のフォルダ、転送の転送をたどる処理など。階層の深さの上限があるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>くり返し（while・for）は同じ場所をまわる。再帰は自分を呼ぶ。どちらでも書ける問題は多いが、深い再帰は記憶を多く使う</dd>
+<dt>⑦ よくある誤解</dt><dd>「再帰は特別な技」は誤解。止まる条件と1段小さくする部分を確かめれば読める</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 自分と同じやり方を、少し小さくしてもう一回たのむ方法</li><li><strong>中学生</strong> 関数の中で同じ関数を呼び、問題を小さくして解くやり方</li><li><strong>高校生</strong> 基底条件と自己呼出しにより、部分問題へ帰着させて解く手法</li><li><strong>IT未経験の社会人</strong> 部署の中の部署のような入れ子を、同じ手順でたどっていく書き方</li><li><strong>専門家</strong> 基底部と帰納部で定義し、呼出しスタックで部分問題を処理する手法</li></ol></div>
+<p class="drift">たとえのずれ：列の人は疲れないが、コンピュータは呼び出しのたびに記憶を使うので、深すぎる再帰は途中で止まることがある</p>
+</div>
+</div>
+<h3>整列と探索</h3>
+<p>整列（ソート）は、データを順に並べ替えることです。選択ソート・挿入ソート・バブルソートは考え方が分かりやすい代わりに O(n²)、マージソートやヒープソートは O(n log n) です。クイックソートは平均 O(n log n) ですが、分け方が偏ると O(n²) になります。</p>
+<p>もう1つの物差しが安定性です。<span data-src="py-sorting">Pythonの公式ドキュメントは、Pythonの整列は安定であることが保証されており、同じキーのレコードが複数あるとき元の順番が保たれる、と説明しています。そして、この性質を使い、2番目に大事なキーで先に整列し、次に1番目のキーで整列すれば、複数のキーで並べられる例を示しています</span>。「同じ日付の中では受付の順に並べたい」ときは、安定な整列を選ぶか、受付番号も並べ替えのキーに入れます。</p>
+<p>探索は、データの中から目的のものを見つけることです。<strong>線形探索法</strong>は先頭から順に比べる方法で O(n)、データが整列されていなくても使えます。<strong>2分探索法</strong>は、整列ずみのデータの真ん中と比べて、候補を半分ずつに絞る方法で O(log n) です。</p>
+<div class="tablewrap"><pre><code>○整数型: search(整数型の配列: a, 整数型: target)
+  整数型: low ← 1
+  整数型: high ← aの要素数
+  整数型: middle
+  while (low ≦ high)
+    middle ← (low ＋ high) ÷ 2 の商
+    if (a[middle] ＝ target)
+      return middle              // 見つかった位置
+    elseif (a[middle] ＜ target)
+      low ← middle ＋ 1          // 右半分に絞る
+    else
+      high ← middle － 1         // 左半分に絞る
+    endif
+  endwhile
+  return 0                       // 見つからなかった</code></pre></div>
+<figure id="fig10-4"><svg viewBox="0 0 380 300" role="img" aria-label="8個の整列ずみの配列から30を探す2分探索。1回目は真ん中の4番目15と比べて右へ。2回目は6番目23と比べて右へ。3回目は7番目30で見つかる" style="max-width:100%;height:auto">
+<text x="55" y="16" font-size="14" fill="#555">要素番号は左から 1〜8</text>
+<text x="5" y="48" font-size="14" fill="#1a1a1a">1回目</text>
+<rect x="55" y="26" width="38" height="34" fill="#a9c0e4"/><text x="75" y="49" font-size="15" fill="#1a1a1a" text-anchor="middle">3</text>
+<rect x="95" y="26" width="38" height="34" fill="#a9c0e4"/><text x="115" y="49" font-size="15" fill="#1a1a1a" text-anchor="middle">8</text>
+<rect x="135" y="26" width="38" height="34" fill="#a9c0e4"/><text x="155" y="49" font-size="15" fill="#1a1a1a" text-anchor="middle">11</text>
+<rect x="175" y="26" width="38" height="34" fill="#1f4e9c"/><text x="195" y="49" font-size="15" fill="#fff" text-anchor="middle">15</text>
+<rect x="215" y="26" width="38" height="34" fill="#a9c0e4"/><text x="235" y="49" font-size="15" fill="#1a1a1a" text-anchor="middle">19</text>
+<rect x="255" y="26" width="38" height="34" fill="#a9c0e4"/><text x="275" y="49" font-size="15" fill="#1a1a1a" text-anchor="middle">23</text>
+<rect x="295" y="26" width="38" height="34" fill="#a9c0e4"/><text x="315" y="49" font-size="15" fill="#1a1a1a" text-anchor="middle">30</text>
+<rect x="335" y="26" width="38" height="34" fill="#a9c0e4"/><text x="355" y="49" font-size="15" fill="#1a1a1a" text-anchor="middle">41</text>
+<text x="55" y="80" font-size="14" fill="#1a1a1a">low1 high8 → middle4：15＜30 なので low←5</text>
+<text x="5" y="122" font-size="14" fill="#1a1a1a">2回目</text>
+<rect x="55" y="100" width="160" height="34" fill="#fff" stroke="#ccc"/><text x="135" y="123" font-size="14" fill="#999" text-anchor="middle">もう見ない</text>
+<rect x="215" y="100" width="38" height="34" fill="#a9c0e4"/><text x="235" y="123" font-size="15" fill="#1a1a1a" text-anchor="middle">19</text>
+<rect x="255" y="100" width="38" height="34" fill="#1f4e9c"/><text x="275" y="123" font-size="15" fill="#fff" text-anchor="middle">23</text>
+<rect x="295" y="100" width="38" height="34" fill="#a9c0e4"/><text x="315" y="123" font-size="15" fill="#1a1a1a" text-anchor="middle">30</text>
+<rect x="335" y="100" width="38" height="34" fill="#a9c0e4"/><text x="355" y="123" font-size="15" fill="#1a1a1a" text-anchor="middle">41</text>
+<text x="55" y="154" font-size="14" fill="#1a1a1a">low5 high8 → middle6：23＜30 なので low←7</text>
+<text x="5" y="196" font-size="14" fill="#1a1a1a">3回目</text>
+<rect x="55" y="174" width="240" height="34" fill="#fff" stroke="#ccc"/><text x="175" y="197" font-size="14" fill="#999" text-anchor="middle">もう見ない</text>
+<rect x="295" y="174" width="38" height="34" fill="#1f4e9c"/><text x="315" y="197" font-size="15" fill="#fff" text-anchor="middle">30</text>
+<rect x="335" y="174" width="38" height="34" fill="#a9c0e4"/><text x="355" y="197" font-size="15" fill="#1a1a1a" text-anchor="middle">41</text>
+<text x="55" y="228" font-size="14" fill="#1a1a1a">low7 high8 → middle7：30＝30 で見つかる</text>
+<rect x="55" y="248" width="20" height="16" fill="#1f4e9c"/><text x="80" y="261" font-size="14" fill="#1a1a1a">比べる場所（middle）</text>
+<rect x="225" y="248" width="20" height="16" fill="#a9c0e4"/><text x="250" y="261" font-size="14" fill="#1a1a1a">まだ候補</text>
+<text x="5" y="290" font-size="14" fill="#555">8個なら多くても4回。線形探索なら最大8回</text>
+</svg><figcaption>図10-4 2分探索で30を探す（要素番号は1から。例は架空）</figcaption></figure>
+<p>2分探索の前提は「整列ずみ」です。整列されていないデータでは、あるのに「ない」と答えます。1回しか探さないなら、整列の手間（O(n log n)）のほうが大きく、線形探索がよいこともあります。</p>
+<h3>文字列処理とグラフのアルゴリズム</h3>
+<p>文字列の中から語を探す最も素直な方法は、探す語を1文字ずつずらしながら全部比べる方法です。次は、文字の配列 t の中から p を探し、見つかった位置を返す例です。</p>
+<div class="tablewrap"><pre><code>○整数型: find(文字型の配列: t, 文字型の配列: p)
+  整数型: i
+  整数型: j
+  論理型: same
+  for (i を 1 から tの要素数 － pの要素数 ＋ 1 まで 1 ずつ増やす)
+    same ← true
+    for (j を 1 から pの要素数 まで 1 ずつ増やす)
+      if (t[i ＋ j － 1] ≠ p[j])
+        same ← false
+      endif
+    endfor
+    if (same)
+      return i
+    endif
+  endfor
+  return 0</code></pre></div>
+<p>この方法は、最悪で「t の長さ × p の長さ」に比例する手間がかかります（内側のくり返しは、ちがう文字が見つかっても最後まで比べ続けます。10-6で直します）。<span data-src="ipa-pd-d-0.1">シラバス案の用語例にある KMP法（クヌース・モリス・プラット法）と BM法（ボイヤ・ムーア法）</span>は、この手間を減らす方法です。KMP法は、途中まで一致したという情報を使って、t の中を後戻りせずに進みます。BM法は、探す語を後ろから比べ、合わなかった文字を手がかりに大きくずらします。</p>
+<p>ほかに<span data-src="ipa-pd-d-0.1">用語例には、自然言語処理（形態素解析、n-gram など）、データ圧縮、グラフの最短経路（ダイクストラ法、ベルマン・フォード法、ワーシャル・フロイド法）、最小全域木（クラスカル法、プリム法）、最大フロー問題</span>が並んでいます。ダイクストラ法は重みが負でないときに使い、負の重みがあるならベルマン・フォード法を選びます。</p>
+<h3>アルゴリズムの選び方</h3>
+<ul>
+<li>1回だけ探す、件数が少ない → 線形探索。何度も探す・範囲でも探す → 整列して2分探索（または探索木）。キーで引くだけ → ハッシュ表。</li>
+<li>同じキーの中の元の順番を保つ → 安定な整列。階層・木 → 再帰（深さの上限を確かめる）。</li>
+<li>長い文章から語をくり返し探す → KMP法・BM法や、あらかじめ作った索引（転置インデックスなど）。</li>
+</ul>
+
+<h2 id="s10-6">10-6 プログラムを直し、テストで確かめる</h2>
+<div class="memo"><p><strong>シラバス案が求める力（4-3の後半をやさしく言い直すと）</strong></p>
+<p><span data-src="ipa-pd-d-0.1">④データの整理や活用に使うアルゴリズムを、プログラム言語を使いこなして正しく作る。⑤アルゴリズムを実装したプログラムから、非効率な箇所や動作不良の原因になる箇所を見つけ、適切に改修する。⑥アルゴリズムを実装したプログラムを確かめるための、テストプログラムを設計する。</span>作って終わりではなく、直して、確かめるまでが仕事です。</p></div>
+<h3>非効率な箇所を見つける</h3>
+<p>遅いプログラムには、よく似た形があります。</p>
+<ul>
+<li><strong>くり返しの中の線形探索</strong>：m件それぞれについて、n件の一覧を先頭から探すと O(m×n)。一覧を一度だけハッシュ表にするか、整列して2分探索にする。</li>
+<li><strong>くり返しの中の同じ計算</strong>：変わらない値は、くり返しの外で1回だけ計算する。</li>
+<li><strong>答えが決まっても続けるくり返し</strong>：10-5の find のように、ちがいが見つかった時点で比べるのをやめられるのに、最後まで比べている。</li>
+<li><strong>全部の組を比べる重複チェック</strong>：O(n²)。整列して隣どうしを比べる（O(n log n)）か、ハッシュ表に入れながら確かめる。</li>
+<li><strong>1行ずつ取り出してプログラムで集計</strong>：SQLの集約関数やウィンドウ関数（10-2）でまとめて計算する。</li>
+</ul>
+<p>直す前に、件数を変えて時間を測り、どこに時間がかかっているかを確かめます。</p>
+<h3>動作不良の原因になりやすい箇所</h3>
+<ul>
+<li><strong>境界の1つずれ</strong>：「≦」と「＜」の取りちがえ、for の終わりが1つ多い・少ない、要素番号が0からか1からかの取りちがえ。</li>
+<li><strong>終わらないくり返し</strong>：くり返しのたびに範囲が必ず小さくなっているか。2分探索で low ← middle と書くと、範囲が縮まらずに止まらないことがある。</li>
+<li><strong>空・1個・未定義の値</strong>：空の配列、要素1個、連結リストの最後（next が未定義の値）で、存在しない場所を読まないか。</li>
+<li><strong>前提の崩れ</strong>：2分探索に整列されていないデータが来る、同じキーが重なる、など。</li>
+</ul>
+<h3>テストプログラムを設計する</h3>
+<p>テストプログラムは、関数に入力を与え、返ってきた値を「期待する値」と自動で比べるプログラムです。何度でも同じ確かめ方ができます。</p>
+<ol>
+<li><strong>期待する値を先に決める</strong>：実行結果を見てから「正しそう」と決めない。</li>
+<li><strong>同じ扱いになる入力のグループから代表を選ぶ</strong>（同値分割）：見つかる値、見つからない値。</li>
+<li><strong>境界を入れる</strong>（境界値分析）：要素数0・1・2、先頭・末尾、最小より小さい値・最大より大きい値、いっぱいの直前と直後。</li>
+<li><strong>改修したら、改修前と同じ結果になるか</strong>を、同じテストで確かめる（回帰テスト）。速くするための改修で答えが変わってはいけない。</li>
+</ol>
+<div class="tablewrap"><pre><code>// search（10-5）を確かめるテストの例（a は {3, 8, 11, 15}）
+期待 search(a, 3)  ＝ 1   // 先頭
+期待 search(a, 15) ＝ 4   // 末尾
+期待 search(a, 11) ＝ 3   // 途中
+期待 search(a, 1)  ＝ 0   // 最小より小さい
+期待 search(a, 20) ＝ 0   // 最大より大きい
+期待 search(a, 9)  ＝ 0   // 間にあるが、ない
+期待 search({}, 5) ＝ 0   // 要素数0
+期待 search({7}, 7) ＝ 1  // 要素数1</code></pre></div>
+<p>（この例の「期待 …」は、テストの考え方を示すためのこの章の書き方で、擬似言語の記述形式ではありません。）</p>
+<div class="tip"><p><strong>問題文の言葉から考えるコツ</strong></p>
+<ul>
+<li>「まとめて書き換える」「まとめて消す」 → 同じ条件で参照して件数を確かめ、トランザクションの中で実行（10-1）。</li>
+<li>「消したいが、ほかの表から参照されている」 → 参照制約、残すルール、論理削除と物理削除（10-1）。</li>
+<li>「行を残したまま、順位・累計・移動平均を横に」 → ウィンドウ関数（PARTITION BY・ORDER BY・範囲）（10-2）。</li>
+<li>「階層をたどる」「親子が何段あるか分からない」 → 再帰構文・再帰と、止まる条件（10-2、10-5）。</li>
+<li>「受け付けた順に」 → キュー。「1つ前に戻す」 → スタック。「番号ですぐ引く」 → ハッシュ表。「範囲で」「順に」 → 探索木・整列（10-3）。</li>
+<li>「件数が増えたら急に遅くなった」 → くり返しの中の探索など、計算量の大きい所を探す（10-5、10-6）。</li>
+<li>「見つかるはずが見つからない」「終わらない」 → 前提（整列ずみ）、境界、範囲が縮まっているか（10-6）。</li>
+<li>「改修したので確かめたい」 → 期待する値を先に決め、境界を含むテストで、改修前と同じ結果になるか（10-6）。</li>
+</ul>
+</div>
+<div class="tip"><p><strong>会社の場面：応対記録や通話ログを扱う処理で確認すること</strong></p>
+<ul>
+<li>本番のCRMのデータを、SQLで直接書き換えることはあるか。あるなら、誰が、どの手順（件数の確認、トランザクション、記録）で行い、誰が承認するか。</li>
+<li>顧客の削除は、物理削除か論理削除か。応対記録・通話録音とのつながりと、保存期間のルールはどうなっているか。</li>
+<li>集計担当やBIツールには、どの表・ビューに、どの権限（GRANT）が与えられているか。個人情報の列が見えていないか。</li>
+<li>夜間の集計や名寄せの処理に、どれくらい時間がかかっているか。件数が増えると間に合わなくなりそうな処理はないか。</li>
+<li>電話システムの待ち呼や折り返しの依頼の順番は、どの仕組みで決まっているか（受付順か、優先度か）。</li>
+<li>集計や変換のプログラムを直したとき、直す前と同じ結果になるかを確かめるテストのデータと手順はあるか。</li>
+<li>すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s10-q">10-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。IPAが公開している科目Bのサンプル問題は、1つの場面を読み、空欄に入る字句などの組合せを解答群（5〜10通りほど）から1つ選ぶ形が中心ですが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-pd.html">試験の地図：高度試験（新制度）</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　（架空の場面）退会した顧客の行を顧客の表から削除しようとしたところ、応対記録の表がその顧客番号を参照していて、参照制約のため削除できなかった。社内のルールでは、応対記録は一定期間残すことになっている。対応として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 参照制約をいったん外して顧客の行を削除し、そのあとで参照制約を付け直す</li><li data-k="イ">イ その顧客の応対記録を先にすべて削除してから、顧客の行を削除する</li><li data-k="ウ">ウ 顧客の行は削除せず「退会」の印を付ける論理削除で扱い、ふだんの参照から外す。応対記録の保存期間が過ぎたら、ルールに沿って両方を物理削除する</li><li data-k="エ">エ 参照制約に ON DELETE CASCADE を付けて、顧客の削除と同時に応対記録も自動で削除されるようにするようにし、関係するデータを一度に消して整合を保つ</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　（架空の場面）料金プランの名前が変わり、本番の顧客の表で、旧プランの行のプラン名をまとめて書き換えることになった。手順として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 同じWHEREの条件でSELECTして対象の件数を確かめ、トランザクションを始めてUPDATEを実行し、変わった件数が確かめた件数と同じならCOMMIT、違えばROLLBACKする</li><li data-k="イ">イ 書き換えは1つの文で済むので、トランザクションは使わずにUPDATEを実行し、あとで画面で何件か確かめる</li><li data-k="ウ">ウ 管理画面から1行ずつ手で書き換え、作業の記録は残さない</li><li data-k="エ">エ 夜間にバックアップを取っているので、件数は確かめずにUPDATEを実行し、問題があればバックアップから戻す</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　（架空の場面）表「日別件数（担当者, 応対日, 件数）」から、各行を残したまま、担当者ごとに応対日の順で「その日を含む直近7日の件数の平均」を横に付けたい。使う書き方として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AVG(件数) と GROUP BY 担当者 を使う</li><li data-k="イ">イ AVG(件数) と GROUP BY 応対日 を使う</li><li data-k="ウ">ウ AVG(件数) OVER (ORDER BY 応対日 ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) を使う。担当者の違いは、結果を見る人が読み分ける</li><li data-k="エ">エ AVG(件数) OVER (PARTITION BY 担当者 ORDER BY 応対日 ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) を使う</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ア">
+<p class="qz-stem"><strong>問4</strong>　（架空の場面）折り返し電話の依頼を、受け付けた順に処理する仕組みを作る。依頼は1日に数千件あり、同じ顧客の依頼がすでに待っているかを、受け付けるたびにすぐ確かめたい。データ構造の選び方として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 受付順はキューで保ち、待っている依頼の顧客番号をハッシュ表にも入れて、重複をすぐ確かめる</li><li data-k="イ">イ スタックに積み、重複はスタックの上から順に比べて確かめる</li><li data-k="ウ">ウ 配列の末尾に追加し、重複は受け付けるたびに配列を先頭から線形探索して確かめるようにしておく</li><li data-k="エ">エ 顧客番号をキーにしたハッシュ表だけに入れ、そこから取り出して処理する</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="イ">
+<p class="qz-stem"><strong>問5</strong>　10-4のリングバッファ（buf の要素数は4、最初は head が1、count が0）に対して、enqueue(5)、enqueue(7)、enqueue(9)、dequeue()、enqueue(2)、enqueue(4) の順に実行した。このあと dequeue() を2回実行したとき、取り出される値の順として正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 4、7</li><li data-k="イ">イ 7、9</li><li data-k="ウ">ウ 2、4</li><li data-k="エ">エ 5、7</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　（架空の場面）2分探索の関数を、次のように書いた。要素番号は1から始まる。整列ずみの配列 {10, 20} から 20 を探したところ、処理が終わらなかった。改修として最も適切なものはどれか。</p>
+<div class="tablewrap"><pre><code>  while (low ≦ high)
+    middle ← (low ＋ high) ÷ 2 の商
+    if (a[middle] ＝ target)
+      return middle
+    elseif (a[middle] ＜ target)
+      low ← middle
+    else
+      high ← middle
+    endif
+  endwhile</code></pre></div>
+<ol class="qz-ch"><li data-k="ア">ア while の条件を low ＜ high に変える</li><li data-k="イ">イ middle の計算を (low ＋ high ＋ 1) ÷ 2 の商 に変えるだけにとどめ、low と high を更新する2つの行は、今のまま変えずに残しておく</li><li data-k="ウ">ウ 探す前に、配列をもう一度整列する処理を加える</li><li data-k="エ">エ low ← middle を low ← middle ＋ 1 に、high ← middle を high ← middle － 1 に変える</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ウ">
+<p class="qz-stem"><strong>問7</strong>　（架空の場面）10-5の search 関数（見つかれば位置、なければ0を返す）を確かめるテストプログラムを設計する。テストの入力の選び方として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 要素数1000の配列を作り、真ん中あたりにある値を探すテストを何度もくり返す</li><li data-k="イ">イ 配列にある値をでたらめに100個選んで探し、すべて見つかることを確かめる</li><li data-k="ウ">ウ 要素数0・1の配列、先頭・末尾・途中の値、最小より小さい値・最大より大きい値・間にあるが存在しない値を用意し、期待する戻り値を先に決めて、自動で比べる</li><li data-k="エ">エ 本番のデータで動かし、エラーで止まらなければ合格とする</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　（架空の場面）あるコールセンターの会社では、毎晩、その日の応対記録（数万件）の1件ごとに、顧客番号が「配信停止の一覧」に載っているかを確かめ、載っていない顧客だけを翌日の案内の対象に書き出している。確かめ方は、1件ごとに一覧を先頭から順に比べる線形探索である。一覧の件数が年々増え、最近は朝までに処理が終わらない日がある。社内SEとして〔　a　〕のが最も適切である。〔　a　〕に入るものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア プログラムはそのままにして、処理するサーバを性能の高いものに替える</li><li data-k="イ">イ 配信停止の一覧を処理の最初に1回だけハッシュ表（または整列して2分探索できる形）にし、各記録はそれで確かめるよう改修する。改修前と改修後で書き出す結果が同じになることを、一覧の先頭・末尾にある番号や、一覧が空の場合も含むテストデータで確かめてから本番に入れる</li><li data-k="ウ">ウ 線形探索の途中で見つかったらくり返しを抜けるようにだけ直し、急ぐのでテストは省いて、すぐ本番に入れる</li><li data-k="エ">エ 間に合わない日は、配信停止の一覧を確かめずに全員を案内の対象として書き出す</li></ol>
+</div>
+
+<h2 id="s10-c">10-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>CRUDとSQLの文（INSERT・SELECT・UPDATE・DELETE）、DDL・DML・DCLの違い。</li>
+<li>主キー・NOT NULL・参照制約・検査制約・インデックス・ビューの役目と、CASCADEの危うさ。</li>
+<li>本番のデータをまとめて変える・消すときの手順（同じ条件で参照、トランザクション、件数の確認）と、論理削除・物理削除の違い。</li>
+<li>ACID特性と、ダーティリード・ノンリピータブルリード・ファントムリード・デッドロックの意味。</li>
+<li>集約関数＋GROUP BYとウィンドウ関数の違い。PARTITION BY・ORDER BY・範囲の意味。再帰構文で階層をたどるときの止め方。</li>
+<li>配列・連結リスト・スタック・キュー・木・ハッシュ表・グラフの得意な操作と苦手な操作、場面に合った選び方。</li>
+<li>擬似言語でリングバッファや連結リストの操作を読み、トレース表で値の変化を追える。</li>
+<li>計算量（オーダ記法）、再帰と分割統治、整列の速さと安定性、線形探索と2分探索の前提、文字列探索とグラフのアルゴリズムの名前と役目。</li>
+<li>非効率な箇所と動作不良になりやすい箇所の見つけ方、期待値・境界値・回帰を入れたテストの設計。</li>
+<li>今の会社で、応対記録や通話ログを扱う処理について、誰に何を確認すればよいか。</li>
+</ul>
+
+<h2 id="s10-r">出典</h2>
+<ul>
+<li>独立行政法人情報処理推進機構「プロフェッショナルデジタルスキル（データ・AI）試験（仮称）シラバス（案）Ver.0.1」（PDF）、2026年10月30日掲載。https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi000000e2t4-att/syllabus_pd-d_ver0_1.pdf（目標とする技能 大項目4の4-1〜4-3、目標とする知識 中分類17・22）（2026年12月15日確認）</li>
+<li>独立行政法人情報処理推進機構「新試験制度のシラバス案について」（ウェブページ）、2026年6月30日公開、10月30日更新。https://www.ipa.go.jp/shiken/syllabus/henkou/2026/20260630.html（2026年12月15日確認）</li>
+<li>独立行政法人情報処理推進機構「情報処理技術者試験及び情報処理安全確保支援士試験の見直しの検討状況について」（ウェブページ）、2026年3月31日公開、4月28日更新。https://www.ipa.go.jp/shiken/syllabus/henkou/2025/20260331.html（2026年12月15日確認）</li>
+<li>独立行政法人情報処理推進機構「試験で使用する情報技術に関する用語・プログラム言語など」Ver.5.1（PDF）、2023年11月6日掲載。https://www.ipa.go.jp/shiken/syllabus/doe3um0000002djj-att/shiken_yougo_ver5_1.pdf（基本情報技術者試験向けの擬似言語の記述形式）（2026年12月15日確認）</li>
+<li>独立行政法人情報処理推進機構「基本情報技術者試験 科目Bのサンプル問題」（PDF）。https://www.ipa.go.jp/shiken/syllabus/ps6vr7000000oett-att/fe_kamoku_b_sample.pdf（擬似言語の書き方の確認のみ）（2026年12月15日確認）</li>
+<li>独立行政法人情報処理推進機構「基本情報技術者試験 科目B サンプル問題」（PDF、問題冊子）。https://www.ipa.go.jp/shiken/syllabus/henkou/2022/ssf7ph000000h5tb-att/fe_kamoku_b_set_sample_qs.pdf（擬似言語の書き方の確認のみ）（2026年12月15日確認）</li>
+<li>Python Software Foundation「collections — Container datatypes」（Python 3 公式ドキュメント、ウェブページ）。https://docs.python.org/3/library/collections.html（deque の説明）（2026年12月15日確認）</li>
+<li>Python Software Foundation「Sorting Techniques」（Python 3 公式ドキュメント、ウェブページ）。https://docs.python.org/3/howto/sorting.html（整列の安定性）（2026年12月15日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch10" data-qid="問1"><p>問1 正解 <strong>ウ</strong>　残すルールがあるなら、参照される顧客は論理削除で扱い、保存期間が過ぎたらルールに沿って物理削除する（10-1、表10-2）。アは存在しない顧客を指す応対記録が残り、データが食い違う（付け直そうとしても制約に反する行が残っている）。イは残すべき応対記録まで消していて、社内のルールに反する。エは顧客1件の削除で応対記録が自動で消え、イと同じくルールに反する。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch10" data-qid="問2"><p>問2 正解 <strong>ア</strong>　まとめて書き換えるときは、同じ条件で参照して件数を確かめ、トランザクションの中で実行し、件数が合えば確定、違えば取り消す（10-1、図10-1、表10-2）。イは1つの文でも何千行も変わることがあり、条件の誤りに気づいたときに戻せない。ウは手作業の誤りが入りやすく、何を変えたか後からたどれない。エはバックアップから戻すと、その後に入った正しい更新まで失われることがあり、件数の確認も省いている。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch10" data-qid="問3"><p>問3 正解 <strong>エ</strong>　行を残したまま、担当者ごとに区切り（PARTITION BY）、日付の順（ORDER BY）で、6行前から今の行まで（範囲）の平均を出すのはウィンドウ関数（10-2、図10-2）。アは担当者ごとに1行にまとまり、日ごとの行が消える。イは日ごとに全員の平均になり、担当者の区別がなくなる。ウは区切りがないので、別の担当者の行まで混ぜて平均してしまう。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch10" data-qid="問4"><p>問4 正解 <strong>ア</strong>　受け付けた順に処理するのはキュー、キーがあるかをすぐ確かめるのはハッシュ表。2つの性質が要るので組み合わせる（10-3、表10-3）。イはスタックなので新しい依頼から処理され、受付順にならない。ウは重複の確認が件数に比例して遅くなり、受付が増えるほど重くなる。エはハッシュ表が順序を持たないため、受付順に取り出せない。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch10" data-qid="問5"><p>問5 正解 <strong>イ</strong>　10-4のトレースのとおり、dequeue() で5が出て head は2、count は2。enqueue(2) は位置 ((2－1＋2) mod 4)＋1 ＝ 4 に入り、enqueue(4) は位置 ((2－1＋3) mod 4)＋1 ＝ 1 に入る（輪の継ぎ目）。buf は {4, 7, 9, 2}、head は2なので、次の2回は7、9。アは buf[1] から読んでいて head を見ていない。ウは最後に入れた2つで、スタックのような読み方。エは最初の dequeue() で5が出たことを忘れている。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch10" data-qid="問6"><p>問6 正解 <strong>エ</strong>　比べ終わった middle を範囲に残すと、low ＝ 1、high ＝ 2 のとき middle が1のままで範囲が縮まらない。middle を除いて low ← middle ＋ 1、high ← middle － 1 とすれば、毎回範囲が必ず小さくなる（10-5、10-6）。アでも low ＝ 1、high ＝ 2 で同じく止まらない。イはこの例では見つかるが、{10, 20} で15を探すと high ← middle で範囲が縮まらず、別の入力で止まらない。ウは配列はすでに整列ずみで、原因に手を打っていない。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch10" data-qid="問7"><p>問7 正解 <strong>ウ</strong>　期待する値を先に決め、同値分割（見つかる・見つからない）と境界値（要素数0・1、先頭・末尾、範囲の外）を組み合わせ、自動で比べる（10-6）。アは同じ種類の入力のくり返しで、境界も「見つからない」場合も確かめていない。イは「見つからない」場合と空の配列を確かめていない。エは期待する値がなく、間違った位置を返しても気づけない。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch10" data-qid="ボス"><p>まとめ問題 正解 <strong>イ</strong>　くり返しの中の線形探索は O(m×n) で、一覧が増えるほど遅くなる。一覧を一度だけハッシュ表（または整列して2分探索）にすれば、1件ごとの確認がほぼ一定（または O(log n)）になる（10-5、10-6）。改修では答えが変わってはいけないので、境界を含むテストで改修前と同じ結果になることを確かめる。アは計算量の大きさが残り、一覧がさらに増えればまた間に合わなくなる。ウは一覧に載っている場合に少し早く終わるだけで、載っていない多くの記録は今までどおり最後まで比べるので増え方は O(m×n) のまま。しかもテストを省くので、配信を止めた顧客に案内を送るような誤りに気づけない。エは配信停止を求めた顧客にも案内を送ることになり、顧客との約束を破る。</p></div></template>
+
+<div class="pager"><span><a href="ch09.html">← 第9章 データ基盤とデータパイプライン</a></span><span><a href="ch11.html">第11章 ビジネスの変革とデジタル戦略 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

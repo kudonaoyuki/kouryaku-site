@@ -1,0 +1,497 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第14巻 第3章 データを守る設計 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第14巻 第3章 データを守る設計。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol14/ch03.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第14巻 AWSで設計する（SAA-C03）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 安全なアクセスを設計する</a><a class="" href="ch02.html">第2章 安全なネットワークとアプリを設計する</a><a class="cur" href="ch03.html">第3章 データを守る設計</a><a class="" href="ch04.html">第4章 スケールする疎結合の設計</a><a class="" href="ch05.html">第5章 止まらない設計と災害対策</a><a class="" href="ch06.html">第6章 ストレージとコンピューティングの性能</a><a class="" href="ch07.html">第7章 データベースとネットワークの性能</a><a class="" href="ch08.html">第8章 データの取り込みと変換</a><a class="" href="ch09.html">第9章 コストを最適化する設計</a></nav><main>
+<h1>第3章 データを守る設計</h1>
+<p class="subtitle">― 暗号化・鍵・バックアップ・保存期間</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 3</p>
+<p>第1章で「誰が触れてよいか」を、第2章で「どの道から届いてよいか」を決めました。この章では守る対象のデータそのものについて、入口を絞る・保存中と通信中に暗号化する・鍵を管理する・戻せるように残す・決めた期間は消させない、の5つを、要件の言葉から選び分けられるようにします。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>4日　1日目 3-1〜3-2、2日目 3-3〜3-4、3日目 3-5〜3-6、4日目 練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★（この本の目安） <span data-src="aws-saa-c03-guide">分野1（採点される問題の30%）</span>のタスク1.3。タスクごとの割合は試験ガイドに書かれていない。S3の暗号化の4方式、鍵の種類（カスタマーマネージドかAWSマネージドか）、キーポリシーとIAMポリシー、「後から暗号化できない」EBS・RDSの直し方、ACMの自動更新、バックアップと「消させない」仕組みを結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>S3の入口は、ブロックパブリックアクセスと、ACLを無効にしてポリシーで制御するのが基本。</li>
+<li>保存中の暗号化はKMSの鍵が中心。ポリシーを自分で決める・監査する・別アカウントと共有するなら、カスタマーマネージドキー。</li>
+<li>EBSとRDSは後から暗号化をオンにできない。スナップショットの暗号化コピーから作り直す。</li>
+<li>KMSキーはキーポリシーが許さない限りIAMポリシーだけでは使えない。別アカウントには両方の許可が要る。</li>
+<li>自動ローテーションは鍵のIDを変えずに中身だけ替える。鍵の削除には7〜30日の待機期間がある。</li>
+<li>通信はACMの証明書とTLS。ACMで要求した証明書は自動更新できるが、インポートした証明書はされない。</li>
+<li>戻せる＝バージョニング・レプリケーション・AWS Backup。消させない＝オブジェクトロック・Vault Lock。過ぎたら消す＝ライフサイクル。</li>
+</ul>
+</div>
+<p>範囲は、AWS『AWS Certified Solutions Architect - Associate (SAA-C03) 試験ガイド』版1.1（2026年10月29日）の、コンテンツ分野1「セキュアなアーキテクチャの設計」のタスク1.3「<span data-src="aws-saa-c03-d1">適切なデータセキュリティ管理を判断する。</span>」です。<span data-src="aws-saa-c03-guide">試験ガイドは、試験に出る内容をすべて並べた一覧ではない、と書いています。</span>KMSとACMが何をするサービスかは<a href="../vol12/ch03.html">第12巻第3章</a>、共通鍵・公開鍵などの暗号の基本は<a href="../vol3/ch08.html">第3巻第8章（暗号の仕組み）</a>、証明書と認証局は<a href="../vol3/ch09.html">第3巻第9章（デジタル署名と証明書）</a>、端末やデータの暗号化とバックアップの考え方は<a href="../vol3/ch12.html">第3巻第12章（端末とデータの守り）</a>で先に読めます。災害対策の戦略（RPO・RTOなど）は<a href="ch05.html">第5章</a>、保存の費用（ストレージクラスなど）は<a href="ch09.html">第9章</a>で扱います。</p>
+
+<h2 id="s3-1">3-1 データへの入口を絞る ― S3のアクセス制御と分類</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（1.3の一部をやさしく言い直すと）</strong></p>
+<p>知識の項目に<span data-src="aws-saa-c03-d1">「データアクセスとガバナンス」「データ保持と分類」</span>、技能に<span data-src="aws-saa-c03-d1">「データアクセス、ライフサイクル、保護に関するポリシーを実装する」</span>があります。ガバナンス（決めたルールが守られるよう、組織として管理すること）の第一歩は、「どのデータを、誰が、どこから読めるか」を設定で決めておくことです。</p></div>
+<h3>まず「公開できない」状態にしておく</h3>
+<p>S3（Amazon Simple Storage Service：ファイルを「オブジェクト」として置く保管庫のサービス）で多い事故は、置いたデータが意図せず誰からでも読める状態になることです。そのための歯止めが <strong>S3 ブロックパブリックアクセス</strong>（公開を止める設定）です。</p>
+<ul>
+<li><span data-src="s3-bpa">ブロックパブリックアクセスは、アクセスポイント・バケット・アカウント、そして AWS Organizations（複数のアカウントをまとめて管理する仕組み）の単位で設定でき、バケットポリシーなどの許可よりも優先して、公開を止めます。</span></li>
+<li><span data-src="s3-bpa">新しいバケット・アクセスポイント・オブジェクトは、既定では公開を許していません。ただし、利用者がバケットポリシーなどを書き換えれば公開できてしまいます。</span>だから「公開しない」と決めたバケットやアカウントでは、ブロックパブリックアクセスで「書き換えても公開できない」状態にしておきます。</li>
+<li><span data-src="s3-bpa">ブロックパブリックアクセスは、もとのポリシーやACLを書き換えません。設定を外すと、公開のポリシーを持つバケットはまた公開状態に戻ります。</span>外す前に、もとのポリシーを確かめます。</li>
+</ul>
+<h3>ACLは無効のまま、ポリシーで制御する</h3>
+<p>ACL（Access Control List：アクセス制御リスト。オブジェクト1つずつに「誰が読めるか」を付ける古い方式）を使うと、許可があちこちに散らばり、全体を見渡せなくなります。</p>
+<p><span data-src="s3-owner">新しいバケットは、既定で「バケット所有者の強制」という設定になっていて、ACLが無効です。バケットの持ち主がすべてのオブジェクトを所有し、アクセスはポリシー（IAMのポリシー、バケットポリシーなど）で決まります。AWSは、多くの場合ACLを無効のままにし、アカウントの外の人と共有するときもバケットポリシーを使うよう勧めています。</span>許可を「ポリシー」という1か所に集めると、監査（あとから正しく管理されていたかを調べること）もしやすくなります。</p>
+<p>許可の書き方の基本は<a href="ch01.html">第1章</a>の最小権限（仕事に必要な権限だけを与えること）と同じです。<span data-src="s3-bestprac">AWSのS3のセキュリティのベストプラクティスも、作業に必要な権限だけを与えるよう勧めています。</span></p>
+<h3>どこに大事なデータがあるかを知る ― 分類</h3>
+<p>分類（データを「公開してよい」「個人情報を含む」などの段階に分けること）が決まらないと、守りの強さを決められません。S3の中の機密データを見つける Amazon Macie は<a href="ch02.html#s2-5">第2章 2-5</a>で扱いました。この章では、分類に合わせて暗号化・保存期間・消させない設定を選びます。</p>
+
+<h2 id="s3-2">3-2 保存中のデータを暗号化する ― KMS と S3・EBS・RDS</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（1.3の一部をやさしく言い直すと）</strong></p>
+<p>技能の項目に<span data-src="aws-saa-c03-d1">「保管中のデータを暗号化する (AWS KMS など)」</span>があります。保管中（保存時）のデータとは、ディスクやS3に置いてある状態のデータのことです。どのサービスで、どの鍵を使って暗号化するかを、要件に合わせて選ぶ力です。</p></div>
+<h3>KMSの鍵は「鍵を包む鍵」― エンベロープ暗号化</h3>
+<p>AWS KMS（Key Management Service：暗号化の鍵を作って守り、使わせるサービス）の基本は<a href="../vol12/ch03.html">第12巻第3章</a>で見ました。設計で大事なのは、大きなデータそのものをKMSの鍵で直接暗号化するのではなく、2段がまえにするという考え方です。</p>
+<p><span data-src="kms-crypto">エンベロープ暗号化（封筒の暗号化）とは、データをデータキーで暗号化し、そのデータキーを別の鍵で暗号化することです。暗号化したデータキーは、それ自体が暗号で守られているので、暗号化したデータの隣にそのまま置いておけます。また、鍵を替えるときに、大きなデータを全部暗号化し直さなくても、データを守っているデータキーだけを暗号化し直せば済みます。</span></p>
+<figure id="fig3-1"><svg viewBox="0 0 380 470" role="img" aria-label="エンベロープ暗号化の流れ。KMSキーがデータキーを作り、データキーでデータを暗号化し、暗号化したデータキーをデータの隣に置く" style="max-width:100%;height:auto">
+<rect x="5" y="5" width="370" height="120" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="15" y="27" font-size="15" fill="#1f4e9c" font-weight="bold">AWS KMS（鍵はHSMの中）</text>
+<rect x="25" y="40" width="150" height="70" rx="6" fill="#1f4e9c"/>
+<text x="100" y="70" font-size="15" fill="#fff" text-anchor="middle">KMSキー</text>
+<text x="100" y="94" font-size="14" fill="#fff" text-anchor="middle">鍵を包む鍵</text>
+<rect x="205" y="40" width="150" height="70" rx="6" fill="#3d6bb3"/>
+<text x="280" y="70" font-size="15" fill="#fff" text-anchor="middle">データキーを</text>
+<text x="280" y="94" font-size="15" fill="#fff" text-anchor="middle">作る</text>
+<line x1="175" y1="75" x2="198" y2="75" stroke="#1a1a1a" stroke-width="2"/><polygon points="196,69 196,81 204,75" fill="#1a1a1a"/>
+<line x1="280" y1="110" x2="280" y2="140" stroke="#1a1a1a" stroke-width="2"/><polygon points="274,138 286,138 280,146" fill="#1a1a1a"/>
+<text x="190" y="166" font-size="14" fill="#1a1a1a" text-anchor="middle">① 平文と、暗号化した形の2つを受け取る</text>
+<rect x="15" y="178" width="165" height="56" rx="6" fill="#a9c0e4"/>
+<text x="97" y="202" font-size="14" fill="#1a1a1a" text-anchor="middle">平文のデータキー</text>
+<text x="97" y="222" font-size="14" fill="#1a1a1a" text-anchor="middle">（使うときだけ）</text>
+<rect x="200" y="178" width="165" height="56" rx="6" fill="#6b8fc9"/>
+<text x="282" y="202" font-size="14" fill="#fff" text-anchor="middle">暗号化した</text>
+<text x="282" y="222" font-size="14" fill="#fff" text-anchor="middle">データキー</text>
+<line x1="97" y1="234" x2="97" y2="262" stroke="#1a1a1a" stroke-width="2"/><polygon points="91,260 103,260 97,268" fill="#1a1a1a"/>
+<line x1="282" y1="234" x2="282" y2="262" stroke="#1a1a1a" stroke-width="2"/><polygon points="276,260 288,260 282,268" fill="#1a1a1a"/>
+<text x="97" y="288" font-size="14" fill="#1a1a1a" text-anchor="middle">② データを暗号化</text>
+<text x="282" y="288" font-size="14" fill="#1a1a1a" text-anchor="middle">③ 隣に置く</text>
+<rect x="15" y="300" width="350" height="70" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="25" y="322" font-size="14" fill="#1f4e9c" font-weight="bold">保存先（S3・EBSなど）</text>
+<rect x="25" y="332" width="160" height="30" rx="5" fill="#3d6bb3"/><text x="105" y="352" font-size="14" fill="#fff" text-anchor="middle">暗号化したデータ</text>
+<rect x="195" y="332" width="160" height="30" rx="5" fill="#6b8fc9"/><text x="275" y="352" font-size="14" fill="#fff" text-anchor="middle">暗号化したキー</text>
+<text x="10" y="400" font-size="14" fill="#1a1a1a">④ 読むとき：暗号化したキーをKMSへ送り、</text>
+<text x="10" y="422" font-size="14" fill="#1a1a1a">　KMSキーで復号してもらってから使う</text>
+<text x="10" y="452" font-size="14" fill="#555">鍵を替えるときは、小さいデータキーだけを包み直す</text>
+</svg><figcaption>図3-1 エンベロープ暗号化。大きなデータはデータキーで、データキーはKMSキーで暗号化する（流れを簡単にした図）</figcaption></figure>
+<p>S3・EBS・RDSはこの仕組みを内側で使い、設計する人は主に「どの種類のKMSキーを使うか」を選びます。</p>
+<p class="tabcap">表3-1 KMSキーの3つの種類（2026年12月12日に公式ページで確認）</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>カスタマーマネージドキー</th><th>AWSマネージドキー</th><th>AWS所有キー</th></tr></thead>
+<tbody>
+<tr><td>誰が管理するか</td><td><span data-src="kms-concepts">利用者が完全に管理する（キーポリシー、有効・無効、ローテーション、削除の予定まで）</span></td><td><span data-src="kms-concepts">利用者は見る・キーポリシーを読む・CloudTrailで監査することはできるが、ポリシーや設定は変えられず、削除もできない</span></td><td><span data-src="kms-concepts">AWSが持って管理する。利用者は使われ方を監査できず、ポリシーも変えられない。存在と利用に料金はかからない</span></td></tr>
+<tr><td>ローテーション</td><td><span data-src="kms-concepts">利用者が決める（任意）</span></td><td><span data-src="kms-concepts">毎年自動。予定は変えられない</span></td><td><span data-src="kms-concepts">サービスによって違う</span></td></tr>
+<tr><td>選ぶ場面</td><td>鍵のポリシーを自分で決めたい、別アカウントと共有したい、ローテーションの間隔を決めたい</td><td>暗号化はしたいが、鍵の管理は増やしたくない</td><td>暗号化されていればよく、鍵を意識しない</td></tr>
+</tbody></table></div>
+<h3>S3 の暗号化 ― 4つの方式から選ぶ</h3>
+<p><span data-src="s3-sse">2023年1月5日から、S3に新しくアップロードされるオブジェクトはすべて、追加費用なし・性能への影響なしで自動的に暗号化されています。既定の方式は SSE-S3（S3が管理する鍵によるサーバー側暗号化）です。サーバー側暗号化には、互いに同時には使えない4つの方式があります。</span></p>
+<p class="tabcap">表3-2 S3のサーバー側暗号化の選び分け（要件の言葉 → 選ぶもの → 選ばない理由）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>ほかを選ばない理由</th></tr></thead>
+<tbody>
+<tr><td>暗号化されていればよい。追加の手間も費用もかけたくない</td><td>SSE-S3（既定のまま）</td><td><span data-src="s3-sse">新しいオブジェクトは自動でSSE-S3で暗号化される</span>ので、何もしなくてよい</td></tr>
+<tr><td>鍵の使われ方をCloudTrailで監査したい。鍵を使える人を、データを読める人とは別に絞りたい</td><td>SSE-KMS（カスタマーマネージドキー）</td><td><span data-src="s3-ssekms">SSE-KMSでは、アップロードに kms:GenerateDataKey、ダウンロードに kms:Decrypt の権限が要り、鍵の利用はCloudTrailのログで監査できる</span>。SSE-S3ではこの二重の絞り込みができない</td></tr>
+<tr><td>暗号化を2層にすることが求められている</td><td>DSSE-KMS</td><td><span data-src="s3-sse">DSSE-KMSはSSE-KMSに似ているが、独立したAES-256の暗号化を1層ではなく2層かける</span></td></tr>
+<tr><td>鍵は社内で持ち、AWSには保存させたくない（暗号化と復号はS3に任せる）</td><td>SSE-C</td><td><span data-src="s3-sse">SSE-Cでは利用者が鍵を管理し、S3がディスクへの書き込み時の暗号化と読み出し時の復号を行う。新しい汎用バケットではSSE-Cは既定で無効なので、使うならバケットを作った後に有効にする</span></td></tr>
+</tbody></table></div>
+<p>SSE-KMSを選ぶときの注意が3つあります。</p>
+<ul>
+<li><strong>別アカウントとの共有</strong>：<span data-src="s3-ssekms">AWSマネージドキー（aws/s3）でSSE-KMSにしたオブジェクトは、アカウントをまたいで共有できません。共有が要るならカスタマーマネージドキーを使い、そのキーポリシーで相手のアカウントからのアクセスを許可します。</span></li>
+<li><strong>リージョン</strong>：<span data-src="s3-ssekms">SSE-KMSで使うKMSキーは、バケットと同じリージョンにある必要があります。</span></li>
+<li><strong>KMSへの呼び出しの量</strong>：<span data-src="s3-ssekms">バケット単位の鍵（S3バケットキー）を使うと、S3からKMSへのリクエストが減り、KMSのリクエストの費用を最大99%減らせます。</span></li>
+</ul>
+<h3>EBS と RDS は「後から暗号化」ができない</h3>
+<p>EBS（Elastic Block Store：EC2に付けるディスク）とRDS（Relational Database Service：管理を任せられるリレーショナルデータベース）は、試験でよく問われる共通の落とし穴があります。</p>
+<ul>
+<li><strong>EBS</strong>：<span data-src="ebs-enc">暗号化は保存中のデータと、インスタンスとEBSの間を流れるデータの両方を守り、スナップショット（ある時点の写し）や、そこから戻したボリュームも既定で同じKMSキーで暗号化されます。既存の暗号化されていないボリュームは直接暗号化できず、スナップショットを取って、そこから新しい暗号化されたボリュームを作ります。アカウントで「デフォルトでの暗号化」を有効にすると、暗号化されていないスナップショットから作るボリュームやスナップショットのコピーも、必ず暗号化されます。</span></li>
+<li><strong>RDS</strong>：<span data-src="rds-enc">保存時の暗号化は、ストレージ、ログ、自動バックアップ、リードレプリカ、スナップショットに及びます。暗号化はDBインスタンスを作るときにしかオンにできず、後から暗号化したり、やめたりはできません。スナップショットを取り、その暗号化したコピーから復元すれば、暗号化された複製を作れます。</span></li>
+<li><strong>リードレプリカ</strong>：<span data-src="rds-enc">暗号化されていないDBインスタンスに暗号化したリードレプリカを作ることも、その逆もできません。</span>「リードレプリカを作って、そちらを暗号化する」は答えになりません。</li>
+</ul>
+<h3>鍵を自分のHSMで持つ ― AWS CloudHSM</h3>
+<p><span data-src="cloudhsm">AWS CloudHSM は、AWSのクラウドの中で、利用者が専用（シングルテナント：ほかの利用者と共有しない）のHSMを使えるサービスです。HSMのユーザー管理も利用者が行い（IAMロールとは別）、そのぶんマネージドサービスより利用者の責任は大きくなります。自分でHSMを運用したくない・その必要がないなら、KMSを検討するよう書かれています。</span></p>
+<p>要件に「専用のHSM」「HSMの利用者を自分たちで管理」とあればCloudHSM、そうでなければKMSが先です。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> エンベロープ暗号化 envelope encryption</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データをデータキーで暗号化し、そのデータキーを別の鍵（KMSキー）で暗号化する、2段がまえの暗号化</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：書類は鍵付きの箱に入れ、その箱の鍵は封筒に入れて金庫番に封をしてもらう。封筒は箱の横に貼っておいてよい</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>envelope（封筒）＋encryption（暗号化）。データの鍵を、もう1つの鍵で「封筒に入れる」ように包むことから</dd>
+<dt>② 仕組み</dt><dd><span data-src="kms-crypto">データをデータキーで暗号化し、データキーを別の鍵で暗号化する。暗号化したデータキーは、暗号化したデータの隣に置ける</span></dd>
+<dt>③ なぜ生まれたか</dt><dd><span data-src="kms-crypto">大きなデータを何度も暗号化し直すのは時間がかかる。データキーだけを包み直せば済むようにするため</span></dd>
+<dt>④ 世の中では</dt><dd>S3・EBS・RDSなどが、KMSと組んでこの方式を内側で使っている。利用者はKMSキーを選ぶだけで済む</dd>
+<dt>⑤ 会社では</dt><dd>ファイルサーバーやPCのディスク暗号化の「回復キー」を誰がどこで保管しているかと同じ問い。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>クライアント側の暗号化は、送る前に自分の側で暗号化すること。エンベロープ暗号化は「鍵の包み方」の話で、どちら側でも使える</dd>
+<dt>⑦ よくある誤解</dt><dd>「暗号化したデータキーをデータの隣に置くのは危ない」は誤解。そのキーはKMSキーで暗号化されていて、KMSを呼べる人しか戻せない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 宝箱のかぎを、もう1つのかぎのかかった封筒にしまっておくこと</li><li><strong>中学生</strong> データ用のかぎを、別の大事なかぎで暗号にして守るやり方</li><li><strong>高校生</strong> データをデータキーで、データキーをKMSキーで暗号化する2段構え</li><li><strong>IT未経験の社会人</strong> 大きなファイルは何度も暗号化し直さず、小さな鍵だけを包み直す工夫</li><li><strong>専門家</strong> DEKでデータを、KEKでDEKを暗号化。鍵の更新コストと保管を分離</li></ol></div>
+<p class="drift">たとえのずれ：本物の封筒は破れば開くが、暗号化したデータキーはKMSに復号を頼まない限り開かず、頼むには権限が要る</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> カスタマーマネージドキー customer managed key</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：利用者が自分で作り、ポリシー・ローテーション・削除まで決められるKMSキー</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：会社が自分で用意して、貸し出し名簿も交換の時期も自分で決める合鍵。管理会社が用意した鍵（AWSマネージドキー）は名簿を見られるが書き換えられない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>customer（お客様＝利用者）＋managed（管理される）＋key（鍵）。利用者が管理する鍵</dd>
+<dt>② 仕組み</dt><dd><span data-src="kms-concepts">キーポリシー・IAMポリシー・グラントの設定、有効化と無効化、ローテーション、タグ、エイリアス、削除の予定まで、利用者が完全に管理する</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>「誰が鍵を使えるか」「いつ替えるか」を組織の規程に合わせて決めたい、という要求に応えるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="s3-ssekms">S3でSSE-KMSのデータを別アカウントと共有するには、カスタマーマネージドキーが必要</span></dd>
+<dt>⑤ 会社では</dt><dd>鍵の管理者と、データの利用者を分けるかどうか。暗号化の規程があるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd><span data-src="kms-concepts">AWSマネージドキーは毎年自動でローテーションされ、利用者はポリシーも予定も変えられない</span></dd>
+<dt>⑦ よくある誤解</dt><dd>「KMSで暗号化すれば、どの鍵でも別アカウントと共有できる」は誤解。AWSマネージドキーで暗号化したS3のオブジェクトは共有できない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 自分で作って、だれに貸すかも自分で決められるかぎだよ</li><li><strong>中学生</strong> 使える人や取りかえる時期を、自分たちで決められる暗号のかぎ</li><li><strong>高校生</strong> 利用者がポリシーと交換時期と削除を決められる、KMSのかぎ</li><li><strong>IT未経験の社会人</strong> 規程どおりに鍵を管理したい、他社と共有したい時に選ぶ鍵</li><li><strong>専門家</strong> キーポリシー・グラント・ローテーション周期を利用者が制御するKMSキー</li></ol></div>
+<p class="drift">たとえのずれ：本物の合鍵は複製できるが、KMSキーの鍵マテリアルはKMSの外へ平文で出ず、「使う」ことを許すだけ</p>
+</div>
+</div>
+
+<h2 id="s3-3">3-3 鍵を使える人を決め、鍵を回す ― キーポリシーとローテーション</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（1.3の一部をやさしく言い直すと）</strong></p>
+<p>技能の項目に<span data-src="aws-saa-c03-d1">「暗号化キーにアクセスポリシーを実装する」「暗号化キーのローテーションと証明書を更新する」</span>があります（証明書は3-4）。鍵を「誰が使えるか」をポリシーで決め、鍵を決まった時期に替え、要らなくなった鍵を安全にしまう力です。</p></div>
+<h3>キーポリシーが「入口の扉」</h3>
+<ul>
+<li><span data-src="kms-keypolicy">KMSキーには必ずキーポリシー（その鍵に付ける、鍵を使える人と操作を決めるポリシー）があります。IAMポリシーやグラント（一時的に使用を許す仕組み）でもアクセスを決められますが、キーポリシーがはっきり許していない限り、IAMポリシーでアクセスを「許可」することはできません。キーポリシーの許可がなければ、許可のIAMポリシーは効きません。</span></li>
+<li><span data-src="kms-keypolicy">既定のキーポリシーには、アカウントへのアクセスを許してIAMポリシーを有効にする文が入っています。</span>だから、同じアカウントの中では、IAMポリシーで「このロールはこの鍵で復号してよい」と書けば使えるようになります。</li>
+<li><span data-src="kms-keypolicy">拒否はIAMポリシーだけでも書けます。</span></li>
+</ul>
+<h3>別アカウントに鍵を使わせる ― 2つのポリシーが両方要る</h3>
+<p>委託先や、バックアップ専用のアカウントに鍵を使わせる場面です。</p>
+<p><span data-src="kms-xacct">アカウントをまたいで鍵を使うには、鍵を持つアカウントのキーポリシーと、相手のアカウントのIAMポリシーの両方で許可が要ります。キーポリシーは「誰が使ってよいか」の範囲を決め、IAMポリシーは「実際に誰が使うか」を決めます。どちらか一方だけでは足りません。相手のIAMポリシーは、キーポリシーが許した操作の範囲でしか効きません。</span></p>
+<figure id="fig3-2"><svg viewBox="0 0 380 440" role="img" aria-label="別アカウントでKMSキーを使うには、鍵の側のキーポリシーと使う側のIAMポリシーの両方で許可が要る" style="max-width:100%;height:auto">
+<rect x="5" y="5" width="370" height="150" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="15" y="27" font-size="15" fill="#1f4e9c" font-weight="bold">アカウントA（鍵の持ち主）</text>
+<rect x="20" y="40" width="130" height="100" rx="6" fill="#1f4e9c"/>
+<text x="85" y="85" font-size="15" fill="#fff" text-anchor="middle">KMSキー</text>
+<text x="85" y="108" font-size="14" fill="#fff" text-anchor="middle">（録音用の例）</text>
+<rect x="165" y="40" width="200" height="100" rx="6" fill="#a9c0e4"/>
+<text x="265" y="64" font-size="14" fill="#1a1a1a" text-anchor="middle">キーポリシー</text>
+<text x="265" y="88" font-size="14" fill="#1a1a1a" text-anchor="middle">アカウントBに</text>
+<text x="265" y="108" font-size="14" fill="#1a1a1a" text-anchor="middle">Decrypt などを許す</text>
+<text x="265" y="128" font-size="14" fill="#1a1a1a" text-anchor="middle">＝使ってよい範囲</text>
+<line x1="190" y1="155" x2="190" y2="195" stroke="#1a1a1a" stroke-width="2"/><polygon points="184,193 196,193 190,201" fill="#1a1a1a"/>
+<text x="200" y="182" font-size="14" fill="#1a1a1a">①</text>
+<rect x="5" y="205" width="370" height="150" rx="10" fill="#f4f7fc" stroke="#3d6bb3" stroke-width="2"/>
+<text x="15" y="227" font-size="15" fill="#3d6bb3" font-weight="bold">アカウントB（使う側の例）</text>
+<rect x="20" y="240" width="200" height="100" rx="6" fill="#a9c0e4"/>
+<text x="120" y="264" font-size="14" fill="#1a1a1a" text-anchor="middle">IAMポリシー</text>
+<text x="120" y="288" font-size="14" fill="#1a1a1a" text-anchor="middle">Aの鍵の使用を</text>
+<text x="120" y="308" font-size="14" fill="#1a1a1a" text-anchor="middle">このロールに委ねる</text>
+<text x="120" y="328" font-size="14" fill="#1a1a1a" text-anchor="middle">＝実際に使う人</text>
+<line x1="220" y1="290" x2="243" y2="290" stroke="#1a1a1a" stroke-width="2"/><polygon points="241,284 241,296 249,290" fill="#1a1a1a"/>
+<rect x="250" y="250" width="115" height="80" rx="6" fill="#3d6bb3"/>
+<text x="307" y="285" font-size="15" fill="#fff" text-anchor="middle">ロール</text>
+<text x="307" y="308" font-size="14" fill="#fff" text-anchor="middle">② 復号できる</text>
+<text x="10" y="385" font-size="14" fill="#1a1a1a">・キーポリシーだけ → Bの誰も使えない</text>
+<text x="10" y="407" font-size="14" fill="#1a1a1a">・IAMポリシーだけ → 許可は効かない</text>
+<text x="10" y="432" font-size="14" fill="#555">アカウントの名前と用途は架空の例</text>
+</svg><figcaption>図3-2 別アカウントにKMSキーを使わせるには、鍵の側（キーポリシー）と使う側（IAMポリシー）の両方で許す</figcaption></figure>
+<p>S3のSSE-KMSのデータを別アカウントと共有するときも同じです。鍵はカスタマーマネージドキーにします（AWSマネージドキーはポリシーを変えられないため）。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> キーポリシー key policy</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：KMSキーそのものに付ける、「誰がこの鍵で何をしてよいか」を決めるポリシー。鍵へのアクセスの出発点</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：金庫の扉に貼った「この金庫を開けてよい部署」の掲示。部署の中で誰が開けるかは、各部署の名簿（IAMポリシー）で決める</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>key（鍵）＋policy（方針・規則）。鍵の側に付く規則</dd>
+<dt>② 仕組み</dt><dd><span data-src="kms-keypolicy">すべてのKMSキーに必ずある。キーポリシーが許さない限り、IAMポリシーで許可しても効かない</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>鍵は、それで守っている全データへの「最後の扉」なので、鍵の側にも必ず許可の記録を持たせるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="kms-xacct">別アカウントで使うときは、キーポリシーで相手のアカウントを許し、相手のIAMポリシーで実際に使うロールへ委ねる</span></dd>
+<dt>⑤ 会社では</dt><dd>鍵の管理者（ポリシーを変えられる人）と、鍵を使うだけの人を分けているか。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>IAMポリシーは人やロールの側に付く。<span data-src="kms-concepts">AWSマネージドキーのキーポリシーは、利用者が読めるが変えられない</span></dd>
+<dt>⑦ よくある誤解</dt><dd>「IAMで kms:Decrypt を許したのに使えない」のは、キーポリシーがIAMポリシーを有効にしていないことがある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 金庫のとびらに「開けていい人」を書いた紙がはってあるもの</li><li><strong>中学生</strong> 暗号のかぎごとに、使ってよい人を書いた決まり。必ず1つ付く</li><li><strong>高校生</strong> 鍵に付く許可の文書。これが許さないとIAMの許可も効かない</li><li><strong>IT未経験の社会人</strong> 他のアカウントや委託先に鍵を使わせるとき、まず書き足す場所</li><li><strong>専門家</strong> KMSキーのリソースポリシー。IAMとグラントの有効範囲を規定する</li></ol></div>
+<p class="drift">たとえのずれ：掲示は見るだけだが、キーポリシーはKMSが毎回の操作で評価し、合わなければ実際に拒否する</p>
+</div>
+</div>
+<h3>ローテーション ― IDはそのまま、中身だけ替える</h3>
+<p>ローテーション（鍵を定期的に新しくすること）は、鍵が漏れたときの影響の期間を短くする習慣です。</p>
+<ul>
+<li><span data-src="kms-rotate">自動ローテーションを有効にすると、既定では毎年、KMSが新しい鍵マテリアル（鍵の中身の暗号の材料）を作ります。間隔を指定しなければ既定値は365日で、間隔を日数で指定することもできます。自動ローテーションの有無にかかわらず、すぐに替える「オンデマンドのローテーション」もできます。</span></li>
+<li><span data-src="kms-rotate">鍵マテリアルが何回替わっても、KMSキーは同じ1つの資源で、IDなどの属性は変わりません。古い鍵マテリアルも残され、復号のときは暗号化に使った版が自動で選ばれます。</span>だから、ローテーションしても<strong>古いデータを暗号化し直す必要はなく、アプリの設定（鍵のID）も変えなくてよい</strong>のです。</li>
+<li><span data-src="kms-rotate">AWSマネージドキーは毎年（約365日ごと）自動でローテーションされ、利用者がオン・オフを切り替えることはできません。</span></li>
+<li><span data-src="kms-rotate">非対称キー、HMACキー、カスタムキーストアのキーは、自動・オンデマンドのどちらのローテーションにも対応しておらず、手動で替えます。自動ローテーションは、KMSが作った鍵マテリアルの対称暗号キーだけが対象で、持ち込んだ（インポートした）鍵マテリアルのキーは、オンデマンドのローテーションには対応しますが自動にはなりません。</span></li>
+</ul>
+<p>「毎年鍵を替えたい」「手間を最小に」なら、カスタマーマネージドキーの自動ローテーションが第一候補です。</p>
+<h3>鍵を消すのは最後の手段 ― 削除の待機期間</h3>
+<p><span data-src="kms-delete">KMSキーを削除すると、その鍵で暗号化したデータは復号できなくなり、取り戻せません。そのため、KMSは7〜30日の待機期間を必ず置き、既定は30日です（2026年12月12日に公式ページで確認）。待機期間中の鍵の状態は「削除保留中」で、暗号の操作には使えません。迷うときは、削除ではなく無効化を検討するよう、AWSは書いています。</span></p>
+<h3>リージョンをまたぐ鍵 ― マルチリージョンキー</h3>
+<p><span data-src="rds-enc">KMSキーは、作ったリージョンの中だけのものです。暗号化したRDSのスナップショットを別のリージョンへコピーするときは、コピー先のリージョンのKMSキーを指定します。</span></p>
+<p><span data-src="kms-mrk">マルチリージョンキーは、別々のリージョンにあって同じ鍵のように使えるKMSキーです。同じ鍵マテリアルとキーIDを持つので、あるリージョンで暗号化したデータを、暗号化し直さずに別のリージョンで復号できます。多くの場合は通常の単一リージョンキーが最適で、既存の単一リージョンキーをマルチリージョンキーには変えられません。</span></p>
+<p class="tabcap">表3-3 鍵の管理の選び分け（要件の言葉 → 選ぶもの → 選ばない理由）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>ほかを選ばない理由</th></tr></thead>
+<tbody>
+<tr><td>別アカウントのロールに、この鍵での復号を許したい</td><td>キーポリシーで相手のアカウントを許可＋相手のIAMポリシーで委任</td><td>どちらか片方では足りない。AWSマネージドキーはポリシーを変えられない</td></tr>
+<tr><td>鍵を毎年替えたい。古いデータもそのまま読めるように</td><td>カスタマーマネージドキーの自動ローテーション</td><td>新しい鍵を作って全データを暗号化し直すのは手間が大きく、不要</td></tr>
+<tr><td>持ち込んだ鍵マテリアルを、定期的に自動で替えたい</td><td>自動ローテーションは使えない。オンデマンドや手動で替える運用を決める</td><td>自動ローテーションはKMSが作った鍵マテリアルの対称キーだけが対象</td></tr>
+</tbody></table></div>
+
+<h2 id="s3-4">3-4 通信中のデータを暗号化する ― ACM と TLS</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（1.3の一部をやさしく言い直すと）</strong></p>
+<p>技能の項目に<span data-src="aws-saa-c03-d1">「転送中のデータを暗号化する [TLS を使用した AWS Certificate Manager (ACM) など]」「暗号化キーのローテーションと証明書を更新する」</span>があります。TLS（通信を暗号化し、相手が本物かを証明書で確かめる決まり。HTTPSの「S」）の証明書をどこに置き、期限切れをどう防ぐかを選ぶ力です。</p></div>
+<h3>証明書は ACM に任せる</h3>
+<p><span data-src="acm-overview">AWS Certificate Manager（ACM：証明書の発行・保管・更新を引き受けるサービス）は、公開・プライベートのSSL/TLSの証明書と鍵の作成・保管・更新の手間を引き受けます。ACMで管理する証明書に追加料金はかからず、払うのはサイトやアプリを動かすリソースの分だけです。</span></p>
+<ul>
+<li><strong>ロードバランサー</strong>：<span data-src="acm-overview">同じドメイン名の証明書を、複数のリージョンのElastic Load Balancingで使うには、リージョンごとに証明書を要求するかインポートします。</span></li>
+<li><strong>CloudFront</strong>：<span data-src="acm-overview">Amazon CloudFront（世界中の拠点からコンテンツを配る仕組み）でACMの証明書を使うには、米国東部（バージニア北部）リージョンで証明書を要求するかインポートします。</span>アプリが東京リージョンにあっても、CloudFrontに付ける証明書はバージニア北部で用意する、というのが試験で狙われる点です。</li>
+</ul>
+<h3>期限切れを防ぐ ― 自動更新の条件</h3>
+<p>証明書には有効期限があり、切れるとブラウザーが警告を出して、サイトが使えなくなります。ACMの「マネージド更新」が自動で更新するかどうかには条件があります。</p>
+<ul>
+<li><span data-src="acm-renew">DNS検証（ドメインのDNSにACMが指定するレコードを置いて、持ち主であることを示すやり方）の証明書は自動で更新され、そうでなければ期限が近づくとメールで知らせが届きます。</span></li>
+<li><span data-src="acm-renew">Elastic Load Balancing や CloudFront など、ほかのAWSのサービスに関連付けている証明書は更新の対象です。</span></li>
+<li><span data-src="acm-renew">インポートした証明書（よそで買って持ち込んだもの）と、すでに期限が切れた証明書は、マネージド更新の対象外です。</span>持ち込んだ証明書は、利用者が期限を見張って入れ替えます。</li>
+</ul>
+<p>「更新の手間をなくしたい」なら、<strong>ACMで要求した公開証明書をDNS検証にして、ELBやCloudFrontに付ける</strong>が第一候補です。インポートした証明書は、更新が自動になりません。</p>
+<h3>暗号化していない通信を断る</h3>
+<p>受ける側で「HTTPSしか受け付けない」と決めておくのも、通信の暗号化の設計です。</p>
+<p><span data-src="s3-bestprac">AWSは、S3のバケットポリシーで aws:SecureTransport という条件を使い、HTTPS（TLS）の暗号化された接続だけを許すよう勧めています。続けて見張るには、AWS Config のマネージドルール s3-bucket-ssl-requests-only が使えます。</span>バケットポリシーには「aws:SecureTransport が false（暗号化されていない）のリクエストは拒否」という文を書きます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ACM（AWS Certificate Manager）</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：SSL/TLSの証明書の発行・保管・更新を引き受け、ELBやCloudFrontに付けられるようにするサービス</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：身分証の発行と更新を代わりにやってくれる窓口。窓口で作った身分証は期限前に自動で作り直されるが、よそで作った身分証の更新はしてくれない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Certificate（証明書）＋Manager（管理するもの）。証明書を管理するサービス</dd>
+<dt>② 仕組み</dt><dd><span data-src="acm-overview">公開・プライベートのSSL/TLSのX.509証明書と鍵の作成・保管・更新を引き受ける</span>。<span data-src="acm-renew">DNS検証の証明書は自動で更新される</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>証明書の更新忘れでサイトが止まる事故や、秘密鍵の扱いの手間をなくすため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="acm-overview">CloudFrontで使う証明書は米国東部（バージニア北部）リージョンで用意する</span></dd>
+<dt>⑤ 会社では</dt><dd>社内やお客様向けの画面の証明書を、誰がいつ更新しているか。期限の一覧があるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>KMSは保存中のデータの鍵、ACMは通信を暗号化するTLSの証明書。役目が違う</dd>
+<dt>⑦ よくある誤解</dt><dd>「ACMに入れた証明書はすべて自動更新される」は誤解。<span data-src="acm-renew">インポートした証明書はマネージド更新の対象外</span></dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> サイトが本物だとしめす「身分証」を作って取りかえてくれる係</li><li><strong>中学生</strong> HTTPSに使う証明書を作り、期限の前に自動で更新するサービス</li><li><strong>高校生</strong> TLS証明書の発行と更新を担い、ELBやCloudFrontに付けられる</li><li><strong>IT未経験の社会人</strong> 証明書の期限切れでサイトが止まる事故を防ぐための仕組み</li><li><strong>専門家</strong> X.509証明書のマネージド発行と更新。DNS検証で自動更新が可能</li></ol></div>
+<p class="drift">たとえのずれ：身分証は本人が持ち歩くが、ACMの公開証明書はELBやCloudFrontなどのAWSのサービスに付けて使う</p>
+</div>
+</div>
+
+<h2 id="s3-5">3-5 消えても戻せるように残す ― バージョニング・レプリケーション・AWS Backup</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（1.3の一部をやさしく言い直すと）</strong></p>
+<p>知識の項目に<span data-src="aws-saa-c03-d1">「データ復旧」</span>、技能に<span data-src="aws-saa-c03-d1">「データバックアップとレプリケーションを実装する」</span>があります。誤って消した・上書きした・壊れた、というときに「どこまで戻せるか」を決めて、その仕組みを選ぶ力です。災害のときにどの戦略で立て直すか（RPO・RTO）は<a href="ch05.html">第5章</a>で扱います。</p></div>
+<h3>S3 バージョニング ― 上書きも削除も、前の版に戻せる</h3>
+<p><span data-src="s3-version">S3のバージョニングは、バケットに置いたすべてのオブジェクトの、すべての版を残し、取り出し、戻せる機能です。利用者の誤操作にもアプリの不具合にも、戻しやすくなります。オブジェクトを削除すると、S3は完全には消さずに「削除マーカー」を置き、それが現在の版になります。上書きすると新しい版ができ、前の版にいつでも戻せます。一度バージョニングを有効にしたバケットは、バージョニングなしの状態には戻せず、一時停止だけができます。</span></p>
+<p>レプリケーションとオブジェクトロックも、バージョニングが前提です。</p>
+<h3>S3 レプリケーション ― 別のバケットへ自動で写す</h3>
+<ul>
+<li><span data-src="s3-repl">レプリケーション（複製）は、S3のバケットの間でオブジェクトを自動・非同期（書き込みを待たせず、後から）で写す機能です。別のリージョンへ写すのがクロスリージョンレプリケーション（CRR）、同じリージョンの中で写すのが同一リージョンレプリケーション（SRR）です。</span></li>
+<li><span data-src="s3-repl-req">写す元と写す先の、両方のバケットでバージョニングが有効になっている必要があります。</span></li>
+<li><span data-src="s3-repl">設定した後に置かれたオブジェクトだけが写され、設定前からあるオブジェクトは写されません。既存のオブジェクトを写すには、オンデマンドのバッチレプリケーションを使います。</span></li>
+<li><span data-src="s3-repl">写す先のバケットは別のアカウントのものでもよく、写したオブジェクトの持ち主を、写す先のバケットのアカウントに変えること（所有者の上書き）もできます。</span>「本番のアカウントが乗っ取られても、別アカウントに写しを残したい」という要件で効きます。</li>
+</ul>
+<h3>AWS Backup ― サービスをまたいでバックアップをまとめる</h3>
+<p>EBS・RDS・DynamoDB・EFSなど、サービスごとにバックアップの方法と予定を作ると、抜けや漏れが出ます。</p>
+<p><span data-src="backup">AWS Backup は、AWSのサービス、クラウド、オンプレミスをまたいで、データの保護を一か所にまとめ、自動化するフルマネージドのサービスです。「バックアップ計画」というバックアップの方針を作り、守りたいリソースに当てはめます。バックアップを決めた予定でウォームストレージからコールドストレージ（費用の安い保管の層）へ移すライフサイクルも設定できます。</span></p>
+<ul>
+<li><span data-src="backup">バックアップは、その場で、またはバックアップ計画の一部として自動で、複数のリージョンへコピーできます。AWS Organizations の中の複数のアカウントへもコピーでき、1つの保管用アカウントに集めることもできます。</span></li>
+<li><span data-src="backup">対象には、EBS、EC2、RDS、Aurora、DynamoDB、EFS、FSx、S3、Storage Gatewayのボリュームなどがあります。</span></li>
+</ul>
+<p class="tabcap">表3-4 「戻せる」ための仕組みの選び分け（要件の言葉 → 選ぶもの → 選ばない理由）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>ほかを選ばない理由</th></tr></thead>
+<tbody>
+<tr><td>誤って削除・上書きしたS3のファイルを戻したい</td><td>S3 バージョニング</td><td>レプリケーションは別のバケットへ写す仕組みで、それ自体がバージョニングを前提にしている。夜間のコピーではその日の変更を失う</td></tr>
+<tr><td>別のリージョンにも、S3のデータの写しを自動で置きたい</td><td>CRR（両方のバケットでバージョニングを有効に）</td><td>SRRは同じリージョンの中だけ。手作業のコピーは抜けが出る</td></tr>
+<tr><td>EC2・RDS・DynamoDBのバックアップを、1つの方針で、別リージョン・別アカウントにも</td><td>AWS Backup のバックアップ計画（コピーを含む）</td><td>サービスごとのスクリプトや個別の設定は、抜けが出て、管理が分かれる</td></tr>
+</tbody></table></div>
+
+<h2 id="s3-6">3-6 決めた期間は消させない ― 保存期間とコンプライアンス</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（1.3の一部をやさしく言い直すと）</strong></p>
+<p>知識の項目に<span data-src="aws-saa-c03-d1">「データ保持と分類」</span>、技能に<span data-src="aws-saa-c03-d1">「コンプライアンス要件を満たすために AWS テクノロジーを調整する」「データアクセス、ライフサイクル、保護に関するポリシーを実装する」</span>があります。コンプライアンス（法令や業界・社内の規程を守ること）で「○年は消さずに残す」「期間が過ぎたら消す」と決まっているとき、それを設定で確実にする力です。</p></div>
+<h3>S3 オブジェクトロック ― 書き込みは1回、読むのは何度でも</h3>
+<p><span data-src="s3-objlock">S3 オブジェクトロックは WORM（Write Once Read Many：一度書いたら、消すことも書き換えることもできず、読むことだけができる）の考え方でオブジェクトを保管し、決まった期間、または無期限に、削除や上書きを防ぎます。バージョニングが有効なバケットでだけ使えます。</span></p>
+<ul>
+<li><strong>保持期間とリーガルホールド</strong>：<span data-src="s3-objlock">保持期間は、オブジェクトの版を決まった期間ロックします。リーガルホールド（訴訟などのための保全）は同じ守りを与えますが期限がなく、はっきり外すまで続きます。2つは別々に、オブジェクトの版ごとに付けます。</span></li>
+<li><strong>ガバナンスモード</strong>：<span data-src="s3-objlock">特別な権限（s3:BypassGovernanceRetention）を持つ利用者が、リクエストで明示したときだけ、上書き・削除やロックの変更ができます。</span></li>
+<li><strong>コンプライアンスモード</strong>：<span data-src="s3-objlock">ルートユーザーを含め、誰も上書き・削除できません。保持期間が終わる前に消す方法は、AWSアカウントごと削除することだけです。</span></li>
+<li><span data-src="s3-repl-req">写す元のバケットでオブジェクトロックが有効なら、写す先のバケットでも有効にする必要があります。</span></li>
+</ul>
+<h3>AWS Backup Vault Lock ― バックアップの保管庫を消させない</h3>
+<p><span data-src="backup-vl">Backup Vault Lock は、バックアップの保管庫（バックアップボールト）に WORM の設定を加え、誤って、または悪意で消されることからバックアップを守る機能です。ロックした保管庫で、誰か（ルートユーザーを含む）がバックアップを削除したり、ライフサイクルの設定を変えたりしようとすると、AWS Backup は拒否します。</span></p>
+<ul>
+<li><span data-src="backup-vl">ガバナンスモードのロックは、十分なIAMの権限を持つ利用者が外せます。コンプライアンスモードのロックは、「猶予期間（グレースタイム）」が過ぎると、利用者もAWSも変えたり消したりできなくなります。猶予期間は最低3日（72時間）で、その間はロックを外したり設定を変えたりできます（2026年12月12日に公式ページで確認）。</span></li>
+<li><span data-src="backup-vl">最小・最大の保持日数を決めておくと、それに合わない保持期間のバックアップやコピーの作業は失敗します。</span>「規程より短い保存期間のバックアップを作らせない」という歯止めになります。</li>
+</ul>
+<h3>期間が過ぎたら消す ― ライフサイクル</h3>
+<p>保存期間には「それまでは消さない」と「過ぎたら消す」の両面があります。</p>
+<p><span data-src="s3-lifecycle">S3 ライフサイクルの設定は、オブジェクトのまとまりにS3が行う動作のルールの集まりです。「移行アクション」は別のストレージクラスへ移す時期を、「有効期限アクション」はオブジェクトが期限切れになる時期を決め、期限切れのオブジェクトはS3が代わりに削除します。</span>どのストレージクラスへ移すと安いかは<a href="ch09.html">第9章</a>で扱います。</p>
+<figure id="fig3-3"><svg viewBox="0 0 380 500" role="img" aria-label="録音のバケットとCRMのバックアップを、別リージョン・別アカウントへ写し、ロックで消させない構成" style="max-width:100%;height:auto">
+<rect x="5" y="5" width="370" height="250" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="15" y="27" font-size="15" fill="#1f4e9c" font-weight="bold">本番のリージョン（例）</text>
+<rect x="15" y="38" width="170" height="130" rx="6" fill="#1f4e9c"/>
+<text x="100" y="60" font-size="15" fill="#fff" text-anchor="middle">録音のバケット</text>
+<text x="25" y="84" font-size="14" fill="#fff">・バージョニング</text>
+<text x="25" y="106" font-size="14" fill="#fff">・オブジェクトロック</text>
+<text x="25" y="128" font-size="14" fill="#fff">・SSE-KMS</text>
+<text x="25" y="150" font-size="14" fill="#fff">・期限後は削除</text>
+<rect x="195" y="38" width="170" height="130" rx="6" fill="#a9c0e4"/>
+<text x="280" y="60" font-size="15" fill="#1a1a1a" text-anchor="middle">CRMのサーバー</text>
+<text x="205" y="88" font-size="14" fill="#1a1a1a">・EC2（EBS）</text>
+<text x="205" y="112" font-size="14" fill="#1a1a1a">・RDS</text>
+<line x1="280" y1="168" x2="280" y2="186" stroke="#1a1a1a" stroke-width="2"/><polygon points="274,184 286,184 280,192" fill="#1a1a1a"/>
+<rect x="195" y="194" width="170" height="52" rx="6" fill="#3d6bb3"/>
+<text x="280" y="216" font-size="14" fill="#fff" text-anchor="middle">AWS Backup の保管庫</text>
+<text x="280" y="236" font-size="14" fill="#fff" text-anchor="middle">（Vault Lock）</text>
+<line x1="100" y1="168" x2="100" y2="296" stroke="#1a1a1a" stroke-width="2"/><polygon points="94,294 106,294 100,302" fill="#1a1a1a"/>
+<text x="108" y="280" font-size="14" fill="#1a1a1a">CRR</text>
+<line x1="280" y1="246" x2="280" y2="296" stroke="#1a1a1a" stroke-width="2"/><polygon points="274,294 286,294 280,302" fill="#1a1a1a"/>
+<text x="288" y="280" font-size="14" fill="#1a1a1a">コピー</text>
+<rect x="5" y="304" width="370" height="110" rx="10" fill="#fff" stroke="#6b8fc9" stroke-width="2" stroke-dasharray="5,4"/>
+<text x="15" y="326" font-size="15" fill="#3d6bb3" font-weight="bold">別のリージョン・別のアカウント（例）</text>
+<rect x="15" y="338" width="170" height="64" rx="6" fill="#6b8fc9"/>
+<text x="100" y="364" font-size="14" fill="#fff" text-anchor="middle">写しのバケット</text>
+<text x="100" y="386" font-size="14" fill="#fff" text-anchor="middle">（ロックも有効）</text>
+<rect x="195" y="338" width="170" height="64" rx="6" fill="#6b8fc9"/>
+<text x="280" y="364" font-size="14" fill="#fff" text-anchor="middle">保管用の保管庫</text>
+<text x="280" y="386" font-size="14" fill="#fff" text-anchor="middle">（ロックも有効）</text>
+<text x="10" y="440" font-size="14" fill="#1a1a1a">戻せる：バージョニング・CRR・Backup</text>
+<text x="10" y="462" font-size="14" fill="#1a1a1a">消させない：オブジェクトロック・Vault Lock</text>
+<text x="10" y="488" font-size="14" fill="#555">場面と構成はこの章のための架空の例</text>
+</svg><figcaption>図3-3 「戻せる」と「消させない」を重ねた、通話録音とCRMのデータの守り（例は架空）</figcaption></figure>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> S3 オブジェクトロック S3 Object Lock</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：S3のオブジェクトを、決めた期間（または無期限に）消すことも上書きすることもできなくする WORM の機能</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：封をして日付を書いた保存箱。開封できる日までは、社長でも箱を捨てられない（コンプライアンスモードの場合）</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Object（S3に置く1つ1つのデータ）＋Lock（鍵をかける）</dd>
+<dt>② 仕組み</dt><dd><span data-src="s3-objlock">バージョニングが有効なバケットで、版ごとに保持期間やリーガルホールドを付ける。ガバナンスとコンプライアンスの2つのモードがある</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>記録を一定期間、改ざんも削除もできない形で残すことを求める規制や規程に応えるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="s3-objlock">SEC 17a-4、CFTC、FINRAの対象となる環境での利用について、Cohasset Associates の評価を受けている</span></dd>
+<dt>⑤ 会社では</dt><dd>通話録音や契約の記録を何年残す規程か、途中で消してよい人がいるか。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ライフサイクルの有効期限は「期限が来たら消す」。オブジェクトロックは「期限までは消させない」。向きが逆</dd>
+<dt>⑦ よくある誤解</dt><dd>「試しにコンプライアンスモードで付けて、後で外せばよい」は誤解。<span data-src="s3-objlock">ルートユーザーでも期限前には消せない</span>。試すならガバナンスモード</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 決めた日まで、だれも消したり書きかえたりできないようにする鍵</li><li><strong>中学生</strong> 保存したファイルを、決めた期間は消せないようにするS3の機能</li><li><strong>高校生</strong> 版ごとに保持期間を付けるWORM。管理者も消せないモードがある</li><li><strong>IT未経験の社会人</strong> 録音や記録を規程の年数だけ確実に残し、改ざんも防ぐための設定</li><li><strong>専門家</strong> バージョニング前提のWORM。ガバナンスは権限で回避可、コンプラは不可</li></ol></div>
+<p class="drift">たとえのずれ：保存箱は燃えればなくなるが、オブジェクトロックは削除の操作を拒むもので、ほかのリージョンへの写しは別にCRRで用意する</p>
+</div>
+</div>
+<h3>規程に合っているかを示す ― AWS Config と AWS Artifact</h3>
+<ul>
+<li><strong>AWS Config</strong>：<span data-src="config">AWSのリソースの設定とその移り変わりを記録し、Config ルールで評価して、ルールに反するリソースを「準拠していない」として知らせます。ルールをまとめて配るコンフォーマンスパックや、修復の仕組みもあります。</span>「暗号化されていないボリュームがないかを続けて確かめたい」という要件に合います。</li>
+<li><strong>AWS Artifact</strong>：<span data-src="artifact">AWSのセキュリティとコンプライアンスの文書（ISO・PCIの準拠の報告書、SOCレポートなど）を必要なときにダウンロードでき、AWSとの契約の確認や受け入れもできます。文書と契約は無料です。</span>自分の側の設定の準拠を見るのは Config です。</li>
+</ul>
+<p class="tabcap">表3-5 保存期間とコンプライアンスの選び分け（要件の言葉 → 選ぶもの → 選ばない理由）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>ほかを選ばない理由</th></tr></thead>
+<tbody>
+<tr><td>規制で○年間、ルートユーザーも含め誰も消せないように</td><td>オブジェクトロックのコンプライアンスモード＋保持期間</td><td>ガバナンスモードは権限のある人が外せる。IAMの拒否はポリシーを変えれば外れる</td></tr>
+<tr><td>保存期間が過ぎた録音は自動で消したい</td><td>ライフサイクルの有効期限アクション</td><td>手作業の削除は漏れが出る</td></tr>
+<tr><td>EBSやRDSのバックアップを、乗っ取られた管理者にも消させない</td><td>AWS Backup Vault Lock（コンプライアンスモード）</td><td>ガバナンスモードは十分な権限があれば外せる</td></tr>
+<tr><td>リソースの設定が規程に合っているかを続けて確かめたい</td><td>AWS Config（ルール・コンフォーマンスパック）</td><td>Artifactは「AWS側」の報告書で、自分の設定は調べない</td></tr>
+</tbody></table></div>
+
+<div class="tip"><p><strong>要件の言葉から答えを選ぶコツ（この章の範囲）</strong></p>
+<ul>
+<li>「暗号化されていればよい」「追加の手間なし」→ SSE-S3（既定）。<span data-src="s3-sse">新しいオブジェクトは自動で暗号化される</span>から。</li>
+<li>「鍵の使用を監査」「鍵のポリシーを自分で決める」「別アカウントと共有」→ SSE-KMSのカスタマーマネージドキー。<span data-src="s3-ssekms">AWSマネージドキーのデータはアカウントをまたいで共有できない</span>から。</li>
+<li>「既存のDB（ボリューム）を暗号化したい」→ スナップショット → 暗号化したコピー → 復元。<span data-src="rds-enc">作った後に暗号化はオンにできない</span>から。</li>
+<li>「毎年鍵を替える」「手間を最小に」→ 自動ローテーション。<span data-src="kms-rotate">IDは変わらず、古いデータもそのまま復号できる</span>から。</li>
+<li>「証明書の更新を自動に」→ ACMで要求した証明書（DNS検証）。「CloudFront」とあれば米国東部（バージニア北部）で用意。</li>
+<li>「HTTPSだけ受け付ける」→ バケットポリシーの aws:SecureTransport。保存中の暗号化（SSE）と取り違えない。</li>
+<li>「誤って消しても戻す」→ バージョニング。「別リージョンにも」→ CRR。「サービスをまたいで一元管理」→ AWS Backup。</li>
+<li>「誰も消せない」「規制で○年」→ オブジェクトロック（コンプライアンス）・Vault Lock。「過ぎたら消す」→ ライフサイクルの有効期限。</li>
+</ul>
+</div>
+
+<div class="tip"><p><strong>会社の場面：もし通話録音とCRMのデータをAWSで守るなら</strong></p>
+<p>次は、コールセンターのデータをこの章の部品に置き換えた架空の例です。会社が実際にAWSを使っているか、録音や顧客情報をどこに何年残す決まりかは、職場で確認します。</p>
+<ul>
+<li><strong>通話録音</strong>：録音を置くバケットはブロックパブリックアクセスとACL無効にし、SSE-KMSのカスタマーマネージドキーで暗号化する。録音を聞ける人と、鍵で復号できる人の両方を絞る（3-1〜3-3）。</li>
+<li><strong>保存期間</strong>：社内の規程で決まった年数はオブジェクトロックで消させず、過ぎたらライフサイクルで消す。年数と、途中で消してよい場面があるかは、規程の担当に職場で確認（3-6）。</li>
+<li><strong>委託先への受け渡し</strong>：委託先のアカウントに録音の一部を渡すなら、キーポリシーと相手のIAMポリシーの両方で許可する。契約で何を許しているかは職場で確認（3-3）。</li>
+<li><strong>バックアップ</strong>：AWS Backup の計画で別リージョン・別アカウントにも写し、保管庫は Vault Lock で守る。ランサムウェア（データを使えなくして身代金を求める攻撃）への備えとして、職場の今のバックアップが同じ管理者に消せる場所にないかを確かめる（3-5、3-6）。</li>
+</ul>
+</div>
+
+<h2 id="s3-q">3-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。本試験は択一選択と複数選択（5つ以上から正解2つ以上）ですが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-saa.html">試験の地図：AWS SAA-C03</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="エ">
+<p class="qz-stem"><strong>問1</strong>　暗号化せずに作ったRDSのDBインスタンスがある。監査で、保存時の暗号化が必要と指摘された。暗号化されたDBインスタンスを用意する方法として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 今のDBインスタンスの設定を変更し、ストレージの暗号化を有効にする</li><li data-k="イ">イ 暗号化を有効にしたリードレプリカを作り、それを昇格させる</li><li data-k="ウ">ウ アカウントのEBSの「デフォルトでの暗号化」を有効にし、DBインスタンスを再起動するだけにする</li><li data-k="エ">エ スナップショットを取り、その暗号化したコピーを作り、そこからDBインスタンスを復元する</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="イ">
+<p class="qz-stem"><strong>問2</strong>　S3バケットのデータをSSE-KMSで暗号化している。別のAWSアカウントのロールに、そのデータを読ませたい。鍵の使われ方はCloudTrailで監査し続けたい。最も適切な設計はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWSマネージドキー（aws/s3）のまま、バケットポリシーで相手のアカウントに読み取りを許す</li><li data-k="イ">イ カスタマーマネージドキーで暗号化し、キーポリシーで相手のアカウントを許可し、相手のアカウントのIAMポリシーでロールに鍵の使用を委ねる</li><li data-k="ウ">ウ カスタマーマネージドキーで暗号化し、相手のアカウントのIAMポリシーだけで、ロールに kms:Decrypt を許すようにし、キーポリシーは変えない</li><li data-k="エ">エ SSE-Cに切り替え、鍵を相手のアカウントの担当者にメールで送る</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong>　社内の規程で、データの暗号化に使う鍵を毎年新しくすることになった。過去に暗号化したデータもそのまま読めるようにし、運用の手間は最小にしたい。KMSのカスタマーマネージドキー（KMSが作った鍵マテリアルの対称キー）を使っている。最も適切な方法はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア そのキーの自動ローテーションを有効にする</li><li data-k="イ">イ 毎年新しいKMSキーを作り、すべてのデータを新しいキーで暗号化し直し、アプリの設定のキーIDを書き換える</li><li data-k="ウ">ウ 毎年、前の年のキーの削除を待機期間7日で予定する</li><li data-k="エ">エ 毎年、鍵マテリアルを社内で作ってインポートし、自動ローテーションに任せる</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ウ">
+<p class="qz-stem"><strong>問4</strong>　東京リージョンのALBの前に CloudFront を置き、独自のドメイン名でHTTPSの配信をする。証明書の更新の手間をなくしたい。最も適切な方法はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 東京リージョンのACMで公開証明書を要求し、CloudFrontに付ける</li><li data-k="イ">イ 外部の認証局で買った証明書を米国東部（バージニア北部）のACMにインポートし、CloudFrontに付ける</li><li data-k="ウ">ウ 米国東部（バージニア北部）のACMで、DNS検証の公開証明書を要求し、CloudFrontに付ける</li><li data-k="エ">エ ALBの後ろのEC2インスタンスそれぞれに証明書を置き、期限の前に手作業で入れ替える</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="イ">
+<p class="qz-stem"><strong>問5</strong>　顧客情報を置くS3バケットへのリクエストは、暗号化された通信（HTTPS）だけを受け付けることになった。最も適切な設定はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア バケットの既定の暗号化を SSE-KMS に変える</li><li data-k="イ">イ バケットポリシーで、aws:SecureTransport が false のリクエストを拒否する</li><li data-k="ウ">ウ バケットでブロックパブリックアクセスの4つの設定をすべて有効にする</li><li data-k="エ">エ バケットでオブジェクトロックのガバナンスモードを有効にする</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　共有のS3バケットで、利用者が誤ってファイルを削除したり上書きしたりすることがある。そうしたファイルを前の状態に戻せるようにしたい。最も運用の手間が少ない方法はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 毎晩スクリプトで、バケットの中身をすべて別のバケットへコピーする</li><li data-k="イ">イ バージョニングを無効のまま、別のリージョンのバケットへのCRRを設定する</li><li data-k="ウ">ウ バケットのデフォルト暗号化を DSSE-KMS に変える</li><li data-k="エ">エ バケットのバージョニングを有効にする</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ア">
+<p class="qz-stem"><strong>問7</strong>　規制により、取引の記録のファイルを作成から7年間、ルートユーザーも含めて誰も削除・上書きできないようにしなければならない。最も適切な設計はどれか（年数は架空）。</p>
+<ol class="qz-ch"><li data-k="ア">ア バージョニングを有効にしたバケットで、オブジェクトロックのコンプライアンスモードと7年の保持期間を使う</li><li data-k="イ">イ オブジェクトロックのガバナンスモードと7年の保持期間を使う</li><li data-k="ウ">ウ ライフサイクルで、作成から7年後に期限切れとして削除するルールを設定する</li><li data-k="エ">エ すべてのIAMユーザーに s3:DeleteObject を拒否するポリシーを付けることで、管理者も消せないようにする</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong>　あるコールセンターの会社では、CRMをEC2（EBS）とRDSで、録音の一覧をDynamoDBで動かしている。バックアップを1つの方針でまとめ、本番とは別のリージョンにも写したい。さらに、本番の管理者の権限が乗っ取られても、決めた保存期間のうちはバックアップを消されないようにしたい。運用の手間が最も少なく、要件をすべて満たす設計はどれか（場面は架空）。</p>
+<ol class="qz-ch"><li data-k="ア">ア サービスごとにスナップショットを取るスクリプトを書き、結果を別リージョンのS3バケットにコピーする</li><li data-k="イ">イ AWS Backup のバックアップ計画で別リージョンへのコピーを設定し、保管庫に Vault Lock をガバナンスモードで設定するようにする</li><li data-k="ウ">ウ AWS Backup のバックアップ計画で別リージョンへのコピーを設定し、保管庫に Vault Lock をコンプライアンスモードで設定する</li><li data-k="エ">エ すべてのデータをS3に書き出し、バージョニングとCRRを設定する</li></ol>
+</div>
+
+<h2 id="s3-c">3-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>ブロックパブリックアクセスとACL無効（バケット所有者の強制）で、S3の入口をポリシーに集める理由。</li>
+<li>カスタマーマネージドキー・AWSマネージドキー・AWS所有キーの違いと、別アカウントとの共有に使える鍵。</li>
+<li>S3のSSE-S3・SSE-KMS・DSSE-KMS・SSE-Cの選び分けと、S3バケットキーの効き目。</li>
+<li>EBSとRDSを後から暗号化するときの手順（スナップショットの暗号化コピー）。</li>
+<li>キーポリシーとIAMポリシーの関係、別アカウントで鍵を使うときに要る2つの許可。</li>
+<li>自動ローテーションで変わるもの・変わらないもの、対応しない鍵の種類、削除の待機期間。</li>
+<li>ACMの証明書が自動更新される条件と、CloudFrontで使う証明書のリージョン。</li>
+<li>バージョニング・CRR/SRR・AWS Backupの役目と、オブジェクトロック・Vault Lockのモードの違い。</li>
+<li>今の会社で、録音や顧客情報の保存期間、暗号化の規程、バックアップの置き場所を、誰に確認すればよいか。</li>
+</ul>
+
+<h2 id="s3-r">出典</h2>
+<ul>
+<li>Amazon Web Services「AWS Certified Solutions Architect - Associate (SAA-C03)」（ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html（2026年12月12日確認）。版1.1（2026年10月29日）。</li>
+<li>Amazon Web Services「Content Domain 1: Design Secure Architectures」（ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain1.html（2026年12月12日確認）。日本語版「コンテンツ分野 1: セキュアなアーキテクチャの設計」https://docs.aws.amazon.com/ja_jp/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain1.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS KMS Developer Guide：AWS KMS concepts」（ウェブページ）。https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS KMS Developer Guide：AWS KMS cryptography essentials」（ウェブページ）。https://docs.aws.amazon.com/kms/latest/developerguide/kms-cryptography.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS KMS Developer Guide：Rotate AWS KMS keys」（ウェブページ）。https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS KMS Developer Guide：Key policies in AWS KMS」（ウェブページ）。https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS KMS Developer Guide：Allowing users in other accounts to use a KMS key」（ウェブページ）。https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS KMS Developer Guide：Delete an AWS KMS key」（ウェブページ）。https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS KMS Developer Guide：Multi-Region keys in AWS KMS」（ウェブページ）。https://docs.aws.amazon.com/kms/latest/developerguide/multi-region-keys-overview.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS CloudHSM User Guide：What is AWS CloudHSM?」（ウェブページ）。https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 User Guide：Protecting data with server-side encryption」（ウェブページ）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/serv-side-encryption.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 User Guide：Using server-side encryption with AWS KMS keys (SSE-KMS)」（ウェブページ）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 User Guide：Blocking public access to your Amazon S3 storage」（ウェブページ）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 User Guide：Controlling ownership of objects and disabling ACLs for your bucket」（ウェブページ）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 User Guide：Security best practices for Amazon S3」（ウェブページ）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 User Guide：Retaining multiple versions of objects with S3 Versioning」（ウェブページ）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 User Guide：Replicating objects within and across Regions」（ウェブページ）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 User Guide：Requirements and considerations for replication」（ウェブページ）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 User Guide：Locking objects with Object Lock」（ウェブページ）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 User Guide：Managing the lifecycle of objects」（ウェブページ）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EBS User Guide：Amazon EBS encryption」（ウェブページ）。https://docs.aws.amazon.com/ebs/latest/userguide/ebs-encryption.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon RDS User Guide：Encrypting Amazon RDS resources」（ウェブページ）。https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Certificate Manager User Guide：What is AWS Certificate Manager?」（ウェブページ）。https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Certificate Manager User Guide：Managed certificate renewal in AWS Certificate Manager」（ウェブページ）。https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Backup Developer Guide：What is AWS Backup?」（ウェブページ）。https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Backup Developer Guide：AWS Backup Vault Lock」（ウェブページ）。https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Config Developer Guide：What Is AWS Config?」（ウェブページ）。https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Artifact User Guide：What is AWS Artifact?」（ウェブページ）。https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html（2026年12月12日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch03" data-qid="問1"><p>問1 正解 <strong>エ</strong>　RDSは作った後に暗号化をオンにできないが、スナップショットの暗号化コピーから復元すれば暗号化された複製を作れる（3-2）。アは作った後には暗号化を有効にできない。イは暗号化されていないDBに暗号化したリードレプリカは作れない。ウのEBSの設定はRDSのDBインスタンスを暗号化しない。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch03" data-qid="問2"><p>問2 正解 <strong>イ</strong>　SSE-KMSのデータをアカウントをまたいで共有するにはカスタマーマネージドキーが要り、キーポリシーと相手のIAMポリシーの両方で許可する（3-2、3-3、図3-2）。アのAWSマネージドキーのデータは共有できない。ウはキーポリシーが許していないのでIAMの許可が効かない。エは鍵を自分で配る手間と漏えいの心配があり、KMSの監査も使えない。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch03" data-qid="問3"><p>問3 正解 <strong>ア</strong>　自動ローテーションは既定で毎年鍵マテリアルを新しくし、キーIDは変わらず、古い鍵マテリアルも残るので過去のデータを復号できる（3-3）。イは暗号化し直しとアプリの変更の手間が大きい。ウは古い鍵を消すと、その鍵のデータが復号できなくなる。エのインポートした鍵マテリアルは自動ローテーションの対象外。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch03" data-qid="問4"><p>問4 正解 <strong>ウ</strong>　CloudFrontで使うACMの証明書は米国東部（バージニア北部）で用意し、DNS検証でAWSのサービスに関連付けた証明書は自動で更新される（3-4）。アは東京リージョンの証明書なのでCloudFrontに付けられない。イのインポートした証明書はマネージド更新の対象外。エは手作業の更新が残る。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch03" data-qid="問5"><p>問5 正解 <strong>イ</strong>　AWSは、バケットポリシーの aws:SecureTransport の条件で、HTTPS（TLS）の接続だけを許すよう勧めている（3-4）。アは保存中の暗号化で、通信の途中は守らない。ウは公開を止める設定で、HTTPを断らない。エは削除や上書きを防ぐ設定。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch03" data-qid="問6"><p>問6 正解 <strong>エ</strong>　バージョニングは削除のときに削除マーカーを置き、上書きのときは新しい版を作るので、前の版に戻せる（3-5）。アはスクリプトの保守が要り、その日の変更は戻せない。イのレプリケーションは両方のバケットでバージョニングが有効でないと設定できない。ウは暗号化の方式で、戻す仕組みではない。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch03" data-qid="問7"><p>問7 正解 <strong>ア</strong>　オブジェクトロックのコンプライアンスモードでは、ルートユーザーを含め誰も保持期間中に上書き・削除できない（3-6）。イのガバナンスモードは特別な権限を持つ人が外せる。ウのライフサイクルは期限が来たら消す設定で、それまでの削除を防がない。エはIAMユーザー以外（ルートユーザーなど）を止められず、ポリシーを外せば消せる。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch03" data-qid="ボス"><p>まとめ問題 正解 <strong>ウ</strong>　AWS Backup はEC2・EBS・RDS・DynamoDBのバックアップを計画でまとめ、別リージョンへコピーでき、コンプライアンスモードの Vault Lock は猶予期間の後は誰も外せず、ルートユーザーの削除も拒否する（3-5、3-6、図3-3）。アはスクリプトの保守が要り、管理者が消せる。イのガバナンスモードは十分なIAMの権限があれば外せるので、乗っ取りに耐えない。エは書き出しの仕組みを自分で作る手間が大きく、消させない仕組みもない。</p></div></template>
+
+<div class="pager"><span><a href="ch02.html">← 第2章 安全なネットワークとアプリを設計する</a></span><span><a href="ch04.html">第4章 スケールする疎結合の設計 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

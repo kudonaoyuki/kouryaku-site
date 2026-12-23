@@ -1,0 +1,503 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第13巻 第6章 暗号・マルウェア対策・データ保護・物理 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第13巻 第6章 暗号・マルウェア対策・データ保護・物理。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol13/ch06.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第13巻 情報処理安全確保支援士（新制度）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 方針とリスクアセスメント</a><a class="" href="ch02.html">第2章 規程・点検・監査・コンプライアンス</a><a class="" href="ch03.html">第3章 人・取引先・情報の集め方と伝え方</a><a class="" href="ch04.html">第4章 安全なシステムを企画・設計する</a><a class="" href="ch05.html">第5章 安全に作り、確かめ、運用する</a><a class="cur" href="ch06.html">第6章 暗号・マルウェア対策・データ保護・物理</a><a class="" href="ch07.html">第7章 監視とログ・ネットワーク・脆弱性・アカウント</a><a class="" href="ch08.html">第8章 インシデント管理</a></nav><main>
+<h1>第6章 暗号・マルウェア対策・データ保護・物理</h1>
+<p class="subtitle">― 技術の守りを選んで使う（1）</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 6</p>
+<p>暗号、マルウェア対策ソフト、バックアップ、入退室の管理。どれも第3巻で「仕組み」として学んだ守りです。この章では、支援士として「どの情報に、どの守りを、どの強さで使い、どう運用するか」を選んで設計する考え方を、コールセンターの通話録音・顧客情報・オペレーター席の例で確かめます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>4日　1日目 6-1、2日目 6-2、3日目 6-3、4日目 6-4〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆（この本の目安） 科目B（技能）の出題範囲の大項目3。小項目ごとの配点の割合は公式資料に書かれていない。「守りたいこと（秘密・改ざん検知・本人確認）と暗号の道具」「鍵の一生（生成・配送・保管・更新・廃棄）」「検知の方式と未知のマルウェア」「消去の3つの方法（Clear・Purge・Destroy）」「バックアップの分離と復旧テスト」「セキュリティゾーニングと入退管理」を結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>暗号は「何を守りたいか」で道具が決まる。秘密を守るなら共通鍵暗号、改ざんに気づくならハッシュやMAC、本人の確認ならデジタル署名。</li>
+<li>暗号の選び方は、国の基準であるCRYPTREC暗号リストを参照する。古くなった暗号は「運用監視暗号リスト」に移り、互換性のためだけに使う。</li>
+<li>暗号の強さは、鍵をどう守るかで決まる。鍵の一生（生成・配送・保管・更新・廃棄）を設計し、暗号化したデータと鍵を分けて置く。</li>
+<li>マルウェア対策は、定義ファイルで見つける方法と、振る舞いで見つける方法（EDRなど）を組み合わせる。感染が疑われたときの報告と初動は、前もって手順にしておく。</li>
+<li>データの消去は、媒体（HDD・SSD・クラウド）の性質に合わせて方法を選び、消えたことを確かめる。</li>
+<li>バックアップは、取るだけでなく、本番から分けて守り、戻せるかを試して初めて役に立つ。冗長化（二重化）はバックアップの代わりにならない。</li>
+<li>物理的な守りは、境界を決めて区域を分け（ゾーニング）、入る人・持ち込む物・持ち出す物を管理する。</li>
+</ul>
+</div>
+<p>範囲は、IPA『情報処理安全確保支援士試験 シラバス（案）』Ver.0.1（2026年8月31日掲載）の、目標とする技能 大項目3「<span data-src="ipa-sc-syllabus-0.1">情報及び情報システムの利用におけるセキュリティ対策の適用の推進又は支援に関すること</span>」の小項目3-1「暗号利用及び鍵管理」、3-2「マルウェア対策」、3-3「データ保護」、3-7「物理的セキュリティ管理」と、関連する目標とする知識（中分類25の暗号技術、マルウェアに対する保護、脆弱性管理・データ保護、物理的管理策）です。IPAは、内容を変更する可能性があると明記しています。暗号そのものの仕組みは<a href="../vol3/ch08.html">第3巻第8章（暗号の仕組み）</a>、署名と証明書は<a href="../vol3/ch09.html">第3巻第9章（デジタル署名と証明書）</a>、マルウェアの種類は<a href="../vol3/ch03.html">第3巻第3章（マルウェア）</a>、端末とデータの守りは<a href="../vol3/ch12.html">第3巻第12章（端末とデータの守り）</a>で学びました。この章はその上に積みます。</p>
+
+<h2 id="s6-1">6-1 暗号利用及び鍵管理 ― 何を、どの暗号で、どの鍵で守るか</h2>
+<div class="memo"><p><strong>シラバスが求める力（3-1）</strong> <span data-src="ipa-sc-syllabus-0.1">暗号の使い方と鍵の管理の設計、暗号に関する規程づくりを支援する。具体的には「暗号を使うべき情報・機能を見つける」「合った暗号技術を選ぶ」「鍵管理の仕組みを設計する」の3つ</span>。暗号の計算を自分でできることより、「ここには暗号が要る」「この暗号はもう古い」「この鍵の置き方は危ない」と判断できることが求められます。</p></div>
+
+<h3>暗号を使うべき情報・機能を見つける</h3>
+<p>暗号は、何でもかけておけば安心、というものではありません。まず「どの情報を、どの場面で、何から守りたいか」を決めます。場面は大きく3つに分けられます。</p>
+<ul>
+<li><strong>保管しているとき</strong>：ノートPC、バックアップ媒体、サーバのディスク、クラウドの保存領域。盗まれたり、なくしたりしても中身を読ませない。</li>
+<li><strong>送っているとき</strong>：Webの通信、メール、拠点どうしの通信、リモートワーク。途中で盗み見されたり、書き換えられたりしないようにする。</li>
+<li><strong>本物かを確かめたいとき</strong>：配布するソフトや文書が書き換えられていないか、本当にその人・その会社が出したものか。</li>
+</ul>
+<p>そのうえで、守りたいこと（セキュリティの性質）ごとに、使う道具が変わります。</p>
+<p class="tabcap">表6-1 守りたいことと暗号の道具</p>
+<div class="tablewrap"><table>
+<thead><tr><th>守りたいこと</th><th>使う道具</th><th>CRYPTRECの電子政府推奨暗号リストにある例</th></tr></thead>
+<tbody>
+<tr><td>秘密を守る（機密性）</td><td>共通鍵暗号（同じ鍵で暗号化と復号をする）</td><td><span data-src="cryptrec-list">AES、Camellia（128ビットブロック暗号）</span></td></tr>
+<tr><td>改ざんに気づく（完全性）</td><td>ハッシュ関数、メッセージ認証コード（MAC：鍵を使って作る改ざん検知用の短い値）</td><td><span data-src="cryptrec-list">SHA-256・SHA-384・SHA3-256など、HMAC・CMAC</span></td></tr>
+<tr><td>秘密と改ざん検知を一度に</td><td>認証暗号（暗号化と改ざん検知を同時に行う方式）</td><td><span data-src="cryptrec-list">AESと組み合わせるGCM・CCM、ChaCha20-Poly1305</span></td></tr>
+<tr><td>本人の確認・あとで否定させない（真正性・否認防止）</td><td>デジタル署名（秘密鍵で署名し、公開鍵で確かめる）</td><td><span data-src="cryptrec-list">ECDSA、EdDSA、RSA-PSS など</span></td></tr>
+<tr><td>鍵を安全に受け渡す</td><td>鍵共有・公開鍵暗号</td><td><span data-src="cryptrec-list">DH、ECDH、RSA-OAEP</span></td></tr>
+</tbody></table></div>
+<p>実際のシステムでは、これらを組み合わせて使います。たとえばHTTPSの通信（TLS）は、鍵共有で共通鍵を決め、その鍵で中身を暗号化し、証明書とデジタル署名で相手が本物かを確かめます（<a href="../vol3/ch09.html">第3巻第9章</a>）。</p>
+
+<h3>適切な暗号技術を選ぶ ― CRYPTREC暗号リスト</h3>
+<p>「どの暗号なら安全か」を一人で判断するのは困難です。日本では、CRYPTREC（Cryptography Research and Evaluation Committees：暗号技術の安全性を評価・監視する国の検討の場）が、<span data-src="cryptrec-list">電子政府の調達で参照すべき暗号のリスト「CRYPTREC暗号リスト」を作っています。デジタル庁・総務省・経済産業省の名前で出され、最新版（LS-0001-2022R2）は2026年3月30日に更新されました</span>。もとは政府のシステム向けですが、会社が暗号を選ぶときの物差しとしても使えます。</p>
+<p class="tabcap">表6-2 CRYPTREC暗号リストの構成（LS-0001-2022R2）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>リスト</th><th>どんな暗号が載るか</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>電子政府推奨暗号リスト</td><td><span data-src="cryptrec-list">安全性と実装性能が確認され、利用実績が十分か今後の普及が見込まれ、利用を推奨するもの</span></td><td>AES、SHA-256、ECDSA、GCM</td></tr>
+<tr><td>耐量子計算機暗号（PQC）リスト</td><td><span data-src="cryptrec-list">暗号を解読できる水準の量子コンピュータへの耐性が確認されたもの。2026年3月30日の改定で新設</span></td><td><span data-src="cryptrec-list">ML-KEM（鍵共有）、AES-192・AES-256、SHA-384など。署名は「該当なし」</span></td></tr>
+<tr><td>推奨候補暗号リスト</td><td><span data-src="cryptrec-list">安全性と実装性能は確認され、今後、電子政府推奨暗号リストに載る可能性があるもの</span></td><td>CLEFIA など</td></tr>
+<tr><td>運用監視暗号リスト</td><td><span data-src="cryptrec-list">解読のリスクが高まるなどして推奨できなくなったが、互換性を保つためだけに使い続けることを認めるもの。それ以外の目的では使うことを推奨しない</span></td><td><span data-src="cryptrec-list">SHA-1、3-key Triple DES、RSAES-PKCS1-v1_5 など</span></td></tr>
+</tbody></table></div>
+<p>暗号の名前だけでなく、<strong>鍵の長さ</strong>も大事です。CRYPTRECは、種類の違う暗号の強さを比べる目安として「ビットセキュリティ」（その暗号を破るのに、何ビットの鍵を総当たりするのと同じくらいの手間がかかるか）を使い、<span data-src="cryptrec-ls0003">別の文書「暗号強度要件（アルゴリズム及び鍵長選択）に関する設定基準」で、年代ごとに必要な強さを決めています。<span data-src="cryptrec-list">鍵長がこの基準に合わない場合は、推奨リストの暗号を使っているとは見なされません</span>。</span></p>
+<ul>
+<li><span data-src="cryptrec-ls0003">112ビットセキュリティ（RSAなら鍵長2048ビット）は、新しく暗号化や署名をする用途では2030年までに、より強いものへの移行を終える期間とされ、2031年以降の新規の利用は「利用不可」です。</span></li>
+<li><span data-src="cryptrec-ls0003">128ビットセキュリティ（RSAなら3072ビット、楕円曲線暗号ならP-256やCurve25519など）は、新規の利用で2040年まで「利用可」とされています。</span></li>
+<li><span data-src="cryptrec-ls0003">組み合わせて使う暗号全体の強さは、いちばん弱い部分で決まります。</span></li>
+</ul>
+<p>通信の暗号の設定には、IPAとCRYPTRECが作った<span data-src="ipa-tls-guideline">「TLS暗号設定ガイドライン」（最新は第3.1.1版、2025年4月25日公開）</span>が使えます。<span data-src="ipa-tls-guideline">設定の基準は「高セキュリティ型」「推奨セキュリティ型」「セキュリティ例外型」の3つで、特に要求がなければ推奨セキュリティ型を選ぶことが推奨されています</span>。<span data-src="ipa-tls-checklist">推奨セキュリティ型のチェックリストでは、TLS1.2を有効にし、SSL2.0からTLS1.1までを無効にすることが「遵守項目」、TLS1.3を有効にすることが「推奨項目」です</span>。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> CRYPTREC暗号リスト CRYPTREC Ciphers List</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：国が安全性を評価して作った「使ってよい暗号・使い続けるだけの暗号」の一覧。暗号を選ぶときの物差し</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：薬局の「使ってよい薬」の一覧。新しく認められた薬が載り、問題が分かった薬は「今ある在庫だけ使う」扱いに移る</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>CRYPTREC は Cryptography Research and Evaluation Committees（暗号の研究と評価の委員会）の略。そこが作るリストなのでこう呼ぶ</dd>
+<dt>② 仕組み</dt><dd><span data-src="cryptrec-list">電子政府推奨暗号リスト・推奨候補暗号リスト・運用監視暗号リストの3つに、2026年3月の改定で耐量子計算機暗号（PQC）リストが加わった</span>。鍵の長さは別の設定基準に合わせる</dd>
+<dt>③ なぜ生まれたか</dt><dd>暗号は計算機の進歩や新しい攻撃で、いつか弱くなる。どれが今安全かを、専門家が継続して見張り、調達する人に示すため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="ppc-qa-6-19">個人情報保護委員会のQ&amp;Aは、漏えい時に報告が要らなくなる「高度な暗号化」の例として、電子政府推奨暗号リストなどに載った暗号技術を適切に実装することを挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>通話録音の保存やCRMの通信で、どの暗号・どの鍵長・どのTLSのバージョンを使っているか。製品の仕様書や設定で確かめる。今どうなっているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>TLS暗号設定ガイドラインは、通信（TLS）の設定に絞った手引き。CRYPTREC暗号リストは、暗号の部品（アルゴリズム）そのものの一覧</dd>
+<dt>⑦ よくある誤解</dt><dd>「リストに載っている暗号なら何でも安全」は誤解。鍵が短い、鍵の置き方が悪い、使い方（モード）がまちがっていると、安全とは言えない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 国のえらい人たちが調べた「安全なひみつの作り方」の一覧だよ</li><li><strong>中学生</strong> 安全と認められた暗号と、もう古くなった暗号を分けた国の一覧</li><li><strong>高校生</strong> 推奨・候補・運用監視・PQCに分け、暗号の安全性を示す国のリスト</li><li><strong>IT未経験の社会人</strong> 「この暗号を使って大丈夫？」と迷ったときに見る国の基準</li><li><strong>専門家</strong> 電子政府調達で参照すべき暗号技術を評価・監視し分類したリスト</li></ol></div>
+<p class="drift">たとえのずれ：薬は人によって合う合わないがあるが、暗号は誰が使っても同じ強さ。ただし鍵の守り方しだいで実際の安全さは変わる</p>
+</div>
+</div>
+
+<h3>鍵管理の仕組みを設計する</h3>
+<p>暗号の安全は、最後は「鍵」を守れるかで決まります。どれほど強い暗号でも、鍵が暗号化したデータと同じ場所に置いてあれば、両方を盗まれて終わりです。シラバス案は、<span data-src="ipa-sc-syllabus-0.1">鍵のライフサイクルを「生成、配送、保管、更新、廃棄」とし、関連する用語にHSM（Hardware Security Module）、鍵管理システム（KMS）、危殆化を挙げています</span>。</p>
+<figure id="fig6-1"><svg viewBox="0 0 380 520" role="img" aria-label="鍵のライフサイクル。生成、配送、保管、更新、廃棄の5段階を上から並べ、それぞれで決めることを右に書く。右下に、危殆化したらすぐ止めて作り直す流れ" style="max-width:100%;height:auto">
+<rect x="20" y="10" width="100" height="72" rx="8" fill="#1f4e9c"/>
+<text x="70" y="53" font-size="18" fill="#fff" text-anchor="middle">① 生成</text>
+<text x="132" y="38" font-size="15" fill="#1a1a1a">予測できない乱数で作る</text>
+<text x="132" y="62" font-size="14" fill="#555">決める：作る場所、鍵の長さ</text>
+<line x1="70" y1="82" x2="70" y2="96" stroke="#1a1a1a" stroke-width="2"/><polygon points="63,94 77,94 70,102" fill="#1a1a1a"/>
+<rect x="20" y="102" width="100" height="72" rx="8" fill="#2f5ea8"/>
+<text x="70" y="145" font-size="18" fill="#fff" text-anchor="middle">② 配送</text>
+<text x="132" y="130" font-size="15" fill="#1a1a1a">使う所へ安全に渡す</text>
+<text x="132" y="154" font-size="14" fill="#555">決める：暗号化して渡す経路</text>
+<line x1="70" y1="174" x2="70" y2="188" stroke="#1a1a1a" stroke-width="2"/><polygon points="63,186 77,186 70,194" fill="#1a1a1a"/>
+<rect x="20" y="194" width="100" height="72" rx="8" fill="#3d6bb3"/>
+<text x="70" y="237" font-size="18" fill="#fff" text-anchor="middle">③ 保管</text>
+<text x="132" y="222" font-size="15" fill="#1a1a1a">データと分けて守る</text>
+<text x="132" y="246" font-size="14" fill="#555">決める：HSM・KMS、使える人</text>
+<line x1="70" y1="266" x2="70" y2="280" stroke="#1a1a1a" stroke-width="2"/><polygon points="63,278 77,278 70,286" fill="#1a1a1a"/>
+<rect x="20" y="286" width="100" height="72" rx="8" fill="#577fc0"/>
+<text x="70" y="329" font-size="18" fill="#fff" text-anchor="middle">④ 更新</text>
+<text x="132" y="314" font-size="15" fill="#1a1a1a">決めた期間で取り替える</text>
+<text x="132" y="338" font-size="14" fill="#555">決める：使う期間、切替の手順</text>
+<line x1="70" y1="358" x2="70" y2="372" stroke="#1a1a1a" stroke-width="2"/><polygon points="63,370 77,370 70,378" fill="#1a1a1a"/>
+<rect x="20" y="378" width="100" height="72" rx="8" fill="#6b8fc9"/>
+<text x="70" y="421" font-size="18" fill="#fff" text-anchor="middle">⑤ 廃棄</text>
+<text x="132" y="406" font-size="15" fill="#1a1a1a">要らない鍵を確実に消す</text>
+<text x="132" y="430" font-size="14" fill="#555">決める：消し方、消した記録</text>
+<rect x="132" y="462" width="238" height="50" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="144" y="484" font-size="15" fill="#1f4e9c">危殆化（漏れた・弱くなった）</text>
+<text x="144" y="504" font-size="14" fill="#1a1a1a">→ すぐ使うのをやめ、作り直す</text>
+</svg><figcaption>図6-1 鍵のライフサイクル（5つの段階はシラバス案の用語例。各段階で決めることは、この本の整理）</figcaption></figure>
+<ul>
+<li><strong>HSM</strong>（Hardware Security Module：鍵を作り、しまい、中で暗号の計算をする専用の機械）：鍵を機械の外に取り出させないので、サーバが乗っ取られても鍵そのものは盗まれにくい。</li>
+<li><strong>KMS</strong>（Key Management System：鍵管理システム）：鍵の作成・保管・使える人の制限・更新・利用の記録をまとめて管理する仕組み。クラウドの事業者も提供している（<a href="../vol12/ch03.html">第12巻第3章</a>のAWS KMS）。</li>
+<li><strong>危殆化</strong>（きたいか：鍵が漏れた疑いがある、または暗号そのものが弱くなって安全と言えなくなること）：起きたらその鍵を使うのをやめ、作り直し、その鍵で守っていたデータの扱いを見直す。<span data-src="ipa-sc-syllabus-0.1">シラバス案は「MD5及びSHA-1の危殆化」を用語例に挙げています</span>。</li>
+</ul>
+<p>鍵の分け方は、法律の場面でも意味を持ちます。<span data-src="ppc-guideline-tsusoku">個人情報保護委員会のガイドライン（通則編）3-5-3-1は、漏えい等が起きた個人データに「高度な暗号化その他の個人の権利利益を保護するために必要な措置」が講じられている場合は、委員会への報告を要しないとしています</span>。<span data-src="ppc-qa-6-19">同委員会のQ&amp;A（Q6-19）は、そのために、発生した時点の技術水準で第三者が読める状態にするのが難しい暗号化（例：電子政府推奨暗号リストなどに載った暗号技術を適切に実装すること）に加えて、復号の手段が適切に管理されていること、つまり「暗号化した情報と復号鍵を分け、鍵自体の漏えいを防ぐ措置をとっている」「遠隔操作で暗号化した情報か復号鍵を削除できる」「第三者が復号鍵を使えないように設計している」のいずれかを挙げています</span>。暗号化していても、鍵が一緒に漏れていれば、この扱いは受けられません。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 鍵管理 key management</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：暗号の鍵を、作る・渡す・しまう・取り替える・消すまで、一生を通して守り、使える人を限る仕組み</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：金庫の鍵の管理。合鍵を作る人、渡し方、鍵箱、定期的な交換、退職者の鍵の回収まで決めておく</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>key（鍵）＋management（管理）。暗号の「鍵」は、暗号化や署名に使う秘密の数値のこと</dd>
+<dt>② 仕組み</dt><dd><span data-src="ipa-sc-syllabus-0.1">鍵のライフサイクル（生成・配送・保管・更新・廃棄）</span>ごとにルールを決め、HSMやKMSで鍵を外に出さず、使った記録を残す</dd>
+<dt>③ なぜ生まれたか</dt><dd>暗号のアルゴリズムは公開されていても安全なように作られている。秘密にしておけるのは鍵だけなので、守る力が鍵の扱いに集まるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="ppc-qa-6-19">個人情報保護委員会のQ&amp;Aは、報告が要らない「高度な暗号化」の条件の1つに、暗号化した情報と復号鍵を分けて鍵の漏えいを防ぐことを挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>録音ファイルやバックアップを暗号化しているなら、その鍵（またはパスワード）を誰が持ち、どこに置き、退職者が出たら替えているか。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>パスワード管理は人がログインに使う秘密の管理。鍵管理は機械が暗号の計算に使う秘密の管理。パスワードから鍵を作る仕組みもあり、つながっている</dd>
+<dt>⑦ よくある誤解</dt><dd>「暗号化したから安心」は誤解。暗号化したファイルと同じフォルダに鍵やパスワードのメモを置いていれば、守りになっていない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> ひみつのかぎを、なくさず、ぬすまれず、ちゃんと取りかえること</li><li><strong>中学生</strong> 暗号の鍵を作ってから捨てるまで、安全に扱うためのルール</li><li><strong>高校生</strong> 鍵の生成・配送・保管・更新・廃棄を通して秘密を守る管理</li><li><strong>IT未経験の社会人</strong> 暗号の鍵をデータと別の場所で守り、使える人を限ること</li><li><strong>専門家</strong> 鍵のライフサイクル全体で機密性・完全性・可用性を保つ統制</li></ol></div>
+<p class="drift">たとえのずれ：金庫の鍵は合鍵を作れば気づかれにくいが、暗号の鍵はHSMやKMSで使った記録を残せる。記録を見る運用まで設計する</p>
+</div>
+</div>
+
+<h3>量子コンピュータに備える ― 暗号を取り替えられるようにしておく</h3>
+<p>今広く使われている公開鍵暗号（RSAや楕円曲線暗号）は、十分に大きな量子コンピュータができると解かれてしまうと考えられています。そこで、量子コンピュータでも解きにくい新しい暗号、耐量子計算機暗号（PQC：Post-Quantum Cryptography）への移行が始まっています。</p>
+<ul>
+<li><span data-src="nist-pqc-fips">米国のNIST（国立標準技術研究所）は、2024年8月にPQCの標準を3つ公表しました。鍵の共有に使うFIPS 203（格子にもとづく鍵カプセル化方式）と、署名に使うFIPS 204（格子にもとづく署名）・FIPS 205（ハッシュにもとづく署名）です</span>。<span data-src="ipa-sc-syllabus-0.1">シラバス案の用語例には、ML-KEM、ML-DSAが挙がっています</span>。</li>
+<li><span data-src="cryptrec-list">CRYPTRECは2026年3月の改定でPQCリストを新しく作り、鍵共有のML-KEM（ML-KEM-768、ML-KEM-1024）を載せました。署名は「該当なし」で、追加を検討中とされています</span>。</li>
+<li><span data-src="cas-pqc">政府の関係府省庁連絡会議は、2025年11月の中間とりまとめ（案）で、政府機関等は原則として2035年を目処にPQCへ移行するとしています</span>。</li>
+</ul>
+<p>なぜ今から準備するのか。<span data-src="cas-pqc">暗号化されたデータを今のうちに保存しておき、量子コンピュータで解けるようになってから解読する攻撃（Harvest Now, Decrypt Later）</span>があるからです。長く秘密にしたいデータほど、早く手を打つ必要があります。</p>
+<p>支援士として大事なのは、次の2つです。1つは<strong>暗号インベントリ</strong>（<span data-src="cas-pqc">使っている暗号モジュールや暗号方式のリスト</span>）を作り、どこに何の暗号があるかを把握すること。もう1つは<strong>暗号アジリティ</strong>（クリプト・アジリティ：<span data-src="cas-pqc">暗号の部分を素早く切り替えられるように情報システムを作ること</span>）です。暗号がプログラムの奥に埋め込まれていると、取り替えるたびに作り直しになります。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 耐量子計算機暗号 PQC（Post-Quantum Cryptography）</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：量子コンピュータが実用になっても解かれにくいように作られた、新しい公開鍵暗号や署名の方式</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：今の錠前を開けられる新しい道具がいずれ出回ると分かったので、その道具でも開かない錠前に家じゅう付け替えていくこと</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>post（〜の後）＋quantum（量子）＋cryptography（暗号）。量子コンピュータの時代の後も使える暗号、という意味</dd>
+<dt>② 仕組み</dt><dd>今の公開鍵暗号が頼る「素因数分解」などとは別の、量子コンピュータでも解きにくい数学の問題（格子など）を土台にする</dd>
+<dt>③ なぜ生まれたか</dt><dd>大きな量子コンピュータができると、RSAや楕円曲線暗号が解かれると考えられている。今のうちに盗まれた暗号文が後で読まれる心配もある</dd>
+<dt>④ 世の中では</dt><dd><span data-src="nist-pqc-fips">NISTが2024年8月にFIPS 203・204・205を公表</span>。<span data-src="cryptrec-list">CRYPTRECは2026年3月にPQCリストを新設</span>。<span data-src="cas-pqc">政府機関等は原則2035年を目処に移行する方針（中間とりまとめ案）</span></dd>
+<dt>⑤ 会社では</dt><dd>VPN装置、Webサーバ、クラウドのサービスが、いつPQCに対応する予定か。製品の提供元の情報を集めておく。対応状況は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>量子鍵配送（QKD）は、量子の性質を使う専用の通信機器で鍵を送る技術。PQCは普通のコンピュータで動くソフトの暗号で、別のもの</dd>
+<dt>⑦ よくある誤解</dt><dd>「量子コンピュータはまだ先の話だから後でよい」は誤解。盗んで後で解く攻撃があり、暗号の入れ替えには何年もかかる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> すごい計算機ができても開けられない、新しいひみつの作り方</li><li><strong>中学生</strong> 量子コンピュータでも解けないように作った、新しい暗号</li><li><strong>高校生</strong> 格子問題などを土台に、量子計算機の攻撃に耐える公開鍵暗号</li><li><strong>IT未経験の社会人</strong> 将来破られる今の暗号から、計画的に乗り換える先の暗号</li><li><strong>専門家</strong> CRQCに耐性を持つ鍵確立・署名方式の総称。ML-KEM等</li></ol></div>
+<p class="drift">たとえのずれ：錠前は一軒ずつ付け替えられるが、暗号は相手側も対応しないと通信できない。相手と足並みをそろえて移る必要がある</p>
+</div>
+</div>
+
+<h2 id="s6-2">6-2 マルウェア対策 ― 入口を知り、見つけ方を組み合わせ、初動を決める</h2>
+<div class="memo"><p><strong>シラバスが求める力（3-2）</strong> <span data-src="ipa-sc-syllabus-0.1">マルウェア対策ソフトなどの導入と運用（定義ファイルの更新を含む）、感染を防ぐ規程、感染が疑われるときの報告手順と初動対応手順の設計を支援する。具体的には「感染のリスクを分析する」「システムやネットワークの構成と使い方に合った対策を設計する」「対策製品の検知・防御の力を評価して、効果的に使う」</span>。ソフトを入れて終わりではなく、どこから入りやすいか、何で見つけ、見つけたら誰が何をするかまでを設計します。</p></div>
+
+<h3>感染のリスクを分析する ― どこから入るか</h3>
+<p><span data-src="ipa-10threats-2026">IPAの「情報セキュリティ10大脅威 2026」（2026年1月29日公開）では、組織向けの1位が「ランサム攻撃による被害」です</span>。ランサムウェア（データを暗号化して使えなくし、元に戻すことと引き換えにお金を要求するマルウェア）は、今では<span data-src="ipa-ransom-handbook">暗号化する前にデータを盗み出しておき、払わなければ公開すると脅す「二重脅迫」</span>も使います。<span data-src="ipa-ransom-handbook">IPAのハンドブックは、身代金を払ってもデータの回復や公開の中止は保証されないとしています</span>。</p>
+<p>リスクを分析するには、マルウェアが入ってくる道（入口）と、入った後に広がる道を洗い出します。</p>
+<ul>
+<li><strong>入口</strong>：メールの添付ファイルやリンク、Webサイトの閲覧、USBメモリなどの外部媒体、インターネットに公開している機器（VPN装置やリモート接続の入口）の脆弱性。<span data-src="ipa-ransom-handbook">IPAのハンドブックは、事例の初期侵入で既知の脆弱性が悪用されたことを挙げています</span>。</li>
+<li><strong>広がる道</strong>：<span data-src="ipa-ransom-handbook">同じハンドブックは、侵入後に被害が広がった主な原因として、安易なパスワード、更新されていないNAS、管理者アカウントでの運用などを挙げています</span>。</li>
+</ul>
+<p>同じ対策でも、守る場所の構成と使い方で効き目が違います。オペレーターのPCは外部とのメールやWebに触れる、録音サーバは外とつながらないが社内の多くの機器から書き込まれる、というように、機器ごとに入口を考えます。</p>
+
+<h3>検知の方式を組み合わせる</h3>
+<p>マルウェア対策ソフトの見つけ方は、大きく分けて次のようなものがあります。<span data-src="ipa-sc-syllabus-0.1">シラバス案の用語例には、ビヘイビア法（振る舞い検知）、ヒューリスティック法、未知マルウェア検出手法、動的解析、静的解析が挙がっています</span>。</p>
+<p class="tabcap">表6-3 マルウェアの見つけ方</p>
+<div class="tablewrap"><table>
+<thead><tr><th>方式</th><th>見つけ方</th><th>得意・苦手</th></tr></thead>
+<tbody>
+<tr><td>パターンマッチング（シグネチャ方式）</td><td>既に知られたマルウェアの特徴をまとめた「定義ファイル」と照らし合わせる</td><td>知られたものは確実に見つける。定義ファイルにない新しいものや、少し作り変えたものは見逃しやすい。定義ファイルの更新が欠かせない</td></tr>
+<tr><td>ヒューリスティック法</td><td>プログラムの中身や構造に、マルウェアらしい特徴がないかを調べる</td><td>未知のものも見つけられる可能性がある。正常なソフトをまちがえて止める（誤検知）こともある</td></tr>
+<tr><td>ビヘイビア法（振る舞い検知）</td><td>実際の動き（大量のファイルを次々に暗号化する、他の機器に広がろうとする等）を見張る</td><td>中身を変えても動きは似るので、未知のものに強い。動き出してから気づくので、止めるまでの速さが大事</td></tr>
+<tr><td>サンドボックス（動的解析の一種）</td><td>隔離した環境で実際に動かして様子を見る</td><td>添付ファイルなどを届ける前に調べられる。隔離環境を見破って動きを止めるマルウェアもある</td></tr>
+</tbody></table></div>
+<p>PCやサーバの動きを見張り続ける仕組みが、EDR（Endpoint Detection and Response：端末での検知と対応）です。<span data-src="ipa-ransom-handbook">IPAのハンドブックは、EDRを、サーバやPCの挙動を監視して不審な動作を検知・停止するものとし、ウイルス対策ソフトを補う対策として位置づけています</span>。1つの方式だけに頼らず、メールの入口での検査、端末の対策ソフト、EDR、ネットワークの監視（<a href="ch07.html">第7章</a>）を重ねるのが多層防御の考え方です。</p>
+<p>製品を選ぶときは、宣伝の言葉ではなく「自分たちの構成で何を見つけられるか」を評価します。たとえば、録音サーバにEDRを入れると通話の処理が遅くならないか、オペレーターのPCがインターネットにつながらない時間に定義ファイルがどう更新されるか、などを試験してから広げます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> EDR Endpoint Detection and Response</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：PCやサーバの動きを記録し続け、怪しい動きを見つけたら知らせ、止めたり切り離したりする仕組み</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：店の防犯カメラと警備員。指名手配の写真（定義ファイル）に載っていない人でも、怪しい動きをしたら声をかけ、録画を後で見返せる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>endpoint（端末：ネットワークの端にあるPCやサーバ）＋detection（検知）＋response（対応）</dd>
+<dt>② 仕組み</dt><dd>端末に入れた小さなプログラムが、プロセスの起動・ファイルの操作・通信などを記録して送る。分析して怪しい動きを見つけると、警告や隔離をする</dd>
+<dt>③ なぜ生まれたか</dt><dd>定義ファイルとの照合だけでは、新しいマルウェアや、正規のツールを悪用する攻撃を見逃すため。入られた後に早く気づき、何が起きたかを追うため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="ipa-ransom-handbook">IPAのランサムウェア対策ハンドブックは、EDRをウイルス対策ソフトを補う対策として挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>オペレーターのPCや録音サーバに何の対策ソフトが入っているか、警告を誰が見て、夜間や休日は誰が対応するか。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>従来のウイルス対策ソフト（EPP）は主に「入る前・動く前に止める」。EDRは「入った後に気づいて対応する」ことに重きがある</dd>
+<dt>⑦ よくある誤解</dt><dd>「入れれば自動で守ってくれる」は誤解。警告を見て判断する人と手順がないと、警告が積み上がるだけになる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> パソコンのあやしい動きを見はって、見つけたら止めるしくみ</li><li><strong>中学生</strong> パソコンの動きを記録し、怪しい動きを見つけて止める見張り役</li><li><strong>高校生</strong> 端末の挙動を継続して監視し、不審な動作を検知・封じ込める仕組み</li><li><strong>IT未経験の社会人</strong> 入られた後でも早く気づき、被害が広がる前に止めるための道具</li><li><strong>専門家</strong> 端末のテレメトリを収集・分析し、検知・調査・隔離を行う製品群</li></ol></div>
+<p class="drift">たとえのずれ：防犯カメラは見る人がいなくても録画は残るが、EDRの警告は誰かが判断しないと止める操作まで進まないことがある</p>
+</div>
+</div>
+
+<h3>感染が疑われるときの報告と初動を決めておく</h3>
+<p>感染が疑われたとき、現場の人が迷わず動けるように、報告の手順と初動の手順を前もって決め、周知しておきます。<span data-src="ipa-ransom-handbook">IPAのハンドブックは、ランサムウェアの被害に気づいたときの初動対応を「インターネット経路の切断、感染箇所の切り離し」とし、感染したPCやサーバをネットワークから切り離すか、セグメント（ネットワークの区画）単位で切り離すことを挙げています</span>。</p>
+<figure id="fig6-2"><svg viewBox="0 0 380 470" role="img" aria-label="マルウェア感染が疑われるときの流れ。気づく、切り離す、報告する、記録を残す、調べて復旧する、の5段階" style="max-width:100%;height:auto">
+<rect x="20" y="10" width="340" height="70" rx="8" fill="#1f4e9c"/>
+<text x="36" y="38" font-size="17" fill="#fff">① 気づく</text>
+<text x="36" y="64" font-size="14" fill="#fff">画面の脅迫文、対策ソフト・EDRの警告</text>
+<line x1="190" y1="80" x2="190" y2="96" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,94 197,94 190,102" fill="#1a1a1a"/>
+<rect x="20" y="102" width="340" height="70" rx="8" fill="#3d6bb3"/>
+<text x="36" y="130" font-size="17" fill="#fff">② 切り離す</text>
+<text x="36" y="156" font-size="14" fill="#fff">LANケーブル・無線を外す、区画ごと遮断</text>
+<line x1="190" y1="172" x2="190" y2="188" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,186 197,186 190,194" fill="#1a1a1a"/>
+<rect x="20" y="194" width="340" height="70" rx="8" fill="#6b8fc9"/>
+<text x="36" y="222" font-size="17" fill="#fff">③ 報告する</text>
+<text x="36" y="248" font-size="14" fill="#fff">決めた窓口へ。自分で直そうとしない</text>
+<line x1="190" y1="264" x2="190" y2="280" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,278 197,278 190,286" fill="#1a1a1a"/>
+<rect x="20" y="286" width="340" height="70" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="36" y="314" font-size="17" fill="#1f4e9c">④ 記録を残す</text>
+<text x="36" y="340" font-size="14" fill="#1a1a1a">いつ・何を見て・何をしたかをメモ</text>
+<line x1="190" y1="356" x2="190" y2="372" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,370 197,370 190,378" fill="#1a1a1a"/>
+<rect x="20" y="378" width="340" height="70" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="36" y="406" font-size="17" fill="#3d6bb3">⑤ 調べて復旧する</text>
+<text x="36" y="432" font-size="14" fill="#1a1a1a">原因・範囲を調べ、安全なものから戻す</text>
+<text x="10" y="465" font-size="14" fill="#555">⑤のくわしい進め方は第8章（インシデント管理）</text>
+</svg><figcaption>図6-2 感染が疑われるときの流れの例（②はIPAのハンドブックの初動対応。全体の並びは、この本の整理）</figcaption></figure>
+<p>手順に書いておくことの例は次のとおりです。</p>
+<ul>
+<li>どんなときに報告するか（警告が出た、見知らぬ画面が出た、ファイルが開けない、など）。「まちがいかもしれない」ときも報告してよいと書いておく。</li>
+<li>報告先（窓口の名前と連絡方法）と、夜間・休日の連絡先。メールが使えない場合の連絡手段。</li>
+<li>現場の人がしてよいこと（ケーブルを抜く等）と、してはいけないこと（自分の判断で初期化する、ファイルを消す等）。</li>
+<li>電源を切るかどうか。電源を切るとメモリ上の手がかりが消えるため、証拠を残すこととの兼ね合いで決める（証拠の守り方は<a href="ch08.html">第8章</a>）。</li>
+</ul>
+<div class="tip"><p><strong>今の会社では：マルウェア対策で確認すること</strong></p>
+<ul>
+<li>オペレーターのPC、SVのPC、録音サーバ、CRMのサーバに、それぞれ何の対策ソフト（またはEDR）が入っているか。定義ファイルは自動で更新されているか、更新が止まっている機器を誰が見ているか。</li>
+<li>USBメモリなどの外部媒体を、オペレーター席で使えるようにしているか。使えるなら、誰が許可しているか。</li>
+<li>「ウイルスかも？」と思ったとき、オペレーターは誰に、何で連絡するか。その手順が紙や掲示で現場に届いているか（<a href="../vol3/ch18.html">第3巻第18章</a>）。</li>
+<li>すべて職場で確認し、設定を変えるときは社内SEが一人で決めず、担当者と相談して進めます。</li>
+</ul>
+</div>
+
+<h2 id="s6-3">6-3 データ保護 ― 消す・隠す・漏らさない・戻せる</h2>
+<div class="memo"><p><strong>シラバスが求める力（3-3）</strong> <span data-src="ipa-sc-syllabus-0.1">情報の削除とデータマスキング、データ漏えい防止対策、バックアップと復旧の計画・手順・テスト、システムの冗長化を支援する。具体的には「媒体の性質に合ったデータ消去」「データマスキングの運用」「情報漏えい対策の運用」「業務の要求、事業継続での重要度、目標復旧時間などを考えて、バックアップの範囲・頻度・保管期間・保管場所を設計する」「バックアップ媒体の保管方法の設計」「復旧方法の設計」</span>。</p></div>
+
+<h3>媒体の性質に合わせて消す</h3>
+<p>パソコンを捨てる、サーバを入れ替える、リース品を返す。そのとき、ファイルを「削除」しただけでは、データは媒体に残っています。媒体から復元できないように消すことを<strong>サニタイズ</strong>（sanitization：媒体の無害化・消去）と呼びます。</p>
+<p><span data-src="nist-sp800-88r2">米国NISTの「SP 800-88 Rev.2 媒体のサニタイズのガイドライン」（2025年9月公表）は、消し方を「Clear」「Purge」「Destroy」の3つに分けています</span>。</p>
+<p class="tabcap">表6-4 媒体の消去の3つの方法（NIST SP 800-88 Rev.2 の分け方）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>方法</th><th>何をするか</th><th>向いている場面（例）</th></tr></thead>
+<tbody>
+<tr><td>Clear（クリア）</td><td><span data-src="nist-sp800-88r2">ふつうの読み書きの命令など論理的な方法で、利用者が書き込める場所すべてのデータを消す</span></td><td>同じ社内で、同じ守りの水準の部署にPCを回すとき</td></tr>
+<tr><td>Purge（パージ）</td><td><span data-src="nist-sp800-88r2">物理的または論理的な方法で、対象のデータを取り戻すことを実際上できなくする</span>。<span data-src="nist-sp800-88r2-faq">古い磁気媒体の消磁（強い磁気をかける）や、暗号消去がその例として挙がっている</span></td><td>社外に返却・売却するとき、機密度の高いデータが入っていたとき</td></tr>
+<tr><td>Destroy（破壊）</td><td><span data-src="nist-sp800-88r2">最先端の研究所の技術を使っても取り戻せないようにする</span>。<span data-src="nist-sp800-88r2-faq">粉砕・焼却・溶解・裁断などの物理的な方法</span></td><td>壊れて消去の命令が効かない媒体、再利用しない媒体</td></tr>
+</tbody></table></div>
+<p>媒体の性質による違いが大事です。<span data-src="nist-sp800-88r2">SSDなど、予備の記憶領域を持ち、書き込みを分散させる（ウェアレベリング）フラッシュメモリの機器では、ふつうの読み書きの方法では以前のデータをすべて上書きできないことがあり、何度も上書きしても機密を守る効果はほとんどないと書かれています</span>。HDDと同じ感覚で「上書きソフトを3回かければ安心」とは言えません。</p>
+<p><strong>暗号消去</strong>（CE：Cryptographic Erase）は、データをはじめから暗号化して保存しておき、捨てるときはその鍵だけを確実に消す方法です。鍵がなければ暗号文は読めません。<span data-src="nist-sp800-88r2-faq">NISTのFAQは、クラウドの保存領域では暗号消去が唯一の現実的なPurgeの方法になることが多いとし、その前提として、検証された暗号モジュールを使うこと、平文で保存されたことがないこと、128ビット以上の強さの暗号であること、鍵を確実に消すこと（ゼロ化）を挙げています</span>。6-1の鍵管理が、ここで消去の手段にもなります。</p>
+<p>そして、<span data-src="nist-sp800-88r2">消去した結果を点検して、消去がうまく終わったことを確かめる</span>ことと、どの機器を、いつ、誰が、どの方法で消したかの記録を残すことまでが手順です。外部の業者に頼むときは、消去の方法と証明書の出し方を契約で決めます（委託先の管理は<a href="ch03.html">第3章</a>）。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> サニタイズ（媒体の消去） media sanitization</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：捨てたり返したりする記憶媒体から、データを取り戻せないように消すこと。Clear・Purge・Destroyの3段階がある</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：書類の処分。ゴミ箱に捨てる（削除）、シュレッダーにかける（Clear・Purge）、溶かして紙に戻す（Destroy）と、元に戻せなさが違う</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>sanitize は「消毒する・きれいにする」という英語。媒体から危ないもの（データ）を取り除くという意味で使う</dd>
+<dt>② 仕組み</dt><dd><span data-src="nist-sp800-88r2">論理的に上書きするClear、取り戻すことを実際上できなくするPurge、物理的に壊すDestroy</span>から、媒体の種類とデータの機密度で選ぶ</dd>
+<dt>③ なぜ生まれたか</dt><dd>「削除」「初期化」は、ファイルの目印を消すだけのことが多く、専用の道具で中身を取り戻せてしまうため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="nist-sp800-88r2">NIST SP 800-88 Rev.2（2025年9月）は、媒体ごとの手順よりも、消去の仕組みづくりと、消えたことの確認に重きを置いている</span></dd>
+<dt>⑤ 会社では</dt><dd>リース返却のPC、壊れた録音サーバのディスク、オペレーターのスマホを、誰がどの方法で消し、記録を残しているか。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>データの削除（ファイルを消す操作）は日々の操作。サニタイズは媒体を手放すときに、媒体全体から取り戻せなくする作業</dd>
+<dt>⑦ よくある誤解</dt><dd>「SSDも上書きソフトで何回も消せば安心」は誤解。上書きが届かない領域が残ることがある。暗号消去や製品の消去機能、破壊を検討する</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> いらなくなった機械から、データをもどせないように消すこと</li><li><strong>中学生</strong> 捨てるパソコンのデータを、復元できない方法で消すこと</li><li><strong>高校生</strong> 媒体の種類に応じ、上書き・暗号消去・破壊でデータを消す処理</li><li><strong>IT未経験の社会人</strong> リース返却や廃棄の前に、中身を取り戻せないよう消す作業</li><li><strong>専門家</strong> 対象データの復元を所定の労力で不可能にする媒体処理の総称</li></ol></div>
+<p class="drift">たとえのずれ：シュレッダーは見れば細かくなったと分かるが、データの消去は見た目で分からない。だから消えたことの確認と記録が要る</p>
+</div>
+</div>
+
+<h3>隠して使う、持ち出させない ― データマスキングとDLP</h3>
+<p><strong>データマスキング</strong>は、本物のデータの一部を隠したり、別の値に置き換えたりして、使う目的に必要な分だけを見せる方法です。<span data-src="ipa-sc-syllabus-0.1">シラバス案は、データ保護の用語例に「情報の削除及びデータマスキングの実装」を挙げています</span>。</p>
+<ul>
+<li>テストや分析のために本番のデータを使うとき、氏名や電話番号を架空の値に置き換えたコピーを作る。開発環境に本物の顧客情報を置かずにすむ（開発環境の守りは<a href="ch05.html">第5章</a>）。</li>
+<li>画面に表示するときだけ、電話番号の真ん中を「＊」で伏せる。オペレーターの業務に必要な分だけ見せる。</li>
+</ul>
+<p>運用で大事なのは、「誰に、どの項目を、どこまで見せるか」のルールと、置き換えたデータから元の人を割り出せないか（ほかの項目と組み合わせると分かってしまわないか）の確認です。</p>
+<p><strong>DLP</strong>（Data Loss Prevention：データ漏えい防止）は、機密情報を見つけ出し、メールでの送信、USBメモリへのコピー、外部サービスへのアップロードなどの持ち出しを検知したり止めたりする仕組みです。<span data-src="ipa-sc-syllabus-0.1">シラバス案のデータ保護の用語例にDLPが入っています</span>。DLPは「何が機密情報か」の定義が合っていないと、見逃しや誤検知が増えます。情報の分類（どの情報がどの重要度か）とセットで運用します。</p>
+
+<h3>バックアップと復旧を設計する</h3>
+<p>バックアップは、データが壊れたり消えたり暗号化されたりしたときに、元に戻すための複製です。シラバス案は、<span data-src="ipa-sc-syllabus-0.1">範囲・頻度・保管期間・保管場所を、業務の要求、事業継続での重要度、目標復旧時間などを考えて設計する力</span>を求めています。設計で使う目標の言葉が2つあります。</p>
+<ul>
+<li><strong>RPO</strong>（Recovery Point Objective：目標復旧時点）：どの時点のデータまで取り戻せればよいか。言いかえると、失ってもよいデータの量の上限。「1時間前までの状態に戻せればよい」なら、少なくとも1時間ごとにバックアップが要る。</li>
+<li><strong>RTO</strong>（Recovery Time Objective：目標復旧時間）：止まってから、いつまでに使える状態に戻すか。戻す作業にかかる時間が、これに収まる必要がある。</li>
+</ul>
+<p>この2つは、社内SEが一人で決めるものではなく、業務の責任者と「どこまで止まってよいか、どこまで失ってよいか」を話し合って決めます（事業継続の考え方は<a href="ch08.html">第8章</a>と<a href="../vol7/ch16.html">第7巻第16章</a>）。</p>
+<p>ランサムウェアは、つながっているバックアップまで暗号化しようとします。そのため、バックアップそのものを守る設計が欠かせません。</p>
+<ul>
+<li><strong>3-2-1ルール</strong>：<span data-src="cisa-backup">米国CISA（サイバーセキュリティ・インフラストラクチャ安全保障庁）は、大事なファイルの複製を3つ持ち、2種類の違う記憶媒体を使い、1つは事業所から離れた場所に置く「3-2-1ルール」を、信頼できる目安として紹介しています</span>。<span data-src="ipa-sc-syllabus-0.1">シラバス案もランサムウェア対策の用語例に、バックアップ分離、3-2-1ルール、WORM機能、イミュータブルバックアップを挙げています</span>。</li>
+<li><strong>分離</strong>：<span data-src="ipa-ransom-handbook">IPAのハンドブックは、バックアップをネットワークから切り離すなどして、バックアップの安全を確保することを挙げています</span>。</li>
+<li><strong>書き換えられない保存</strong>：WORM（Write Once Read Many：一度書いたら読むだけで書き換えられない）機能や、イミュータブル（決めた期間は変更も削除もできない）なバックアップ。<span data-src="ipa-ransom-handbook">IPAのハンドブックは、WORM機能などバックアップ自体の改ざんへの強さを高める策や、バックアップからの復旧訓練も有効としています</span>。</li>
+<li><strong>復旧のテスト</strong>：<span data-src="cisa-backup">CISAは、全体と一部の両方を素早く戻せるかを確かめるため、バックアップの手順をテストし、定期的に復旧テストをすることを勧めています</span>。取れているつもりで、いざ戻すと壊れていた、戻し方を誰も知らなかった、ということを防ぎます。</li>
+</ul>
+<figure id="fig6-3"><svg viewBox="0 0 380 440" role="img" aria-label="3-2-1ルールの図。本番データ、別の媒体のバックアップ、事業所の外のバックアップの3つ。下に、分離、書き換え不可、復旧テストの3つの守り" style="max-width:100%;height:auto">
+<text x="10" y="24" font-size="16" fill="#1f4e9c" font-weight="bold">3つ持つ（本番＋バックアップ2つ）</text>
+<rect x="10" y="38" width="360" height="64" rx="8" fill="#1f4e9c"/>
+<text x="26" y="64" font-size="16" fill="#fff">① 本番のデータ</text>
+<text x="26" y="88" font-size="14" fill="#fff">例：録音サーバ・CRMのデータベース</text>
+<rect x="10" y="114" width="360" height="64" rx="8" fill="#3d6bb3"/>
+<text x="26" y="140" font-size="16" fill="#fff">② バックアップ（別の種類の媒体）</text>
+<text x="26" y="164" font-size="14" fill="#fff">例：社内のバックアップ装置・テープ</text>
+<rect x="10" y="190" width="360" height="64" rx="8" fill="#6b8fc9"/>
+<text x="26" y="216" font-size="16" fill="#fff">③ バックアップ（事業所の外）</text>
+<text x="26" y="240" font-size="14" fill="#fff">例：別の拠点、クラウドの保存領域</text>
+<text x="10" y="284" font-size="16" fill="#1f4e9c" font-weight="bold">バックアップそのものを守る</text>
+<rect x="10" y="296" width="114" height="80" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="67" y="328" font-size="15" fill="#1f4e9c" text-anchor="middle">分離</text>
+<text x="67" y="352" font-size="14" fill="#1a1a1a" text-anchor="middle">ふだんは</text>
+<text x="67" y="370" font-size="14" fill="#1a1a1a" text-anchor="middle">つながない</text>
+<rect x="133" y="296" width="114" height="80" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="328" font-size="15" fill="#1f4e9c" text-anchor="middle">書き換え不可</text>
+<text x="190" y="352" font-size="14" fill="#1a1a1a" text-anchor="middle">WORM・</text>
+<text x="190" y="370" font-size="14" fill="#1a1a1a" text-anchor="middle">イミュータブル</text>
+<rect x="256" y="296" width="114" height="80" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="313" y="328" font-size="15" fill="#1f4e9c" text-anchor="middle">復旧テスト</text>
+<text x="313" y="352" font-size="14" fill="#1a1a1a" text-anchor="middle">本当に戻せるか</text>
+<text x="313" y="370" font-size="14" fill="#1a1a1a" text-anchor="middle">定期的に試す</text>
+<text x="10" y="408" font-size="14" fill="#555">②と③のどちらかは、ふだん本番と</text>
+<text x="10" y="426" font-size="14" fill="#555">つながっていない状態にしておくと強い</text>
+</svg><figcaption>図6-3 3-2-1ルールとバックアップの守り（3-2-1の中身はCISAの説明、分離・書き換え不可・復旧テストはIPAのハンドブックとシラバス案の用語から。例は架空）</figcaption></figure>
+<p>最後に、<strong>冗長化</strong>（二重化：機器やディスクを2つ以上用意し、片方が壊れても動き続けるようにすること）と、バックアップの違いをおさえます。冗長化は「機器の故障」に強い一方で、まちがって消した、ランサムウェアに暗号化された、という変化は、もう片方にもすぐ同じように写ってしまいます。冗長化は止まらないため、バックアップは過去の状態に戻すため、と目的が違うので、両方が必要です。<span data-src="ipa-sc-syllabus-0.1">シラバス案も、システムの冗長化とバックアップシステムの確保を、バックアップの計画とは別の項目として挙げています</span>。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 3-2-1ルール 3-2-1 rule</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：大事なデータは複製を3つ持ち、2種類の媒体を使い、1つは事業所の外に置く、というバックアップの目安</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：家の合鍵。自分で1本、家の引き出しに1本、離れて住む家族に1本。家が火事になっても、外の1本が残る</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>3（つの複製）・2（種類の媒体）・1（つは事業所の外）の数字を並べた呼び名</dd>
+<dt>② 仕組み</dt><dd>同じ原因（機器の故障、媒体の弱点、建物の火災や水害）で全部を一度に失わないよう、数・種類・場所をばらけさせる</dd>
+<dt>③ なぜ生まれたか</dt><dd>バックアップを本番と同じ機器や同じ部屋に置き、まとめて失う例が後を絶たないため。ランサムウェアで、つながったバックアップごと暗号化される例もある</dd>
+<dt>④ 世の中では</dt><dd><span data-src="cisa-backup">米国CISAが信頼できる目安として紹介している</span>。<span data-src="ipa-sc-syllabus-0.1">支援士試験のシラバス案でも、ランサムウェア対策の用語例に入っている</span></dd>
+<dt>⑤ 会社では</dt><dd>録音・CRM・共有フォルダのバックアップが、いくつ、どの媒体に、どこにあるか。社外の1つはあるか、最後に戻せるか試したのはいつか。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>冗長化（二重化）は止まらないための仕組みで、消した・暗号化された状態もすぐ写る。3-2-1は過去の状態に戻すための複製の置き方</dd>
+<dt>⑦ よくある誤解</dt><dd>「3つあれば安心」は誤解。全部がネットワークでつながっていれば一度に暗号化されうる。分離と、戻せるかのテストまで要る</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 大事なデータを3つにして、1つは遠くにしまっておくきまり</li><li><strong>中学生</strong> 複製を3つ、媒体を2種類、1つは会社の外に置くバックアップ術</li><li><strong>高校生</strong> 数・媒体・場所を分散し、同時に失う危険を減らす複製の目安</li><li><strong>IT未経験の社会人</strong> 火事やウイルスでも全部は失わないよう、置き場所を分ける考え方</li><li><strong>専門家</strong> 3複製・2媒体・1オフサイトによりバックアップの共通故障を避ける指針</li></ol></div>
+<p class="drift">たとえのずれ：合鍵は持っていればすぐ使えるが、バックアップは戻す手順と時間が要る。戻せるかを試しておかないと、いざというとき使えない</p>
+</div>
+</div>
+<div class="tip"><p><strong>今の会社では：データ保護で確認すること</strong></p>
+<ul>
+<li>通話録音とCRMのバックアップは、どこに、どの頻度で、何世代残しているか。そのバックアップは本番と同じネットワークにつながっていないか。</li>
+<li>「何時間止まってよいか」「何時間分のデータまでなら失ってよいか」（RTO・RPO）を、業務の責任者と決めているか。</li>
+<li>最後に、バックアップから実際に戻してみたのはいつか。手順書はあるか。</li>
+<li>リース返却や廃棄のPC・ディスクの消去を、誰がどの方法で行い、記録や証明書を残しているか（<a href="../vol3/ch16.html">第3巻第16章</a>の媒体の処分）。</li>
+<li>テストや研修で、本物の顧客情報や録音を使っていないか。使うなら、マスキングしたデータにできないか。すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s6-4">6-4 物理的セキュリティ管理 ― 境界を決め、区域を分け、機器と媒体を守る</h2>
+<div class="memo"><p><strong>シラバスが求める力（3-7）</strong> <span data-src="ipa-sc-syllabus-0.1">物理的・環境的な脅威への対策を支援する。具体的には「物理的セキュリティ境界を決め、オフィス・部屋・施設の物理的セキュリティを設計する」「記憶媒体や、オフィスの中と外の機器の保護を設計する」</span>。どれほど強い暗号やパスワードでも、サーバ室に誰でも入れれば、機器ごと持ち出されてしまいます。</p></div>
+
+<h3>物理的セキュリティ境界とセキュリティゾーニング</h3>
+<p><strong>物理的セキュリティ境界</strong>は、守る区域とその外を分ける線です。建物の壁、ゲート、施錠した扉、受付などが境界になります。境界を決めたら、その内側を、扱う情報や機器の重要度に応じていくつかの区域に分けます。これを<strong>セキュリティゾーニング</strong>と言い、<span data-src="ipa-sc-syllabus-0.1">シラバス案の物理的領域の管理の用語例に、セキュリティゾーニング、入退管理システム、アンチパスバックが挙がっています</span>。</p>
+<figure id="fig6-4"><svg viewBox="0 0 380 440" role="img" aria-label="セキュリティゾーニングの例。外側から、誰でも入れる受付、社員証で入る執務エリア、オペレーター席、限られた人だけのサーバ室と入れ子になっている" style="max-width:100%;height:auto">
+<rect x="5" y="5" width="370" height="430" rx="10" fill="#f4f7fc" stroke="#a9c0e4" stroke-width="3"/>
+<text x="20" y="32" font-size="16" fill="#1a1a1a">受付・来客スペース</text>
+<text x="20" y="54" font-size="14" fill="#555">来客も入れる。名前と時刻を記録</text>
+<rect x="20" y="70" width="340" height="350" rx="10" fill="#fff" stroke="#6b8fc9" stroke-width="3"/>
+<text x="34" y="98" font-size="16" fill="#1a1a1a">執務エリア</text>
+<text x="34" y="120" font-size="14" fill="#555">社員証（ICカード）で入る</text>
+<rect x="34" y="136" width="312" height="270" rx="10" fill="#fff" stroke="#3d6bb3" stroke-width="3"/>
+<text x="48" y="164" font-size="16" fill="#1a1a1a">オペレーター席（顧客情報を扱う）</text>
+<text x="48" y="186" font-size="14" fill="#555">私物の持ち込みを制限、</text>
+<text x="48" y="206" font-size="14" fill="#555">クリアデスク・クリアスクリーン</text>
+<rect x="48" y="222" width="284" height="170" rx="10" fill="#1f4e9c"/>
+<text x="190" y="256" font-size="17" fill="#fff" text-anchor="middle">サーバ室（録音・CRM）</text>
+<text x="190" y="284" font-size="14" fill="#fff" text-anchor="middle">許可された人だけ</text>
+<text x="190" y="306" font-size="14" fill="#fff" text-anchor="middle">ICカード＋生体認証など</text>
+<text x="190" y="328" font-size="14" fill="#fff" text-anchor="middle">入退の記録、監視カメラ</text>
+<text x="190" y="350" font-size="14" fill="#fff" text-anchor="middle">電源（UPS）・空調・消火</text>
+<text x="190" y="372" font-size="14" fill="#fff" text-anchor="middle">作業は2人以上で行う等</text>
+</svg><figcaption>図6-4 セキュリティゾーニングの例（内側ほど守りが強い。区域の分け方と対策は、この章のために作った架空の例）</figcaption></figure>
+<p>区域ごとに「誰が入れるか」「何を持ち込める・持ち出せるか」「どう記録するか」を決めます。入退管理で特に問題になるのが<strong>共連れ</strong>（ともづれ：権限のある人がカードで扉を開けた後ろに、権限のない人がついて入ること）です。対策の1つが<strong>アンチパスバック</strong>で、入るときの記録がない人は出られない（出た記録がない人は次に入れない）ようにする仕組みです。共連れで入った人は入室の記録がないので、出るときに引っかかります。カードを渡して別の人に使わせる不正にも気づけます。</p>
+
+<h3>機器と記憶媒体を守る ― オフィスの中と外</h3>
+<p>機器の守りは、オフィスの中と外で考えます。<span data-src="ipa-sc-syllabus-0.1">シラバス案の装置の管理の用語例には、モバイル機器（ノートPC、スマートフォン、タブレット端末など）のセキュリティ、MDM（Mobile Device Management）、サポートユーティリティ（電源、空調、給水など）の保守が挙がっています</span>。</p>
+<ul>
+<li><strong>オフィスの中</strong>：PCをワイヤーロックで机につなぐ、書類や媒体を鍵付きの棚にしまう、席を離れるときは画面をロックし、机の上に書類を残さない（クリアデスク・クリアスクリーン）。</li>
+<li><strong>サポートユーティリティ</strong>：機器を動かすための電源・空調・給水などの設備。停電に備えた無停電電源装置（UPS）、サーバ室の温度の管理、水漏れの心配がない置き場所。火災・水害・地震など環境の脅威もここで考える。</li>
+<li><strong>オフィスの外</strong>：持ち出すノートPCやスマホは、ディスクを暗号化し、MDM（会社の端末をまとめて管理し、設定の配布や、なくしたときの遠隔ロック・遠隔消去をする仕組み）で管理する。<span data-src="ppc-qa-6-19">個人情報保護委員会のQ&amp;Aが、報告が要らない「高度な暗号化」の条件の1つに、遠隔操作で暗号化した情報か復号鍵を削除できる機能を挙げている</span>ことは、6-1で見たとおりです。</li>
+<li><strong>記憶媒体</strong>：USBメモリや外付けディスクは、使ってよい媒体を決め、台帳で数を管理し、持ち出しを記録する。捨てるときは6-3の方法で消す。</li>
+</ul>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> セキュリティゾーニング security zoning</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：建物や部屋を、扱う情報や機器の重要度で区域に分け、内側ほど入れる人を絞り、守りを強くすること</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：病院。待合室は誰でも、診察室は呼ばれた人だけ、手術室は決まったスタッフだけ、と奥へ行くほど入れる人が少ない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>security（安全）＋zoning（区域に分けること）。都市計画で土地を用途ごとに分ける「ゾーニング」と同じ語</dd>
+<dt>② 仕組み</dt><dd>境界を決め、区域ごとに入れる人・入り方（受付、ICカード、生体認証）・持ち込める物・記録の方法を決める。内側の区域へは外側を通らないと行けないようにする</dd>
+<dt>③ なぜ生まれたか</dt><dd>全部の場所を最高の守りにすると不便で費用もかかる。大事な所に守りを集め、それ以外は使いやすくするため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="ipa-sc-syllabus-0.1">支援士試験のシラバス案で、物理的領域の管理の用語例に、入退管理システム・アンチパスバックと並んで挙がっている</span></dd>
+<dt>⑤ 会社では</dt><dd>受付、執務エリア、オペレーター席、サーバ室で、入れる人と持ち込める物（私物スマホなど）がどう決まっているか。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ネットワークのセグメント分割（第7章）は、通信の上で区画を分けること。ゾーニングは建物や部屋という物理的な場所を分けること。考え方は似ている</dd>
+<dt>⑦ よくある誤解</dt><dd>「扉にカードの鍵を付ければ終わり」は誤解。共連れや扉の開けっ放しがあれば意味がない。記録を見る運用とアンチパスバックなどを組み合わせる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 大事な部屋ほど、入れる人を少なくするように場所を分けること</li><li><strong>中学生</strong> 建物を区域に分け、奥の大事な部屋ほど入れる人をしぼること</li><li><strong>高校生</strong> 重要度に応じて区域を分け、入退の条件と守りを段階的に強める設計</li><li><strong>IT未経験の社会人</strong> 受付・執務室・サーバ室で、入れる人と入り方を変えること</li><li><strong>専門家</strong> 資産の重要度に応じ物理区画と入退統制を階層化する管理策</li></ol></div>
+<p class="drift">たとえのずれ：病院は患者の命を守るために区域を分けるが、会社は情報と機器を守るために分ける。そのため、持ち出す物の管理も重くなる</p>
+</div>
+</div>
+<div class="tip"><p><strong>今の会社では：オペレーター席とサーバ室で確認すること</strong></p>
+<ul>
+<li>オペレーター席に私物のスマホやメモを持ち込めるか。持ち込みを制限しているなら、そのルールがどこに書かれているか。</li>
+<li>サーバ室（または録音サーバやネットワーク機器を置いている棚）に、誰が入れるか。鍵やカードの貸し出しと入退の記録があるか。</li>
+<li>来客や業者が入るとき、誰が付き添い、どこまで入れるか。</li>
+<li>停電のとき、録音サーバや電話の設備はUPSで何分もつ設定か。空調が止まったときの連絡はどうなっているか。</li>
+<li>持ち出し用のノートPCやスマホのディスクは暗号化され、なくしたときに遠隔でロック・消去できるか。すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s6-q">6-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。新制度の科目Bは、1つの場面に1問の問題と3問の問題が出る予定で、選択肢の数も問題によって違いますが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-sc.html">試験の地図：情報処理安全確保支援士試験</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　社外へ配布する設定ファイルについて、「途中で書き換えられていないこと」と「確かに自社が出したものであること」を、受け取った側が確かめられるようにしたい。使う暗号の道具として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 共通鍵暗号でファイルを暗号化し、鍵をファイルと同じメールに書いて送るようにする</li><li data-k="イ">イ ファイルをZIP形式で圧縮して、ファイルの大きさを小さくする</li><li data-k="ウ">ウ 自社の秘密鍵でデジタル署名を付け、受け取った側が自社の公開鍵で確かめる</li><li data-k="エ">エ ファイルのハッシュ値を計算し、ファイルと一緒に同じ経路で送る</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　CRYPTREC暗号リストの「運用監視暗号リスト」の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 推奨できる状態ではなくなったが、互換性を保つためだけに使い続けることを認める暗号を載せたリスト</li><li data-k="イ">イ 安全性と実装性能が確認され、新しいシステムで積極的に使うことを推奨する暗号を載せたリストのことである</li><li data-k="ウ">ウ 量子コンピュータへの耐性が確認された暗号を載せたリスト</li><li data-k="エ">エ 政府の監視システムだけで使うことを認めた暗号を載せたリスト</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　ある会社では、顧客データのバックアップを暗号化して外部の保管サービスに預けている。点検したところ、復号に使う鍵のファイルが、暗号化したバックアップと同じ保管サービスの同じフォルダに置かれていた。改善の方針として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 暗号を、より鍵の長いものに変えれば、鍵の置き場所はそのままでよい</li><li data-k="イ">イ 鍵のファイル名を分かりにくい名前に変えて、同じフォルダに置き続ける</li><li data-k="ウ">ウ 鍵を忘れると戻せなくなるので、鍵の内容を担当者全員にメールで共有することで、担当者が休んだ日でもすぐにバックアップを戻せるようにする</li><li data-k="エ">エ 鍵を暗号化したデータと分けてKMSやHSMなどで保管し、使える人を限って利用を記録し、更新と廃棄の手順も決める</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　定義ファイルにまだ載っていない新しいランサムウェアを見つける方法として、最も期待できるものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 定義ファイルとの照合（パターンマッチング）の回数を1日1回から2回に増やすことで備える</li><li data-k="イ">イ 大量のファイルを短い時間に次々と書き換えるなどの動きを見張り、怪しい動きを止める</li><li data-k="ウ">ウ ファイルの名前に「ransom」という文字が入っていないかを調べる</li><li data-k="エ">エ ディスクの空き容量が急に減っていないかを、月に1回確認する</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ア">
+<p class="qz-stem"><strong>問5</strong>　リース期間が終わったノートPC（記憶装置はSSD）を返却する前の消去について、最も適切な考え方はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア SSDは書き込みを分散させるため、ふつうの上書きでは届かない領域が残ることがある。暗号消去や製品の消去機能など、媒体に合った方法を選び、消えたことを確かめて記録する</li><li data-k="イ">イ OSの「ごみ箱を空にする」を実行すれば、SSDのデータは復元できなくなる</li><li data-k="ウ">ウ HDDと同じように、上書きソフトで同じ領域を何度も上書きすれば、SSDでも必ず完全に消える</li><li data-k="エ">エ ディスクを暗号化していたなら、鍵を消さずにそのまま返却してよい</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　バックアップを設計するときに使うRPO（目標復旧時点）の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア システムが止まってから、使える状態に戻すまでにかけてよい時間の目標で、短いほど早く再開できるもの</li><li data-k="イ">イ バックアップ媒体を保管しておく期間の上限</li><li data-k="ウ">ウ 1回のバックアップにかかる処理時間の目標</li><li data-k="エ">エ どの時点のデータまで取り戻せればよいか、つまり失ってもよいデータの量の上限を表す目標</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ウ">
+<p class="qz-stem"><strong>問7</strong>　ICカードで入退室を管理している部屋で、権限のある人の後ろについて入る「共連れ」への対策として、アンチパスバックの仕組みの説明で最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 部屋の中の様子を監視カメラで撮影し、映像を長期間保存する</li><li data-k="イ">イ ICカードを使うたびに、カードの暗証番号を変更させる</li><li data-k="ウ">ウ 入室の記録がないカードでは退室できないようにし、記録の食い違いから共連れやカードの貸し借りに気づけるようにする</li><li data-k="エ">エ 部屋の扉を、決まった時刻になると自動で施錠する</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　月曜の朝、コールセンターのSVから社内SEに電話が入った。「録音データを置いている共有フォルダのファイルが開けない。フォルダに見たことのない文書ファイルがあり、データを戻したければ連絡しろと書いてある」。録音のバックアップは、同じネットワークにつながったNASに毎晩取っている。社内SEの対応として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 録音は業務に欠かせないので、文書ファイルに書かれた連絡先に連絡し、身代金を払って早く戻してもらう</li><li data-k="イ">イ 決めた手順に沿って、疑わしい機器と共有フォルダのある区画をネットワークから切り離し、報告ルートで責任者に報告する。気づいた時刻や画面などを記録し、NASのバックアップが無事かを本番から切り離した状態で確かめてから、復旧の計画を立てる</li><li data-k="ウ">ウ 業務を早く再開するため、まず共有フォルダのサーバを初期化し、NASのバックアップをすぐに書き戻す。報告は復旧が終わってからまとめて行う</li><li data-k="エ">エ 定義ファイルを最新にしてから、ネットワークにつないだまま夜の業務終了後にフルスキャンを行い、結果を見てから対応を考える</li></ol>
+</div>
+
+<h2 id="s6-c">6-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>暗号を使う3つの場面（保管・送信・本物の確認）と、守りたいこと（秘密・改ざん検知・本人確認）ごとの暗号の道具。</li>
+<li>CRYPTREC暗号リストの構成（電子政府推奨・PQC・推奨候補・運用監視）と、鍵の長さ（ビットセキュリティ）も合わせて選ぶ理由。</li>
+<li>鍵のライフサイクル（生成・配送・保管・更新・廃棄）とHSM・KMS・危殆化。暗号化したデータと鍵を分ける理由。</li>
+<li>耐量子計算機暗号（PQC）への移行で、暗号インベントリと暗号アジリティが要る理由。</li>
+<li>マルウェアの入口と広がる道の洗い出し、パターンマッチング・ヒューリスティック法・ビヘイビア法・EDRの違い、感染が疑われるときの報告と初動。</li>
+<li>Clear・Purge・Destroyの違いと、SSDで上書きだけに頼れない理由、暗号消去。</li>
+<li>データマスキングとDLPの使いどころ。</li>
+<li>RPO・RTO、3-2-1ルール、バックアップの分離と書き換え不可の保存、復旧テスト、冗長化との違い。</li>
+<li>物理的セキュリティ境界、セキュリティゾーニング、共連れとアンチパスバック、MDM、サポートユーティリティ。</li>
+<li>今の会社で、録音・CRM・オペレーター席・サーバ室について、誰に何を確認すればよいか。</li>
+</ul>
+
+<h2 id="s6-r">出典</h2>
+<ul>
+<li>独立行政法人情報処理推進機構「情報処理安全確保支援士試験 シラバス（案）Ver.0.1」（PDF）。https://www.ipa.go.jp/shiken/syllabus/minaoshi/rcu1hd000001g5rk-att/syllabus_sc_ver0_1.pdf（目標とする技能 大項目3の小項目3-1・3-2・3-3・3-7、目標とする知識 中分類25。IPAは変更の可能性を明記）（2026年12月12日確認）</li>
+<li>CRYPTREC「CRYPTREC暗号リスト」（ウェブページ）。https://www.cryptrec.go.jp/list.html（2026年12月12日確認）</li>
+<li>デジタル庁・総務省・経済産業省「電子政府における調達のために参照すべき暗号のリスト（CRYPTREC暗号リスト）」CRYPTREC LS-0001-2022R2、令和5年3月30日、最終更新令和8年3月30日（PDF）。https://www.cryptrec.go.jp/list/cryptrec-ls-0001-2022r2.pdf（2026年12月12日確認）</li>
+<li>デジタル庁・総務省・経済産業省「暗号強度要件（アルゴリズム及び鍵長選択）に関する設定基準」CRYPTREC LS-0003-2022R1（PDF）。https://www.cryptrec.go.jp/list/cryptrec-ls-0003-2022r1.pdf（2026年12月12日確認）</li>
+<li>独立行政法人情報処理推進機構「TLS暗号設定ガイドライン 安全なウェブサイトのために（暗号設定対策編）」（ウェブページ）。https://www.ipa.go.jp/security/crypto/guideline/ssl_crypt_config.html（2026年12月12日確認）</li>
+<li>独立行政法人情報処理推進機構・CRYPTREC「TLS暗号設定ガイドライン 第3.1版 チェックリスト」（PDF）。https://www.ipa.go.jp/security/crypto/guideline/gmcbt80000005ufv-att/ipa-cryptrec-gl-3001-3.1-checklists.pdf（2026年12月12日確認）</li>
+<li>NIST Computer Security Resource Center「Announcing Approval of Three Federal Information Processing Standards (FIPS) for Post-Quantum Cryptography」2024年8月13日（ウェブページ）。https://csrc.nist.gov/news/2024/postquantum-cryptography-fips-approved（2026年12月12日確認）</li>
+<li>政府機関等における耐量子計算機暗号（PQC）利用に関する関係府省庁連絡会議「政府機関等における耐量子計算機暗号（PQC）への移行について（中間とりまとめ）（案）」令和7年11月（PDF、内閣官房）。https://www.cas.go.jp/jp/seisaku/pqc/dai2/shiryo1.pdf（2026年12月12日確認）</li>
+<li>個人情報保護委員会「個人情報の保護に関する法律についてのガイドライン（通則編）」3-5-3-1 報告対象となる事態（ウェブページ）。https://www.ppc.go.jp/personalinfo/legal/guidelines_tsusoku/（2026年12月12日確認）</li>
+<li>個人情報保護委員会「『漏えい等が発生し、又は発生したおそれがある個人データについて、高度な暗号化等の秘匿化がされている場合』とは、どのような場合が該当しますか」（Q&amp;A Q6-19、ウェブページ）。https://www.ppc.go.jp/all_faq_index/faq1-q6-19_（2026年12月12日確認）</li>
+<li>独立行政法人情報処理推進機構「情報セキュリティ10大脅威 2026」（ウェブページ）、2026年1月29日公開。https://www.ipa.go.jp/security/10threats/10threats2026.html（2026年12月12日確認）</li>
+<li>独立行政法人情報処理推進機構 セキュリティセンター「ランサムウェア被害から学ぶ教訓集 ～経営者のためのランサムウェア対策ハンドブック～」Ver.1.2（PDF）。https://www.ipa.go.jp/security/todokede/rcu1hd000001ee1f-att/20260910.pdf（2026年12月12日確認）</li>
+<li>Cybersecurity and Infrastructure Security Agency（CISA）「Back Up Business Data」（ウェブページ）。https://www.cisa.gov/back-business-data（2026年12月12日確認）</li>
+<li>NIST「SP 800-88 Rev. 2, Guidelines for Media Sanitization」2025年9月（ウェブページとPDF）。https://csrc.nist.gov/pubs/sp/800/88/r2/final 、https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf（2026年12月12日確認）</li>
+<li>NIST「SP 800-88 Rev. 2 FAQ」（PDF）。https://csrc.nist.gov/files/pubs/sp/800/88/r2/final/docs/sp800-88r2-faq.pdf（2026年12月12日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch06" data-qid="問1"><p>問1 正解 <strong>ウ</strong>　改ざんの検知と「誰が出したか」の確認には、秘密鍵で署名し公開鍵で確かめるデジタル署名を使う（6-1、表6-1）。アは秘密を守る道具で、しかも鍵を同じメールに書くと誰でも復号できる。イの圧縮は大きさを変えるだけで、改ざんの検知にも本人確認にもならない。エはハッシュ値も同じ経路で送るので、途中でファイルとハッシュ値の両方を差し替えられると気づけず、誰が出したかも確かめられない。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch06" data-qid="問2"><p>問2 正解 <strong>ア</strong>　運用監視暗号リストは、解読のリスクが高まるなどして推奨できなくなったが、互換性維持のためだけに継続利用を認める暗号のリスト。SHA-1や3-key Triple DESが載っている（6-1、表6-2）。イは電子政府推奨暗号リスト、ウは2026年3月に新設された耐量子計算機暗号（PQC）リストの説明。エのような「監視システム用」のリストではない。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch06" data-qid="問3"><p>問3 正解 <strong>エ</strong>　暗号の安全は鍵の守り方で決まる。鍵はデータと分けて保管し、使える人を限り、利用を記録し、ライフサイクル（更新・廃棄）まで決める（6-1、図6-1）。個人情報保護委員会のQ&amp;Aも、暗号化した情報と復号鍵を分けて鍵の漏えいを防ぐことを挙げている。アは鍵が一緒に盗まれれば鍵の長さに関係なく読まれる。イは名前を変えても同じ場所にあれば一緒に盗まれる。ウは鍵がメールで広がり、漏えいの入口が増える。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch06" data-qid="問4"><p>問4 正解 <strong>イ</strong>　動きを見張るビヘイビア法（振る舞い検知）やEDRは、中身が新しくても「次々にファイルを書き換える」などの動きで気づける（6-2、表6-3）。アは照合の回数を増やしても、定義ファイルに載っていないものは見つからない。ウは名前を変えればすり抜けられ、検知の方法として頼れない。エは月1回では遅すぎ、ランサムウェアの特徴とも合わない。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch06" data-qid="問5"><p>問5 正解 <strong>ア</strong>　NIST SP 800-88 Rev.2は、書き込みを分散させるフラッシュメモリの機器では、ふつうの読み書きでは以前のデータをすべて上書きできないことがあるとしている。媒体に合った方法を選び、確認と記録まで行う（6-3、表6-4）。イはファイルの目印を消すだけで、中身は残る。ウはSSDでは上書きが届かない領域が残ることがあり、「必ず完全に」とは言えない。エは鍵が残っていれば読めるおそれがあり、暗号消去なら鍵を確実に消す必要がある。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch06" data-qid="問6"><p>問6 正解 <strong>エ</strong>　RPOは、どの時点の状態まで戻せればよいか、つまり失ってよいデータの量の上限で、バックアップの頻度を決める手がかりになる（6-3）。アはRTO（目標復旧時間）の説明。イは保管期間の話で、RPOとは別に決める。ウはバックアップ処理の性能の話。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch06" data-qid="問7"><p>問7 正解 <strong>ウ</strong>　アンチパスバックは、入室の記録がないと退室できない（または退室の記録がないと次に入室できない）ようにする仕組みで、共連れやカードの貸し借りの食い違いに気づける（6-4）。アの監視カメラは記録として役立つが、アンチパスバックの説明ではない。イはカードの暗証番号の運用の話で、後ろについて入る人は防げない。エの自動施錠は時刻での管理で、共連れの対策にはならない。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch06" data-qid="ボス"><p>まとめ問題 正解 <strong>イ</strong>　ランサムウェアが疑われるときの初動は、感染箇所や区画をネットワークから切り離し、決めた報告ルートで報告すること。記録を残し、バックアップが無事かを本番から切り離した状態で確かめてから復旧を計画する（6-2 報告と初動、図6-2、6-3 バックアップの分離と復旧テスト）。アは、IPAのハンドブックが、身代金を払ってもデータの回復や公開の中止は保証されないとしている。ウは、原因や広がりが分からないまま初期化すると証拠が消え、同じネットワークのNASのバックアップも暗号化されているおそれがある。報告を後回しにすると、ほかの被害への対応も遅れる。エは、つないだまま夜まで待つと、ほかの機器やNASのバックアップへ被害が広がるおそれがある。</p></div></template>
+
+<div class="pager"><span><a href="ch05.html">← 第5章 安全に作り、確かめ、運用する</a></span><span><a href="ch07.html">第7章 監視とログ・ネットワーク・脆弱性・アカウント →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

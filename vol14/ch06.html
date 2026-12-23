@@ -1,0 +1,441 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第14巻 第6章 ストレージとコンピューティングの性能 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第14巻 第6章 ストレージとコンピューティングの性能。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol14/ch06.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第14巻 AWSで設計する（SAA-C03）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 安全なアクセスを設計する</a><a class="" href="ch02.html">第2章 安全なネットワークとアプリを設計する</a><a class="" href="ch03.html">第3章 データを守る設計</a><a class="" href="ch04.html">第4章 スケールする疎結合の設計</a><a class="" href="ch05.html">第5章 止まらない設計と災害対策</a><a class="cur" href="ch06.html">第6章 ストレージとコンピューティングの性能</a><a class="" href="ch07.html">第7章 データベースとネットワークの性能</a><a class="" href="ch08.html">第8章 データの取り込みと変換</a><a class="" href="ch09.html">第9章 コストを最適化する設計</a></nav><main>
+<h1>第6章 ストレージとコンピューティングの性能</h1>
+<p class="subtitle">― 選び方と伸ばし方</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 6</p>
+<p>ここから分野3「高パフォーマンス」に入ります。この章では、データを置く場所（ストレージ）と、計算する場所（コンピューティング）を、「速さの要件」と「これから増える量」に合わせて選び、負荷に合わせて自動で伸び縮みさせる設計を学びます。数字の上限を丸暗記するより、「何が速さを決めるのか」「何を見て台数を増やすのか」を説明できるようにします。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>5日　1日目 6-1、2日目 6-2、3日目 6-3、4日目 6-4、5日目 6-5〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★（この本の目安） <span data-src="aws-saa-c03-guide">分野3（採点される問題の24%）</span>のタスク3.1とタスク3.2。タスクごとの割合は試験ガイドに書かれていない。ストレージの3つの形（ブロック＝EBS、ファイル＝EFS・FSx、オブジェクト＝S3）と「1台から使うか・多くの台から共有するか」、EBSのボリュームタイプとIOPS・スループット、S3のプレフィックスと並列化、インスタンスタイプの系列（C・R・M・T など）、Lambdaのメモリと CPU の関係、Auto Scaling のポリシーの種類と「何の指標で増やすか」を結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>ストレージはまず形で選ぶ。1台のEC2に付けて速く読み書きするならブロック（EBS）、多くのサーバーから同時に同じファイルを使うならファイル（EFS・FSx）、量に上限なく貯めてどこからでもHTTPで読むならオブジェクト（S3）。</li>
+<li>EBSの速さは IOPS（1秒あたりの読み書きの回数）とスループット（1秒あたりに運べる量）で決まる。gp3 は容量と別に性能を足せる。もっと高いIOPSと安定した低い遅延が要るなら io2。大きなファイルを順に読むなら HDD の st1。</li>
+<li>S3は「プレフィックス（キーの先頭部分）ごと」に処理できる回数の目安がある。リクエストを多くのプレフィックスと接続に分ける（並列化）と速くなる。遠くからの転送は Transfer Acceleration、読み出しを近くで速くするなら CloudFront などのキャッシュ。</li>
+<li>EFSは既定のElasticスループットで、波の大きい負荷にも自動で合わせる。機械学習やHPC（大量の計算を並べて速く解く処理）の「とにかく速いファイル」は FSx for Lustre。社内の機器からAWSのストレージを使うハイブリッドは Storage Gateway。</li>
+<li>コンピューティングは仕事の形で選ぶ。長く動くサーバーは EC2（インスタンスタイプで性能の形を選ぶ）、短い処理は Lambda（メモリを増やすとCPUも増える）、サーバーを持たないコンテナは Fargate、大量のバッチは AWS Batch、HadoopやSparkの大規模データ処理は Amazon EMR。</li>
+<li>伸ばし方は「切り離して、正しい指標で増やす」。キューで部品を切り離し、ターゲット追跡スケーリングで指標を目標値に保つ。毎日・毎週の決まった波には予測スケーリングやスケジュールされたスケーリングを足す。</li>
+</ul>
+</div>
+<p>範囲は、AWS『AWS Certified Solutions Architect - Associate (SAA-C03) 試験ガイド』版1.1（2026年10月29日）の、コンテンツ分野3「高パフォーマンスなアーキテクチャの設計」のタスク3.1「<span data-src="aws-saa-c03-d3">高パフォーマンスでスケーラブルなストレージソリューションを選択する。</span>」とタスク3.2「<span data-src="aws-saa-c03-d3">高パフォーマンスで伸縮自在なコンピューティングソリューションを設計する。</span>」です。<span data-src="aws-saa-c03-guide">試験ガイドは、試験に出る内容をすべて並べた一覧ではない、と書いています。</span>S3・EBS・EFS・FSx・Storage Gateway が何をするかは<a href="../vol12/ch05.html">第12巻第5章</a>の5-6、EC2・インスタンスタイプ・Auto Scaling・コンテナ・サーバーレスの基本は<a href="../vol12/ch04.html">第12巻第4章</a>の4-5と4-6、ブロック・ファイルとファイルシステムの仕組みは<a href="../vol2/ch05.html">第2巻第5章（ストレージとファイルシステム）</a>、仮想マシンの仕組みは<a href="../vol6/ch10.html">第6巻第10章（仮想化）</a>で学びました。この章はその上に「性能の要件からどう選び、どう伸ばすか」を積みます。費用の面（安いストレージクラス、購入オプションなど）は<a href="ch09.html">第9章</a>で扱います。</p>
+
+<h2 id="s6-1">6-1 ストレージは「形」で選ぶ ― ブロック・ファイル・オブジェクト</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（3.1の一部をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d3">性能の要件を満たすストレージのサービスと設定を決める。将来の必要に合わせて大きくできるストレージのサービスを見分ける</span>。そのための知識として、<span data-src="aws-saa-c03-d3">ストレージの種類（オブジェクト、ファイル、ブロック）とその特徴、S3・EFS・EBSなどの使いどころ、ハイブリッドのストレージ</span>が挙がっています。</p></div>
+<h3>思い出す：3つの形</h3>
+<p>ブロックストレージ（データを決まった大きさの「ブロック」に分けて、番地で読み書きするディスク）、ファイルストレージ（フォルダとファイルの形で、ネットワーク越しに共有するストレージ）、オブジェクトストレージ（データに名前（キー）と情報を付けた「オブジェクト」として、HTTPで出し入れするストレージ）の3つです。設計の問題では、この形の違いが「誰から、どう使うか」の違いになります。</p>
+<h3>判断の分かれ目は「何台から、どう使うか」</h3>
+<ul>
+<li><strong>1台のEC2から、OSやデータベースのディスクとして速く使う</strong> → ブロック。Amazon EBS（Elastic Block Store：EC2に付けるネットワーク越しのディスク）か、インスタンスストア（ホストのコンピューターに直接付いた一時的なディスク）。</li>
+<li><strong>多くのサーバーから同時に、同じファイルを読み書きする</strong> → ファイル。Linux の共有には Amazon EFS（Elastic File System：NFSという方式で使う、自動で伸び縮みする共有ファイルシステム）、Windows のファイル共有や高速計算には Amazon FSx（用途別の専用ファイルシステムをまとめたサービス）。</li>
+<li><strong>量の上限を気にせず貯め、アプリやブラウザからHTTPで出し入れする</strong> → オブジェクト。Amazon S3（Simple Storage Service）。<span data-src="s3-faq">S3に保存できるデータの総量とオブジェクトの数には上限がありません。</span></li>
+</ul>
+<figure id="fig6-1"><svg viewBox="0 0 380 470" role="img" aria-label="1つのリージョンの中にVPCがあり、2つのAZにEC2がある。EBSはそれぞれのEC2に1つずつ付く。EFSは両方のAZのEC2から同時に使える。S3はVPCの外、リージョンのサービスとしてHTTPSで使う" style="max-width:100%;height:auto">
+<rect x="5" y="5" width="370" height="400" rx="10" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="15" y="26" font-size="15" fill="#1f4e9c" font-weight="bold">リージョン</text>
+<rect x="15" y="36" width="350" height="250" rx="10" fill="#f4f7fc" stroke="#3d6bb3" stroke-width="2"/>
+<text x="25" y="56" font-size="15" fill="#3d6bb3" font-weight="bold">VPC</text>
+<rect x="25" y="64" width="160" height="140" rx="8" fill="none" stroke="#6b8fc9" stroke-width="1.5" stroke-dasharray="5,4"/>
+<rect x="195" y="64" width="160" height="140" rx="8" fill="none" stroke="#6b8fc9" stroke-width="1.5" stroke-dasharray="5,4"/>
+<text x="105" y="82" font-size="14" fill="#1f4e9c" text-anchor="middle">AZ-a</text>
+<text x="275" y="82" font-size="14" fill="#1f4e9c" text-anchor="middle">AZ-b</text>
+<rect x="40" y="92" width="70" height="44" rx="5" fill="#1f4e9c"/><text x="75" y="119" font-size="15" fill="#fff" text-anchor="middle">EC2</text>
+<rect x="210" y="92" width="70" height="44" rx="5" fill="#1f4e9c"/><text x="245" y="119" font-size="15" fill="#fff" text-anchor="middle">EC2</text>
+<rect x="120" y="96" width="56" height="36" rx="5" fill="#a9c0e4"/><text x="148" y="119" font-size="14" fill="#1a1a1a" text-anchor="middle">EBS</text>
+<rect x="290" y="96" width="56" height="36" rx="5" fill="#a9c0e4"/><text x="318" y="119" font-size="14" fill="#1a1a1a" text-anchor="middle">EBS</text>
+<line x1="110" y1="114" x2="120" y2="114" stroke="#1a1a1a" stroke-width="3"/>
+<line x1="280" y1="114" x2="290" y2="114" stroke="#1a1a1a" stroke-width="3"/>
+<text x="105" y="160" font-size="14" fill="#1a1a1a" text-anchor="middle">1台に付ける</text>
+<text x="275" y="160" font-size="14" fill="#1a1a1a" text-anchor="middle">1台に付ける</text>
+<line x1="75" y1="136" x2="75" y2="222" stroke="#3d6bb3" stroke-width="2"/>
+<line x1="245" y1="136" x2="245" y2="222" stroke="#3d6bb3" stroke-width="2"/>
+<rect x="35" y="222" width="310" height="52" rx="8" fill="#3d6bb3"/>
+<text x="190" y="244" font-size="15" fill="#fff" text-anchor="middle">EFS（共有ファイルシステム）</text>
+<text x="190" y="264" font-size="14" fill="#fff" text-anchor="middle">複数AZのたくさんのEC2から同時に</text>
+<rect x="60" y="300" width="260" height="56" rx="8" fill="#a9c0e4" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="323" font-size="15" fill="#1a1a1a" text-anchor="middle">S3（オブジェクト）</text>
+<text x="190" y="344" font-size="14" fill="#1a1a1a" text-anchor="middle">VPCの外のサービス。HTTPSで出し入れ</text>
+<line x1="320" y1="286" x2="300" y2="300" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="4,3"/>
+<text x="190" y="384" font-size="14" fill="#1a1a1a" text-anchor="middle">量に上限なく貯める・どこからでも読む</text>
+<text x="10" y="430" font-size="14" fill="#1a1a1a">太線＝ディスクとして接続</text>
+<text x="10" y="452" font-size="14" fill="#555">細線＝ネットワークでマウント　点線＝API</text>
+</svg><figcaption>図6-1 3つの形と「誰から使えるか」。EBSは1台ずつに付け、EFSは多くの台から共有し、S3はVPCの外のサービスとして使う（この章のための単純化した図）</figcaption></figure>
+<p>2つのAZに分けたサーバーが「同じファイル」を見る必要があるなら、EBSではなくEFSやS3のような共有の置き場を使います。高可用性の面は<a href="ch05.html">第5章</a>で扱いました。</p>
+<p class="tabcap">表6-1 ストレージの選び分け（要件の言葉 → 選ぶもの → 選ばない理由）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>ほかを選ばない理由</th></tr></thead>
+<tbody>
+<tr><td>データベースを動かすEC2のディスク。1台から、遅れの少ない読み書きを続けたい</td><td>EBS（性能の要件で gp3 か io2。6-2）</td><td>EFSやS3はネットワーク越しの共有で、1台のデータベース用ディスクの代わりにならない</td></tr>
+<tr><td>Auto Scaling で台数が変わるWebサーバー群が、同じファイルを同時に読み書きしたい</td><td>EFS</td><td>EBSは基本は1台のEC2に付けて使う。S3はファイルシステムとしてマウントする前提のサービスではない</td></tr>
+<tr><td>機械学習や大量の並列計算で、とても高いスループットのファイルシステムがほしい。元データはS3にある</td><td>FSx for Lustre（S3にリンク）</td><td>EFSは汎用の共有向け。S3から毎回コピーすると準備に時間がかかる</td></tr>
+<tr><td>量が読めない。画像や録音を何年分も貯め、アプリからHTTPで出し入れする</td><td>S3</td><td>EBSやFSxは容量を決めて用意する。S3は総量の上限がない</td></tr>
+<tr><td>社内のサーバーから、今までどおりNFSやSMBでファイルを置き、中身はAWSに貯めたい</td><td>Storage Gateway（S3 File Gateway）</td><td>社内の機器から直接S3のAPIを呼ぶには、アプリの作り直しが要る</td></tr>
+</tbody></table></div>
+
+<h2 id="s6-2">6-2 ブロックストレージの性能 ― EBSのボリュームタイプとインスタンスストア</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（3.1の一部をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d3">性能の要件を満たすストレージのサービスと「設定」を決める</span>。EBSでは、ボリュームタイプ（ディスクの種類）と性能の値を、仕事の形に合わせて選ぶ力です。</p></div>
+<h3>速さを決める2つのものさし</h3>
+<p>ディスクの速さには、IOPS（Input/Output Operations Per Second：1秒あたりに読み書きを何回できるか）と、スループット（1秒あたりにどれだけの量を運べるか。MiB/sなど）の2つのものさしがあります。データベースのように「小さな読み書きを、あちこちに、たくさん」する仕事はIOPSが効き、ログの集計や動画のように「大きなファイルを先頭から順に」読む仕事はスループットが効きます。どちらで困っているかを見分けるのが、ボリュームタイプ選びの出発点です。</p>
+<h3>ボリュームタイプの選び方</h3>
+<p>EBSにはSSD（半導体のディスク。小さな読み書きの回数に強い）とHDD（回転する磁気ディスク。大きな順番の読み書き向き）のタイプがあります。表の数字は2026年12月12日にEBSユーザーガイドで確かめたもので、変わることがあります。</p>
+<p class="tabcap">表6-2 EBSの主なボリュームタイプ（2026年12月12日確認。1ボリュームあたりの最大値）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>タイプ</th><th>性能の特徴</th><th>向いている仕事</th></tr></thead>
+<tbody>
+<tr><td>gp3<br>汎用SSD</td><td><span data-src="ebs-gp">基本で3,000 IOPS・125 MiB/s が付き、容量とは別に追加できる（最大 80,000 IOPS、2,000 MiB/s）。バースト（一時的な上乗せ）は使わず、決めた性能をずっと保てる</span></td><td><span data-src="ebs-types">仮想デスクトップ、起動用のボリューム</span>など、たいていの仕事の出発点</td></tr>
+<tr><td>gp2<br>汎用SSD（前の世代）</td><td><span data-src="ebs-gp">基本のIOPSは容量1GiBあたり3 IOPS（最小100、最大16,000）。1TiB未満ならクレジットを使って3,000 IOPSまでバーストする</span></td><td>既存の環境で見かける。性能が容量に縛られる</td></tr>
+<tr><td>io2<br>プロビジョンドIOPS SSD</td><td><span data-src="ebs-piops">最大 256,000 IOPS（容量1GiBあたり1,000 IOPSまで）。Nitroベースのインスタンスで、16KiBの読み書きの平均の遅れが500マイクロ秒未満になるよう作られている。耐久性は99.999%（年間の故障率0.001%以下）</span></td><td><span data-src="ebs-piops">性能が大事な基幹のデータベース（Oracle、SAP HANA、SQL Server など）</span></td></tr>
+<tr><td>io1<br>プロビジョンドIOPS SSD（前の世代）</td><td><span data-src="ebs-piops">100〜64,000 IOPS（容量1GiBあたり50 IOPSまで）。64,000 はNitroベースのインスタンスのとき</span></td><td>既存のI/O中心のデータベース</td></tr>
+<tr><td>st1<br>スループット最適化HDD</td><td><span data-src="ebs-types">最大 500 MiB/s。起動用ボリュームにはできない</span></td><td><span data-src="ebs-types">ビッグデータ、データウェアハウス、ログ処理</span></td></tr>
+<tr><td>sc1<br>Cold HDD</td><td><span data-src="ebs-types">最大 250 MiB/s。起動用ボリュームにはできない</span></td><td><span data-src="ebs-types">あまり読まないデータ。保存の費用をいちばん下げたいとき</span>（費用の比べ方は<a href="ch09.html">第9章</a>）</td></tr>
+</tbody></table></div>
+<p>判断の分かれ目は3つです。<strong>gp3 は容量を増やさずに性能だけ足せる</strong>（<span data-src="ebs-gp">ボリュームの大きさと別に性能を伸ばせる</span>）。gp2 は性能が容量に比例するので、速さのためだけに容量を増やすことが起きます。<strong>gp3 の上限を超える、または安定したとても低い遅延が要るなら io2</strong>。<strong>大きなファイルを順に読むなら HDD の st1</strong>。<span data-src="ebs-types">st1 と sc1 は1回の読み書きを1MiBとして数えたIOPSの上限が小さい（500と250）</span>ので、小さな読み書きが多いデータベースには向きません。</p>
+<h3>将来に合わせて伸ばす ― Elastic Volumes</h3>
+<p>EBSは、作った後でも大きさや性能を変えられます。<span data-src="ebs-modify">Elastic Volumes を使うと、ボリュームの大きさを増やす、ボリュームタイプを変える、性能を調整する、ことができます。インスタンスが対応していれば、ボリュームを外したりインスタンスを再起動したりせずに行えます。</span>ただし、<span data-src="ebs-modify">変更は数分から数時間かかることがあり、同じボリュームの変更は前の変更が終わってから、24時間のうちに4回まで</span>です（2026年12月12日確認）。大きさを増やした後は、OSの中のファイルシステムも広げる作業が別にあります。「止めずに gp2 から gp3 へ」「止めずに容量やIOPSを足す」は Elastic Volumes で答えます。</p>
+<h3>インスタンスストア ― 速いが一時的</h3>
+<p><span data-src="ec2-inststore">インスタンスストアは、ホストのコンピューターに物理的に付いたディスクを使う一時的なブロックストレージで、バッファ・キャッシュ・作業用のデータなど、頻繁に変わる一時的な情報に向いています。</span>インスタンス名に <code>d</code> の付く系列（例：<code>c7gd</code>）が、<span data-src="ec2-types">インスタンスストアのボリュームを持つ</span>ことを表します。消えては困るデータ（データベースの本体、ここにしかないファイル）は置かず、EBSやS3に置きます。</p>
+
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> IOPSとスループット IOPS / throughput</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：ディスクの速さの2つのものさし。IOPSは1秒の読み書きの回数、スループットは1秒に運べる量</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：宅配の「1時間に何軒回れるか」（IOPS）と「1時間に何トン運べるか」（スループット）。小さな荷物を多くの家へ配るのと、大きな荷物を1か所へ運ぶのとでは、困るところが違う</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>IOPS＝Input/Output Operations Per Second（1秒あたりの入出力の回数）。throughput＝通り抜ける（through）量（put）</dd>
+<dt>② 仕組み</dt><dd>スループットは、おおよそ「1回の読み書きの大きさ×回数」。<span data-src="ebs-gp">gp3 では、スループットの上乗せは「IOPS 1つあたり 0.25 MiB/s」の比で決まる</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>仕事によって速さの困り方が違うため。容量だけでディスクを選ぶと、データベースが遅いなどの問題を説明できない</dd>
+<dt>④ 世の中では</dt><dd>ストレージの性能は、この2つと遅延（1回の応答にかかる時間）で書かれることが多い</dd>
+<dt>⑤ 会社では</dt><dd>録音の保存（大きく順に書く）とCRMのデータベース（小さく大量）では見るものさしが違う。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>遅延（レイテンシー）は1回の読み書きにかかる時間。IOPSが高くても1回ずつが遅いことはあり、io2 は遅延の低さも売りにしている</dd>
+<dt>⑦ よくある誤解</dt><dd>「容量が大きいほど速い」。gp2 ではそうだが、gp3 や io2 では性能を容量と別に決める</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 1秒に何回出し入れできるかと、1秒にどれだけ運べるかのことだよ</li><li><strong>中学生</strong> ディスクの速さは「回数」と「量」の2つではかる</li><li><strong>高校生</strong> 小さな読み書きが多いならIOPS、大きな順読みならスループットが大事</li><li><strong>IT未経験の社会人</strong> DBが遅いなら回数、ログ集計が遅いなら量を見てディスクを選ぶ</li><li><strong>専門家</strong> I/Oサイズとアクセスパターンで律速が変わる。遅延とキュー深度も見る</li></ol></div>
+<p class="drift">たとえのずれ：宅配の車は1台だが、ディスクは複数の読み書きを並べて同時に処理できる</p>
+</div>
+</div>
+
+<h2 id="s6-3">6-3 S3とファイルストレージを速く、大きく ― 並列化・EFS・FSx・Storage Gateway</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（3.1の一部をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d3">性能の要件を満たす「設定」を決め、将来に合わせてスケールできるサービスを見分ける。ハイブリッドのストレージ（社内とクラウドをまたぐ置き場）でビジネスの要件を満たす</span>。</p></div>
+<h3>S3は「分けて、並べる」と速くなる</h3>
+<p>S3では、オブジェクトの名前（キー）の先頭部分をプレフィックス（キーの頭の文字列。例：<code>recordings/2026/</code>）と呼びます。<span data-src="s3-perf">S3は、分割されたプレフィックスごとに、1秒あたり少なくとも 3,500 回の PUT/COPY/POST/DELETE、または 11,000 回の GET/HEAD のリクエストを処理でき、通信が増えると自動でより高い回数へ広がります。</span>（2026年12月12日確認）。ここから次の設計が出てきます。</p>
+<ul>
+<li><strong>プレフィックスを分ける</strong>：<span data-src="s3-perf">いちばん高い回数を出すには、リクエストを1つのプレフィックスに集めず、多くのプレフィックスに分けます。</span><span data-src="s3-perf">S3は「/」を特別な文字として扱わないので、フォルダのような名前にしただけでは回数は増えません。</span></li>
+<li><strong>接続を並べる</strong>：<span data-src="s3-perf-guide">リクエストを多くの接続に分けるのは、性能を横に広げるよくある設計で、S3にはバケットへの接続の数の上限がありません。</span></li>
+<li><strong>大きなファイルは分けて送る・分けて読む</strong>：<span data-src="s3-faq">1回のPUTでアップロードできるのは5GBまでで、100MBを超えるオブジェクトはマルチパートアップロード（1つのファイルを部分に分けて並べて送る方法）を考えるよう</span>AWSは勧めています。読み出しは、<span data-src="s3-perf-guide">GETでRangeヘッダーを使ってバイト範囲（ファイルの一部分）だけを取り出せ、同じオブジェクトの別の範囲を並べて取ると、まとめて1回で取るより全体のスループットが上がります。</span></li>
+<li><strong>速く応答したいなら近くに置く</strong>：<span data-src="s3-perf">1つの接続でもっと速く運びたい、または1けたのミリ秒の遅延がほしいときは、CloudFront や ElastiCache をS3と組み合わせてキャッシュ（よく使うデータを手前に置く仕組み）にします。</span>CloudFront と ElastiCache の詳しい使い方は<a href="ch07.html">第7章</a>で扱います。</li>
+<li><strong>遠くから運ぶなら Transfer Acceleration</strong>：<span data-src="s3-perf-guide">CloudFront のエッジロケーションを使ってS3へ運び、大陸をまたいでGBからTBのデータを定期的に運ぶときに向いています。</span></li>
+</ul>
+<p>なお、<span data-src="s3-perf">S3が新しい高い回数に合わせて広がっている間は、503（Slow Down）というエラーが返ることがあり、広がり終わると収まります。</span>試験で「503 Slow Down が出る」「1つのプレフィックスに集中している」と書かれたら、プレフィックスを分ける・再試行する、が答えの方向です。</p>
+<h3>EFS ― 既定のElasticスループットで波に合わせる</h3>
+<p><span data-src="efs-what">EFSは、アプリを止めずにペタバイト規模まで広がり、ファイルを足したり消したりすると自動で大きくなったり小さくなったりします。おすすめのリージョナル（Regional）のファイルシステムは、同じリージョンの複数のAZにデータを重ねて保存します。</span>容量を前もって決めなくてよいので、「将来の量が読めない共有ファイル」の答えになります。そのうえで、性能モードとスループットモードの2つを選びます。</p>
+<ul>
+<li><strong>性能モード</strong>：<span data-src="efs-perf">汎用（General Purpose）モードは1回の操作の遅れがいちばん小さい既定のモードで、AWSはすべてのファイルシステムで汎用モードを使うよう勧めています。最大I/O（Max I/O）モードは、遅れが大きくてもよい並列の多い仕事のための前の世代の方式です。</span></li>
+<li><strong>スループットモード</strong>：<span data-src="efs-perf">既定で推奨の Elastic は、波が大きい・読めない負荷で、性能の要件を前もって見積もりにくいときに使います。プロビジョンド（Provisioned）は負荷の性能の要件が分かっているときに使います。バースト（Bursting）は、保存している量に合わせてスループットを伸ばしたいときに使います。</span></li>
+</ul>
+<p>「急に増えたり減ったりする」「見積もれない」なら Elastic、「必要なスループットが決まっている」なら Provisioned です。</p>
+<h3>FSx for Lustre ― 計算のための、とても速いファイルシステム</h3>
+<p><span data-src="fsx-lustre">FSx for Lustre は、機械学習、HPC、動画の処理、金融のモデル計算のように速さが大事な仕事のためのファイルシステムで、1ミリ秒を切る遅延、最大で毎秒数TBのスループット、数百万のIOPSを出せます。S3バケットにリンクすると、S3のオブジェクトをファイルとして見せ、ファイルシステムのデータをS3へ書き戻すこともできます。</span><span data-src="fsx-lustre">スクラッチ（scratch）は一時的な保存と短い処理向けで、データは複製されず、ファイルサーバーが故障すると残りません。永続（persistent）は長く使う保存とスループット重視の仕事向けで、データは複製され、故障したファイルサーバーは入れ替えられます。</span>「数時間の計算の間だけ」「消えても元データはS3にある」ならスクラッチ、「ずっと使う」ならパーシステントです。</p>
+<h3>ハイブリッド ― Storage Gateway</h3>
+<p><span data-src="sgw">AWS Storage Gateway は、社内に置くソフトウェアの機器（アプライアンス）と、クラウドのストレージをつなぐサービスです。</span>種類は、<span data-src="sgw">S3 File Gateway、FSx File Gateway（社内からAmazon FSx for Windows File Server の共有を使う）、Tape Gateway（クラウドに貯めるテープ型のアーカイブ）、Volume Gateway（キャッシュ型と保管型のボリューム）</span>です。性能の面で大事なのはローカルキャッシュです。</p>
+<figure id="fig6-2"><svg viewBox="0 0 380 400" role="img" aria-label="社内の拠点のサーバーが NFS または SMB で S3 File Gateway に書き込む。ゲートウェイにはローカルキャッシュがあり、最近使ったデータは手元から速く読める。ゲートウェイは HTTPS で AWS の S3 バケットにオブジェクトとして書く" style="max-width:100%;height:auto">
+<rect x="5" y="5" width="370" height="190" rx="10" fill="#f4f7fc" stroke="#6b8fc9" stroke-width="2"/>
+<text x="15" y="27" font-size="15" fill="#1f4e9c" font-weight="bold">社内の拠点（例は架空）</text>
+<rect x="20" y="40" width="130" height="56" rx="6" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="85" y="64" font-size="14" fill="#1a1a1a" text-anchor="middle">社内のサーバー</text>
+<text x="85" y="84" font-size="14" fill="#1a1a1a" text-anchor="middle">・PC</text>
+<line x1="150" y1="68" x2="196" y2="68" stroke="#1a1a1a" stroke-width="2"/><polygon points="194,62 194,74 204,68" fill="#1a1a1a"/>
+<text x="176" y="58" font-size="14" fill="#1a1a1a" text-anchor="middle">NFS</text>
+<text x="176" y="92" font-size="14" fill="#1a1a1a" text-anchor="middle">SMB</text>
+<rect x="205" y="36" width="160" height="148" rx="8" fill="#1f4e9c"/>
+<text x="285" y="60" font-size="15" fill="#fff" text-anchor="middle">S3 File Gateway</text>
+<rect x="220" y="74" width="130" height="58" rx="6" fill="#a9c0e4"/>
+<text x="285" y="98" font-size="14" fill="#1a1a1a" text-anchor="middle">ローカル</text>
+<text x="285" y="118" font-size="14" fill="#1a1a1a" text-anchor="middle">キャッシュ</text>
+<text x="285" y="156" font-size="14" fill="#fff" text-anchor="middle">最近使った分は</text>
+<text x="285" y="174" font-size="14" fill="#fff" text-anchor="middle">手元から速く読む</text>
+<line x1="285" y1="184" x2="285" y2="262" stroke="#1a1a1a" stroke-width="2"/><polygon points="279,260 291,260 285,270" fill="#1a1a1a"/>
+<text x="180" y="226" font-size="14" fill="#1a1a1a" text-anchor="middle">HTTPSで送る</text>
+<text x="180" y="246" font-size="14" fill="#1a1a1a" text-anchor="middle">（後から順に反映）</text>
+<rect x="5" y="272" width="370" height="120" rx="10" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="15" y="294" font-size="15" fill="#1f4e9c" font-weight="bold">AWS</text>
+<rect x="190" y="304" width="175" height="74" rx="8" fill="#3d6bb3"/>
+<text x="277" y="332" font-size="15" fill="#fff" text-anchor="middle">S3バケット</text>
+<text x="277" y="356" font-size="14" fill="#fff" text-anchor="middle">1ファイル＝1オブジェクト</text>
+<text x="20" y="332" font-size="14" fill="#1a1a1a">パス（場所）が</text>
+<text x="20" y="352" font-size="14" fill="#1a1a1a">そのままキーになる</text>
+</svg><figcaption>図6-2 S3 File Gateway の流れ。社内からは今までどおりのファイル共有に見え、中身はS3に貯まる（拠点の構成は架空の例）</figcaption></figure>
+<p><span data-src="sgw-file">S3バケットに関連付けたファイル共有はNFSかSMBで使え、書いたファイルはパスをキーにしたS3のオブジェクトになり、変更は非同期で（後から）S3へ反映されます。ローカルキャッシュは、最近使ったデータに遅れ少なくアクセスするために保たれます。</span>「社内のアプリを変えずに、ファイルの置き場をAWSへ」「最近のファイルは社内から速く」と書かれたら S3 File Gateway です。大量のデータを1回で運ぶ移行（DataSync・Snow Family）は<a href="ch08.html">第8章</a>で扱います。</p>
+
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Amazon EFS（Elastic File System）</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：多くのEC2から同時にNFSでつなげる、自動で伸び縮みする共有ファイルシステム</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：フロアのみんなで使う共有の書庫。机（EC2）が増えても、同じ書庫の同じファイルを見られ、棚は書類の量に合わせて勝手に増える</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Elastic（伸び縮みする）＋File System（ファイルを整理して置く仕組み）</dd>
+<dt>② 仕組み</dt><dd><span data-src="efs-what">NFS（バージョン4.0と4.1）でマウントし、ファイルを足したり消したりすると自動で大きくなったり小さくなったりする</span>。<span data-src="efs-perf">スループットモードは既定で推奨の Elastic、見積もれるなら Provisioned、保存量に合わせるなら Bursting</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>台数が変わるサーバー群で同じファイルを使うとき、EBSのように1台ずつ付けるディスクでは共有できないため</dd>
+<dt>④ 世の中では</dt><dd>Webサーバー群の共有コンテンツ、コンテナの共有の置き場、作業用の共有ディレクトリなど</dd>
+<dt>⑤ 会社では</dt><dd>もしオペレーター画面のサーバーを複数台で動かし、共有の設定ファイルや帳票を置くなら候補。今の共有フォルダの置き場は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>EBSは1台に付けるブロック。FSx for Windows File Server はWindowsのファイル共有（SMB）。FSx for Lustre は計算向けの超高速</dd>
+<dt>⑦ よくある誤解</dt><dd>「速くしたいので最大I/Oモード」。<span data-src="efs-perf">AWSはすべてのファイルシステムで汎用モードを勧めている</span></dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> みんなのパソコンから同じ本だなを使える、のびる本だなだよ</li><li><strong>中学生</strong> 何台ものサーバーが、同じファイルを一緒に使える置き場</li><li><strong>高校生</strong> NFSで複数のEC2からマウントする、容量が自動で変わる共有領域</li><li><strong>IT未経験の社会人</strong> 台数が変わるサーバー群の「共有フォルダ」をAWSに任せる形</li><li><strong>専門家</strong> マルチAZのマネージドNFS。性能はスループットモードで決まる</li></ol></div>
+<p class="drift">たとえのずれ：書庫は同じ部屋にあるが、EFSはネットワーク越しなので、手元のディスク（EBS）より1回の読み書きの遅れは大きくなりやすい</p>
+</div>
+</div>
+
+<h2 id="s6-4">6-4 コンピューティングを選ぶ ― インスタンスタイプ・Lambdaのメモリ・Fargate・Batch・EMR</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（3.2の一部をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d3">ビジネスの要件を満たすコンピューティングの選択肢と機能（EC2のインスタンスタイプなど）を選ぶ。リソースの種類と大きさ（Lambdaのメモリの量など）を選ぶ</span>。知識として、<span data-src="aws-saa-c03-d3">AWS Batch、Amazon EMR、AWS Fargate などの使いどころ</span>が挙がっています。</p></div>
+<h3>EC2 ― インスタンスタイプは「名前を読む」</h3>
+<p>EC2（Elastic Compute Cloud：AWSの仮想サーバー）では、インスタンスタイプ（CPU・メモリ・ストレージ・ネットワークの組み合わせの型）で性能の形を選びます。基本は<a href="../vol12/ch04.html">第12巻第4章</a>の4-5で確かめてください。設計の問題で役に立つのは、名前の読み方です。<span data-src="ec2-types">インスタンスタイプの名前は、ファミリーとサイズからできています。1文字目が系列（例：c）、2文字目が世代（例：7）、その後が追加の特徴（例：gn）で、ピリオドの後がサイズ（small、4xlarge など）です。</span>例：<code>c7gn.xlarge</code>。</p>
+<ul>
+<li><strong>系列（よく出るもの）</strong>：<span data-src="ec2-types">M＝汎用、C＝コンピューティング最適化、R＝メモリ最適化、X・U・Z＝メモリをたくさん持つもの、I・D＝ストレージ最適化、T＝バーストできる性能、P・G＝GPU やグラフィックス、Hpc＝高性能計算</span>。</li>
+<li><strong>追加の特徴</strong>：<span data-src="ec2-types">g＝AWS Graviton プロセッサー、a＝AMD、i＝Intel、d＝インスタンスストアのボリュームあり、n＝ネットワークとEBSに最適化</span>。</li>
+</ul>
+<p>T 系列について AWS は、<span data-src="ec2-burst">基本のCPU性能を持ち、必要なときにいつでもその上へバーストできる、と説明し、CPUの使い方が低めから中くらいの、幅広い汎用のアプリに向く</span>としています。ずっとCPUを使い続ける仕事に T を選ぶのは、要件に合わない選び方です。系列の選び分けは表6-3にまとめます。</p>
+<h3>Lambda ― メモリを増やすとCPUも増える</h3>
+<p>Lambda（サーバーを持たずに、出来事をきっかけに短いプログラムを動かすサービス）で選べる大きさは、ほぼメモリの量だけです。<span data-src="lambda-mem">メモリは128MBから10,240MBまで1MB単位で設定でき、LambdaはCPUの力をメモリの量に比例して割り当てます。1,769MBでvCPU（仮想のCPU）1つ分に当たります。</span>（2026年12月12日確認。）だから、「CPUが足りずに遅いLambda関数」を速くする答えは、メモリを増やすことです。<span data-src="lambda-mem">CPU・ネットワーク・メモリのどれかで詰まっている関数は、メモリの設定を増やすと性能が大きく上がることがあります。既定の128MBはいちばん小さい設定で、単純な関数にだけ勧められています。</span>どの大きさがよいかは実行時間を見て決めます（費用の面は<a href="ch09.html">第9章</a>）。</p>
+<h3>Fargate・Batch・EMR ― 仕事の形で選ぶ</h3>
+<ul>
+<li><strong>AWS Fargate</strong>（コンテナを動かすためのサーバーを持たない実行場所）：<span data-src="fargate">EC2のサーバーやクラスター（サーバーの集まり）を管理せずにコンテナを動かせ、サーバーの種類選びや、クラスターをいつ広げるかを決める必要がなくなります。コンテナに必要なCPUとメモリを指定して動かします。</span>ECS・EKS でのコンテナの組み立て方は<a href="ch04.html">第4章</a>で扱いました。</li>
+<li><strong>AWS Batch</strong>（大量のバッチ処理（まとめて流す計算）を動かすサービス）：<span data-src="batch">バッチ処理のソフトウェアを入れたり管理したりする必要がなく、投入された仕事の量と大きさに合わせて計算のリソースを自動で用意します。EC2インスタンスや Fargate の上で動かせます。</span></li>
+<li><strong>Amazon EMR</strong>（大量のデータを分散して処理する土台）：<span data-src="emr">Apache Hadoop や Apache Spark のようなビッグデータの仕組みをAWSで動かしやすくする、マネージドのクラスターの土台で、とても大量のデータの処理と分析に使います。</span>データの取り込みと変換の流れの中での使い方は<a href="ch08.html">第8章</a>で扱います。</li>
+</ul>
+<h3>エッジで分散して処理する</h3>
+<p>試験ガイドは、<span data-src="aws-saa-c03-d3">グローバルインフラとエッジサービスによる分散コンピューティング</span>も挙げています。利用者に近いエッジロケーション（CloudFront の配信拠点）で小さな処理を動かすと、遠くのリージョンまで行かずに済みます。CloudFront には2つの道があります。</p>
+<ul>
+<li><strong>CloudFront Functions</strong>：<span data-src="cf-edge">JavaScriptで書き、実行は1ミリ秒未満。ヘッダーの書き換えやURLのリダイレクトなど、軽くて短い処理向けで、1秒あたり数百万のリクエストまで広がる。</span></li>
+<li><strong>Lambda@Edge</strong>：<span data-src="cf-edge">Node.js と Python で書け、数ミリ秒以上かかる処理、CPUやメモリを調整したい処理、ほかのAWSサービスとの連携、リクエストの本文を読む処理に向く。</span></li>
+</ul>
+<p class="tabcap">表6-3 コンピューティングの選び分け（要件の言葉 → 選ぶもの → 選ばない理由）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>ほかを選ばない理由</th></tr></thead>
+<tbody>
+<tr><td>CPUを長時間使い続ける計算。OSの設定も自分で決めたい</td><td>EC2 の C 系列</td><td>T 系列は低め〜中くらいのCPU使用向け。Lambdaは短い処理向けで、OSを触れない</td></tr>
+<tr><td>大きなデータをメモリに載せて処理する</td><td>EC2 の R（さらに大きければ X など）系列</td><td>C 系列はCPU重視で、メモリの割合が小さい</td></tr>
+<tr><td>出来事のたびに動く短い処理。CPU不足で遅い</td><td>Lambda のメモリを増やす</td><td>CPUだけを単独で増やす設定はない。メモリに比例してCPUが割り当てられる</td></tr>
+<tr><td>コンテナを動かしたいが、サーバーの台数や種類の管理はしたくない</td><td>ECS か EKS ＋ Fargate</td><td>EC2の上で動かすと、サーバーの種類選びと台数の管理が残る</td></tr>
+<tr><td>夜間に何千もの計算をまとめて流す。順番待ちと計算資源の用意を任せたい</td><td>AWS Batch</td><td>自分でEC2とキューと仕組みを組むと、バッチのソフトの管理が要る</td></tr>
+<tr><td>大量のデータを Spark や Hadoop で分散処理する</td><td>Amazon EMR</td><td>1台の大きなEC2では分散の仕組みとクラスターの管理を自分でやることになる</td></tr>
+</tbody></table></div>
+
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> インスタンスタイプ instance type</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：EC2の性能の型。系列・世代・特徴・サイズを並べた名前で、CPUとメモリなどの組み合わせを表す</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：レンタカーの車種。人をたくさん乗せるならワゴン、荷物ならトラック。「車の種類（系列）」と「大きさ（サイズ）」を別々に選ぶ</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>instance（仮想サーバー1台）＋type（型）</dd>
+<dt>② 仕組み</dt><dd><span data-src="ec2-types">1文字目が系列、2文字目が世代、その後が追加の特徴、ピリオドの後がサイズ</span>。例：c7gn.xlarge</dd>
+<dt>③ なぜ生まれたか</dt><dd>計算・メモリ・ディスク・GPUなど、仕事によって足りなくなるものが違うため、型を分けて選べるようにした</dd>
+<dt>④ 世の中では</dt><dd>ほかのクラウドでも、汎用・計算向け・メモリ向けのように、型の系列を分けて提供するのが一般的</dd>
+<dt>⑤ 会社では</dt><dd>もし通話録音の文字起こしのような重い計算をEC2で動かすなら、CPUかGPUの系列を検討する。実際の処理の場所は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>インスタンスファミリーは系列・世代・特徴の部分（c7gn）。インスタンスサイズはピリオドの後（xlarge）</dd>
+<dt>⑦ よくある誤解</dt><dd>「大きいサイズにすれば何でも速くなる」。足りないのがメモリならR系列に替える方が合う</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 仕事に合わせて、どんな力持ちのコンピューターを借りるか選ぶ名前</li><li><strong>中学生</strong> 計算向け、記憶向けなど、仮想サーバーの得意な型と大きさ</li><li><strong>高校生</strong> 系列・世代・特徴・サイズを並べ、CPUやメモリの組み合わせを示す</li><li><strong>IT未経験の社会人</strong> CはCPU、Rはメモリ、Tは軽い用途。名前を読めば選び方が分かる</li><li><strong>専門家</strong> ワークロードのボトルネックに合う系列を選び、サイズで量を合わせる</li></ol></div>
+<p class="drift">たとえのずれ：レンタカーは車種が決まった台数しかないが、EC2の型は世代や特徴の組み合わせでずっと細かく選べる</p>
+</div>
+</div>
+
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Lambdaのメモリ設定 Lambda memory</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：Lambda関数に割り当てるメモリの量。CPUの力もこれに比例して決まる、ただ1つの大きさのつまみ</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：貸し会議室の広さ。広い部屋を借りると、机だけでなく、ついてくるホワイトボードや人手も増える</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>memory（作業のための記憶の場所）。Lambda（名前のない小さな関数を表す、プログラミングの言葉から）</dd>
+<dt>② 仕組み</dt><dd><span data-src="lambda-mem">128MB〜10,240MBを1MB単位で設定。CPUはメモリに比例し、1,769MBでvCPU 1つ分</span>（2026年12月12日確認）</dd>
+<dt>③ なぜ生まれたか</dt><dd>サーバーを持たない仕組みで、利用者が選ぶものを1つにしぼり、分かりやすくするため</dd>
+<dt>④ 世の中では</dt><dd>実行時間を見ながらメモリを変えて試し、速さと費用のつり合う値を探すのが一般的</dd>
+<dt>⑤ 会社では</dt><dd>もしCRMへの取り込み処理をLambdaで作るなら、処理時間が長いときにまずメモリの値を見直す。実際の構成は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>同時実行数は「同時にいくつ動かすか」。メモリは「1回をどれだけの力で動かすか」</dd>
+<dt>⑦ よくある誤解</dt><dd>「メモリ不足のときだけ増やす」。CPUで詰まっているときも、メモリを増やすとCPUが増えて速くなる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> お部屋を広くすると、お手伝いの人も一緒に増えるしくみだよ</li><li><strong>中学生</strong> Lambdaはメモリを増やすと計算の力も同じ割合で増える</li><li><strong>高校生</strong> 128MBから10,240MBで指定し、CPUはメモリに比例して決まる</li><li><strong>IT未経験の社会人</strong> 遅い関数は、まずメモリの値を上げて実行時間を比べてみる</li><li><strong>専門家</strong> メモリが唯一の性能の調整軸。1,769MBで1 vCPU相当になる</li></ol></div>
+<p class="drift">たとえのずれ：会議室は広さを変えると料金表が段階的だが、Lambdaは1MB単位で細かく変えられる</p>
+</div>
+</div>
+
+<h2 id="s6-5">6-5 伸ばし方 ― 切り離して、正しい指標で増やす</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（3.2の一部をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d3">部品（コンポーネント）ごとに別々にスケールできるよう、ワークロードを疎結合にする。スケーリングの動作を起こす指標（メトリクス）と条件を見分ける</span>。知識として、<span data-src="aws-saa-c03-d3">キューとメッセージの考え方（パブリッシュ/サブスクライブなど）、Amazon EC2 Auto Scaling と AWS Auto Scaling の使いどころ</span>が挙がっています。</p></div>
+<h3>切り離すと、部品ごとに伸ばせる</h3>
+<p>受付と重い処理の間にキュー（仕事の順番待ちの列）を置いて切り離すと、受付は受付の量で、処理は処理の量で、別々に台数を決められます。SQS（Simple Queue Service：メッセージを順番待ちさせる「待合室」のサービス）と疎結合の設計は<a href="ch04.html">第4章</a>で学びました。1つの出来事を複数の処理へ配るなら、パブリッシュ/サブスクライブ（送り手が「話題」に送り、受け手がそれを購読する方式）です。<span data-src="sns">Amazon SNS で、トピックに送ったメッセージを複製して、SQSのキューやLambda関数など複数の宛先へ押し出す形をファンアウトと呼び、並列で非同期の処理ができます。</span></p>
+<h3>Auto Scaling のポリシーの種類</h3>
+<p>EC2 Auto Scaling（決めた条件でEC2の台数を自動で増減するサービス）の基本は<a href="../vol12/ch04.html">第12巻第4章</a>の4-5で確かめてください。ここでは「どの方式で、何を見て増やすか」を選びます。</p>
+<p class="tabcap">表6-4 EC2 Auto Scaling のスケーリングの種類（AWSの説明をやさしく言い直したもの）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>種類</th><th>動き方</th><th>選ぶ場面</th></tr></thead>
+<tbody>
+<tr><td>ターゲット追跡スケーリング</td><td><span data-src="asg-dyn">CloudWatch の指標と目標値をもとに台数を増減する。家のエアコンのように、温度を決めれば後は任せる</span></td><td>まず選ぶ方式。<span data-src="asg-dyn">AWSが強く勧めている</span></td></tr>
+<tr><td>ステップスケーリング</td><td><span data-src="asg-dyn">アラームの超え方の大きさに応じて、段階ごとに決めた増減を行う</span></td><td>「少し超えたら1台、大きく超えたら4台」のように、超え方で増やし方を変えたいとき</td></tr>
+<tr><td>シンプルスケーリング</td><td><span data-src="asg-dyn">1つの増減の量で動き、動くたびにクールダウン（次に動くまでの待ち時間）を置く</span></td><td>古い設定で見かける。急な増加に追いつきにくい</td></tr>
+<tr><td>スケジュールされたスケーリング</td><td><span data-src="asg-sched">決まった時刻に、希望する台数を増やしたり減らしたりする。cron 形式で繰り返しを決め、既定の時刻はUTC（協定世界時）で、地域のタイムゾーンも選べる</span></td><td><span data-src="asg-sched">予測できる負荷の変化</span>。「毎週水曜の朝に増やす」など、日時がはっきり決まっているとき</td></tr>
+<tr><td>予測スケーリング</td><td><span data-src="asg-pred">過去の負荷のデータを分析して、毎日・毎週の波を見つけ、将来の必要な台数を予測して、前もって増やす</span></td><td><span data-src="asg-pred">営業時間に高く夜と週末に低いような周期的な通信、決まって繰り返すバッチ処理、起動に時間がかかるアプリ</span></td></tr>
+</tbody></table></div>
+<p>大事なのは指標の選び方です。<span data-src="asg-dyn">AWSは、台数の変化と反対の向きに比例して変わる指標を選ぶよう勧めています。台数を2倍にしたら指標が半分になるようなもので、例として平均のCPU使用率や、ターゲットあたりの平均リクエスト数</span>が挙がっています。<span data-src="asg-dyn">ターゲット追跡とステップスケーリングを同じ指標で組み合わせると、ぶつかり合って望まない動きになることがある</span>点にも注意します。</p>
+<p>また、<span data-src="asg-pred">予測スケーリングは、予測した負荷の前に台数を用意するので、起きてから反応する動的なスケーリングだけよりも速く広げられ、多めに用意しておく必要を減らせる</span>とAWSは説明しています。予測スケーリングだけに頼るのではなく、予想外の増え方にはターゲット追跡で反応する、という組み合わせが基本になります。</p>
+<h3>キューの後ろは「1台あたりの残り」で増やす</h3>
+<p>キューから仕事を取り出して処理するサーバー群は、CPU使用率ではなく「待っている仕事の量」で増やしたくなります。ただし、キューのメッセージ数そのものを目標にすると困ることがあります。<span data-src="asg-sqs">キューのメッセージ数だけを目標にするポリシーは、使える台数を考えに入れないので、キューが減っていく間に、必要以上に台数を増やしてしまうことがあります。そこで「1台あたりのバックログ（たまっている量）」を指標にし、目標値を「1台あたり許せるバックログ」にします。</span></p>
+<figure id="fig6-3"><svg viewBox="0 0 380 450" role="img" aria-label="受付からSQSキューへメッセージが入り、Auto Scalingグループの処理サーバーが取り出す。キューに1500件、稼働中のサーバーが10台なので、1台あたりのバックログは150。許せる遅れ10秒を1件の処理時間0.1秒で割った100が目標値で、目標を超えているので5台増やす" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="110" height="50" rx="6" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="65" y="40" font-size="15" fill="#1a1a1a" text-anchor="middle">受付の部品</text>
+<line x1="120" y1="35" x2="146" y2="35" stroke="#1a1a1a" stroke-width="2"/><polygon points="144,29 144,41 154,35" fill="#1a1a1a"/>
+<rect x="155" y="10" width="215" height="50" rx="6" fill="#3d6bb3"/>
+<text x="262" y="32" font-size="15" fill="#fff" text-anchor="middle">SQSキュー</text>
+<text x="262" y="52" font-size="14" fill="#fff" text-anchor="middle">待っている仕事 1,500件</text>
+<line x1="262" y1="60" x2="262" y2="88" stroke="#1a1a1a" stroke-width="2"/><polygon points="256,86 268,86 262,96" fill="#1a1a1a"/>
+<rect x="10" y="96" width="360" height="104" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="20" y="116" font-size="15" fill="#1f4e9c" font-weight="bold">Auto Scaling グループ（処理）</text>
+<rect x="25" y="128" width="50" height="30" rx="4" fill="#1f4e9c"/><rect x="85" y="128" width="50" height="30" rx="4" fill="#1f4e9c"/><rect x="145" y="128" width="50" height="30" rx="4" fill="#1f4e9c"/><rect x="205" y="128" width="50" height="30" rx="4" fill="#1f4e9c"/><rect x="265" y="128" width="50" height="30" rx="4" fill="#1f4e9c"/>
+<text x="190" y="186" font-size="14" fill="#1a1a1a" text-anchor="middle">稼働中 10台（図は一部だけ）</text>
+<rect x="10" y="214" width="360" height="148" rx="8" fill="#a9c0e4"/>
+<text x="20" y="238" font-size="15" fill="#1a1a1a">① 1台あたりのバックログ</text>
+<text x="40" y="260" font-size="14" fill="#1a1a1a">1,500件 ÷ 10台 ＝ 150件</text>
+<text x="20" y="288" font-size="15" fill="#1a1a1a">② 目標値（1台あたり許せる量）</text>
+<text x="40" y="310" font-size="14" fill="#1a1a1a">許せる遅れ10秒 ÷ 1件0.1秒 ＝ 100件</text>
+<text x="20" y="338" font-size="15" fill="#1a1a1a">③ 150は100を超える → 5台増やす</text>
+<rect x="10" y="374" width="360" height="66" rx="8" fill="#fff" stroke="#6b8fc9" stroke-width="2"/>
+<text x="20" y="398" font-size="14" fill="#1a1a1a">「メッセージ数」だけを見ると、台数を</text>
+<text x="20" y="420" font-size="14" fill="#1a1a1a">考えないので増やしすぎることがある</text>
+</svg><figcaption>図6-3 キューの後ろの処理を「1台あたりのバックログ」で増やす考え方（数字はAWSのユーザーガイドにある計算の例）</figcaption></figure>
+<p><span data-src="asg-sqs">目標値は、アプリが許せる遅れを、1台が1件を処理する平均の時間で割って求めます。図はAWSのユーザーガイドにある計算の例です。</span>AWSは、この指標を自分で作って送る代わりに、<span data-src="asg-sqs">メトリクスの計算（metric math）を使えば、独自の指標を送る費用と手間を省ける</span>としています。</p>
+<h3>EC2 Auto Scaling と AWS Auto Scaling</h3>
+<p>EC2 Auto Scaling はEC2の台数を増減します。AWS Auto Scaling は、<span data-src="as-plans">スケーリングプランで、関係するリソースのスケーリングをまとめて設定するサービスで、Aurora のリードレプリカの数、EC2 Auto Scaling グループ、ECSのタスクの数、DynamoDB のテーブルの読み書きの容量、スポットフリートを増減できます。予測スケーリングのためだけに使うなら、Auto Scaling のリソースに直接ポリシーを設定することを AWS は強く勧めています。</span>「複数の種類のリソースを、まとめて伸ばす設定」と書かれたら AWS Auto Scaling です。</p>
+
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ターゲット追跡スケーリング target tracking scaling</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：指標と目標値を決めると、その値を保つように台数を自動で増減するスケーリングの方式</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：エアコンの温度設定。「26度」と決めれば、暑くなれば冷やし、冷えすぎれば止める。<span data-src="asg-dyn">AWSも家のサーモスタットにたとえている</span></p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>target（目標）＋tracking（追いかける）＋scaling（規模を変える）</dd>
+<dt>② 仕組み</dt><dd><span data-src="asg-dyn">CloudWatch の指標と目標値をもとに、グループの台数を増減する</span>。増やす量と減らす量は自動で計算される</dd>
+<dt>③ なぜ生まれたか</dt><dd>アラームと増減の量を人が細かく決める方式は、調整が難しく、増やしすぎ・遅れが起きやすかったため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="asg-dyn">AWSは、台数と反比例して変わる指標（平均CPU使用率、ターゲットあたりのリクエスト数など）でこの方式を使うよう強く勧めている</span></dd>
+<dt>⑤ 会社では</dt><dd>もし受付画面のサーバーをAWSで動かすなら、1台あたりのリクエスト数を目標にする、など。実際の構成と指標は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ステップは超え方で段階的に増やす。スケジュールは時刻で、予測は過去の波から前もって増やす</dd>
+<dt>⑦ よくある誤解</dt><dd>「キューのメッセージ数を目標にすればよい」。台数を考えないので増やしすぎる。1台あたりのバックログを使う</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 決めた目標の数をこえないように、自動で仲間を増やすしくみだよ</li><li><strong>中学生</strong> 目標の数字を決めると、サーバーの台数を自動で合わせる</li><li><strong>高校生</strong> 指標が目標値に保たれるよう、必要な台数を自動で計算して増減する</li><li><strong>IT未経験の社会人</strong> 「CPU50%を保つ」と決めるだけで、台数の増減を任せられる設定</li><li><strong>専門家</strong> 容量と反比例する指標で目標値を保つ。動的スケーリングの第一候補</li></ol></div>
+<p class="drift">たとえのずれ：エアコンはすぐ効き始めるが、サーバーは起動に時間がかかる。決まった波には予測スケーリングで前もって増やす</p>
+</div>
+</div>
+
+<div class="tip"><p><strong>要件の言葉から答えを選ぶコツ（この章の範囲）</strong></p>
+<ul>
+<li>「複数のインスタンスから同時に同じファイル」→ EFS（Windowsの共有ならFSx for Windows File Server）。EBSは基本は1台のEC2に付けて使うから。</li>
+<li>「IOPSを上げたいが容量は増やしたくない」→ gp3 で IOPS を足す。<span data-src="ebs-gp">性能を容量と別に伸ばせる</span>から。「80,000 IOPSを超える」「安定した1ミリ秒未満」→ io2。</li>
+<li>「止めずにボリュームの種類や大きさを変える」→ Elastic Volumes。<span data-src="ebs-modify">ボリュームを外さず、再起動せずに変えられる</span>から。</li>
+<li>「S3で 503 Slow Down」「1つのプレフィックスに集中」→ プレフィックスを分け、並列にする。<span data-src="s3-perf">回数の目安がプレフィックスごと</span>だから。「遠くの拠点からアップロード」→ Transfer Acceleration、「大きなファイルのアップロード」→ マルチパートアップロード。</li>
+<li>「機械学習・HPCで、S3のデータを高速なファイルとして」→ FSx for Lustre。「社内からNFS/SMBのまま、中身はS3へ」→ S3 File Gateway。</li>
+<li>「Lambdaが遅い（CPU）」→ メモリを増やす。<span data-src="lambda-mem">CPUはメモリに比例する</span>から。</li>
+<li>「サーバーの管理をせずにコンテナ」→ Fargate。「大量のバッチを任せたい」→ AWS Batch。「Spark・Hadoop」→ EMR。</li>
+<li>「負荷が読めない」→ ターゲット追跡。「毎朝・毎週の決まった波」「起動に時間がかかる」→ 予測スケーリング（日時が固定ならスケジュール）。「キューの後ろ」→ 1台あたりのバックログ。</li>
+</ul>
+</div>
+
+<div class="tip"><p><strong>会社の場面：もし受付の仕組みと録音の保存をAWSで作るなら</strong></p>
+<p>この章の部品に置き換えた架空の例です。会社が実際にAWSを使っているかは職場で確認します。</p>
+<ul>
+<li><strong>通話録音の保存</strong>：録音ファイルはS3に置く（量に上限がなく、アプリから出し入れできる）。日付や拠点などでキーの先頭を分けておくと、後で一度に大量に読み出すときにプレフィックスごとに並べやすい（6-3）。</li>
+<li><strong>録音の集計</strong>：夜間にまとめて流すなら AWS Batch という選び方がある（6-4）。</li>
+<li><strong>拠点の共有フォルダ</strong>：拠点のPCから今までどおりのファイル共有で使い、中身はAWSに置くなら S3 File Gateway（6-3）。拠点の回線やVPNの担当は職場で確認。</li>
+<li><strong>繁忙期の受付</strong>：受付開始の時刻に毎日問い合わせが集中するなら、予測スケーリングで前もって台数を増やし、予想外の増え方にはターゲット追跡で反応する。受付とCRMへの登録の間にキューを置けば、登録の処理を別に伸ばせる（6-5）。</li>
+</ul>
+</div>
+
+<h2 id="s6-q">6-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。本試験は択一選択と複数選択（5つ以上から正解2つ以上）ですが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-saa.html">試験の地図：AWS SAA-C03</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　Webアプリのサーバーを2つのAZに分け、Auto Scaling で台数を変えながら動かしている。すべてのサーバーが、利用者のアップロードした画像を同じフォルダから読み書きする必要がある。容量は利用とともに増えていくが、前もって見積もれない。Linux のサーバーから使う。最も適切なストレージはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 各サーバーにEBSのgp3ボリュームを付け、毎時のスクリプトで中身をサーバーどうしでコピーして合わせる</li><li data-k="イ">イ 各サーバーのインスタンスストアに画像を置き、ロードバランサーで同じ利用者を同じサーバーへ送る</li><li data-k="ウ">ウ Amazon EFS のファイルシステムを作り、すべてのサーバーからNFSでマウントする</li><li data-k="エ">エ 1台のEC2に大きなio2ボリュームを付けてファイルサーバーを自作し、ほかのサーバーからマウントする</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　EC2の上で、止められない基幹のデータベースを動かす。1つのボリュームで 120,000 IOPS が必要で、16KiBの読み書きの遅れを1ミリ秒未満で安定させたい。インスタンスはNitroベースのものを使う。最も適切なEBSのボリュームタイプはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア io2（プロビジョンドIOPS SSD）</li><li data-k="イ">イ gp3（汎用SSD）で、IOPSを最大まで追加する</li><li data-k="ウ">ウ gp2（汎用SSD）で、容量を最大にしてIOPSを上げる</li><li data-k="エ">エ st1（スループット最適化HDD）</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　稼働中のEC2に付いた gp2 ボリュームの IOPS が足りない。容量は今のままで十分なので増やしたくない。サーバーは止めたくない。最も適切な方法はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア スナップショットを取り、そこから新しいボリュームを作ってインスタンスを止め、付け替える</li><li data-k="イ">イ データをインスタンスストアに移し、gp2 ボリュームを外す</li><li data-k="ウ">ウ Elastic Volumes で gp2 のまま容量を大きくして、IOPS を上げることで不足を解消する</li><li data-k="エ">エ Elastic Volumes でボリュームタイプを gp3 に変え、必要な IOPS を指定する</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　分析のアプリが、1つのS3バケットの <code>logs/</code> から始まるキーのオブジェクトだけを、1秒に非常に多く読み出している。最近、503（Slow Down）のエラーが目立つようになった。アプリと同じリージョンからアクセスしている。性能を上げるのに最も適切な方法はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア バケットで S3 Transfer Acceleration を有効にする</li><li data-k="イ">イ キーの先頭に、ハッシュの一部などを付けて、オブジェクトを多くのプレフィックスに分け、リクエストを分散させる</li><li data-k="ウ">ウ オブジェクトをマルチパートアップロードで書き直す</li><li data-k="エ">エ キーを <code>logs/2026/12/</code> のように「/」で細かいフォルダ風に分けるだけにすることで、1日分の記録を見つけやすくする</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ア">
+<p class="qz-stem"><strong>問5</strong>　社内のファイルサーバーの容量が足りない。社内のPCとサーバーからは今までどおりSMBのファイル共有として使い続け、データの本体はS3に貯めたい。最近使ったファイルは、社内から遅れ少なく開けるようにしたい。最も適切な設計はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 社内に AWS Storage Gateway の S3 File Gateway を置き、S3バケットに関連付けたファイル共有を作る</li><li data-k="イ">イ S3バケットで Transfer Acceleration を有効にし、各PCからブラウザでアップロードしてもらうことで、遠くからのアップロードを速くする</li><li data-k="ウ">ウ FSx for Lustre のスクラッチのファイルシステムをS3にリンクし、社内のPCから使う</li><li data-k="エ">エ EC2に大きなgp3ボリュームを付け、各PCから毎晩そこへコピーする</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　画像を縮小する Lambda 関数のメモリは 128MB のままである。CloudWatch で見ると、メモリはほとんど使っていないが、CPUを使い切っていて、実行時間が長い。1回ごとの処理を速くしたい。最も適切な方法はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 関数の予約済み同時実行数を増やす</li><li data-k="イ">イ 関数のタイムアウトを長くする</li><li data-k="ウ">ウ 関数の前に SQS キューを置く</li><li data-k="エ">エ 関数のメモリの設定を増やす</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ウ">
+<p class="qz-stem"><strong>問7</strong>　注文の受付と処理をSQSで切り離した。処理はAuto Scalingグループの EC2 がキューから取り出して行う。注文の量は読めない。1件の処理は平均2秒で、注文が届いてから処理までの遅れは60秒まで許せる。台数を増やしすぎずに遅れを守りたい。最も適切なスケーリングの設定はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア キューのメッセージ数そのものを指標に、目標値を 30 にしたターゲット追跡スケーリング</li><li data-k="イ">イ CPU使用率が80%を超えたら1台増やす、クールダウン付きのシンプルスケーリング</li><li data-k="ウ">ウ キューのメッセージ数を稼働中の台数で割った「1台あたりのバックログ」を指標に、目標値を 30 にしたターゲット追跡スケーリング</li><li data-k="エ">エ 毎日の注文の多い時刻に台数を増やすスケジュールされたスケーリングだけ</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　あるコールセンターの会社が、問い合わせの受付画面を EC2 の Auto Scaling グループで動かしている。平日の受付開始の時刻から利用が急に増え、夜と週末は少ない。この波は毎週ほぼ同じだが、繁忙期には予想外に増える日もある。サーバーは起動して使えるようになるまで時間がかかるため、増え始めてから台数を足すと、最初の時間帯に画面が遅くなる。人が時刻や台数を更新し続ける運用は避けたい。最も運用の手間が少なく、要件を満たす設計はどれか（場面は架空）。</p>
+<ol class="qz-ch"><li data-k="ア">ア いちばん忙しい日に合わせた台数で最小の台数を固定し、スケーリングはしない</li><li data-k="イ">イ 予測スケーリングで過去の波から前もって台数を増やし、ターゲット追跡スケーリングで予想外の増え方にも反応させる</li><li data-k="ウ">ウ CPU使用率が高くなったら1台ずつ増やすシンプルスケーリングだけを使う</li><li data-k="エ">エ 曜日と時刻ごとのスケジュールされたスケーリングを作り、繁忙期の前に担当者が時刻と台数を手で書き直すようにしておく</li></ol>
+</div>
+
+<h2 id="s6-c">6-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>ブロック・ファイル・オブジェクトの違いを、「何台から、どう使うか」で説明し、EBS・EFS・FSx・S3 を選び分けられる。</li>
+<li>IOPS とスループットの違いと、gp3・gp2・io2・st1・sc1 の選び分け（gp3 は容量と別に性能を足せる）。</li>
+<li>Elastic Volumes で、止めずにボリュームの種類・大きさ・性能を変えられること。インスタンスストアに置いてよいデータとだめなデータ。</li>
+<li>S3 の回数の目安がプレフィックスごとであることと、分散・並列・マルチパート・Transfer Acceleration の使いどころ。</li>
+<li>EFS のスループットモードの選び方、FSx for Lustre のスクラッチと永続、S3 File Gateway のローカルキャッシュ。</li>
+<li>インスタンスタイプの名前の読み方と、C・R・M・T・I・P などの系列の使いどころ。</li>
+<li>Lambda でメモリを増やすと CPU も増えること。Fargate・Batch・EMR・エッジの処理の使いどころ。</li>
+<li>ターゲット追跡・ステップ・シンプル・スケジュール・予測のスケーリングの違いと、キューの後ろを「1台あたりのバックログ」で伸ばす理由。</li>
+</ul>
+
+<h2 id="s6-r">出典</h2>
+<ul>
+<li>Amazon Web Services「AWS Certified Solutions Architect - Associate (SAA-C03)」（ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html（2026年12月12日確認）。版1.1（2026年10月29日）。</li>
+<li>Amazon Web Services「Content Domain 3: Design High-Performing Architectures」（ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain3.html（2026年12月12日確認）。日本語版「コンテンツ分野 3: 高パフォーマンスなアーキテクチャの設計」https://docs.aws.amazon.com/ja_jp/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain3.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EBS User Guide：Amazon EBS volume types」（ウェブページ）。https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EBS User Guide：General Purpose SSD volumes」（ウェブページ）。https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EBS User Guide：Provisioned IOPS SSD volumes」（ウェブページ）。https://docs.aws.amazon.com/ebs/latest/userguide/provisioned-iops.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EBS User Guide：Modify a volume using Amazon EBS Elastic Volumes」（ウェブページ）。https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modify-volume.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EC2 User Guide：Instance store temporary block storage for EC2 instances」（ウェブページ）。https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 User Guide：Best practices design patterns: optimizing Amazon S3 performance」（ウェブページ）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 User Guide：Performance guidelines for Amazon S3」（ウェブページ）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-guidelines.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 FAQs」（ウェブページ）。https://aws.amazon.com/s3/faqs/（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EFS User Guide：What is Amazon Elastic File System?」（ウェブページ）。https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EFS User Guide：Amazon EFS performance specifications」（ウェブページ）。https://docs.aws.amazon.com/efs/latest/ug/performance.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「FSx for Lustre User Guide：What is Amazon FSx for Lustre?」（ウェブページ）。https://docs.aws.amazon.com/fsx/latest/LustreGuide/what-is.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Storage Gateway User Guide：What is AWS Storage Gateway?」（ウェブページ）。https://docs.aws.amazon.com/storagegateway/latest/userguide/WhatIsStorageGateway.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 File Gateway User Guide：How Amazon S3 File Gateway works」（ウェブページ）。https://docs.aws.amazon.com/filegateway/latest/files3/file-gateway-concepts.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EC2 Instance Types：Amazon EC2 instance type naming conventions」（ウェブページ）。https://docs.aws.amazon.com/ec2/latest/instancetypes/instance-type-names.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EC2 User Guide：Burstable performance instances」（ウェブページ）。https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Lambda Developer Guide：Configure Lambda function memory」（ウェブページ）。https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon ECS Developer Guide：AWS Fargate for Amazon ECS」（ウェブページ）。https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Batch User Guide：What is AWS Batch?」（ウェブページ）。https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EMR Management Guide：What is Amazon EMR?」（ウェブページ）。https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-what-is-emr.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon CloudFront Developer Guide：Differences between CloudFront Functions and Lambda@Edge」（ウェブページ）。https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/edge-functions-choosing.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon SNS Developer Guide：What is Amazon SNS?」（ウェブページ）。https://docs.aws.amazon.com/sns/latest/dg/welcome.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EC2 Auto Scaling User Guide：Dynamic scaling for Amazon EC2 Auto Scaling」（ウェブページ）。https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scale-based-on-demand.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EC2 Auto Scaling User Guide：Scheduled scaling for Amazon EC2 Auto Scaling」（ウェブページ）。https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EC2 Auto Scaling User Guide：Predictive scaling for Amazon EC2 Auto Scaling」（ウェブページ）。https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EC2 Auto Scaling User Guide：Scaling policy based on Amazon SQS」（ウェブページ）。https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Auto Scaling User Guide：What is AWS Auto Scaling?（scaling plans）」（ウェブページ）。https://docs.aws.amazon.com/autoscaling/plans/userguide/what-is-a-scaling-plan.html（2026年12月12日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch06" data-qid="問1"><p>問1 正解 <strong>ウ</strong>　EFS は多くのEC2からNFSで同時にマウントでき、複数のAZのサーバーが同じファイルを使え、容量は使った分に合わせて伸び縮みする（6-1、表6-1、6-3）。アはEBSを1台ずつ持つので、コピーの間に中身がずれ、仕組みの保守も要る。イのインスタンスストアは一時的なディスクで、消えては困る利用者の画像を置く場所ではなく、サーバーどうしで共有もできない。エは1台のファイルサーバーが単一障害点になり、そのAZが止まると全部が使えなくなる。容量も自分で増やす必要がある。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch06" data-qid="問2"><p>問2 正解 <strong>ア</strong>　io2 は最大256,000 IOPSで、Nitroベースのインスタンスでは16KiBの読み書きの平均の遅れが500マイクロ秒未満になるよう作られ、基幹のデータベース向け（6-2、表6-2。2026年12月12日確認の値）。イの gp3 は最大80,000 IOPSで、120,000 IOPSに届かない。ウの gp2 は最大16,000 IOPS。エの st1 はHDDで、大きな順番の読み書き向け。小さな読み書きが多いデータベースには向かない。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch06" data-qid="問3"><p>問3 正解 <strong>エ</strong>　Elastic Volumes なら、インスタンスが対応していれば、ボリュームを外さず再起動せずにボリュームタイプを変えられる。gp3 は容量と別にIOPSを足せるので、容量を増やさずに済む（6-2）。アはインスタンスを止めるので条件に反する。イのインスタンスストアは一時的なディスクで、データの置き場を変えることになり、IOPSの問題の答えにならない。ウは gp2 の性能が容量に比例するため確かに IOPS は上がるが、「容量は増やしたくない」という条件に反する。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch06" data-qid="問4"><p>問4 正解 <strong>イ</strong>　S3が処理できる回数の目安はプレフィックスごとで、高い回数を出すには多くのプレフィックスに分けることが勧められている。キーの先頭にハッシュの文字を付ける方法もAWSが例に挙げている（6-3）。アの Transfer Acceleration は遠くからの転送を速くするもので、同じリージョンからの読み出しの回数の問題には効かない。ウのマルチパートアップロードは大きなファイルを書き込むときの方法で、読み出しの回数を増やさない。エは「/」が特別な文字ではないので、フォルダ風に分けただけでは回数は増えない。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch06" data-qid="問5"><p>問5 正解 <strong>ア</strong>　S3 File Gateway はS3バケットに関連付けたファイル共有をNFSやSMBで見せ、ファイルはS3のオブジェクトとして貯まり、最近使ったデータはローカルキャッシュで遅れ少なく読める（6-3、図6-2）。イは使い方が変わり、ファイル共有として使い続ける条件に合わない。ウの FSx for Lustre は機械学習やHPC向けで、スクラッチはデータが複製されず故障で残らない。社内のPCの共有の置き場には合わない。エは中身がS3に貯まらず、毎晩のコピーでは最新のファイルを共有できない。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch06" data-qid="問6"><p>問6 正解 <strong>エ</strong>　Lambda はメモリの量に比例してCPUを割り当てるので、CPUで詰まっている関数はメモリを増やすと速くなる。既定の128MBはいちばん小さい設定（6-4）。アの同時実行数は同時にいくつ動かすかで、1回ごとの処理は速くならない。イのタイムアウトを延ばすと途中で止まりにくくなるだけで、速さは変わらない。ウのキューは部品を切り離すもので、関数1回の処理の速さは変わらない。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch06" data-qid="問7"><p>問7 正解 <strong>ウ</strong>　AWSは、キューの後ろの処理を「1台あたりのバックログ」で伸ばし、目標値を「許せる遅れ÷1件の平均処理時間」（60÷2＝30）にするよう説明している（6-5、図6-3）。アはメッセージ数だけを見て台数を考えないので、キューが減る間に増やしすぎることがある。イのCPU使用率は、キューにたまった量や遅れを直接表さず、シンプルスケーリングはクールダウンのため急な増加に追いつきにくい。エは注文の量が読めないという条件に合わない。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch06" data-qid="ボス"><p>まとめ問題 正解 <strong>イ</strong>　予測スケーリングは過去の負荷から毎日・毎週の波を見つけ、予測した負荷の前に台数を増やすので、起動に時間がかかるアプリや、営業時間に高く夜と週末に低い周期の波に向く。予想外の増え方には、ターゲット追跡スケーリングで反応させる（6-5、表6-4）。アは忙しくない時間も台数が多いままで、繁忙期の予想外の増え方には対応できない。ウは増え始めてから反応するので、起動に時間がかかる最初の時間帯に遅れが出る。エは人が時刻と台数を書き直し続ける運用になり、「運用の手間を避けたい」に反する。</p></div></template>
+
+<div class="pager"><span><a href="ch05.html">← 第5章 止まらない設計と災害対策</a></span><span><a href="ch07.html">第7章 データベースとネットワークの性能 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

@@ -1,0 +1,497 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5巻 第7章 SQL（1）取り出す | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第5巻 第7章 SQL（1）取り出す。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol5/ch07.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第5巻 データベースとCRM</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データベースとは何か</a><a class="" href="ch02.html">第2章 データモデル</a><a class="" href="ch03.html">第3章 表の基本</a><a class="" href="ch04.html">第4章 データベース設計</a><a class="" href="ch05.html">第5章 正規化</a><a class="" href="ch06.html">第6章 表を計算する</a><a class="cur" href="ch07.html">第7章 SQL（1）取り出す</a><a class="" href="ch08.html">第8章 SQL（2）まとめる</a><a class="" href="ch09.html">第9章 SQL（3）つなぐ</a><a class="" href="ch10.html">第10章 SQL（4）変える</a><a class="" href="ch11.html">第11章 表を作る・守る</a><a class="" href="ch12.html">第12章 誰が何をできるか</a><a class="" href="ch13.html">第13章 プログラムからSQLを使う</a><a class="" href="ch14.html">第14章 トランザクション</a><a class="" href="ch15.html">第15章 同時実行制御</a><a class="" href="ch16.html">第16章 速く探す</a><a class="" href="ch17.html">第17章 壊れても戻す</a><a class="" href="ch18.html">第18章 大きなデータを扱う</a><a class="" href="ch19.html">第19章 データを活かす入口</a><a class="" href="ch20.html">第20章 社内CRMのデータを読む入口</a><a class="" href="ch21.html">第21章 職場で確認すること</a><a class="" href="ch22.html">巻末 解答・解説編</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第7章 SQL（1）取り出す -->
+<h1>第7章 SQL（1）取り出す</h1>
+<p class="subtitle">― SELECT</p>
+<div class="stagehead">
+<p>SQLで一番よく使うのが、データを取り出すSELECT文。書く順番と処理される順番の違い、条件の書き方、並べ方を、1行ずつ読めるようにする。</p>
+</div>
+<div class="box skills"><h3>この章でできるようになること</h3>
+<ol><li>SELECT文の各句（SELECT・FROM・WHERE・ORDER BY）の役割と処理の順番を言える</li><li>比較・BETWEEN・IN・IS NULL・LIKEの条件を読み、結果の行を予想できる</li><li>日付の範囲・整数の割り算・NULLの並びなど、つまずきやすい所に気づける</li></ol></div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>4日 1日目 7-1〜7-2、2日目 7-3、3日目 7-4〜7-5、4日目 7-6〜確認問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★ 出題数・配点は公式資料に記載なし。SQL文を読んで結果を選ぶ問題、空欄に入る述語を選ぶ問題がよく出る</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul><li>SQLは、関係データベースに頼むための言葉。データの定義（DDL）、操作（DML）、権限などの制御（DCL）の3つに分かれる。</li><li>データを取り出す命令を問合せ（クエリ）といい、SELECT文で書く。基本形は SELECT 列 FROM 表 WHERE 条件 ORDER BY 並べ方 。</li><li>書く順番と処理の順番は違う。考え方としては、FROM → WHERE → GROUP BY → HAVING → SELECT →</li><li>ORDER BY の順に処理される。</li><li>WHEREの条件（述語）には、比較（= &lt;&gt; &lt; &gt;）、BETWEEN（両端を含む範囲）、IN（どれか）、IS NULL、LIKE（パターン文字列。% は0文字以上、_ は1文字）がある。</li><li>つまずきやすい所：日付時刻を BETWEEN で日付だけで区切る、整数どうしの割り算、AND と OR の優先順位、NULLの並ぶ位置（製品で違う）。</li></ul>
+</div>
+<h2 id="s7-1">7-1 SQLとは</h2>
+<p>SQL（エスキューエル）は、関係データベースを操作するための言葉です。1970年代にIBMで「SEQUEL」という名前で作られ、のちにSQLになりました。今では、ISOとJISで規格が決められています。もとは Structured Query Language（構造化問合せ言語）の略と説明されることが多いのですが、今の規格では略語ではなく「SQL」が正式な名前とされています。</p>
+<p>第1章で見たとおり、SQLは何がほしいかを書く言葉で、どうやって探すかはDBMSが決めます（非手続き型・宣言型）。Pythonのように「1行ずつ読んで、比べて、合えば書き出す」という手順は書きません。</p>
+<p>SQLの命令は、役割で3つに分かれます。</p>
+<p class="tabcap">表7-1　SQLの3つの分類</p>
+<div class="tablewrap"><table>
+<thead><tr><th>分類</th><th>意味</th><th>主な命令</th><th>この巻</th></tr></thead>
+<tbody>
+<tr><td>DDL</td><td>Data Definition Language＝データ定義言語。表などの「入れ物」を作る・変える・消す</td><td>CREATE、ALTER、DROP</td><td>第11章</td></tr>
+<tr><td>DML</td><td>Data Manipulation Language＝データ操作言語。中身を取り出す・入れる・変える・消す</td><td>SELECT、INSERT、UPDATE、DELETE</td><td>第7〜10章</td></tr>
+<tr><td>DCL</td><td>Data Control Language＝データ制御言語。権限を与える・取り上げる</td><td>GRANT、REVOKE</td><td>第12章</td></tr>
+</tbody></table>
+</div>
+<p>トランザクションを確定・取り消しする COMMIT・ROLLBACK（第14章）を、DCLに含める説明と、別の分類（トランザクション制御）にする説明があります。</p>
+<p class="memo"><strong>言葉メモ</strong> ISO：International Organization for Standardization＝国際標準化機構 ／ JIS：Japanese Industrial Standards＝日本産業規格 ／ 規格：みんなが同じものを作れるように決めた、決まりごと</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> SQL（Structured Query Language）</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：関係データベースに、データの定義・操作・権限の制御を頼むための標準の言葉</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：レストランの注文票。「何をいくつ」だけを書けば、厨房（DBMS）が作り方を決めて出してくれる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>IBMの「SEQUEL」が元。Structured Query Language（構造化問合せ言語）の略と説明されるが、規格上は略語ではないとされる</dd>
+<dt>② 仕組み</dt><dd>宣言型の言葉で、ほしい結果を書くとDBMSが実行の手順（実行計画）を考える。DDL・DML・DCLに分かれる</dd>
+<dt>③ なぜ生まれたか</dt><dd>プログラムごとにファイルを読む手順を書くのは大変で、人によって違う。共通の言葉で「何がほしいか」だけを書けるようにするため</dd>
+<dt>④ 世の中では</dt><dd>銀行・通販・役所など、関係データベースを使うほぼすべてのシステムの裏で使われている</dd>
+<dt>⑤ 会社では</dt><dd>内製CRMの画面の裏でもSQLが動いているはず（直接書くか、ORMが作るか。第13章）。どちらかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>SQLは言葉。SQLite・MySQLなどは、SQLを受け付けるDBMSの製品。製品ごとに方言（独自の書き方）がある</dd>
+<dt>⑦ よくある誤解</dt><dd>「SQLはどの製品でも同じように動く」は誤解。基本は同じだが、関数や細かい書き方は製品で違う</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データベースに「これをちょうだい」と頼むための言葉</li><li><strong>中学生</strong> データベースの表を作ったり、中身を出し入れする言葉</li><li><strong>高校生</strong> 関係データベースを定義・操作・制御する宣言型の標準言語</li><li><strong>IT未経験の社会人</strong> 顧客データを出し入れするとき、DBに渡す共通の注文書</li><li><strong>専門家</strong> ISO/IEC 9075で規定される、関係DB用の宣言型問合せ言語</li></ol></div>
+<p class="drift">たとえのずれ：注文票は店ごとに書き方が違っても通じるが、SQLは製品ごとの方言の違いでエラーになることがある</p>
+</div>
+</div>
+<h2 id="s7-2">7-2 SELECT文の基本形と処理の順番</h2>
+<p>データを取り出す命令を問合せ（query＝問い合わせ、クエリ）といい、SELECT文で書きます。</p>
+<div class="codeblock"><div class="codecap">SQL 7-1　SELECT文の基本形</div><pre><code>SELECT name, prefecture, rank
+FROM customers
+WHERE rank = 'B'
+ORDER BY customer_id;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>name</th><th>prefecture</th><th>rank</th></tr></thead>
+<tbody>
+<tr><td>鈴木 花子</td><td>福岡県</td><td>B</td></tr>
+<tr><td>高橋 健太</td><td>石川県</td><td>B</td></tr>
+<tr><td>山本 拓海</td><td>石川県</td><td>B</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（3行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>名前・都道府県・ランクの列を取り出す</td><td>SELECT句。結果の表にどの列を出すかを決める（射影、第6章）</td></tr>
+<tr><td>2</td><td>customers の表から</td><td>FROM句。材料になる表を決める</td></tr>
+<tr><td>3</td><td>ランクがBの行だけに絞る</td><td>WHERE句。行の条件（選択、第6章）</td></tr>
+<tr><td>4</td><td>顧客番号の小さい順に並べる</td><td>ORDER BY句。並べ方を決めないと、順番は決まっていない（0-4）</td></tr>
+</tbody></table>
+</div>
+<p>SELECT文は、句を決まった順番で書きます。しかし、DBMSが処理する順番（考え方）は、書く順番と違います。書く順番  処理される順番（考え方）</p>
+<figure id="fig7-1"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 953 387" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図7-1" style="--mw:781px"><text x="167" y="23" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="middle">書く順番</text><text x="752" y="23" font-size="19.8" fill="#1c2f5e" font-weight="700" text-anchor="middle">処理される順番（考え方）</text><path d="M302,104 L572,59" fill="none" stroke="#c9d0dc" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M302,149 L572,104" fill="none" stroke="#c9d0dc" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M302,194 L572,149" fill="none" stroke="#c9d0dc" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M302,239 L572,194" fill="none" stroke="#c9d0dc" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M302,284 L572,284" fill="none" stroke="#c9d0dc" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M302,329 L572,329" fill="none" stroke="#c9d0dc" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M302,59 L572,239" fill="none" stroke="#c0651a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="32" y="41" width="270" height="36" rx="5" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="167.0" y="64.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">SELECT 列</text><rect x="572" y="41" width="361" height="36" rx="5" fill="#1c2f5e"/><text x="752.5" y="65.5664" font-size="18.7" fill="#fff" font-weight="700" text-anchor="middle">① FROM：表を用意（結合も）</text><rect x="32" y="86" width="270" height="36" rx="5" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="167.0" y="109.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">FROM 表</text><rect x="572" y="86" width="361" height="36" rx="5" fill="#1c2f5e"/><text x="752.5" y="110.5664" font-size="18.7" fill="#fff" font-weight="700" text-anchor="middle">② WHERE：行を絞る</text><rect x="32" y="131" width="270" height="36" rx="5" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="167.0" y="154.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">WHERE 行の条件</text><rect x="572" y="131" width="361" height="36" rx="5" fill="#1c2f5e"/><text x="752.5" y="155.5664" font-size="18.7" fill="#fff" font-weight="700" text-anchor="middle">③ GROUP BY：まとめる</text><rect x="32" y="176" width="270" height="36" rx="5" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="167.0" y="199.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">GROUP BY まとめ方</text><rect x="572" y="176" width="361" height="36" rx="5" fill="#1c2f5e"/><text x="752.5" y="200.5664" font-size="18.7" fill="#fff" font-weight="700" text-anchor="middle">④ HAVING：グループを絞る</text><rect x="32" y="221" width="270" height="36" rx="5" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="167.0" y="244.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">HAVING グループの条件</text><rect x="572" y="221" width="361" height="36" rx="5" fill="#fdf1e4" stroke="#c0651a" stroke-width="1.6"/><text x="752.5" y="244.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">⑤ SELECT：列を決める・計算</text><rect x="32" y="266" width="270" height="36" rx="5" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="167.0" y="289.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">ORDER BY 並べ方</text><rect x="572" y="266" width="361" height="36" rx="5" fill="#1c2f5e"/><text x="752.5" y="290.5664" font-size="18.7" fill="#fff" font-weight="700" text-anchor="middle">⑥ ORDER BY：並べる</text><rect x="32" y="311" width="270" height="36" rx="5" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="167.0" y="334.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">LIMIT 件数</text><rect x="572" y="311" width="361" height="36" rx="5" fill="#1c2f5e"/><text x="752.5" y="335.5664" font-size="18.7" fill="#fff" font-weight="700" text-anchor="middle">⑦ LIMIT：件数を切る</text><text x="13" y="372" font-size="17.5" fill="#5f6b7e" font-weight="400" text-anchor="start">SELECTは最初に書くが、処理は後のほう。だから WHERE では SELECT で付けた別名を使えない（製品による）</text></svg></div><figcaption>図7-1　SELECT文の、書く順番（左）と処理される順番（右）。SELECTは最初に書くが、処理は5番目</figcaption></figure>
+<p>この順番を知っていると、SQLを読むときに「まず FROM で表を用意して、WHERE で行を減らして、最後に SELECTで列を決めている」と、データの流れとして読めます。実際のDBMSは、結果が同じになる範囲で、もっと速い順番に組み替えて実行します（第16章の実行計画）。</p>
+<div class="anim" data-anim="select"></div>
+
+<h3>SELECT * と、列の別名</h3>
+<p>SELECT * の * （アスタリスク）は「すべての列」です。手軽ですが、実際のプログラムでは、必要な列だけを書くことがすすめられます。表に列が追加されたとき、プログラムが受け取る列の数が変わってしまうからです。</p>
+<p>AS 別名 で、結果の列に名前をつけられます。計算した列には、名前をつけると読みやすくなります。</p>
+<div class="codeblock"><div class="codecap">SQL 7-2　計算した列に名前をつける ― 整数の割り算に注意</div><pre><code>SELECT call_id,
+duration_sec,
+duration_sec / 60 AS minutes_int,
+ROUND(duration_sec / 60.0, 1) AS minutes
+FROM calls
+WHERE call_id &lt;= 4;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>call_id</th><th>duration_sec</th><th>minutes_int</th><th>minutes</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>180</td><td>3</td><td>3.0</td></tr>
+<tr><td>2</td><td>420</td><td>7</td><td>7.0</td></tr>
+<tr><td>3</td><td>95</td><td>1</td><td>1.6</td></tr>
+<tr><td>4</td><td>300</td><td>5</td><td>5.0</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（4行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>応対番号を取り出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>通話秒数をそのまま取り出す</td><td>計算の元の値と見比べるため</td></tr>
+<tr><td>3</td><td>秒数を60で割った値を、minutes_int という名前で出す</td><td>整数どうしの割り算は、SQLiteでは小数点以下が切り捨てられる（95秒→1分）</td></tr>
+<tr><td>4</td><td>60.0（小数）で割って、小数点以下1桁に丸めた値をminutes という名前で出す</td><td>片方を小数にすると、小数の割り算になる。ROUND(値,桁) は四捨五入の関数（丸め方は製品で少し違う）</td></tr>
+<tr><td>5</td><td>calls の表から</td><td class="blank"></td></tr>
+<tr><td>6</td><td>応対番号が4以下の行だけ</td><td>例を短くするため</td></tr>
+</tbody></table>
+</div>
+<p>95秒が「1分」になりました。平均通話時間などで、この切り捨てに気づかないと、結果が大きくずれます。整数の割り算で小数点以下を切り捨てるのはSQLiteやPostgreSQL、SQL Serverで、MySQLの / は小数の結果を返す、と製品で違います。AIが書いたSQLで割り算があったら、整数どうしかを確かめます。</p>
+<p class="memo"><strong>言葉メモ</strong> アスタリスク（asterisk）：* の記号。「星印」の意味 ／ 丸める：決めた桁にそろえること。四捨五入・切り捨て・切り上げなど（第2巻 2-4）</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 問合せ（クエリ） query</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データベースに「この条件のデータがほしい」と頼むこと。SQLではSELECT文で書く</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：図書館のレファレンス窓口への質問。「石川の歴史の本で、2020年以降のもの」と条件を伝える</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>query（問い・質問）。ラテン語の quaerere（求める・尋ねる）から。日本語では「問合せ」「クエリ」</dd>
+<dt>② 仕組み</dt><dd>SELECT文で、表（FROM）・行の条件（WHERE）・列（SELECT）・並べ方（ORDER BY）を指定し、結果を表として受け取る</dd>
+<dt>③ なぜ生まれたか</dt><dd>必要なデータだけを、毎回プログラムを書かずに取り出すため。結果も表なので、さらに問合せを重ねられる</dd>
+<dt>④ 世の中では</dt><dd>検索サイトの検索、通販の絞り込み、地図アプリの「近くのコンビニ」。裏で問合せが実行されている</dd>
+<dt>⑤ 会社では</dt><dd>CRMの顧客検索・応対履歴の表示は、画面の入力から問合せが作られて実行される。AIに書かせるSQLの多くも問合せ</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>問合せはデータを取り出す頼み。更新（INSERT・UPDATE・DELETE、第10章）はデータを変える頼み。広い意味ではどちらもクエリと呼ぶことがある</dd>
+<dt>⑦ よくある誤解</dt><dd>「クエリを実行するとデータが変わる」は誤解。SELECTの問合せは読むだけで、表の中身は変わらない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データベースに、ほしいデータを聞くこと</li><li><strong>中学生</strong> 条件を書いて、必要なデータを取り出す頼みごと</li><li><strong>高校生</strong> SELECT文などで、条件に合うデータの取り出しを要求すること</li><li><strong>IT未経験の社会人</strong> 「石川のAランクの顧客」のように条件をつけて探す頼み</li><li><strong>専門家</strong> 関係に対する検索要求。結果は関係として返される</li></ol></div>
+<p class="drift">たとえのずれ：図書館の窓口は質問の意図をくんでくれるが、問合せは書いたとおりにしか動かず、条件の書き間違いもそのまま実行する</p>
+</div>
+</div>
+<h2 id="s7-3">7-3 WHEREと述語 ― 行の条件を書く</h2>
+<p>WHEREに書く、真・偽・不明（第3章）を返す条件を述語（predicate）といいます。</p>
+<p class="tabcap">表7-2　主な述語</p>
+<div class="tablewrap"><table>
+<thead><tr><th>述語</th><th>意味</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>比較</td><td>= 等しい、&lt;&gt; 等しくない、&lt; より小さい、&gt; より大きい、&lt;= 以下、&gt;= 以上</td><td>duration_sec &gt;= 300</td></tr>
+<tr><td>BETWEEN a AND b</td><td>a以上b以下（両端を含む）</td><td>duration_sec BETWEEN 100 AND 300</td></tr>
+<tr><td>IN (…)</td><td>( )の中のどれかと等しい</td><td>prefecture IN ('石川県', '福岡県')</td></tr>
+<tr><td>IS NULL／IS NOT NULL</td><td>値がない／ある</td><td>phone IS NULL</td></tr>
+<tr><td>LIKE 'パターン'</td><td>パターン文字列に合う</td><td>name LIKE '佐藤%'</td></tr>
+<tr><td>EXISTS (…)</td><td>副問合せの結果が1行以上ある</td><td>第9章</td></tr>
+</tbody></table>
+</div>
+<p>「等しくない」は、標準SQLでは &lt;&gt; と書きます。多くの製品では != も使えます。</p>
+<h3>AND・OR・NOT と、優先順位</h3>
+<p>条件は AND（かつ）、OR（または）、NOT（でない）で組み合わせます。AND は OR より先に計算されるので、混ぜるときは ( ) で意図をはっきりさせます。</p>
+<div class="codeblock"><div class="codecap">SQL 7-3　ANDとORの優先順位 ― かっこがないと意味が変わる</div><pre><code>SELECT call_id, operator_id, result
+FROM calls
+WHERE operator_id = 1 OR operator_id = 2
+AND result = '解決';</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>call_id</th><th>operator_id</th><th>result</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td><td>解決</td></tr>
+<tr><td>2</td><td>1</td><td>折り返し</td></tr>
+<tr><td>3</td><td>2</td><td>解決</td></tr>
+<tr><td>7</td><td>2</td><td>解決</td></tr>
+<tr><td>8</td><td>1</td><td>折り返し</td></tr>
+<tr><td>10</td><td>2</td><td>解決</td></tr>
+<tr><td>12</td><td>1</td><td>転送</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（7行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>応対番号・オペレーター番号・結果を取り出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>calls の表から</td><td class="blank"></td></tr>
+<tr><td>3〜4</td><td>「オペレーター1」または「オペレーター2かつ解決」の行</td><td>AND が先に計算されるので、 operator_id = 1 OR (operator_id = 2 AND result = '解決') と同じ意味になる。オペレーター1の「折り返し」「転送」も残ってしまう</td></tr>
+</tbody></table>
+</div>
+<p>「オペレーター1か2で、解決したもの」がほしいなら、 (operator_id = 1 OR operator_id = 2) AND result = '解決' 、または operator_id IN (1, 2) AND result = '解決' と書きます。</p>
+<h3>BETWEEN ― 両端を含む。日時では要注意</h3>
+<p>BETWEEN は「以上・以下」で、両端の値を含みます。数値では分かりやすいのですが、日付と時刻が一緒に入った列を、日付だけで区切ると間違えます。</p>
+<p>'2026-10-05' '2026-10-05 09:12''2026-10-05 15:02' '2026-10-06' '2026-10-06 09:'0250'26-10-06 16:10'BETWEEN '2026-10-05' AND '2026-10-06' の範囲  文字の順（小→大）</p>
+<p>✕ 範囲の外</p>
+<figure id="fig7-2"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 934 223" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図7-2" style="--mw:766px"><line x1="13" y1="84" x2="906" y2="84" stroke="#1c2f5e" stroke-width="3"/><polygon points="902,74 921,84 902,94" fill="#1c2f5e" stroke="#1c2f5e" stroke-width="1" stroke-linejoin="round"/><ellipse cx="71" cy="84" rx="8" ry="8" fill="#1c2f5e"/><ellipse cx="222" cy="84" rx="8" ry="8" fill="#c0651a"/><ellipse cx="375" cy="84" rx="8" ry="8" fill="#c0651a"/><ellipse cx="537" cy="84" rx="8" ry="8" fill="#1c2f5e"/><ellipse cx="684" cy="84" rx="8" ry="8" fill="#c0651a"/><ellipse cx="816" cy="84" rx="8" ry="8" fill="#c0651a"/><text x="70" y="52" font-size="16.9" fill="#1c2f5e" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">'2026-10-05'</text><text x="222" y="28" font-size="16.9" fill="#222" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">'2026-10-05 09:12'</text><text x="375" y="56" font-size="16.9" fill="#222" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">'2026-10-05 15:02'</text><text x="537" y="28" font-size="16.9" fill="#1c2f5e" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">'2026-10-06'</text><text x="684" y="56" font-size="16.9" fill="#222" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">'2026-10-06 09:05'</text><text x="816" y="28" font-size="16.9" fill="#222" font-weight="400" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">'2026-10-06 16:10'</text><text x="905" y="115" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="end">文字の順（小→大）</text><rect x="73" y="128" width="464" height="28" rx="0" fill="#e8f5ec" stroke="#2e8b57" stroke-width="1.6"/><text x="77" y="148" font-size="18.1" fill="#2f7a52" font-weight="700" text-anchor="start">BETWEEN '2026-10-05' AND '2026-10-06' の範囲</text><text x="700" y="169" font-size="18.7" fill="#c0651a" font-weight="700" text-anchor="start">× 範囲の外</text><text x="462" y="206" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="middle">'2026-10-06' は、6日のどの時刻つきの文字よりも前に並ぶ。だから6日の応対は1件も入らない</text></svg></div><figcaption>図7-2　日時の文字を BETWEEN で日付だけで区切ると、終わりの日の応対が入らない</figcaption></figure>
+<div class="codeblock"><div class="codecap">SQL 7-4　BETWEENで「10月5日〜6日」を取り出したつもりが…</div><pre><code>SELECT call_id, called_at
+FROM calls
+WHERE called_at BETWEEN '2026-10-05' AND '2026-10-06';</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>call_id</th><th>called_at</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>2026-10-05 09:12</td></tr>
+<tr><td>2</td><td>2026-10-05 09:40</td></tr>
+<tr><td>3</td><td>2026-10-05 10:05</td></tr>
+<tr><td>4</td><td>2026-10-05 13:30</td></tr>
+<tr><td>5</td><td>2026-10-05 15:02</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（5行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>応対番号と日時を取り出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>calls の表から</td><td class="blank"></td></tr>
+<tr><td>3</td><td>日時が '2026-10-05' 以上、'2026-10-06' 以下の行</td><td>called_at は '2026-10-06 09:05' のような時刻つきの文字。'2026-10-06 09:05' は '2026-10-06' より後ろに並ぶので、6日の応対はすべて範囲の外になる</td></tr>
+</tbody></table>
+</div>
+<p>5日の5件しか出ません。正しくは、「始まりの日以上、終わりの次の日より小さい」で書きます。</p>
+<div class="codeblock"><div class="codecap">SQL 7-5　日時の範囲は「以上」と「より小さい」で書く</div><pre><code>SELECT call_id, called_at
+FROM calls
+WHERE called_at &gt;= '2026-10-05'
+AND called_at &lt; '2026-10-07';</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>call_id</th><th>called_at</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>2026-10-05 09:12</td></tr>
+<tr><td>2</td><td>2026-10-05 09:40</td></tr>
+<tr><td>3</td><td>2026-10-05 10:05</td></tr>
+<tr><td>4</td><td>2026-10-05 13:30</td></tr>
+<tr><td>5</td><td>2026-10-05 15:02</td></tr>
+<tr><td>6</td><td>2026-10-06 09:05</td></tr>
+<tr><td>7</td><td>2026-10-06 10:48</td></tr>
+<tr><td>8</td><td>2026-10-06 11:20</td></tr>
+<tr><td>9</td><td>2026-10-06 16:10</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（9行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>応対番号と日時を取り出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>calls の表から</td><td class="blank"></td></tr>
+<tr><td>3</td><td>日時が10月5日（の0時）以上</td><td class="blank"></td></tr>
+<tr><td>4</td><td>かつ、10月7日より小さい（6日の終わりまで）</td><td>「次の日より小さい」と書けば、時刻が何時何分でも、6日の応対がすべて入る。日付の型を持つ製品でも同じ考え方が使える</td></tr>
+</tbody></table>
+</div>
+<h3>IN と IS NULL</h3>
+<p>IN は「( ) の中のどれか」で、OR を並べるより短く書けます。IS NULL は第3章で見たとおりです。注意したいのはNOT IN と NULL の組合せで、( ) の中にNULLが1つでも入ると、NOT IN は1行も返さなくなります（第9章で、副問合せと一緒に確かめます）。</p>
+<h3>LIKE ― パターン文字列</h3>
+<p>LIKE は、文字がパターンに合うかを調べます。パターンの中では、2つの記号が特別な意味を持ちます。</p>
+<p class="tabcap">表7-3　LIKEのパターン文字</p>
+<div class="tablewrap"><table>
+<thead><tr><th>記号</th><th>意味</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>%</td><td>0文字以上の、どんな文字の並びでもよい</td><td>'佐藤%'：「佐藤」で始まる（佐藤 一郎、佐藤）</td></tr>
+<tr><td>_</td><td>ちょうど1文字の、どんな文字でもよい</td><td>'090-____-0001'：「090-」のあと4文字、そのあと「-0001」</td></tr>
+<tr><td>（なし）</td><td>% も _ もなければ、= とほぼ同じ<ins class="fix" title="修正 5-009: SQLiteのLIKEは大文字小文字を区別しない（ASCIIの範囲）ため、=と完全には同じでない">（ただしSQLiteのLIKEは、英字の大文字・小文字を区別しないので、= と同じ結果にならないことがある）</ins></td><td>'石川県'：石川県と完全に同じ</td></tr>
+</tbody></table>
+</div>
+<div class="codeblock"><div class="codecap">SQL 7-6　LIKEで、電話番号の形を調べる</div><pre><code>SELECT name, phone
+FROM customers
+WHERE phone LIKE '090-%';</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>name</th><th>phone</th></tr></thead>
+<tbody>
+<tr><td>佐藤 一郎</td><td>090-0000-0001</td></tr>
+<tr><td>鈴木 花子</td><td>090-0000-0002</td></tr>
+<tr><td>渡辺 由美</td><td>090-0000-0006</td></tr>
+<tr><td>中村 愛</td><td>090-0000-0008</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（4行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>名前と電話番号を取り出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>customers の表から</td><td class="blank"></td></tr>
+<tr><td>3</td><td>電話番号が「090-」で始まる行に絞る</td><td>% は「そのあとは何でもよい」。phone がNULLの行は、LIKE の結果が不明になるので残らない</td></tr>
+</tbody></table>
+</div>
+<p>%田% （どこかに「田」を含む）のように、パターンの先頭が % だと、インデックス（第16章）が使えず、表の全部の行を調べることになり、遅くなりやすい点も覚えておきます。また、大文字と小文字を区別するかどうかは製品と設定で違います。</p>
+<p class="memo"><strong>言葉メモ</strong> パターン：決まった形・型 ／ ワイルドカード：% や _ のように「何にでも合う」記号。トランプの「どの札の代わりにもなる札」から</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 述語 predicate</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：WHEREなどに書く、行ごとに真・偽・不明を返す条件。比較・BETWEEN・IN・LIKE・IS NULLなど</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：検品のチェック項目。「重さ100g以上か」「色は赤・青のどちらかか」に1つずつ○×をつける</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>predicate（述語）。文法で「主語について何かを述べる部分」（〜は石川県である）から。論理学の言葉</dd>
+<dt>② 仕組み</dt><dd>各行に当てはめて、真（TRUE）・偽（FALSE）・不明（UNKNOWN）を返す。WHEREは真の行だけを残す</dd>
+<dt>③ なぜ生まれたか</dt><dd>行の条件を、決まった形で書けるようにするため。DBMSは述語の形を見て、インデックスを使えるかを判断する</dd>
+<dt>④ 世の中では</dt><dd>通販の絞り込み条件（価格が1,000円以上、色が赤か青、在庫あり）は、どれも述語として実行される</dd>
+<dt>⑤ 会社では</dt><dd>CRMの検索画面の入力欄の1つ1つが、述語（WHERE の条件）になっていることが多い</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>述語は条件そのもの。演算子（=、&lt; など）は述語の部品。WHERE句は述語を書く場所</dd>
+<dt>⑦ よくある誤解</dt><dd>「BETWEEN は終わりの値を含まない」は誤り。両端を含む。逆に含めたくないなら &gt;=と &lt; で書く</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 「これに当てはまる？」と、1行ずつ聞く条件のこと</li><li><strong>中学生</strong> 1行ごとに、当てはまるかどうかを判定する条件</li><li><strong>高校生</strong> タプルごとに真・偽・不明を返す条件式（比較・範囲・所属など）</li><li><strong>IT未経験の社会人</strong> 検索条件の1つ1つ。「石川県」「ランクA」など</li><li><strong>専門家</strong> 3値論理で評価される条件式。選択や結合の条件を構成する</li></ol></div>
+<p class="drift">たとえのずれ：検品の○×は2通りだが、述語はNULLがあると「不明」という3通り目になり、その行は残らない</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> パターン文字列 pattern string</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：LIKEで使う、% （0文字以上）と _ （1文字）の記号を含んだ、文字の形の見本</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：穴あきの型紙。「佐藤□□」と型を当てて、合う名前を探す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>pattern（型・模様）＋string（文字列）。LIKE（〜のような）と組で使う</dd>
+<dt>② 仕組み</dt><dd>% は0文字以上の任意の文字列、_ は任意の1文字に合う。% や _ そのものを探すときはESCAPE で特別な意味を消す</dd>
+<dt>③ なぜ生まれたか</dt><dd>「〜で始まる」「〜を含む」のような、あいまいな検索をSQLで書くため</dd>
+<dt>④ 世の中では</dt><dd>名前の部分一致検索、型番の「AB-」で始まる商品の検索、メールアドレスのドメインでの絞り込み</dd>
+<dt>⑤ 会社では</dt><dd>CRMの「名前の一部で検索」は、裏で LIKE '%入力%' になっていることがある。全行を調べるので、データが増えると遅くなる</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>LIKEは単純な記号だけ。正規表現（第4巻）はもっと細かい形を書けるが、標準SQLのLIKEでは使えない（製品独自の関数がある）</dd>
+<dt>⑦ よくある誤解</dt><dd>「% は1文字」は誤り。% は0文字以上、_ が1文字。ファイル検索の * と ? に似ている</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 「◯◯で始まる」のように、形で文字を探すための見本</li><li><strong>中学生</strong> %（何文字でも）と_（1文字）を使った、文字の探し方</li><li><strong>高校生</strong> LIKE述語で使う、%と_のワイルドカードを含む照合パターン</li><li><strong>IT未経験の社会人</strong> 名前や番号を「一部分だけ」で探すときの型</li><li><strong>専門家</strong> LIKE述語の照合パターン。%は任意長、_は1文字の任意文字</li></ol></div>
+<p class="drift">たとえのずれ：型紙は目で合わせるのでだいたい合えばよいが、パターン文字列は1文字でも違えば合わない（全角と半角も別の文字）</p>
+</div>
+</div>
+<p>★ 試験ではこう出る</p>
+<ul><li>BETWEENは両端を含む、LIKEの _ は1文字・% は0文字以上、の2つがよく問われます。AND と OR の優先順位で結果が変わる問題も出ます。</li></ul>
+<h2 id="s7-4">7-4 ORDER BY ― 並べ方</h2>
+<p>ORDER BY は結果の並べ方を決めます。ASC（ascending＝上る）は小さい順（昇順）、DESC（descending＝下る）は大きい順（降順）で、書かなければASCです。複数の列を書くと、1つ目の列で同じ値のときに、2つ目の列で並べます。</p>
+<div class="codeblock"><div class="codecap">SQL 7-7　並べ方 ― 拠点順、その中で入社日の新しい順</div><pre><code>SELECT name, site, hired_on
+FROM operators
+ORDER BY site, hired_on DESC;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>name</th><th>site</th><th>hired_on</th></tr></thead>
+<tbody>
+<tr><td>江口 健</td><td>千葉</td><td>2025-04-01</td></tr>
+<tr><td>大野 結衣</td><td>東京</td><td>2026-10-01</td></tr>
+<tr><td>上田 美咲</td><td>栃木</td><td>2022-07-01</td></tr>
+<tr><td>井上 大輔</td><td>石川</td><td>2024-10-01</td></tr>
+<tr><td>青木 さくら</td><td>石川</td><td>2023-04-01</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（5行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>名前・拠点・入社日を取り出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>operators の表から</td><td class="blank"></td></tr>
+<tr><td>3</td><td>まず拠点の順（昇順）、拠点が同じなら入社日の新しい順（降順）に並べる</td><td>DESC は直前の hired_on だけにかかる。site は書いていないのでASC</td></tr>
+</tbody></table>
+</div>
+<p>拠点の並びが「千葉・東京・栃木・石川」になったのは、読み（ふりがな）の順ではなく、文字コードの順で並べているからです（第2巻（コンピューターとOS））。日本語の名前を五十音順に並べたいときは、ふりがなの列を別に持って、それで並べるのが確実です。</p>
+<h3>NULLはどこに並ぶか</h3>
+<p>NULLを含む列で並べると、NULLの行の位置は製品で違います。SQLiteでは昇順でNULLが先頭に来ます（制作時に実行して確認）。PostgreSQLでは昇順でNULLが最後に来て、NULLS FIRST／NULLS LAST で指定できます。</p>
+<div class="codeblock"><div class="codecap">SQL 7-8　NULLの並ぶ位置（SQLiteの場合）</div><pre><code>SELECT name, phone
+FROM customers
+ORDER BY phone
+LIMIT 3;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>name</th><th>phone</th></tr></thead>
+<tbody>
+<tr><td>田中 美穂</td><td>NULL</td></tr>
+<tr><td>伊藤 翔</td><td>070-0000-0005</td></tr>
+<tr><td>高橋 健太</td><td>080-0000-0003</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（3行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>名前と電話番号を取り出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>customers の表から</td><td class="blank"></td></tr>
+<tr><td>3</td><td>電話番号の昇順に並べる</td><td>NULLの田中さんがどこに来るかを見る</td></tr>
+<tr><td>4</td><td>先頭の3行だけにする</td><td>LIMIT（上限）。次の節で説明する</td></tr>
+</tbody></table>
+</div>
+<h3>先頭の何行かだけを取り出す</h3>
+<p>「通話時間の長い順に3件」のように、先頭の何行かだけがほしいとき、書き方は製品によって大きく違います。</p>
+<p class="tabcap">表7-4　先頭のn行を取り出す書き方（会社で使う製品は職場で確認）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>製品</th><th>書き方</th><th>確認</th></tr></thead>
+<tbody>
+<tr><td>SQLite・PostgreSQL・MySQL</td><td>… ORDER BY 列 LIMIT 3（OFFSET 10 で10行とばす）</td><td>SQLite・PostgreSQLは、MySQLも同じ書き方</td></tr>
+<tr><td>SQL Server</td><td>SELECT TOP (3) 列 … ORDER BY 列</td><td></td></tr>
+<tr><td>標準SQL</td><td>… ORDER BY 列 FETCH FIRST 3 ROWS ONLY</td><td>（PostgreSQL・Oracle Databaseなども対応）</td></tr>
+</tbody></table>
+</div>
+<p>どの書き方でも、ORDER BY を書かずに先頭の何行かを取ると、どの行が返るかは決まりません。PostgreSQLの公式ドキュメントも、LIMIT を使うなら一意な順番になる ORDER BY を使うように書いています。</p>
+<div class="codeblock"><div class="codecap">SQL 7-9　通話時間の長い順に3件</div><pre><code>SELECT call_id, operator_id, duration_sec
+FROM calls
+ORDER BY duration_sec DESC, call_id
+LIMIT 3;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>call_id</th><th>operator_id</th><th>duration_sec</th></tr></thead>
+<tbody>
+<tr><td>5</td><td>3</td><td>610</td></tr>
+<tr><td>8</td><td>1</td><td>520</td></tr>
+<tr><td>12</td><td>1</td><td>450</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（3行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>応対番号・オペレーター番号・秒数を取り出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>calls の表から</td><td class="blank"></td></tr>
+<tr><td>3</td><td>秒数の大きい順に並べ、同じ秒数なら応対番号の順にする</td><td>2つ目の並べ方（call_id）を書くと、同じ秒数があっても順番が1つに決まる</td></tr>
+<tr><td>4</td><td>先頭の3行だけにする</td><td>SQLite の書き方。製品によって TOP や FETCH FIRST になる（表7-4）</td></tr>
+</tbody></table>
+</div>
+<h3>DISTINCT ― 重複をまとめる</h3>
+<p>SELECT DISTINCT は、結果の中ですべての列が同じ行を1つにまとめます（第6章の射影）。 SELECT DISTINCT site, rank なら、拠点とランクの「組」が同じ行をまとめます。1つ目の列だけが同じでも、まとめられません。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ORDER BY ORDER BY</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：SELECTの結果の行を、指定した列の値の順に並べる句。ASCは昇順、DESCは降順</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：成績表の並べ替え。まず点数の高い順、同点なら出席番号の順</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>order（順序）＋by（〜によって）。「〜の順に並べる」。ASC＝ascending（上る）、DESC＝descending（下る）</dd>
+<dt>② 仕組み</dt><dd>処理の最後のほう（SELECTのあと）で行を並べる。複数の列は左から順に使う。書かなければ順番は保証されない</dd>
+<dt>③ なぜ生まれたか</dt><dd>関係（集合）には順番がないので、人が見るため・先頭n件を取るために、順番を明示する仕組みが必要だった</dd>
+<dt>④ 世の中では</dt><dd>通販の「価格の安い順」「新着順」、ランキング、メールの受信日時の新しい順</dd>
+<dt>⑤ 会社では</dt><dd>CRMの応対履歴は新しい順（ORDER BY 日時 DESC）で表示されることが多い。AIのSQLに ORDER BY がないと、表示の順がばらつく原因になる</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ORDER BYは結果の並べ方。GROUP BY（第8章）はまとめ方。インデックス（第16章）は探し方で、並べ方を約束しない</dd>
+<dt>⑦ よくある誤解</dt><dd>「主キーの順に入っているから、ORDER BYなしでも主キー順で返る」は誤解。たまたまそうなることはあるが保証はない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 答えを、小さい順や大きい順に並べる指示</li><li><strong>中学生</strong> 結果の行を、決めた列の順番に並べるための句</li><li><strong>高校生</strong> 結果を指定キーで昇順・降順に整列させる句。無指定は順序不定</li><li><strong>IT未経験の社会人</strong> 一覧を「新しい順」「長い順」などに並べ替える指示</li><li><strong>専門家</strong> 結果集合のソート指定。照合順序とNULLの位置は製品依存</li></ol></div>
+<p class="drift">たとえのずれ：成績表は一度並べれば紙の上で順番が残るが、SQLの結果はORDER BYを書くたびに並べ直され、書かなければ順番の約束はない</p>
+</div>
+</div>
+<h2 id="s7-5">7-5 CASE式 ― 条件で値を変える</h2>
+<p>AIが書いたSQLによく出てくるのが CASE式です。「条件によって、出す値を変える」書き方で、Pythonの if・elif・else（第4巻 第4章）にあたります。</p>
+<div class="codeblock"><div class="codecap">SQL 7-10　通話の長さを「短い・ふつう・長い」に分ける</div><pre><code>SELECT call_id, duration_sec,
+CASE
+ WHEN duration_sec &lt; 120 THEN '短い'
+ WHEN duration_sec &lt; 400 THEN 'ふつう'
+ ELSE '長い'
+END AS length_class
+FROM calls
+WHERE operator_id = 1;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>call_id</th><th>duration_sec</th><th>length_class</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>180</td><td>ふつう</td></tr>
+<tr><td>2</td><td>420</td><td>長い</td></tr>
+<tr><td>8</td><td>520</td><td>長い</td></tr>
+<tr><td>12</td><td>450</td><td>長い</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（4行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>応対番号と秒数を取り出す</td><td>行の終わりの , は「まだ列が続く」という意味</td></tr>
+<tr><td>2</td><td>ここから CASE式（条件で値を決める式）</td><td class="blank"></td></tr>
+<tr><td>3</td><td>秒数が120未満なら「短い」</td><td>WHEN（〜のとき）… THEN（そうなら）。上から順に調べ、最初に合ったものを使う</td></tr>
+<tr><td>4</td><td>そうでなく、400未満なら「ふつう」</td><td>3行目に合わなかった行だけがここに来るので、「120以上400未満」の意味になる</td></tr>
+<tr><td>5</td><td>どれにも合わなければ「長い」</td><td>ELSE（それ以外）。書かないと、どれにも合わない行はNULLになる</td></tr>
+<tr><td>6</td><td>CASE式の終わり。結果の列の名前を length_class にする</td><td>END で閉じる。AS で列に名前をつける</td></tr>
+<tr><td>7</td><td>calls の表から</td><td class="blank"></td></tr>
+<tr><td>8</td><td>オペレーター1（青木さん）の応対だけ</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<h2 id="s7-6">7-6 SQLを読む練習</h2>
+<div class="codeblock"><div class="codecap">SQL 7-11　条件を組み合わせたSELECTを読む</div><pre><code>SELECT call_id, customer_id, duration_sec
+FROM calls
+WHERE direction = '着信'
+AND duration_sec BETWEEN 180 AND 420
+ORDER BY duration_sec DESC;</code></pre></div>
+<p class="runnote">▶ 結果の表：自分で予想して書き込む（答えは巻末の解答・解説編。制作時にSQLiteで実行して確かめた結果を載せています）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>応対番号・顧客番号・秒数を取り出す</td><td class="blank"></td></tr>
+<tr><td>2</td><td>calls の表から</td><td class="blank"></td></tr>
+<tr><td>3</td><td>着信の行に絞る</td><td class="blank"></td></tr>
+<tr><td>4</td><td>さらに、秒数が180以上420以下の行に絞る</td><td>BETWEEN は両端を含む。180秒ちょうど・420秒ちょうども入る</td></tr>
+<tr><td>5</td><td>秒数の大きい順に並べる</td><td class="blank"></td></tr>
+</tbody></table>
+</div>
+<p>0-4の calls の表で、着信の行に印をつけ、そのうち秒数が180〜420の行を選び、大きい順に並べた結果の表を書いてみてください。</p>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong>　表「応対」から、通話秒数が100以上300以下の行を取り出すWHERE句として、適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア WHERE 通話秒数 BETWEEN 100 AND 300</li><li data-k="イ">イ WHERE 通話秒数 &gt; 100 AND 通話秒数 &lt; 300</li><li data-k="ウ">ウ WHERE 通話秒数 IN (100, 300)</li><li data-k="エ">エ WHERE 通話秒数 LIKE '100%300'</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　顧客名が「佐藤」で始まる行を取り出すWHERE句として、適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア WHERE 顧客名 = '佐藤%'</li><li data-k="イ">イ WHERE 顧客名 LIKE '%佐藤'</li><li data-k="ウ">ウ WHERE 顧客名 LIKE '佐藤_'</li><li data-k="エ">エ WHERE 顧客名 LIKE '佐藤%'</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ウ">
+<p class="qz-stem"><strong>問3</strong>　SELECT文の各句が処理される順番（考え方）として、適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア SELECT → FROM → WHERE → ORDER BY</li><li data-k="イ">イ WHERE → FROM → ORDER BY → SELECT</li><li data-k="ウ">ウ FROM → WHERE → SELECT → ORDER BY</li><li data-k="エ">エ ORDER BY → SELECT → WHERE → FROM</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　次のWHERE句と同じ意味になるものはどれか。</p>
+<div class="codeblock"><pre><code>WHERE 拠点 = '石川' OR 拠点 = '栃木' AND 経験年数 &gt;= 3</code></pre></div>
+<ol class="qz-ch"><li data-k="ア">ア WHERE (拠点 = '石川' OR 拠点 = '栃木') AND 経験年数 &gt;= 3</li><li data-k="イ">イ WHERE 拠点 = '石川' OR (拠点 = '栃木' AND 経験年数 &gt;= 3)</li><li data-k="ウ">ウ WHERE 拠点 IN ('石川', '栃木') AND 経験年数 &gt;= 3</li><li data-k="エ">エ WHERE NOT (拠点 = '石川' AND 経験年数 &gt;= 3)</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong>　AIに「10月5日と6日の応対をすべて出して」と頼んだら、次のSQLが返ってきた。6日の応対が1件も出ないと先輩に相談されたときの説明として、最も適切なものはどれか（called_at は '2026-10-06 09:05' のような日時の文字）。</p>
+<div class="codeblock"><pre><code>SELECT call_id, called_at
+FROM calls
+WHERE called_at BETWEEN '2026-10-05' AND '2026-10-06';</code></pre></div>
+<ol class="qz-ch"><li data-k="ア">ア BETWEEN は終わりの値を含まないので、'2026-10-07' に変えればよい</li><li data-k="イ">イ 日時の列には BETWEEN が使えないので、LIKE '2026-10-0%' に変える</li><li data-k="ウ">ウ '2026-10-06 09:05' は '2026-10-06' より後ろに並ぶので範囲に入らない。called_at &gt;= '2026-10-05' AND called_at &lt; '2026-10-07' のように「次の日より小さい」で書く</li><li data-k="エ">エ 6日は応対がなかった</li></ol>
+</div>
+<div class="pager"><span><a href="ch06.html">← 第6章 表を計算する</a></span><span><a href="ch08.html">第8章 SQL（2）まとめる →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch07" data-qid="問1">
+<p>問1 答え ア　BETWEEN は両端（100と300）を含む（7-3）。イは100と300ちょうどを含まない（&gt; と &lt;）。ウは100か300ちょうどの行だけ。エのLIKEは文字のパターンで、数の範囲には使えない。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch07" data-qid="問2">
+<p>問2 答え エ　「佐藤」で始まるは '佐藤%'（7-3、表7-3）。アは = なので % が特別な意味を持たず、「佐藤%」という4文字と等しい行を探してしまう。イは「佐藤」で終わる。ウは「佐藤」のあとにちょうど1文字。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch07" data-qid="問3">
+<p>問3 答え ウ　考え方としての処理の順は FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY（7-2、図7-1）。アは書く順番。イ・エは順番が違う。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch07" data-qid="問4">
+<p>問4 答え イ　AND は OR より先に計算されるので、「石川」または「（栃木かつ3年以上）」になる（7-3、SQL 7-3）。アとウは「石川か栃木で、かつ3年以上」で意味が違う。エは無関係。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch07" data-qid="ボス">
+<p>まとめ問題 答え ウ　時刻つきの文字 '2026-10-06 09:05' は '2026-10-06' より後ろに並ぶので、BETWEEN の終わりを'2026-10-06' にすると6日の応対が入らない（7-3、図7-2、SQL 7-4・7-5）。アは「BETWEEN は終わりを含まない」が誤り（両端を含む）。'2026-10-07' に変えると、7日の0時ちょうどの応対が入ってしまう問題も残る。イは誤りで、使えるが区切り方に注意が要る。エは、0-4の表で6日の応対が4件あるので誤り。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol5.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../motion.js"></script><script src="../app.js" defer></script></body></html>

@@ -1,0 +1,377 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 第13章　グラフとアルゴリズム | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 第13章　グラフとアルゴリズム。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch13.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="cur" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第13章　グラフとアルゴリズム -->
+<h1>第13章　グラフとアルゴリズム</h1>
+<p>― つながりをたどる</p>
+<p><strong>点と線のつながりを「グラフ」で表し、たどり方と、いちばん近い道の見つけ方を学ぶ。</strong></p>
+<h3>この章でできるようになること</h3>
+<ul>
+<li>グラフを頂点・辺・重みで表し、隣接行列と隣接リストで書ける</li>
+<li>深さ優先探索と幅優先探索の訪れる順番を書ける</li>
+<li>ダイクストラ法の表を埋めて最短経路を求め、ベルマンフォード法との違いを言える</li>
+</ul>
+<table>
+<tr><th><strong>目安日数（1日30分の場合）</strong><strong>4日</strong><br>1日目 13-1、2日目 13-2〜13-3、3日目 13-4〜13-5、4日目 13-6〜確認問題</th><th><strong>試験での重要度</strong><strong>★★☆</strong><br>出題数・配点は公式資料に記載なし。シラバスに5つの用語が明記。科目Bの「グラフ」の操作（走査）にも出る</th></tr>
+</table>
+<div class="point">
+<p><strong>■ この章のポイント</strong></p>
+<ul>
+<li><strong>グラフ</strong>は、<strong>頂点</strong>（点）と<strong>辺</strong>（線）で、物のつながりを表すデータ構造。辺に向きがあれば<strong>有向グラフ</strong>、辺に距離などの数があれば<strong>重みつきグラフ</strong>。</li>
+<li><strong>深さ優先探索</strong>（DFS）は、行けるところまで深く進み、行き止まりで戻る（スタック・再帰）。<strong>幅優先探索</strong>（BFS）は、近い頂点から順に広げる（キュー）。</li>
+<li><strong>ダイクストラ法</strong>は、まだ確定していない頂点の中で<strong>いちばん近い頂点を確定</strong>させ、その先の距離を更新することをくり返す。重みが<strong>負でない</strong>ときに使える。</li>
+<li><strong>ベルマンフォード法</strong>は、全部の辺で距離の更新を<strong>頂点の数−1回</strong>くり返す。遅いが、<strong>負の重み</strong>があっても使える。</li>
+</ul>
+</div>
+<h2>13-1 グラフ ― 点と線でつながりを表す</h2>
+<p><strong>グラフ</strong>（graph）は、<strong>頂点</strong>（vertex。ノードとも）と、頂点どうしを結ぶ<strong>辺</strong>（edge。エッジ・枝とも）でできたデータ構造です。棒グラフの「グラフ」とは別の意味で、数学の<strong>グラフ理論</strong>の言葉です。シラバスでは、データ構造（小分類2）、グラフのアルゴリズム（小分類3）、応用数学のグラフ理論（小分類1）にそれぞれ挙がっています。</p>
+<table>
+<tr><th><strong>言葉</strong></th><th><strong>意味</strong></th></tr>
+<tr><td>無向グラフ</td><td>辺に向きがない。A–B なら、AからBへもBからAへも行ける（道路の多く）</td></tr>
+<tr><td>有向グラフ</td><td>辺に向きがある。A→B は、AからBへだけ行ける（一方通行、フォローの関係）</td></tr>
+<tr><td>重みつきグラフ</td><td>辺に数（重み）がある。距離・時間・料金など</td></tr>
+<tr><td>隣接</td><td>辺で直接つながっていること</td></tr>
+<tr><td>経路</td><td>辺をたどって、ある頂点から別の頂点へ行く道すじ</td></tr>
+</table>
+<p>木（第9章）も、輪（閉じた道）がなく全体がつながったグラフの一種です。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 24 856 254" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図13-1 重みつきの無向グラフの例。丸が頂点、線が辺、オレンジの数が重み（距離" style="--mw:702px"><path d="M96,138 L288,54" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M96,138 L288,222" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M288,54 L288,222" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M288,54 L504,54" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M288,222 L504,54" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M288,222 L504,222" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M504,54 L504,222" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M504,54 L696,138" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M504,222 L696,138" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="181.0" y="86.0" width="22" height="20" rx="0" fill="#fff"/><text x="192.0" y="101.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">4</text><rect x="181.0" y="170.0" width="22" height="20" rx="0" fill="#fff"/><text x="192.0" y="185.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">2</text><rect x="277.0" y="128.0" width="22" height="20" rx="0" fill="#fff"/><text x="288.0" y="143.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">1</text><rect x="385.0" y="44.0" width="22" height="20" rx="0" fill="#fff"/><text x="396.0" y="59.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">5</text><rect x="385.0" y="128.0" width="22" height="20" rx="0" fill="#fff"/><text x="396.0" y="143.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">8</text><rect x="385.0" y="212.0" width="22" height="20" rx="0" fill="#fff"/><text x="396.0" y="227.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">10</text><rect x="493.0" y="128.0" width="22" height="20" rx="0" fill="#fff"/><text x="504.0" y="143.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">2</text><rect x="589.0" y="86.0" width="22" height="20" rx="0" fill="#fff"/><text x="600.0" y="101.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">6</text><rect x="589.0" y="170.0" width="22" height="20" rx="0" fill="#fff"/><text x="600.0" y="185.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">3</text><ellipse cx="96" cy="138" rx="22" ry="22" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="96" y="143.5" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">A</text><ellipse cx="288" cy="54" rx="22" ry="22" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="288" y="59.5" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">B</text><ellipse cx="288" cy="222" rx="22" ry="22" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="288" y="227.5" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">C</text><ellipse cx="504" cy="54" rx="22" ry="22" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="504" y="59.5" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">D</text><ellipse cx="504" cy="222" rx="22" ry="22" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="504" y="227.5" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">E</text><ellipse cx="696" cy="138" rx="22" ry="22" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="696" y="143.5" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">F</text></svg></div><figcaption>図13-1 重みつきの無向グラフの例。丸が頂点、線が辺、オレンジの数が重み（距離）</figcaption></figure>
+<h3>■ グラフをプログラムで表す</h3>
+<table>
+<tr><th><strong>表し方</strong></th><th><strong>中身</strong></th><th><strong>向いている場面</strong></th></tr>
+<tr><td><strong>隣接行列</strong></td><td>頂点の数×頂点の数の表（2次元配列）。i と j がつながっていれば、i 行 j 列に重み（なければ0や∞）を入れる</td><td>頂点が少なく、辺が多いとき。つながっているかが一発で分かる</td></tr>
+<tr><td><strong>隣接リスト</strong></td><td>頂点ごとに、つながっている頂点（と重み）の一覧を持つ。辞書とリストで表す</td><td>頂点が多く、辺が少ないとき。メモリが少なくて済む</td></tr>
+</table>
+<p><strong>コード13-1 図13-1のグラフを、隣接リスト（辞書）で表す</strong> <small>（Python）</small></p>
+<pre><code>edges = [("A", "B", 4), ("A", "C", 2), ("B", "C", 1), ("B", "D", 5),
+         ("C", "D", 8), ("C", "E", 10), ("D", "E", 2), ("D", "F", 6), ("E", "F", 3)]
+graph = {}
+for u, v, w in edges:
+    graph.setdefault(u, []).append((v, w))
+    graph.setdefault(v, []).append((u, w))
+print(graph["A"])
+print(graph["D"])</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>[('B', 4), ('C', 2)]
+[('B', 5), ('C', 8), ('E', 2), ('F', 6)]</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1〜2</strong></td><td>辺を（頂点, 頂点, 重み）の組のリストで並べる</td><td>図13-1の9本の辺</td></tr>
+<tr><td><strong>3</strong></td><td>隣接リストにする空の辞書</td><td>キーが頂点、値が「（隣の頂点, 重み）のリスト」</td></tr>
+<tr><td><strong>4</strong></td><td>辺を1本ずつ取り出す</td><td><code>u, v, w</code> に組の3つの値が順に入る</td></tr>
+<tr><td><strong>5</strong></td><td>u の一覧に（v, 重み）を加える</td><td><code>setdefault(u, [])</code> は「u がなければ空のリストを作ってから、それを返す」</td></tr>
+<tr><td><strong>6</strong></td><td>v の一覧にも（u, 重み）を加える</td><td>無向グラフなので、両方向に加える</td></tr>
+<tr><td><strong>7〜8</strong></td><td>A と D の隣を表示する</td><td>A は B と C、D は B・C・E・F とつながっている</td></tr>
+</table>
+<h2>13-2 深さ優先探索 ― 行けるところまで深く</h2>
+<p>グラフの全部の頂点を、辺をたどって1回ずつ訪れることを<strong>探索</strong>（走査）と呼びます。<strong>深さ優先探索</strong>（DFS：Depth First Search）は、<strong>今いる頂点から、まだ訪れていない隣へ、行けるところまで深く進み、行き止まりになったら1つ戻って、別の道を進む</strong>方法です。迷路を「右手を壁につけて」進むのに似ています。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 302 856 248" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図13-2 練習用のグラフ（頂点1〜7）。隣が複数あるときは、番号の小さい方から" style="--mw:702px"><path d="M420,332 L252,416" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M420,332 L588,416" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M252,416 L144,506" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M252,416 L336,506" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M336,506 L420,506" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M588,416 L420,506" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M588,416 L672,506" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="420" cy="332" rx="22" ry="22" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="420" y="337.5" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">1</text><ellipse cx="252" cy="416" rx="22" ry="22" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="252" y="421.5" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">2</text><ellipse cx="588" cy="416" rx="22" ry="22" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="588" y="421.5" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">3</text><ellipse cx="144" cy="506" rx="22" ry="22" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="144" y="511.5" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">4</text><ellipse cx="336" cy="506" rx="22" ry="22" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="336" y="511.5" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">5</text><ellipse cx="420" cy="506" rx="22" ry="22" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="420" y="511.5" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">7</text><ellipse cx="672" cy="506" rx="22" ry="22" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="672" y="511.5" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">6</text></svg></div><figcaption>図13-2 練習用のグラフ（頂点1〜7）。隣が複数あるときは、番号の小さい方から進むとする</figcaption></figure>
+<p><strong>コード13-2 深さ優先探索（再帰で書く）</strong> <small>（Python）</small></p>
+<pre><code>graph = {"1": ["2", "3"], "2": ["1", "4", "5"], "3": ["1", "6", "7"],
+         "4": ["2"], "5": ["2", "7"], "6": ["3"], "7": ["3", "5"]}
+visited = []
+
+def dfs(u):
+    visited.append(u)
+    for v in graph[u]:
+        if v not in visited:
+            dfs(v)
+
+dfs("1")
+print(visited)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>['1', '2', '4', '5', '7', '3', '6']</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1〜2</strong></td><td>図13-2のグラフを隣接リストで表す</td><td>隣は番号の小さい順に並べてある</td></tr>
+<tr><td><strong>3</strong></td><td>訪れた頂点を、訪れた順に入れるリスト</td><td>同じ頂点を2回訪れないための記録でもある</td></tr>
+<tr><td><strong>5</strong></td><td>u から深さ優先で探索する関数</td><td></td></tr>
+<tr><td><strong>6</strong></td><td>u を訪れたと記録する</td><td></td></tr>
+<tr><td><strong>7</strong></td><td>u の隣を順に見る</td><td></td></tr>
+<tr><td><strong>8〜9</strong></td><td>まだ訪れていなければ、そこへ進む（再帰）</td><td>自分を呼ぶので、隣の隣、さらにその隣…と深く進む。戻ってきたら、次の隣を見る</td></tr>
+<tr><td><strong>11</strong></td><td>1から始める</td><td></td></tr>
+<tr><td><strong>12</strong></td><td>訪れた順を表示する</td><td>1→2→4（行き止まり）→戻って5→7→（7の隣3はまだ）3→6</td></tr>
+</table>
+<p>再帰の呼出しが積み重なるのは、コールスタック（第10章）でした。深さ優先探索は、<strong>スタック</strong>を使って「戻る場所」を覚えている、と言いかえられます。</p>
+<h2>13-3 幅優先探索 ― 近いところから順に</h2>
+<p><strong>幅優先探索</strong>（BFS：Breadth-First Search）は、<strong>出発点から近い頂点（辺の数が少ない頂点）から順に</strong>訪れる方法です。池に石を投げたときの波紋のように、1段ずつ広がっていきます。訪れる順番を<strong>キュー</strong>（第8章）で管理します。</p>
+<p><strong>コード13-3 幅優先探索（キューで書く）</strong> <small>（Python）</small></p>
+<pre><code>from collections import deque
+
+graph = {"1": ["2", "3"], "2": ["1", "4", "5"], "3": ["1", "6", "7"],
+         "4": ["2"], "5": ["2", "7"], "6": ["3"], "7": ["3", "5"]}
+visited = ["1"]
+q = deque(["1"])
+while q:
+    u = q.popleft()
+    for v in graph[u]:
+        if v not in visited:
+            visited.append(v)
+            q.append(v)
+print(visited)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>['1', '2', '3', '4', '5', '6', '7']</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>キューのために deque を取り込む</td><td></td></tr>
+<tr><td><strong>3〜4</strong></td><td>図13-2のグラフ</td><td>13-2と同じ</td></tr>
+<tr><td><strong>5</strong></td><td>出発点の1を、訪れたことにする</td><td></td></tr>
+<tr><td><strong>6</strong></td><td>キューに出発点を入れる</td><td>これから「隣を調べる」頂点の待ち行列</td></tr>
+<tr><td><strong>7</strong></td><td>キューが空になるまでくり返す</td><td><code>while q:</code> は「q が空でない間」</td></tr>
+<tr><td><strong>8</strong></td><td>キューの先頭を取り出す</td><td>先に見つけた（近い）頂点から先に調べる。FIFO</td></tr>
+<tr><td><strong>9〜12</strong></td><td>u の隣で、まだ訪れていない頂点を記録して、キューの末尾に入れる</td><td>見つけた時点で記録すると、同じ頂点を2回入れずに済む</td></tr>
+<tr><td><strong>13</strong></td><td>訪れた順を表示する</td><td>1 → 2, 3（1つ隣）→ 4, 5, 6, 7（2つ隣）の順</td></tr>
+</table>
+<table>
+<tr><th></th><th><strong>深さ優先探索（DFS）</strong></th><th><strong>幅優先探索（BFS）</strong></th></tr>
+<tr><td>進み方</td><td>行けるところまで深く</td><td>近いところから1段ずつ</td></tr>
+<tr><td>使う道具</td><td>スタック（再帰）</td><td>キュー</td></tr>
+<tr><td>図13-2の順番</td><td>1, 2, 4, 5, 7, 3, 6</td><td>1, 2, 3, 4, 5, 6, 7</td></tr>
+<tr><td>得意なこと</td><td>全部の道を調べ尽くす、迷路の出口を探す</td><td>辺の数が最も少ない道（重みなしの最短経路）を見つける</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">深さ優先探索<small>　depth-first search</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>行けるところまで深く進み、行き止まりで戻って別の道を進むグラフの探索</p>
+<p class="tc-ana"><strong>たとえ：</strong>迷路で、分かれ道に来たら1つの道を最後まで進み、行き止まりなら分かれ道まで戻る</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>depth（深さ）＋first（優先）＋search（探索）。DFSと略す。木では、先行順の走査（第9章）と同じ順番になる</dd>
+<dt><strong>② 仕組み</strong></dt><dd>訪れた頂点を記録し、まだ訪れていない隣へ再帰（またはスタック）で進む。進めなくなったら、1つ前の頂点に戻る（バックトラック）</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>迷路の解き方として古くから知られ、グラフの性質（つながっているか、輪があるか）を調べる基本の方法になった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>パズルやゲームのAIの「全部の手を試す」探索、フォルダの中身を奥まで全部たどる処理</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>「この部署の下の全部の課・全員」を、部署の木を奥までたどって数える処理（第10章の再帰と同じ）</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>深さ優先</strong>は深く進む（スタック）。<strong>幅優先</strong>は近い順に広がる（キュー）。どちらも全部の頂点を1回ずつ訪れる</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「深さ優先探索で見つけた道が最短」は誤解。たまたま深く進んだ道が遠回りのこともある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　いけるところまで、おくへおくへとすすむさがしかた</li>
+<li><strong>中学生</strong>　1つの道を最後まで進み、行き止まりなら戻って別の道を進む探し方</li>
+<li><strong>高校生</strong>　未訪問の隣接点へ再帰的に進み、行き詰まると後退するグラフ走査</li>
+<li><strong>IT未経験の社会人</strong>　1つの案件を最後まで追ってから、次の案件に移る調べ方</li>
+<li><strong>専門家</strong>　スタックに基づくグラフ走査。O(V＋E)。連結成分や閉路検出に使う</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：迷路の人は疲れて道を忘れるが、深さ優先探索は訪れた頂点を全部記録するので、同じ場所を二度は訪れない</p>
+</div>
+</div>
+</div>
+<div class="tc">
+<h3 class="term tc-name">幅優先探索<small>　breadth-first search</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>出発点に近い頂点から、1段ずつ広げて訪れるグラフの探索</p>
+<p class="tc-ana"><strong>たとえ：</strong>池に石を投げたときの波紋。近いところから順に、輪が広がっていく</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>breadth（幅）＋first（優先）＋search（探索）。BFSと略す</dd>
+<dt><strong>② 仕組み</strong></dt><dd>出発点をキューに入れ、先頭を取り出しては、まだ訪れていない隣を記録してキューの末尾に入れる。キューが空になるまでくり返す</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>「辺の数がいちばん少ない道」を確実に見つける方法として使われてきた。重みのないグラフでは、これで最短経路が分かる</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>SNSの「友達の友達」の表示、乗換案内の「乗り換え回数が最少の経路」、Webページを近いリンクから順に集める仕組み</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>ネットワークの機器が「何ホップ（何台の機器を経由）で届くか」を考えるのは、幅優先の考え方（第1巻（ネットワーク））</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>幅優先</strong>は近い順（キュー）。<strong>深さ優先</strong>は深く進む（スタック）。<strong>ダイクストラ法</strong>は重みを考えた近い順（重みがすべて1なら幅優先と同じ結果）</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「幅優先探索は重みつきの最短経路も求められる」は誤解。重み（距離）が違うときは、ダイクストラ法を使う</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　ちかいところから、じゅんばんに広げていくさがしかた</li>
+<li><strong>中学生</strong>　出発点から近い所から順に、1段ずつ広げて探す方法</li>
+<li><strong>高校生</strong>　キューを用い距離の近い順に訪問するグラフ走査。無重み最短路を得る</li>
+<li><strong>IT未経験の社会人</strong>　関係の近い人から順に、1段ずつ連絡を広げていく調べ方</li>
+<li><strong>専門家</strong>　キューに基づくグラフ走査。O(V＋E)。無重みグラフの最短距離を与える</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：波紋は全方向に同時に広がるが、幅優先探索は同じ段の中でも、キューに入った順に1つずつ訪れる</p>
+</div>
+</div>
+</div>
+<h2>13-4 最短経路探索</h2>
+<p><strong>最短経路探索</strong>は、重みつきグラフで、出発点から各頂点まで、<strong>重みの合計がいちばん小さい道</strong>を求める問題です。重みが距離ならいちばん短い道、時間ならいちばん早い道になります。シラバスには、代表的な方法として<strong>ダイクスト</strong><strong>ラ法</strong>と<strong>ベルマンフォード法</strong>が挙がっています。</p>
+<h2>13-5 ダイクストラ法</h2>
+<p><strong>ダイクストラ法</strong>（Dijkstra's algorithm）は、オランダの計算機科学者ダイクストラが1950年代に考えた方法です。手順は次のとおりです。</p>
+<ol>
+<li>出発点の距離を0、ほかの頂点の距離を∞（まだ分からない）とする。</li>
+<li><strong>まだ確定していない頂点の中で、距離がいちばん小さい頂点を選び、確定する</strong>。</li>
+<li>確定した頂点の隣について、「確定した頂点までの距離＋辺の重み」が今の距離より小さければ、距離を更新する。</li>
+<li>全部の頂点が確定するまで、2〜3をくり返す。</li>
+</ol>
+<p>図13-1のグラフで、Aから各頂点への最短距離を求めた表です。この表は、本文のコードを実際に動かし、その途中経過をそのまま表にしたものです。</p>
+<table>
+<tr><th><strong>手順</strong></th><th><strong>確定する頂点</strong></th><th><strong>A</strong></th><th><strong>B</strong></th><th><strong>C</strong></th><th><strong>D</strong></th><th><strong>E</strong></th><th><strong>F</strong></th><th><strong>更新した頂点</strong></th></tr>
+<tr><td>1</td><td>A（0）</td><td><strong>[0]</strong></td><td>4</td><td>2</td><td>∞</td><td>∞</td><td>∞</td><td>B・C</td></tr>
+<tr><td>2</td><td>C（2）</td><td>(0)</td><td>3</td><td><strong>[2]</strong></td><td>10</td><td>12</td><td>∞</td><td>B・D・E</td></tr>
+<tr><td>3</td><td>B（3）</td><td>(0)</td><td><strong>[3]</strong></td><td>(2)</td><td>8</td><td>12</td><td>∞</td><td>D</td></tr>
+<tr><td>4</td><td>D（8）</td><td>(0)</td><td>(3)</td><td>(2)</td><td><strong>[8]</strong></td><td>10</td><td>14</td><td>E・F</td></tr>
+<tr><td>5</td><td>E（10）</td><td>(0)</td><td>(3)</td><td>(2)</td><td>(8)</td><td><strong>[10]</strong></td><td>13</td><td>F</td></tr>
+<tr><td>6</td><td>F（13）</td><td>(0)</td><td>(3)</td><td>(2)</td><td>(8)</td><td>(10)</td><td><strong>[13]</strong></td><td>—</td></tr>
+</table>
+<p>（［］はその手順で確定した頂点の距離、（）はそれより前に確定した頂点の距離。∞はまだ道が見つかっていない）</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 574 856 275" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図13-3 Aからの最短経路の木。緑の太線をたどると、各頂点への最短の道になる（" style="--mw:702px"><path d="M96,709 L288,625" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M96,709 L288,793" fill="none" stroke="#1e8a7a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M288,625 L288,793" fill="none" stroke="#1e8a7a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M288,625 L504,625" fill="none" stroke="#1e8a7a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M288,793 L504,625" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M288,793 L504,793" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M504,625 L504,793" fill="none" stroke="#1e8a7a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M504,625 L696,709" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M504,793 L696,709" fill="none" stroke="#1e8a7a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="181.0" y="657.0" width="22" height="20" rx="0" fill="#fff"/><text x="192.0" y="672.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">4</text><rect x="181.0" y="741.0" width="22" height="20" rx="0" fill="#fff"/><text x="192.0" y="756.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">2</text><rect x="277.0" y="699.0" width="22" height="20" rx="0" fill="#fff"/><text x="288.0" y="714.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">1</text><rect x="385.0" y="615.0" width="22" height="20" rx="0" fill="#fff"/><text x="396.0" y="630.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">5</text><rect x="385.0" y="699.0" width="22" height="20" rx="0" fill="#fff"/><text x="396.0" y="714.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">8</text><rect x="385.0" y="783.0" width="22" height="20" rx="0" fill="#fff"/><text x="396.0" y="798.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">10</text><rect x="493.0" y="699.0" width="22" height="20" rx="0" fill="#fff"/><text x="504.0" y="714.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">2</text><rect x="589.0" y="657.0" width="22" height="20" rx="0" fill="#fff"/><text x="600.0" y="672.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">6</text><rect x="589.0" y="741.0" width="22" height="20" rx="0" fill="#fff"/><text x="600.0" y="756.0" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">3</text><ellipse cx="96" cy="709" rx="22" ry="22" fill="#1c2f5e"/><text x="96" y="714.5" font-size="16.2" fill="#fff" font-weight="700" text-anchor="middle">A</text><ellipse cx="288" cy="625" rx="22" ry="22" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="288" y="630.5" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">B</text><ellipse cx="288" cy="793" rx="22" ry="22" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="288" y="798.5" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">C</text><ellipse cx="504" cy="625" rx="22" ry="22" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="504" y="630.5" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">D</text><ellipse cx="504" cy="793" rx="22" ry="22" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="504" y="798.5" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">E</text><ellipse cx="696" cy="709" rx="22" ry="22" fill="#fff" stroke="#1c2f5e" stroke-width="2"/><text x="696" y="714.5" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">F</text><text x="288" y="594" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">3</text><text x="504" y="594" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">8</text><text x="96" y="750" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">0</text><text x="288" y="834" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">2</text><text x="504" y="834" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">10</text><text x="696" y="750" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">13</text></svg></div><figcaption>図13-3 Aからの最短経路の木。緑の太線をたどると、各頂点への最短の道になる（例：Fへは A→C→B→D→E→F の13）</figcaption></figure>
+<p>ポイントは手順2の「いちばん小さい頂点を確定してよい」理由です。重みが負でなければ、いちばん近い頂点に、ほかの頂点を回り道して行っても、今より近くなることはないからです。<strong>だから、負の重みがあるとダイクストラ法は正しく動きません</strong>（13-6）。</p>
+<p><strong>コード13-4 ダイクストラ法（分かりやすさ優先の書き方）</strong> <small>（Python）</small></p>
+<pre><code>graph = {"A": [("B", 4), ("C", 2)], "B": [("A", 4), ("C", 1), ("D", 5)],
+         "C": [("A", 2), ("B", 1), ("D", 8), ("E", 10)],
+         "D": [("B", 5), ("C", 8), ("E", 2), ("F", 6)],
+         "E": [("C", 10), ("D", 2), ("F", 3)], "F": [("D", 6), ("E", 3)]}
+dist = {v: float("inf") for v in graph}
+dist["A"] = 0
+done = set()
+while len(done) &lt; len(graph):
+    u = min((v for v in graph if v not in done), key=lambda v: dist[v])
+    done.add(u)
+    for v, w in graph[u]:
+        if dist[u] + w &lt; dist[v]:
+            dist[v] = dist[u] + w
+print(dist)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>{'A': 0, 'B': 3, 'C': 2, 'D': 8, 'E': 10, 'F': 13}</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1〜5</strong></td><td>図13-1のグラフを隣接リストで表す</td><td>13-1のコードで作ったものと同じ中身</td></tr>
+<tr><td><strong>6</strong></td><td>全部の頂点の距離を∞にする</td><td><code>float("inf")</code> は無限大。 <code>{v: … for v in graph}</code> は「辞書の内包表記」</td></tr>
+<tr><td><strong>7</strong></td><td>出発点Aの距離を0にする</td><td>手順1</td></tr>
+<tr><td><strong>8</strong></td><td>確定した頂点を入れる集合</td><td>set（集合。第14章）は、同じものを2つ持たず、「入っているか」が速く調べられる</td></tr>
+<tr><td><strong>9</strong></td><td>全部の頂点が確定するまで</td><td>手順4</td></tr>
+<tr><td><strong>10</strong></td><td>まだ確定していない頂点の中で、距離が最小の頂点を選ぶ</td><td>手順2。 <code>min(…, key=…)</code> で「距離が最小のもの」を選ぶ</td></tr>
+<tr><td><strong>11</strong></td><td>それを確定する</td><td></td></tr>
+<tr><td><strong>12〜14</strong></td><td>隣の頂点の距離を、近くなるなら更新する</td><td>手順3</td></tr>
+<tr><td><strong>15</strong></td><td>最短距離を表示する</td><td>表の最後の行と同じ</td></tr>
+</table>
+<p>10行目は、毎回全部の頂点を見て最小を選ぶので、頂点が多いと遅くなります。実際には、ヒープ（第11章）を使った優先度つきキューで最小をすぐ取り出して、速くします。</p>
+<div class="tc">
+<h3 class="term tc-name">ダイクストラ法<small>　Dijkstra's algorithm</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>いちばん近い頂点から順に距離を確定させて、最短経路を求める方法</p>
+<p class="tc-ana"><strong>たとえ：</strong>金沢駅から、近い町から順に「ここまでは最短で何分」と地図に書き込み、書き込んだ町から先の町の時間を計算していく</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>考案者のエドガー・ダイクストラ（オランダ）の名前から。「最短経路問題」を解く代表的なアルゴリズム</dd>
+<dt><strong>② 仕組み</strong></dt><dd>距離を出発点0・ほか∞とし、未確定の中で最小の頂点を確定、その隣の距離を「確定距離＋重み」で小さくできれば更新、をくり返す。重みは0以上が条件</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>地図や通信網のように、重み（距離・時間）のあるつながりで、いちばん近い道を効率よく求める必要があった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>カーナビ・地図アプリの経路検索の基本の考え方、乗換案内の最短時間の経路、ネットワークのルーティング（OSPF）</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>拠点間のネットワークで、ルーターが「どの道を通ればいちばん速く届くか」を決める仕組みの土台（13-6の会社では）</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>ダイクストラ法</strong>は近い頂点から確定（速いが負の重みは不可）。<strong>ベルマンフォード法</strong>は全部の辺で更新をくり返す（遅いが負の重みも可）。<strong>幅優先探索</strong>は重みなし</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「ダイクストラ法は、どんなグラフでも最短経路が求まる」は誤解。負の重みの辺があると、間違った答えになる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　ちかいところから、さいたんのみちをきめていく方法</li>
+<li><strong>中学生</strong>　近い地点から順に最短距離を決め、その先の距離を計算していく方法</li>
+<li><strong>高校生</strong>　未確定頂点の最小距離を確定し隣接点を緩和する、非負重みの最短路法</li>
+<li><strong>IT未経験の社会人</strong>　近い拠点から順に「最短の道」を確定させていく経路の決め方</li>
+<li><strong>専門家</strong>　非負重み単一始点最短路。二分ヒープでO((V＋E) log V)</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：地図に書き込む人は渋滞を見て直すが、ダイクストラ法は一度確定した頂点の距離を、二度と見直さない</p>
+</div>
+</div>
+</div>
+<h2>13-6 ベルマンフォード法 ― 負の重みがあっても</h2>
+<p>重みが負になることもあります。たとえば、重みを「費用」とし、ある道を通ると割引（−3円）がある、という場合です。このとき、ダイクストラ法は一度確定した頂点を見直さないので、間違えることがあります。</p>
+<p><strong>ベルマンフォード法</strong>（Bellman-Ford algorithm）は、<strong>全部の辺について「距離を小さくできれば更新する」ことを、（頂点の数−1）回くり返す</strong>方法です。ベルマンとフォードという2人の研究者の名前がついています。最短経路は、多くても「頂点の数−1」本の辺でできているので、その回数くり返せば、必ず正しい距離になります。</p>
+<p><strong>コード13-5 負の重みのある有向グラフで、2つの方法を比べる</strong> <small>（Python）</small></p>
+<pre><code>edges = [("S", "A", 4), ("S", "B", 5), ("B", "A", -3), ("A", "C", 2)]
+nodes = ["S", "A", "B", "C"]
+
+dist = {v: float("inf") for v in nodes}
+dist["S"] = 0
+for i in range(len(nodes) - 1):
+    for u, v, w in edges:
+        if dist[u] + w &lt; dist[v]:
+            dist[v] = dist[u] + w
+print("ベルマンフォード", dist)
+
+d = {v: float("inf") for v in nodes}
+d["S"] = 0
+done = set()
+while len(done) &lt; len(nodes):
+    u = min((v for v in nodes if v not in done), key=lambda v: d[v])
+    done.add(u)
+    for a, b, w in edges:
+        if a == u and b not in done and d[u] + w &lt; d[b]:
+            d[b] = d[u] + w
+print("ダイクストラ    ", d)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>ベルマンフォード {'S': 0, 'A': 2, 'B': 5, 'C': 4}
+ダイクストラ     {'S': 0, 'A': 4, 'B': 5, 'C': 6}</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>有向グラフの辺。B→A が −3（負の重み）</td><td>S→B→A の道（5−3＝2）は、S→A（4）より近い</td></tr>
+<tr><td><strong>2</strong></td><td>頂点の一覧</td><td></td></tr>
+<tr><td><strong>4〜5</strong></td><td>距離を ∞ にし、出発点 S を0にする</td><td></td></tr>
+<tr><td><strong>6</strong></td><td>（頂点の数−1）回くり返す</td><td>4頂点なので3回</td></tr>
+<tr><td><strong>7〜9</strong></td><td>全部の辺について、小さくできれば更新する</td><td>辺を見る順番によっては1回目で決まらない頂点も、回数を重ねると正しくなる</td></tr>
+<tr><td><strong>10</strong></td><td>結果：A は2、C は4</td><td>正しい最短距離</td></tr>
+<tr><td><strong>12〜19</strong></td><td>同じグラフでダイクストラ法を行う（確定した頂点は更新しない）</td><td>13-5のコードを有向グラフ用にしたもの</td></tr>
+<tr><td><strong>17</strong></td><td>隣の頂点が、まだ確定していなければ更新する</td><td>ダイクストラ法は確定した頂点を見直さない</td></tr>
+<tr><td><strong>20</strong></td><td>結果：A が4、C が6 のまま</td><td>Sの次にAを「いちばん近い（4）」として確定したため、あとでBから−3で近くなっても、Aを直せない</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">ベルマンフォード法<small>　Bellman-Ford algorithm</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>全部の辺で距離の更新を何度もくり返して、負の重みがあっても最短経路を求める方法</p>
+<p class="tc-ana"><strong>たとえ：</strong>全部の道の料金表を何度も見直し、「こっちを通ると安くなる」を、もう安くならなくなるまで書きかえる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>考案者のリチャード・ベルマンとレスター・フォードの名前から</dd>
+<dt><strong>② 仕組み</strong></dt><dd>出発点0・ほか∞から、全部の辺 u→v について「dist[u]＋重み＜dist[v]」なら更新する、を（頂点数−1）回くり返す。さらに1回まわしても更新があれば、負の輪（回るほど小さくなる道）がある</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>重みが負になる問題（費用の割引、利益など）では、ダイクストラ法が使えない。どんな重みでも正しく求める方法が必要だった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>ネットワークのルーティングの一部の方式（距離ベクトル型。RIPの考え方）の土台として知られる</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>直接使うことは少ないが、「拠点のルーターが、隣のルーターから聞いた距離をもとに表を書きかえる」仕組みを理解する助けになる</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>ベルマンフォード法</strong>は全部の辺をくり返し見る（O(頂点数×辺数)で遅い）。<strong>ダイクストラ法</strong>は近い順に確定する（速いが負の重みは不可）</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「負の重みがあれば、最短経路は必ずある」は誤解。回るほど合計が小さくなる「負の輪」があると、最短経路は決まらない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　なんどもみなおして、さいたんのみちをきめる方法</li>
+<li><strong>中学生</strong>　全部の道で距離の見直しを何回もくり返して、最短の道を求める方法</li>
+<li><strong>高校生</strong>　全辺の緩和を（V−1）回反復する最短路法。負の重みにも対応する</li>
+<li><strong>IT未経験の社会人</strong>　全部の経路の費用を、もう安くならなくなるまで見直し続ける方法</li>
+<li><strong>専門家</strong>　単一始点最短路。O(VE)。負閉路の検出が可能</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：料金表を見直す人は「もう十分」と途中でやめるが、ベルマンフォード法は決まった回数を必ずくり返す</p>
+</div>
+</div>
+</div>
+<div class="tip">
+<p><strong>● 今の会社では：拠点のネットワークの経路（第1巻（ネットワーク）のルーティングとのつながり）</strong></p>
+<ul>
+<li>東京・栃木・千葉・石川の拠点をつなぐネットワークも、拠点を頂点、回線を辺としたグラフで描けます。ルーターは、ルーティング（第1巻（ネットワーク）第6章）で「どの道を通って届けるか」を決めます。</li>
+<li>大きなネットワークで使われるOSPFという方式は、ダイクストラ法で最短経路を計算する、と知られています。会社の拠点間がどの方式・どの回線でつながっているか（VPNか、閉域網か）は<strong>職場で確認</strong>。</li>
+</ul>
+</div>
+<p><strong>★ 試験ではこう出る</strong></p>
+<ul>
+<li>科目Aでは、図のグラフに「深さ優先・幅優先で訪れる順番」や「ダイクストラ法での最短距離」を答える問題が出る。13-5のような表を自分で書いて、1行ずつ確定させる。</li>
+</ul>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong> 図13-2のグラフで、頂点1から幅優先探索をしたとき、3番目に訪れる頂点はどれか（隣は番号の小さい方から調べる）。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 2</li><li data-k="イ"><strong>イ</strong> 3</li><li data-k="ウ"><strong>ウ</strong> 4</li><li data-k="エ"><strong>エ</strong> 5</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong> 深さ優先探索と幅優先探索で、訪れる順番を管理するのに使うデータ構造の組合せとして、正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 深さ優先：キュー、幅優先：スタック</li><li data-k="イ"><strong>イ</strong> どちらもハッシュ表</li><li data-k="ウ"><strong>ウ</strong> どちらもスタック</li><li data-k="エ"><strong>エ</strong> 深さ優先：スタック、幅優先：キュー</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong> 図13-1のグラフで、AからDへの最短距離はどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 8</li><li data-k="イ"><strong>イ</strong> 9</li><li data-k="ウ"><strong>ウ</strong> 10</li><li data-k="エ"><strong>エ</strong> 7</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong> ダイクストラ法が正しい最短距離を求められない場合として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 頂点が10個以上あるとき</li><li data-k="イ"><strong>イ</strong> 辺に負の重みがあるとき</li><li data-k="ウ"><strong>ウ</strong> グラフが有向グラフのとき</li><li data-k="エ"><strong>エ</strong> 重みがすべて等しいとき</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong> 次の有向グラフで、Sから各頂点への最短距離を求める。辺は S→A（3）、S→B（6）、A→B（2）、B→C（1）、A→C（5）。Cへの最短距離と、その道の組合せとして正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 6、S→B→C</li><li data-k="イ"><strong>イ</strong> 7、S→B→C</li><li data-k="ウ"><strong>ウ</strong> 6、S→A→B→C</li><li data-k="エ"><strong>エ</strong> 8、S→A→C</li></ol>
+</div>
+<div class="pager"><span><a href="ch12.html">← 第12章　計算量</a></span><span><a href="ch14.html">第14章　論理と言語の数学 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch13" data-qid="問1">
+<p><strong>問1 答え イ</strong>幅優先は近い順なので、1 → 2, 3（1つ隣）の順。3番目は3（13-3）。検算：本文のBFSのコードで [1, 2, 3, 4, 5, 6, 7] を確認。ウは深さ優先探索の3番目（1, 2, 4）。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch13" data-qid="問2">
+<p><strong>問2 答え エ</strong>深く進んで戻るのはスタック（再帰）、近い順に広げるのはキュー（13-2・13-3）。アは逆。ハッシュ表は「訪れたか」を速く調べるのに使うことはあるが、順番の管理ではない。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch13" data-qid="問3">
+<p><strong>問3 答え ア</strong> A→C（2）→B（1）→D（5）で 2＋1＋5＝8。A→B→D は 4＋5＝9、A→C→D は 2＋8＝10（13-5の表）。検算：本文のダイクストラ法のコードで D＝8 を確認。イとウは遠回りの道。エは存在しない道の値。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch13" data-qid="問4">
+<p><strong>問4 答え イ</strong>ダイクストラ法は確定した頂点を見直さないので、負の重みがあると間違えることがある（13-5・13-6）。アの頂点の数は関係ない。ウの有向グラフでも、重みが負でなければ使える。エの重みが等しいときも正しく動く（幅優先探索と同じ結果）。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch13" data-qid="ボス">
+<p><strong>まとめ問題 答え ウ</strong> S→A→B→C は 3＋2＋1＝6、S→B→C は 6＋1＝7、S→A→C は 3＋5＝8 なので、最短は6で S→A→B→C（13-5）。検算：ダイクストラ法のコードで C＝6、ひとつ前の頂点がB、Bのひとつ前がAであることを確認。アは距離は合っているが道が違う（その道は7）。イは S→B→C の距離で、最短ではない。エは遠回り。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol4.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

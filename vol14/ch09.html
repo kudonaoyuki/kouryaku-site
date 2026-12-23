@@ -1,0 +1,512 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第14巻 第9章 コストを最適化する設計 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第14巻 第9章 コストを最適化する設計。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol14/ch09.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第14巻 AWSで設計する（SAA-C03）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 安全なアクセスを設計する</a><a class="" href="ch02.html">第2章 安全なネットワークとアプリを設計する</a><a class="" href="ch03.html">第3章 データを守る設計</a><a class="" href="ch04.html">第4章 スケールする疎結合の設計</a><a class="" href="ch05.html">第5章 止まらない設計と災害対策</a><a class="" href="ch06.html">第6章 ストレージとコンピューティングの性能</a><a class="" href="ch07.html">第7章 データベースとネットワークの性能</a><a class="" href="ch08.html">第8章 データの取り込みと変換</a><a class="cur" href="ch09.html">第9章 コストを最適化する設計</a></nav><main>
+<h1>第9章 コストを最適化する設計</h1>
+<p class="subtitle">― ストレージ・コンピューティング・データベース・ネットワーク</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 9</p>
+<p>最後の章は「安く」です。安くするとは、小さいものを選ぶことではなく、使い方（頻度・量・時間）に合う置き場所・買い方・通り道を選ぶことです。ストレージ・コンピューティング・データベース・ネットワークの4つで、要件の言葉から「いちばん費用対効果の高い設計」を選べるようにします。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>6日　1日目 9-1、2日目 9-2、3日目 9-3、4日目 9-4、5日目 9-5〜9-6、6日目 練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★（この本の目安） <span data-src="aws-saa-c03-guide">分野4（採点される問題の20%）</span>のタスク4.1・4.2・4.3・4.4。タスクごとの割合は試験ガイドに書かれていない。S3のクラスと「頻度・取り出しの速さ・最低保存期間・AZの数」、購入オプションと「中断してよいか・約束できるか」、DynamoDBのキャパシティモード、NATゲートウェイとゲートウェイエンドポイントの費用を結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>費用は見えるようにしてから減らす。コスト配分タグで分け、Cost Explorer で見て、Budgets で知らせ、細かい分析は CUR。</li>
+<li>S3は使う頻度で置き場所を変える。頻度が決まっていればライフサイクルで自動で移し、頻度が分からなければ S3 Intelligent-Tiering に任せる。安いクラスには「最低保存期間」「取り出しの料金」「AZが1つ」などの条件が付く。</li>
+<li>EBSは gp3 が汎用の基本。容量と別に性能を決められ、gp2 より GiB あたりの料金が低い。大きな順番読みのデータは HDD（st1）、めったに使わないデータは sc1。</li>
+<li>EC2の買い方は「ずっと使うか」「中断してよいか」で決める。いつも動く分は Savings Plans やリザーブドインスタンス、増えたり減ったりする分はオンデマンド、中断してよい処理はスポットインスタンス。</li>
+<li>データベースは容量の買い方で費用が変わる。DynamoDBは読めない負荷ならオンデマンド、安定して予測できるならプロビジョンド（Auto Scaling つき）。Aurora の serverless は負荷の波が大きいときや開発環境に向く。</li>
+<li>ネットワークは「どこからどこへ、どれだけ流れるか」で料金が決まる。S3・DynamoDBへはゲートウェイエンドポイント（追加料金なし）、NATゲートウェイは通信の多いサーバーと同じAZに置く。</li>
+</ul>
+</div>
+<p>範囲は、AWS『AWS Certified Solutions Architect - Associate (SAA-C03) 試験ガイド』版1.1（2026年10月29日）の、コンテンツ分野4「コストを最適化したアーキテクチャの設計」のタスク4.1「<span data-src="aws-saa-c03-d4">コストを最適化したストレージソリューションを設計する。</span>」、タスク4.2「<span data-src="aws-saa-c03-d4">コストを最適化したコンピューティングソリューションを設計する。</span>」、タスク4.3「<span data-src="aws-saa-c03-d4">コストを最適化したデータベースソリューションを設計する。</span>」、タスク4.4「<span data-src="aws-saa-c03-d4">コストを最適化したネットワークアーキテクチャを設計する。</span>」です。<span data-src="aws-saa-c03-guide">試験ガイドは、試験に出る内容をすべて並べた一覧ではない、と書いています。</span>料金の決まり方・購入オプション・請求の道具の基本は<a href="../vol12/ch07.html">第12巻第7章（料金・請求・サポート）</a>、予算を立ててコストを管理する考え方は<a href="../vol8/ch18.html">第8巻第18章（予算とコスト管理）</a>で確かめてください。この章は、それらを「設計の判断」に使います。</p>
+<p class="note">料金の金額は地域や時期で変わるので書かず、「安くなる仕組み」だけを書きます。</p>
+
+<h2 id="s9-1">9-1 費用を見える化して分ける ― タグ・Cost Explorer・Budgets・CUR</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（4.1〜4.4に共通する部分をやさしく言い直すと）</strong></p>
+<p>4つのタスクのどれにも、知識の項目として<span data-src="aws-saa-c03-d4">コスト管理サービスの機能（コスト配分タグ、複数アカウントの請求など）と、コスト管理の道具（Cost Explorer、Budgets、Cost and Usage Report）</span>が入っています。どこにお金がかかっているかを分けて見て、使いすぎを早く知り、見直しの材料にする仕組みを設計に入れる力です。</p></div>
+<h3>思い出す：4つの道具</h3>
+<p>道具そのものの説明は<a href="../vol12/ch07.html">第12巻第7章</a>の7-3・7-4にあります。ここでは「設計のどこで使うか」だけを整理します。</p>
+<ul>
+<li><strong>コスト配分タグ</strong>（cost allocation tag：リソースに付けた名札を、請求を分ける目印として使うもの）。<span data-src="tags">タグはキーと値の組で、コスト配分タグを使うと費用を細かく追える。AWSが付ける「AWS生成タグ」と、自分で付ける「ユーザー定義タグ」の2種類があり、どちらも別々に有効化（アクティブ化）しないと Cost Explorer やコスト配分レポートに出てこない。タグが請求の画面に出るまで最大24時間かかることがある</span>（2026年12月12日確認）。</li>
+<li><strong>AWS Cost Explorer</strong>（費用と使用量を見て分析する道具）。<span data-src="ce">過去最大13か月分を見られ、次の18か月の予測もできる。画面での利用は無料</span>（2026年12月12日確認）。</li>
+<li><strong>AWS Budgets</strong>（予算を決めて、超えそう・超えたときに知らせる道具）。<span data-src="budgets">費用の予算、使用量の予算、リザーブドや Savings Plans の使用率・カバー率の予算を作れる。実際の額（発生後）と予測の額（発生前）の両方で通知でき、通知先は Amazon SNS のトピックやメールアドレス。リソースを増やせなくするIAMポリシーを自動で付ける「アクション」も設定できる。Budgets の情報は1日に最大3回更新される</span>（2026年12月12日確認）。</li>
+<li><strong>AWS Cost and Usage Report（CUR）</strong>（いちばん細かい費用と使用量のデータ）。<span data-src="cur">CURは手に入る中でいちばん包括的な費用と使用量のデータで、自分のS3バケットに届けられる。時間・日・月の単位で、製品やリソース、自分で決めたタグごとに分けられる</span>。CURの説明は現在「AWS Data Exports」のユーザーガイドの中にあります。</li>
+</ul>
+<h3>設計で効くのは「最初に名札を決める」こと</h3>
+<p>作る前に「部署」「拠点」「本番か開発か」「システム名」などのキーを決め、必ず付けると決めておくと、Cost Explorer で「開発環境だけでいくらか」を分けて見られます。<span data-src="tags">有効化しないと請求の分析に出てこない</span>ので、決めたキーをコスト配分タグとして有効にするところまでが設計です。</p>
+<p>複数アカウントの一括請求は<a href="../vol12/ch07.html">第12巻第7章</a>の7-4、アカウントを分ける設計は<a href="ch01.html">第1章</a>にあります。</p>
+
+
+<h2 id="s9-2">9-2 ストレージを安くする ― S3のストレージクラスとライフサイクル</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（4.1の一部をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d4">いちばん費用対効果の高いストレージと階層の選択、S3のライフサイクル、オブジェクトの「コールドな階層」、リクエスタ支払いのバケット</span>。データが「いつ、どれくらい使われるか」から置き場所を決める力です。</p></div>
+<h3>思い出す：ストレージクラス</h3>
+<p>S3（Amazon Simple Storage Service：ファイルを「オブジェクト」として、ほぼ無制限に置けるサービス）には、使う頻度に合わせた複数のストレージクラス（置き場所の種類）があります。基本は<a href="../vol12/ch05.html">第12巻第5章</a>の5-6で確かめてください。ここでは、選び分けに効く「条件」を並べます。</p>
+<p class="tabcap"><span data-src="s3-classes">表9-1 S3のストレージクラスの条件（Amazon S3 ユーザーガイド「Understanding and managing Amazon S3 storage classes」より。2026年12月12日確認）</span></p>
+<div class="tablewrap"><table>
+<thead><tr><th>クラス</th><th>想定する使い方</th><th>最低保存期間・取り出し</th><th>AZ</th></tr></thead>
+<tbody>
+<tr><td>S3 Standard</td><td>月に1回より多く使い、ミリ秒で取り出す</td><td>最低保存期間なし</td><td>3以上</td></tr>
+<tr><td>S3 Intelligent-Tiering</td><td>使い方が分からない・変わる・予測できない</td><td>最低保存期間なし。オブジェクトごとの監視・自動化の料金がかかり、取り出しの料金はかからない</td><td>3以上</td></tr>
+<tr><td>S3 Standard-IA</td><td>長く置き、月に1回くらい使い、ミリ秒で取り出す</td><td>30日。GBあたりの取り出し料金がかかる。128KBより小さくても128KBとして課金</td><td>3以上</td></tr>
+<tr><td>S3 One Zone-IA</td><td>作り直せるデータで、月に1回くらい使う</td><td>30日。取り出し料金あり。AZを1つ失うことに耐えない</td><td>1</td></tr>
+<tr><td>S3 Glacier Instant Retrieval</td><td>長く置くアーカイブで、四半期に1回くらい使い、ミリ秒で取り出す</td><td>90日。取り出し料金あり</td><td>3以上</td></tr>
+<tr><td>S3 Glacier Flexible Retrieval</td><td>年に1回くらい使い、取り出しに数分〜数時間かかってよい</td><td>90日。取り出し料金あり。使う前に「復元」が要る</td><td>3以上</td></tr>
+<tr><td>S3 Glacier Deep Archive</td><td>年に1回より少なく、取り出しに数時間かかってよい</td><td>180日。取り出し料金あり。使う前に「復元」が要る</td><td>3以上</td></tr>
+</tbody></table></div>
+<p>表を読むコツは、「安いクラスほど、何かをがまんする」と見ることです。がまんするのは、①すぐ取り出せない（復元が要る）、②取り出すたびに料金、③最低保存期間、④AZが1つ、のどれかです。要件の「ミリ秒で」「AZの障害でも失われない」などの言葉が、どのがまんを許さないかを示します。</p>
+<p>耐久性（データが失われにくい度合い）は、<span data-src="s3-classes">表のどのクラスも 99.999999999%（9が11個）と書かれています</span>。One Zone-IA が劣るのは「1つのAZを失ったときに耐えない」点で、耐久性の数字ではありません。</p>
+
+<h3>使い方が決まっているなら ― ライフサイクル設定</h3>
+<p>S3ライフサイクル設定（決めた日数がたったオブジェクトを、自動で別のクラスに移したり消したりするルール）を使うと、「作ってすぐはよく使い、だんだん使わなくなるデータ」を手作業なしで安い場所へ移せます。移せる向きは決まっていて、<span data-src="s3-lc">S3 Standard からは Standard-IA・Intelligent-Tiering・One Zone-IA・Glacier Instant Retrieval・Glacier Flexible Retrieval・Deep Archive のどれにでも移せ、Glacier Flexible Retrieval からは Deep Archive へ移せる</span>、というように、より「冷たい」ほうへ流れていきます。</p>
+<figure id="fig9-1"><svg viewBox="0 0 380 452" role="img" aria-label="通話録音を例にしたライフサイクルの流れ。作成から30日はS3 Standard、30日後にGlacier Instant Retrieval、365日後にGlacier Deep Archive、7年後に削除" style="max-width:100%;height:auto">
+<text x="190" y="22" font-size="16" fill="#1f4e9c" text-anchor="middle" font-weight="bold">録音ファイルの一生（例は架空）</text>
+<rect x="20" y="38" width="340" height="70" rx="8" fill="#1f4e9c"/>
+<text x="190" y="64" font-size="16" fill="#fff" text-anchor="middle">S3 Standard</text>
+<text x="190" y="90" font-size="14" fill="#fff" text-anchor="middle">作ってから30日：品質確認で何度も聞く</text>
+<line x1="190" y1="108" x2="190" y2="132" stroke="#1a1a1a" stroke-width="2"/><polygon points="184,130 196,130 190,138" fill="#1a1a1a"/>
+<text x="200" y="126" font-size="14" fill="#1a1a1a">30日後に移す</text>
+<rect x="20" y="140" width="340" height="70" rx="8" fill="#3d6bb3"/>
+<text x="190" y="166" font-size="16" fill="#fff" text-anchor="middle">S3 Glacier Instant Retrieval</text>
+<text x="190" y="192" font-size="14" fill="#fff" text-anchor="middle">苦情の確認で、ときどきすぐ聞きたい</text>
+<line x1="190" y1="210" x2="190" y2="234" stroke="#1a1a1a" stroke-width="2"/><polygon points="184,232 196,232 190,240" fill="#1a1a1a"/>
+<text x="200" y="228" font-size="14" fill="#1a1a1a">365日後に移す</text>
+<rect x="20" y="242" width="340" height="70" rx="8" fill="#6b8fc9"/>
+<text x="190" y="268" font-size="16" fill="#fff" text-anchor="middle">S3 Glacier Deep Archive</text>
+<text x="190" y="294" font-size="14" fill="#fff" text-anchor="middle">保存の決まりのためだけに置く</text>
+<line x1="190" y1="312" x2="190" y2="336" stroke="#1a1a1a" stroke-width="2"/><polygon points="184,334 196,334 190,342" fill="#1a1a1a"/>
+<text x="200" y="330" font-size="14" fill="#1a1a1a">7年後に削除</text>
+<rect x="110" y="344" width="160" height="40" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="370" font-size="15" fill="#1a1a1a" text-anchor="middle">期限切れで削除</text>
+<rect x="10" y="396" width="360" height="50" rx="6" fill="#a9c0e4"/>
+<text x="20" y="418" font-size="14" fill="#1a1a1a">・移す日数は、各クラスの最低保存期間を守る</text>
+<text x="20" y="438" font-size="14" fill="#1a1a1a">・保存の年数は会社の決まりで変わる（職場で確認）</text>
+</svg><figcaption>図9-1 使い方が決まっているデータは、ライフサイクルで「だんだん冷たい場所」へ移す（日数と使い方はこの章のための架空の例）</figcaption></figure>
+<p>ライフサイクルには、費用の落とし穴がいくつかあります。AWSのユーザーガイドは次のように書いています。</p>
+<ul>
+<li><strong>小さいファイルは移さない</strong>：<span data-src="s3-lc">S3は、既定で128KBより小さいオブジェクトをどのクラスへも移さない。オブジェクトごとに移行リクエストの料金がかかるため、小さいものは移行の費用が保存の節約を上回ることがあるから</span>。<span data-src="s3-lc">Glacier Flexible Retrieval や Deep Archive では、オブジェクトごとに索引などの追加の容量も使うので、小さいファイルは少数の大きなファイルにまとめることも考える</span>。</li>
+<li><strong>早く消すと残りの期間分を払う</strong>：<span data-src="s3-lc">最低保存期間のあるクラスから期間より前に移したり消したりすると、残りの期間の分が課金される</span>。「1週間で消すデータを Glacier に入れる」設計は、安くなりません。</li>
+</ul>
+<p>試験ガイドの技能には、<span data-src="aws-saa-c03-d4">S3へのまとめてアップロードと個別アップロードの戦略</span>も入っています。上の「小さいファイルは移行の料金がかさむ」仕組みが、まとめる理由の1つです。</p>
+
+<h3>使い方が分からないなら ― S3 Intelligent-Tiering</h3>
+<p>アクセスのパターンが読めないときは、S3 Intelligent-Tiering（使われ方を見て、自動で階層を移すストレージクラス）を使います。</p>
+<ul>
+<li><span data-src="s3-it">オブジェクトごとの少額の月額の監視・自動化の料金で使われ方を見張り、連続30日使われないと「低頻度アクセス層」へ、90日使われないと「アーカイブインスタントアクセス層」へ、性能への影響や運用の手間なしに移す</span>。</li>
+<li><span data-src="s3-it">さらに、すぐには取り出さなくてよいデータ向けに「アーカイブアクセス層」（最低90日）と「ディープアーカイブアクセス層」（最低180日）を選んで有効にでき、どちらも最大730日まで延ばせる</span>。</li>
+<li><span data-src="s3-classes">取り出しの料金はかからない</span>。使われたオブジェクトは、またよく使う層に戻ります。</li>
+<li><span data-src="s3-it">128KBより小さいオブジェクトは監視されず、いつも高頻度アクセス層に置かれる</span>。</li>
+</ul>
+<p>分かれ目は「使い方を自分で言えるか」です。言えるならライフサイクル、言えない・変わるなら Intelligent-Tiering に任せます。</p>
+
+<h3>ダウンロードする側に払ってもらう ― リクエスタ支払い</h3>
+<p><span data-src="s3-rp">リクエスタ支払いのバケットでは、バケットの持ち主ではなくリクエストした側が、リクエストとダウンロードの料金を払う。保存の料金はいつもバケットの持ち主が払う</span>。<span data-src="s3-rp">リクエストはすべて認証が必要で、匿名のアクセスはできなくなる。大きなデータを共有したいが、他人のアクセスの料金は負担したくないときに使う</span>。</p>
+
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> S3ライフサイクル設定 S3 Lifecycle configuration</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：決めた日数がたったオブジェクトを、自動で安いストレージクラスへ移したり、消したりするルール</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：書類の保管ルール。「今年の分は机の横、去年の分は倉庫、7年たったらシュレッダー」を自動でやってくれる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>lifecycle（一生）。データが生まれてから消えるまでの流れを決める、という意味</dd>
+<dt>② 仕組み</dt><dd><span data-src="s3-lc">移せる向きが決まっていて、Standard からより冷たいクラスへ流れる。既定では128KBより小さいものは移さない</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>データの量が増えると、人の手で1つずつ置き場所を変えられないため</dd>
+<dt>④ 世の中では</dt><dd>ログ・録音・バックアップのように「最初だけよく使う」データで、移行と削除の日数を決めて使う</dd>
+<dt>⑤ 会社では</dt><dd>録音や問い合わせ記録を何年残す決まりかによって日数が決まる。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Intelligent-Tiering は使われ方を見て自動で移す。ライフサイクルは自分で決めた日数で移す</dd>
+<dt>⑦ よくある誤解</dt><dd>「いちばん安いクラスへすぐ移せば得」は誤解。<span data-src="s3-lc">最低保存期間より前に消すと残り期間分を払う</span>し、取り出し料金もかかる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 古くなった荷物を、自動で物置に運んでくれるきまりだよ</li><li><strong>中学生</strong> 日数がたったファイルを、安い置き場へ自動で動かす設定</li><li><strong>高校生</strong> 経過日数を条件に、保存クラスの移行や削除を自動で行うルール</li><li><strong>IT未経験の社会人</strong> 古い録音を安い保管庫へ移し、期限が来たら消す自動の仕組み</li><li><strong>専門家</strong> 移行と有効期限のアクション。最低保存期間と移行リクエスト料に注意</li></ol></div>
+<p class="drift">たとえのずれ：倉庫の書類はすぐ取り出せるが、Glacier Flexible Retrieval や Deep Archive は使う前に復元が要り、待ち時間がある</p>
+</div>
+</div>
+
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> S3 Intelligent-Tiering</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：オブジェクトごとの使われ方を見張り、使われないものを自動で安い層へ移すストレージクラス</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：自動で片づけてくれる棚。しばらく触らない物は奥へ、手に取った物はまた手前へ戻してくれる。そのかわり、見張り代が少しかかる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>intelligent（賢い）＋tiering（階層に分けること）</dd>
+<dt>② 仕組み</dt><dd><span data-src="s3-it">連続30日使われないと低頻度アクセス層、90日でアーカイブインスタントアクセス層へ移る。さらに冷たい2つの層は選んで有効にする</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>使い方が読めないデータに日数のルールを決めると、外れたときに取り出し料金がかさむため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="s3-classes">使い方が分からない・変わるデータの費用を最適化するのに理想的なクラス</span>と説明されている</dd>
+<dt>⑤ 会社では</dt><dd>分析用にためるデータのように、誰がいつ使うか読めないものに向く。対象のデータは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ライフサイクルは自分で決めた日数で移す。Intelligent-Tiering は使われ方を見て移し、監視料がかかり、取り出し料はかからない</dd>
+<dt>⑦ よくある誤解</dt><dd>「何でも入れれば安くなる」は誤解。<span data-src="s3-it">128KB未満は監視されず、いつも高頻度アクセス層に置かれる</span></dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 使わない物を自動で奥にしまってくれる、かしこい本だなだよ</li><li><strong>中学生</strong> 使われ方を見て、ファイルを安い場所へ自動で動かす置き場</li><li><strong>高校生</strong> アクセスの有無を監視し、層を自動で移すS3の保存クラス</li><li><strong>IT未経験の社会人</strong> 使い方が読めないデータを置けば、自動で安い層へ移してくれる</li><li><strong>専門家</strong> 監視料と引き換えに取り出し料なしで自動階層化。128KB未満は対象外</li></ol></div>
+<p class="drift">たとえのずれ：棚は物の大きさに関係なく片づけるが、Intelligent-Tiering は小さいオブジェクトを移さない</p>
+</div>
+</div>
+
+<h2 id="s9-3">9-3 ブロック・ファイル・移行の費用 ― EBS・EFS・DataSync</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（4.1の一部をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d4">ブロックストレージの種類（HDDとSSD）を知り、適切な大きさにする。ストレージの自動拡張が要るときを見分ける。データをAWSへいちばん安く移す方法を選ぶ。バックアップとアーカイブ、移行のサービス（DataSync、Transfer Family、Storage Gateway）を選ぶ</span>。性能の面は<a href="ch06.html">第6章</a>で扱ったので、ここでは費用の面です。</p></div>
+<h3>EBS：まず gp3、性能が要らないなら HDD</h3>
+<p>EBS（Amazon Elastic Block Store：EC2につなぐ、ハードディスクのような「ブロックストレージ」）には、SSD（半導体のディスク。小さな読み書きを何度もするのが速い）とHDD（回転するディスク。大きなデータを順番に読むのが得意）の種類があります。<span data-src="ebs-types">SSDのボリュームは、小さな読み書きを頻繁にする処理に向き、IOPS（1秒あたりの読み書きの回数）が大事な性能になる。HDDのボリュームは、大きなデータを流し読みする処理に向き、スループット（1秒あたりに運べる量）が大事な性能になる</span>。</p>
+<ul>
+<li><strong>汎用SSD gp3</strong>：<span data-src="ebs-gp">ボリュームの大きさと別に性能を決められるので、容量を増やさずに必要な性能を用意できる。3,000 IOPS と 125 MiB/秒の基本性能がストレージの料金に含まれる。gp3 は gp2 より GiBあたりの料金が20%低い</span>（2026年12月12日確認）。</li>
+<li><strong>gp2 から gp3 へ</strong>：<span data-src="ebs-gp">Elastic Volumes の操作で、EC2を止めずにボリュームの種類・IOPS・スループットを変えられる</span>。「止めずに」「費用を下げたい」という要件の答えになります。</li>
+<li><strong>スループット最適化HDD st1</strong>：<span data-src="ebs-types">ビッグデータ、データウェアハウス、ログ処理向け。起動用のボリュームには使えない</span>。</li>
+<li><strong>Cold HDD sc1</strong>：<span data-src="ebs-types">めったに使わないデータを、スループット重視で置くもの。保存の費用をいちばん低くしたい場面向け</span>。</li>
+<li><strong>プロビジョンドIOPS SSD（io1・io2）</strong>：<span data-src="ebs-types">高いIOPSを保ち続ける必要がある、I/Oの多いデータベースなど向け</span>。</li>
+</ul>
+<p>大きすぎるボリュームの見直しには、<span data-src="co">EBSボリュームも対象にした Compute Optimizer の推奨</span>が使えます（9-4）。</p>
+<h3>EFS：大きさを決めず、使わないファイルは安い層へ</h3>
+<p>EFS（Amazon Elastic File System：複数のサーバーから同時に使える共有のファイルストレージ）は、試験ガイドの「ストレージの自動拡張が要るとき」と結びつきます。EFSの基本は<a href="../vol12/ch05.html">第12巻第5章</a>、性能の面は<a href="ch06.html">第6章</a>にあります。費用の面で覚えるのはライフサイクル管理です。<span data-src="efs-lc">EFSのライフサイクル管理は、Standard のストレージクラスで最後に使われた日をもとに、ファイルを「低頻度アクセス（IA）」と「アーカイブ」のストレージクラスへ移す。既定では、30日使われないファイルはIAへ、90日使われないファイルはアーカイブへ移り、使われても既定では Standard へ戻らない</span>（2026年12月12日確認）。</p>
+<h3>移す：DataSync でAWSへ、そのまま安いクラスへ</h3>
+<p>AWS DataSync（社内のストレージとAWSのストレージの間で、データを移したり複製したりするサービス）は、<span data-src="datasync">インターネットか AWS Direct Connect を通して、NFS・SMB などの社内のストレージから、S3・EFS・FSx へ移せる。S3の多くのストレージクラスへ、いちばん費用対効果の高いものを選んでコピーでき、社内に置いた冷たいデータを Glacier Flexible Retrieval や Deep Archive のような長期保存のクラスへ直接移せる</span>。最初から目的のクラスに置けば、途中の保存の費用がかかりません。Snow Family や Transfer Family との使い分けは<a href="ch08.html">第8章</a>。</p>
+
+<h2 id="s9-4">9-4 コンピューティングを安くする ― 買い方・大きさ・伸び縮み</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（4.2の一部をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d4">購入オプション（スポット、リザーブド、Savings Plans）、インスタンスのファミリーとサイズ、水平・垂直のスケーリングとEC2の休止、Lambda・EC2・Fargate の選択、本番と本番以外の可用性、ロードバランサーの選択</span>。「いつ・どれだけ・中断してよいか」から買い方を決める力です。</p></div>
+<h3>思い出す：購入オプション</h3>
+<p>EC2の買い方の一覧は<a href="../vol12/ch07.html">第12巻第7章</a>の7-1にあります。AWSのユーザーガイドは、選び方を次のようにまとめています。<span data-src="ec2-buy">特定のインスタンスの構成は約束できないが、使用量（1時間あたりの金額）なら約束できるなら Savings Plans。アプリを動かす時間に融通がきき、中断されてもよいならスポットインスタンス。既存のサーバー単位のソフトウェアライセンスを使う、またはコンプライアンスの要件があるなら Dedicated Hosts や Dedicated Instances</span>。</p>
+<p class="tabcap">表9-2 コンピューティングの買い方・動かし方の選び分け（要件の言葉 → 選ぶもの → 選ばない理由）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>ほかを選ばない理由</th></tr></thead>
+<tbody>
+<tr><td>1年以上、毎日ほぼ同じ量が動く。インスタンスの種類は変えるかもしれない。Lambda や Fargate も使う</td><td>Compute Savings Plans</td><td>EC2 Instance Savings Plans やリザーブドインスタンスは、ファミリーやリージョンなどを決めて約束する</td></tr>
+<tr><td>夜間のバッチで、途中で止まってもやり直せる。終わる時刻に余裕がある</td><td>スポットインスタンス</td><td>オンデマンドで動かすと、中断を許せる分の割引を逃す</td></tr>
+<tr><td>止まると困る本番の受付システム</td><td>約束できる分は Savings Plans など、残りはオンデマンド</td><td>スポットは容量が要るときにAWSが取り戻すので、本番の土台には向かない</td></tr>
+<tr><td>開発環境は平日の日中しか使わない</td><td>使わない時間は停止（スケジュールで自動化）</td><td>動かしっぱなしだと、使わない夜と休日の分も払う</td></tr>
+</tbody></table></div>
+
+<h3>約束して安くする ― Savings Plans とリザーブドインスタンス</h3>
+<p><span data-src="sp-what">Savings Plans は、1年か3年の期間、1時間あたり決まった量の計算資源を使うと約束する代わりに、オンデマンドより安くなる仕組み。支払いは全額前払い・一部前払い・前払いなしから選ぶ</span>。種類によって「何に効くか」が違います。</p>
+<ul>
+<li><strong>Compute Savings Plans</strong>：<span data-src="sp-types">インスタンスのファミリー・サイズ・リージョン・OS・テナンシーにかかわらずEC2に効き、Fargate と Lambda の利用にも効く。いちばん柔軟で、オンデマンドより最大66%安い</span>（2026年12月12日確認）。</li>
+<li><strong>EC2 Instance Savings Plans</strong>：<span data-src="sp-types">選んだリージョンの特定のインスタンスファミリー（例：バージニアの m5）を約束する代わりに、オンデマンドより最大72%安い。そのファミリーの中なら、サイズ・OS・テナンシーにかかわらず効く</span>（2026年12月12日確認）。</li>
+<li><strong>Database Savings Plans</strong>：<span data-src="sp-types">Aurora・RDS・DynamoDB・ElastiCache など、AWSのデータベースサービスの利用に効く</span>（9-5）。</li>
+</ul>
+<p><span data-src="sp-types">Savings Plans の約束の内容は、買った後に変えられない</span>ので、「ずっと使い続ける土台の分」だけを約束し、増減する分はオンデマンドで払う、という組み合わせが基本です。リザーブドインスタンスは、<span data-src="ec2-buy">インスタンスタイプやリージョンなどの構成を1年か3年約束して安くする</span>買い方です。約束の柔らかさは「Compute Savings Plans ＞ EC2 Instance Savings Plans・リザーブド」と覚えます。</p>
+
+<h3>中断を許して安くする ― スポットインスタンス</h3>
+<p><span data-src="ec2-spot">スポットインスタンスは、EC2の空いている容量を使うインスタンスで、オンデマンドより安く使える。AWSが容量を必要とすると、EC2はスポットインスタンスを終了・停止・休止する。中断の2分前に、中断の通知が出る。動かす時間に融通がきき、中断されてもよいアプリに向き、データ分析、バッチ処理、裏側の処理などに合う</span>。</p>
+<p>設計では、処理を小さく分けて終わった分を記録し、止まったら続きからやり直せるようにします（キューの使い方は<a href="ch04.html">第4章</a>）。</p>
+<figure id="fig9-2"><svg viewBox="0 0 380 300" role="img" aria-label="1日の計算資源の使い方を3つの層に分けた図。いつも使う土台はSavings Plans、日中の増える分はAuto Scalingで増やすオンデマンド、夜間のやり直せるバッチはスポットインスタンス" style="max-width:100%;height:auto">
+<text x="190" y="22" font-size="16" fill="#1f4e9c" text-anchor="middle" font-weight="bold">1日の使い方を3層に分けて買う（例は架空）</text>
+<line x1="40" y1="40" x2="40" y2="270" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="40" y1="270" x2="370" y2="270" stroke="#1a1a1a" stroke-width="2"/>
+<text x="14" y="60" font-size="14" fill="#1a1a1a">台数</text>
+<rect x="42" y="215" width="326" height="54" fill="#1f4e9c"/>
+<text x="205" y="248" font-size="15" fill="#fff" text-anchor="middle">いつも使う土台：Savings Plans</text>
+<polygon points="122,215 142,150 162,110 262,110 282,150 302,215" fill="#6b8fc9"/>
+<text x="212" y="150" font-size="14" fill="#fff" text-anchor="middle">日中の増える分</text>
+<text x="212" y="170" font-size="14" fill="#fff" text-anchor="middle">オンデマンド</text>
+<text x="212" y="190" font-size="14" fill="#fff" text-anchor="middle">（Auto Scaling）</text>
+<rect x="42" y="165" width="70" height="50" fill="#a9c0e4"/>
+<rect x="318" y="165" width="50" height="50" fill="#a9c0e4"/>
+<text x="77" y="186" font-size="14" fill="#1a1a1a" text-anchor="middle">夜の</text>
+<text x="77" y="204" font-size="14" fill="#1a1a1a" text-anchor="middle">バッチ</text>
+<text x="343" y="195" font-size="14" fill="#1a1a1a" text-anchor="middle">バッチ</text>
+<text x="44" y="290" font-size="14" fill="#1a1a1a">0時</text>
+<text x="190" y="290" font-size="14" fill="#1a1a1a" text-anchor="middle">12時</text>
+<text x="368" y="290" font-size="14" fill="#1a1a1a" text-anchor="end">24時</text>
+</svg><figcaption>図9-2 止められない土台は約束して安く、増減する分は使う分だけ、やり直せる分はスポットで（台数の形はこの章のための架空の例）</figcaption></figure>
+
+<h3>大きさを合わせる ― ライトサイジングと Compute Optimizer</h3>
+<p>ライトサイジング（rightsizing：実際の使われ方に合わせて、インスタンスを適切な大きさに変えること）は、買い方を変える前にやる基本です。<span data-src="co">AWS Compute Optimizer は、リソースの構成と使用率の指標を分析して、適切な大きさの推奨と、使われていないリソースを示す。EC2、Auto Scaling グループ、EBS、Lambda、Fargate上のECS、Aurora・RDS、NATゲートウェイ、DynamoDB などが対象で、CloudWatch の直近14日の指標を見る</span>（2026年12月12日確認）。順番は「大きさを合わせる → 残った土台を約束で安く買う」です。</p>
+
+<h3>伸び縮みさせる ― スケーリングと休止</h3>
+<ul>
+<li><strong>予定がわかる増減</strong>：<span data-src="asg-sched">スケジュールに基づくスケーリングは、予測できる負荷の変化に合わせて、決めた時刻にグループの希望の台数を増やしたり減らしたりする。ピークに必要な容量を用意しつつ、それ以外の時間に余計な容量を持たずに済む</span>。「月曜の朝に問い合わせが増える」ような、決まった波に向きます。予定の書き方の既定のタイムゾーンは協定世界時（UTC）なので、日本の時刻との差に気をつけます。</li>
+<li><strong>使わない時間は止める</strong>：開発・検証の環境は、使う時間だけ動かします。<span data-src="ec2-hib">EC2の休止（ハイバネーション）は、メモリの中身をEBSのルートボリュームに保存し、次に起動するとメモリの中身を読み戻して、前に動いていた処理を再開する。休止して停止している間はインスタンスの利用料はかからず、メモリの中身を含むEBSの保存の料金はかかる</span>。</li>
+<li><strong>処理が来たときだけ動かす</strong>：<span data-src="lambda">Lambda はサーバーを用意・管理せずにコードを動かせ、前払いの約束なしに、使った資源の分だけ払う</span>。まばらな処理をずっと動くEC2で受けると、何もしない時間の分も払います。Fargate との選び分けは<a href="ch04.html">第4章</a>。</li>
+</ul>
+<h3>本番と本番以外で、可用性を分ける</h3>
+<p>試験ガイドは<span data-src="aws-saa-c03-d4">本番と本番以外のワークロードで必要な可用性の違い</span>を見分ける力を挙げています。本番は複数のAZに置いて止まらない作りにし（<a href="ch05.html">第5章</a>）、開発環境は1つのAZ・小さなサイズ・夜は停止、と「止まっても業務が止まらない」分だけ削ります。</p>
+<p>試験ガイドは <span data-src="aws-saa-c03-d4">ALB（レイヤー7）、NLB（レイヤー4）、Gateway Load Balancer</span> を挙げています。違いは<a href="ch07.html">第7章</a>で確かめ、要件にない働きのために余分な部品を置かない見方で選びます。</p>
+
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> スポットインスタンス Spot Instance</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：EC2の空いている容量を安く使えるインスタンス。AWSが容量を必要とすると中断される</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：空席待ちの格安チケット。空いていれば安く乗れるが、正規の予約が入ると降りるよう言われる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>spot（その場の）。前もって約束せず、その時に空いている分を使う、という意味</dd>
+<dt>② 仕組み</dt><dd><span data-src="ec2-spot">AWSが容量を必要とすると、終了・停止・休止される。その2分前に中断の通知が出る</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>使われていない容量を、中断を許せる人に安く使ってもらうため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="ec2-spot">データ分析、バッチ処理、裏側の処理などに向く</span></dd>
+<dt>⑤ 会社では</dt><dd>夜間の集計や、録音の文字起こしの大量処理など、やり直せる処理なら候補。どの処理があるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>オンデマンドは中断されない。Savings Plans やリザーブドは「約束」で安くし、スポットは「中断を許す」ことで安くする</dd>
+<dt>⑦ よくある誤解</dt><dd>「安いので本番のWebサーバーを全部スポットに」は誤解。中断されると受付が止まる。土台は中断されない買い方で持つ</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 空いている席に安くすわれるけど、たまにどいてと言われるよ</li><li><strong>中学生</strong> AWSの余った計算機を安く借りられる。ただし途中で返すことも</li><li><strong>高校生</strong> 空き容量を割安で使うEC2。容量が要ると2分前通知で中断</li><li><strong>IT未経験の社会人</strong> 止まってもやり直せる夜間の処理を、安く動かすための買い方</li><li><strong>専門家</strong> 中断耐性のある処理向けの割安容量。チェックポイントと分散が前提</li></ol></div>
+<p class="drift">たとえのずれ：空席待ちは乗る前に断られることが多いが、スポットは動いている途中でも中断されることがある</p>
+</div>
+</div>
+
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Savings Plans</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：1年か3年、1時間あたり決まった金額分の計算資源を使うと約束して、オンデマンドより安くする買い方</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：携帯電話の「毎月この金額は使います」という定額の約束。約束した分は割引になり、超えた分はふつうの料金</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>savings（節約）＋plans（計画）。使う量を前もって約束して節約する計画</dd>
+<dt>② 仕組み</dt><dd><span data-src="sp-what">1時間あたりの使用量を1年か3年約束する。支払いは全額前払い・一部前払い・前払いなしから選ぶ</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>インスタンスの種類まで決める約束（リザーブド）では、構成を変えたいときに使いにくいため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="sp-types">Compute Savings Plans は EC2 のファミリーやリージョンにかかわらず効き、Fargate と Lambda にも効く</span></dd>
+<dt>⑤ 会社では</dt><dd>何年も動かす本番のシステムの「土台の分」が対象。契約と予算の決め方は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>リザーブドインスタンスは構成（タイプやリージョン）を約束する。Savings Plans は金額（使用量）を約束する</dd>
+<dt>⑦ よくある誤解</dt><dd>「多めに約束するほど得」は誤解。<span data-src="sp-types">約束は後から変えられない</span>ので、使わなかった分も払う</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 「これだけ使うね」と約束すると、安くしてもらえるきまりだよ</li><li><strong>中学生</strong> 1年か3年、使う量を約束する代わりに、料金が安くなる買い方</li><li><strong>高校生</strong> 時間あたりの使用額を約束して割引を受ける、EC2などの購入方法</li><li><strong>IT未経験の社会人</strong> ずっと動かすサーバーの分だけ約束して、毎月の費用を下げる方法</li><li><strong>専門家</strong> 時間単価の約束で割引。Compute型はFargate・Lambdaにも効く</li></ol></div>
+<p class="drift">たとえのずれ：携帯の定額は1か月ごとの金額だが、Savings Plans は1時間あたりの金額で約束し、期間は1年か3年と長い</p>
+</div>
+</div>
+
+<h2 id="s9-5">9-5 データベースを安くする ― 容量の買い方・保持期間・目的別のDB</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（4.3の一部をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d4">バックアップと保持の方針（スナップショットの頻度）、費用対効果の高いDBサービス（DynamoDB と RDS、サーバーレス）、時系列や列指向のDBの型、スキーマとデータの移行</span>。DBの種類と性能の基本は<a href="ch07.html">第7章</a>、第12巻なら<a href="../vol12/ch05.html">第5章</a>にあります。</p></div>
+<h3>DynamoDB：読めないならオンデマンド、読めるならプロビジョンド</h3>
+<p>DynamoDB（Amazon DynamoDB：サーバーを意識せずに使える、キーと値で読み書きするNoSQLのデータベース）の費用は、キャパシティモード（読み書きの能力の買い方）で大きく変わります。</p>
+<ul>
+<li><strong>オンデマンドモード</strong>：<span data-src="ddb-cap">サーバーレスの読み書きの方式で、自動で伸びる。読み書きのリクエストごとに払い、使った分だけ払う。ほとんどのDynamoDBのワークロードで既定かつ推奨の方式</span>。</li>
+<li><strong>プロビジョンドモード</strong>：<span data-src="ddb-cap">アプリが必要とする1秒あたりの読み書きの数を自分で決める。料金は、実際に使った量ではなく、用意した1時間あたりの読み書きの能力で決まる。負荷が安定していて伸びが予測でき、必要な能力を確実に見積もれるときに選べる</span>。</li>
+<li><strong>プロビジョンド＋Auto Scaling</strong>：<span data-src="ddb-prov">DynamoDBの Auto Scaling は、急な負荷の増加に合わせて読み書きの能力を増やし、負荷が減ると減らして、使わない能力に払わずに済むようにする</span>。</li>
+<li><strong>モードの切り替え</strong>：<span data-src="ddb-prov">プロビジョンドからオンデマンドへは、24時間に最大4回切り替えられる。オンデマンドからプロビジョンドへはいつでも切り替えられる</span>（2026年12月12日確認）。</li>
+<li><strong>テーブルクラス</strong>：<span data-src="ddb-class">Standard が既定で、ほとんどのワークロードに勧められる。Standard-IA（低頻度アクセス）は、保存の費用が主になるテーブル向けで、アプリのログ、古い投稿、注文の履歴などが候補</span>。</li>
+</ul>
+<h3>Aurora の serverless：波が大きいとき、使わない時間があるとき</h3>
+<p><span data-src="aurora-sl">Aurora serverless は、Aurora のオンデマンドで自動で伸び縮みする構成で、アプリの需要に合わせて容量が自動で調整され、DBクラスターが使った資源の分だけ課金される。使用量は1秒単位で測られる。急で予測できない負荷の増加があるワークロード、開発やテスト（使わないときは縮んで無駄な料金を避ける）、必要な大きさが分からない新しいアプリに向く</span>。24時間ほぼ同じ負荷なら、決まった大きさのインスタンスを約束で安く買うほうが合います（<span data-src="sp-types">Database Savings Plans はサーバーレスの利用にも効く</span>）。</p>
+<h3>バックアップの保持期間を、要件どおりにする</h3>
+<p>バックアップは「長く置くほど安心」ですが、保存の費用は増えます。<span data-src="rds-ret">RDSのDBインスタンスの自動バックアップの保持期間は0〜35日で決められ、0にすると自動バックアップが止まる（リードレプリカがあると0にはできない）。マルチAZのDBクラスターは1〜35日。保持期間を決めずにAPIやCLIで作ると既定は1日、コンソールで作ると7日</span>（2026年12月12日確認）。<span data-src="rds-bk">保持期間の中の任意の時点に戻せる（ポイントインタイムリカバリ）。リージョンごとに、プロビジョニングしたデータベースのストレージの合計と同じ量までのバックアップの保存は無料。手動のスナップショットはDBインスタンスを消しても消えない</span>。</p>
+<p>設計の判断は2つです。日々の復旧に要る期間は自動バックアップで持ち、年単位で残すものは AWS Backup の保持ルールなど別の仕組みで持つ（<a href="ch03.html">第3章</a>）。手動のスナップショットは消すまで残るので、誰がいつ消すかを決めておく。</p>
+<h3>目的に合うDBを選ぶと、安くなる</h3>
+<p>大量のデータの一部の列だけを集計する分析は、列指向（データを列ごとにまとめて置く方式）のDBが得意です。<span data-src="rs-col">Amazon Redshift の説明では、列指向の保存は分析のクエリでディスクの読み書きを大きく減らす。100列のテーブルで5列だけ使うクエリなら、データの約5%だけを読めばよい</span>。時系列（時刻の順に次々と増えるデータ。通話件数の推移など）にも、それに向いたDBがあります。分析の仕組みは<a href="ch08.html">第8章</a>です。</p>
+<p>移行では、エンジンを変えない同種移行は手間が少なく、エンジンを変える異種移行はスキーマ（表の設計図）の変換が要ります。DMSとSCTの役割は<a href="../vol12/ch05.html">第12巻第5章</a>の5-2で確かめてください。</p>
+<p class="tabcap">表9-3 データベースの費用の選び分け（要件の言葉 → 選ぶもの → 選ばない理由）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>ほかを選ばない理由</th></tr></thead>
+<tbody>
+<tr><td>新しいアプリで、アクセス量が読めない。急に増えることがある</td><td>DynamoDB オンデマンドモード</td><td>プロビジョンドで多めに決めると使わない分も払い、少なめだと読み書きが制限される</td></tr>
+<tr><td>アクセス量が安定していて、必要な能力を見積もれる</td><td>DynamoDB プロビジョンドモード ＋ Auto Scaling</td><td>用意した能力をよく使い切れるなら、リクエストごとに払うより合う</td></tr>
+<tr><td>保存は多いが、ほとんど読まない履歴のテーブル</td><td>DynamoDB Standard-IA テーブルクラス</td><td>Standard は、保存の費用が主になるテーブル向けの設計ではない</td></tr>
+<tr><td>リレーショナルDBで、負荷の波が大きく予測できない。開発環境は使わない時間が長い</td><td>Aurora serverless</td><td>決まった大きさのインスタンスは、ピークに合わせると空いている時間も払う</td></tr>
+<tr><td>大量データの一部の列を集計する分析</td><td>列指向のデータウェアハウス（Amazon Redshift）</td><td>行ごとに読むDBで分析すると、要らない列まで読んで大きなインスタンスが要る</td></tr>
+</tbody></table></div>
+
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> キャパシティモード（DynamoDB） capacity mode</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：DynamoDBの読み書きの能力を「使った分だけ払う（オンデマンド）」か「決めた分を払う（プロビジョンド）」か選ぶ設定</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：タクシーとレンタカー。乗った分だけ払うか、1日分を借りて決まった額を払うか。毎日たくさん走るならレンタカー、いつ走るか分からないならタクシー</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>capacity（能力・容量）＋mode（方式）。読み書きの能力の買い方の方式</dd>
+<dt>② 仕組み</dt><dd><span data-src="ddb-cap">オンデマンドはリクエストごとに払う。プロビジョンドは、使った量でなく用意した1時間あたりの能力で払う</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>アクセス量が読めるかどうかで、得になる払い方が違うため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="ddb-cap">オンデマンドがほとんどのワークロードで既定かつ推奨。安定して予測できるならプロビジョンドを選べる</span></dd>
+<dt>⑤ 会社では</dt><dd>問い合わせの受付記録のように、繁忙期だけ急に増えるデータはオンデマンドが候補。実際の量は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>テーブルクラス（Standard と Standard-IA）は保存の費用の話。キャパシティモードは読み書きの費用の話</dd>
+<dt>⑦ よくある誤解</dt><dd>「一度決めたら変えられない」は誤解。<span data-src="ddb-prov">プロビジョンドからオンデマンドへは24時間に4回まで、逆はいつでも</span>切り替えられる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 使った分だけはらうか、先に決めた分をはらうかのえらびかただよ</li><li><strong>中学生</strong> 読み書きの量が読めないなら使った分払い、読めるなら決めた分払い</li><li><strong>高校生</strong> DynamoDBの読み書き能力の課金方式。リクエスト課金か事前確保か</li><li><strong>IT未経験の社会人</strong> アクセス量が読めないならオンデマンド、安定していれば決めた分で</li><li><strong>専門家</strong> オンデマンドは従量、プロビジョンドは確保量課金でAuto Scaling併用</li></ol></div>
+<p class="drift">たとえのずれ：レンタカーは借りた台数を途中で変えにくいが、プロビジョンドは Auto Scaling で用意する能力を自動で増減できる</p>
+</div>
+</div>
+
+<h2 id="s9-6">9-6 ネットワークを安くする ― NAT・エンドポイント・転送の通り道</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（4.4の一部をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d4">NATゲートウェイをAZごとに置くか共有するか、Direct Connect・VPN・インターネットの選択、転送の費用を減らす通り道（リージョン間、AZ間、VPCエンドポイントなど）、CDNとエッジのキャッシュ、帯域の見積もり、既存のワークロードの見直し</span>。安全の面は<a href="ch02.html">第2章</a>、性能の面は<a href="ch07.html">第7章</a>で扱いました。</p></div>
+<h3>転送の料金は「どこからどこへ、どれだけ」</h3>
+<p>AWSの Well-Architected フレームワーク（AWSが示す、よい設計の考え方の集まり）のコスト最適化の柱は、<span data-src="wa-dt">AWSのデータ転送の料金は、送り元、送り先、量で決まる</span>と書いています。送り先の分け方として、<span data-src="wa-dt">同じリージョンの中の転送、リージョンとリージョンの間の転送、インターネットへ出ていく転送</span>が挙げられています。また、<span data-src="wa-dt">マルチAZで複製する転送の費用は、信頼性と回復力を得るために受け入れる費用と判断する</span>例があります。つまり、止めないために必要なAZまたぎは受け入れ、設計の都合で生まれた無駄なまたぎを減らすのが設計です。</p>
+<p>料金の決まりは次のとおりです（金額は省きます）。</p>
+<ul>
+<li><span data-src="vpc-price">NATゲートウェイは、用意して使える状態の1時間ごとの料金と、処理した1GBごとのデータ処理料金がかかる。NATゲートウェイとEC2インスタンスが別のAZにあると、その間のデータ転送料金もかかる</span>。</li>
+<li><span data-src="vpc-price">VPCピアリング接続で、同じリージョンの中のAZをまたいで送るデータには、両方向にGBあたりの料金がかかる</span>。</li>
+<li><span data-src="vpc-price">アカウントで使うパブリックIPv4アドレスには、1つごとに1時間あたりの料金がかかる</span>。</li>
+</ul>
+
+<h3>NATゲートウェイ：AZごとか、1つを共有か</h3>
+<p>NATゲートウェイ（プライベートサブネットのサーバーが、中から外へだけ通信できるようにする出口）の仕組みは<a href="ch02.html">第2章</a>で学びました。費用の面では、置く数と置き場所が判断の分かれ目です。</p>
+<ul>
+<li><span data-src="nat-cmp">NATゲートウェイは各AZの中で冗長化されている。AZに依存しない作りにするには、AZごとにNATゲートウェイを作る</span>。</li>
+<li><span data-src="nat-price">NATゲートウェイのデータ転送料金を減らすには、AZをまたいで多くの通信を送受信するリソースを、NATゲートウェイと同じAZに置く。または、リソースがあるAZごとにNATゲートウェイを作る</span>。</li>
+<li><span data-src="nat-price">NATゲートウェイを通る通信のほとんどが、インターフェイスエンドポイントやゲートウェイエンドポイントに対応したAWSのサービス宛てなら、それらのエンドポイントを作ることを考える</span>。</li>
+</ul>
+<p>まとめると、本番は「AZごとに1つ」が基本です。1つを共有すると、NATゲートウェイの時間の料金は減りますが、別のAZのサーバーの通信はAZをまたいで転送料がかかり、そのAZが止まると全AZのサーバーが外へ出られなくなります。開発環境のように「止まってもよい・通信が少ない」なら、1つを共有して時間の料金を減らす、という判断もありえます。どちらを選ぶかは、可用性の要件と通信の量で決めます。</p>
+<p>NATインスタンス（自分でEC2をNATとして動かす方法）との比較もよく問われます。<span data-src="nat-cmp">AWSは、可用性と帯域がよく管理の手間も少ないNATゲートウェイを勧めている。NATインスタンスは自分でOSの更新をし、フェイルオーバーはスクリプトで管理し、帯域はインスタンスタイプで決まる。料金は、NATゲートウェイは数・時間・通したデータ量、NATインスタンスは数・時間・タイプとサイズで決まる</span>（2026年12月12日確認）。「運用の手間を最小に」ならNATゲートウェイ、という結びつけになります。</p>
+<figure id="fig9-3"><svg viewBox="0 0 380 500" role="img" aria-label="2つのAZにまたがるVPC。各AZのパブリックサブネットにNATゲートウェイがあり、同じAZのEC2がそれを使う。S3への通信はゲートウェイエンドポイントを通り、NATを通らない。AZをまたいでNATを使うと転送料がかかることを点線で示す" style="max-width:100%;height:auto">
+<rect x="5" y="40" width="370" height="330" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="15" y="60" font-size="15" fill="#1f4e9c" font-weight="bold">VPC</text>
+<rect x="15" y="68" width="170" height="250" rx="8" fill="none" stroke="#6b8fc9" stroke-width="1.5" stroke-dasharray="5,4"/>
+<rect x="195" y="68" width="170" height="250" rx="8" fill="none" stroke="#6b8fc9" stroke-width="1.5" stroke-dasharray="5,4"/>
+<text x="100" y="86" font-size="14" fill="#1f4e9c" text-anchor="middle">AZ-a</text>
+<text x="280" y="86" font-size="14" fill="#1f4e9c" text-anchor="middle">AZ-b</text>
+<rect x="25" y="94" width="150" height="70" rx="6" fill="#a9c0e4"/>
+<text x="100" y="112" font-size="14" fill="#1a1a1a" text-anchor="middle">パブリック</text>
+<rect x="60" y="120" width="80" height="36" rx="5" fill="#1f4e9c"/><text x="100" y="144" font-size="14" fill="#fff" text-anchor="middle">NAT-a</text>
+<rect x="205" y="94" width="150" height="70" rx="6" fill="#a9c0e4"/>
+<text x="280" y="112" font-size="14" fill="#1a1a1a" text-anchor="middle">パブリック</text>
+<rect x="240" y="120" width="80" height="36" rx="5" fill="#1f4e9c"/><text x="280" y="144" font-size="14" fill="#fff" text-anchor="middle">NAT-b</text>
+<rect x="25" y="200" width="150" height="70" rx="6" fill="#6b8fc9"/>
+<text x="100" y="218" font-size="14" fill="#fff" text-anchor="middle">プライベート</text>
+<rect x="70" y="226" width="60" height="36" rx="5" fill="#fff"/><text x="100" y="250" font-size="14" fill="#1a1a1a" text-anchor="middle">EC2</text>
+<rect x="205" y="200" width="150" height="70" rx="6" fill="#6b8fc9"/>
+<text x="280" y="218" font-size="14" fill="#fff" text-anchor="middle">プライベート</text>
+<rect x="250" y="226" width="60" height="36" rx="5" fill="#fff"/><text x="280" y="250" font-size="14" fill="#1a1a1a" text-anchor="middle">EC2</text>
+<line x1="100" y1="200" x2="100" y2="164" stroke="#1a1a1a" stroke-width="2"/><polygon points="94,168 106,168 100,160" fill="#1a1a1a"/>
+<line x1="280" y1="200" x2="280" y2="164" stroke="#1a1a1a" stroke-width="2"/><polygon points="274,168 286,168 280,160" fill="#1a1a1a"/>
+<line x1="250" y1="236" x2="142" y2="150" stroke="#c0392b" stroke-width="2" stroke-dasharray="6,4"/>
+<text x="190" y="190" font-size="14" fill="#c0392b" text-anchor="middle">×AZまたぎ</text>
+<rect x="105" y="284" width="170" height="30" rx="6" fill="#1f4e9c"/>
+<text x="190" y="304" font-size="14" fill="#fff" text-anchor="middle">ゲートウェイエンドポイント</text>
+<line x1="130" y1="262" x2="160" y2="284" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="250" y1="262" x2="220" y2="284" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="190" y1="314" x2="190" y2="384" stroke="#1a1a1a" stroke-width="2"/><polygon points="184,382 196,382 190,390" fill="#1a1a1a"/>
+<rect x="140" y="390" width="100" height="32" rx="6" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="411" font-size="15" fill="#1a1a1a" text-anchor="middle">Amazon S3</text>
+<rect x="120" y="4" width="140" height="28" rx="6" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="23" font-size="14" fill="#1a1a1a" text-anchor="middle">インターネット</text>
+<text x="10" y="446" font-size="14" fill="#1a1a1a">・EC2は同じAZのNATを使う（AZまたぎの転送料を避ける）</text>
+<text x="10" y="468" font-size="14" fill="#1a1a1a">・S3へはエンドポイントで（NATの処理料がかからない）</text>
+<text x="10" y="490" font-size="14" fill="#555">赤い点線＝避けたい通り道（例は架空）</text>
+</svg><figcaption>図9-3 NATゲートウェイはAZごとに置いて同じAZから使い、S3へはゲートウェイエンドポイントで行く（この章のための架空の例）</figcaption></figure>
+
+<h3>VPCエンドポイント：NATを通さない近道</h3>
+<p>プライベートサブネットからS3へ大量のデータを書き込むとき、NATゲートウェイを通すと、通したGBごとにデータ処理の料金がかかります。<span data-src="pl-gw">ゲートウェイエンドポイントは、IGWやNATなしで S3 と DynamoDB につなげ、追加料金はかからない</span>。<span data-src="wa-svc">VPCエンドポイントは、公開の経路のデータ転送とNATゲートウェイの費用を減らすのに使える。インターフェイスエンドポイントは AWS PrivateLink で提供され、時間の料金とGBごとの利用料金がかかる</span>。</p>
+<p>ここから、S3・DynamoDBにはまずゲートウェイエンドポイント、それ以外のサービスで通信量が多いものはインターフェイスエンドポイントとNATの費用を比べる、という順番になります。ただし、<span data-src="pl-gw">ゲートウェイエンドポイントの経路は同じリージョンのサービス宛てだけで、別のリージョンのS3やDynamoDB宛ての通信はインターネットゲートウェイへ向かう</span>ので、「別のリージョンのバケットへ」という要件には効きません。</p>
+
+<h3>CDN・専用線・VPCのつなぎ方</h3>
+<ul>
+<li><strong>CloudFront</strong>（Amazon CloudFront：世界のエッジロケーションにデータをキャッシュして届けるCDN）。<span data-src="wa-svc">エッジロケーションにデータをキャッシュして、元のリソースの負荷を減らす</span>。同じ資料を多くの人が見るなら、エッジで返して元のサーバーの負荷と転送を減らします。</li>
+<li><strong>Direct Connect</strong>（AWS Direct Connect：会社とAWSを専用の接続でつなぐサービス）。<span data-src="wa-svc">専用のネットワーク接続を作り、インターネット経由の接続よりネットワークの費用を減らし、帯域を増やし、より安定した通信にできる</span>。毎月の転送量が多く、安定も必要なら候補です。転送量が少なく、安定の要件も強くないなら、インターネット上の Site-to-Site VPN も候補になります。暗号化の面は<a href="ch02.html">第2章</a>。</li>
+<li><strong>VPCピアリングと Transit Gateway</strong>。<span data-src="peer">VPCピアリングは2つのVPCの1対1の関係で、推移的な関係（AとB、AとCがつながっていても、Aを通ってBからCへは行けない）はサポートされない</span>。<span data-src="tgw-price">Transit Gateway は時間ごとの料金と、VPCから送ったGBごとのデータ処理料金がかかる</span>。つなぐ組み合わせが少ないならピアリング、VPCや拠点が多く線が増えすぎるならハブの Transit Gateway、と判断します。</li>
+</ul>
+<p>既存のワークロードを見直すときは、<span data-src="wa-svc">VPCフローログなどから費用と量のいちばん大きい流れを見つけ、それを減らすサービス（コンテンツ配信やキャッシュなど）がないかを評価する</span>と示されています。</p>
+<p class="tabcap">表9-4 ネットワークの費用の選び分け（要件の言葉 → 選ぶもの → 選ばない理由）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>ほかを選ばない理由</th></tr></thead>
+<tbody>
+<tr><td>プライベートサブネットから同じリージョンのS3へ大量に読み書き。NATの費用が大きい</td><td>S3のゲートウェイエンドポイント</td><td>NATゲートウェイはGBごとの処理料がかかる。ゲートウェイエンドポイントは追加料金なし</td></tr>
+<tr><td>本番で、AZの障害でもほかのAZのサーバーが外へ出られるように。AZまたぎの転送料も減らしたい</td><td>AZごとにNATゲートウェイ、各AZのルートテーブルは同じAZのNATへ</td><td>1つの共有では、AZをまたぐ転送料がかかり、そのAZが止まると全部が出られない</td></tr>
+<tr><td>同じファイルを全国の利用者が何度もダウンロードする</td><td>CloudFront でエッジにキャッシュ</td><td>元のサーバーから毎回送ると、元の負荷と転送が増える</td></tr>
+<tr><td>会社とAWSの間で毎月大量に転送し、安定も必要</td><td>Direct Connect</td><td>インターネット経由のVPNは、混み具合の影響を受ける</td></tr>
+<tr><td>2つのVPCだけをつなぐ</td><td>VPCピアリング</td><td>Transit Gateway は時間ごとの料金とデータ処理料がかかり、2つだけには大げさ</td></tr>
+<tr><td>多くのVPCと拠点を、ハブでまとめてつなぐ</td><td>Transit Gateway</td><td>ピアリングは推移的につながらず、組み合わせごとに接続が要る</td></tr>
+</tbody></table></div>
+
+
+
+<div class="tip"><p><strong>要件の言葉から答えを選ぶコツ（この章の範囲）</strong></p>
+<ul>
+<li>「アクセスのパターンが分からない」「予測できない」→ S3 Intelligent-Tiering。<span data-src="s3-classes">使い方が分からない・変わるデータ向けで、取り出しの料金がかからない</span>から。</li>
+<li>「○日たつとほとんど使わない」→ ライフサイクルで移す。「すぐ取り出したい」が残るなら Standard-IA か Glacier Instant Retrieval、「数時間待てる」なら Glacier Flexible Retrieval か Deep Archive。</li>
+<li>「作り直せる」「コピーがほかにある」→ One Zone-IA を候補に。「AZの障害でも失わない」があれば外す。<span data-src="s3-classes">AZを1つ失うことに耐えない</span>から。</li>
+<li>「中断してもよい」「やり直せる」「時間に融通がきく」→ スポットインスタンス。「止められない」がつけば外す。</li>
+<li>「1年以上ずっと」「種類を変えるかも」「Lambda や Fargate も」→ Compute Savings Plans。<span data-src="sp-types">ファミリー・リージョンにかかわらず効き、Fargate と Lambda にも効く</span>から。</li>
+<li>「アクセス量が読めない」「急に増える」（DynamoDB）→ オンデマンド。「安定して予測できる」→ プロビジョンド＋Auto Scaling。</li>
+<li>「NATゲートウェイの費用が大きい」「S3へ大量に」→ ゲートウェイエンドポイント。<span data-src="pl-gw">追加料金がかからない</span>から。</li>
+<li>「運用の手間を最小に」→ NATインスタンスより NATゲートウェイ、EC2を常に動かすより Lambda などのサーバーレス。AWSが管理する部分が増えるから。</li>
+</ul>
+</div>
+
+<div class="tip"><p><strong>会社の場面：もしコールセンターの仕組みをAWSで作るなら、どこで費用を削るか</strong></p>
+<p>架空の例です。会社が実際にAWSを使っているか、どこにいくらかかっているかは、職場で確認します。</p>
+<ul>
+<li><strong>通話録音の保存</strong>：使い方が時期で変わるなら、ライフサイクルで Standard → Glacier Instant Retrieval → Deep Archive と移し、期限で消す（9-2、図9-1）。保存期間の決まりは職場で確認。</li>
+<li><strong>繁忙期の受付</strong>：受付の画面やCRMの土台は Savings Plans、月曜の朝や繁忙期の増える分はスケジュールと Auto Scaling で足すオンデマンド（9-4、図9-2）。</li>
+<li><strong>夜間の集計や録音の文字起こし</strong>：止まってもやり直せる作りにして、スポットインスタンスで動かす（9-4）。</li>
+<li><strong>開発・検証の環境</strong>：1つのAZ、小さなサイズ、夜と休日は停止。データベースは Aurora serverless なども候補（9-4、9-5）。</li>
+<li><strong>拠点とのVPN、S3への書き込み</strong>：録音をS3へ置く通信はゲートウェイエンドポイントへ、NATゲートウェイはAZごとに置いて同じAZから使う（9-6、図9-3）。</li>
+<li><strong>費用の見える化</strong>：「拠点」「本番か開発か」「システム名」のタグを決めて有効化し、Budgets で月の予算を超えそうなときに通知（9-1）。誰が予算を持つかは職場で確認。</li>
+</ul>
+</div>
+
+<h2 id="s9-q">9-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。本試験は択一選択と複数選択（5つ以上から正解2つ以上）ですが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-saa.html">試験の地図：AWS SAA-C03</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="エ">
+<p class="qz-stem"><strong>問1</strong>　通話録音をS3に保存する。作ってから30日は頻繁に聞く。その後1年間は四半期に1回ほど、苦情の確認のためにすぐ（ミリ秒で）取り出せる必要がある。1年をすぎたら保存の決まりのために置くだけで、取り出しに数時間かかってよい。どの期間も、1つのAZが失われてもデータが失われてはいけない。最も費用対効果の高い設計はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア S3 Standard に置き、30日後に S3 One Zone-IA、365日後に S3 Glacier Deep Archive へ移すライフサイクルを設定する</li><li data-k="イ">イ S3 Standard に置き、30日後に S3 Glacier Flexible Retrieval、365日後に S3 Glacier Deep Archive へ移すライフサイクルを設定する</li><li data-k="ウ">ウ 期間を通して S3 Standard に置き、365日後に削除するライフサイクルを設定する</li><li data-k="エ">エ S3 Standard に置き、30日後に S3 Glacier Instant Retrieval、365日後に S3 Glacier Deep Archive へ移すライフサイクルを設定する</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="イ">
+<p class="qz-stem"><strong>問2</strong>　分析チームがS3にためるデータは、どのファイルがいつ読まれるか予測できず、読まれ方も月によって変わる。ライフサイクルの日数を調整する手間をかけたくなく、ときどき読むファイルで取り出しの料金が発生するのも避けたい。ファイルの多くは数MB以上である。最も適切なストレージクラスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア S3 Standard-IA</li><li data-k="イ">イ S3 Intelligent-Tiering</li><li data-k="ウ">ウ S3 Glacier Instant Retrieval</li><li data-k="エ">エ S3 One Zone-IA</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong>　業務アプリのEC2に、汎用SSD（gp2）のEBSボリュームが多数つながっている。性能は今と同じ程度でよいが、ストレージの費用を下げたい。EC2を止める時間は取れない。最も適切な方法はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Elastic Volumes の操作で、ボリュームの種類を gp3 に変更する</li><li data-k="イ">イ 起動用のボリュームを含めて、すべてのボリュームをスループット最適化HDD（st1）に変更する</li><li data-k="ウ">ウ すべてのボリュームをプロビジョンドIOPS SSD（io2）に変更する</li><li data-k="エ">エ データベースが使うボリュームを Cold HDD（sc1）に変更する</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ウ">
+<p class="qz-stem"><strong>問4</strong>　毎晩、その日の通話記録を集計するバッチ処理がある。処理は小さな単位に分かれていて、途中で止まっても終わった単位から再開できる。翌朝8時までに終われば、いつ動いてもよい。最も費用対効果の高いEC2の買い方はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 3年のリザーブドインスタンスを買い、24時間動かしておく</li><li data-k="イ">イ オンデマンドインスタンスで、処理の間だけ動かす</li><li data-k="ウ">ウ スポットインスタンスで、処理の間だけ動かす</li><li data-k="エ">エ Dedicated Hosts を借りて、その上で動かす</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="イ">
+<p class="qz-stem"><strong>問5</strong>　ある会社は、今後3年間、ほぼ一定の量の計算資源を使い続ける見込みである。ただし、来年にはインスタンスのファミリーを新しい世代へ変える予定があり、一部の処理は AWS Lambda と AWS Fargate へ移す計画もある。約束による割引を受けつつ、この変化に対応できる買い方はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 今のファミリーで EC2 Instance Savings Plans を買う</li><li data-k="イ">イ Compute Savings Plans を買う</li><li data-k="ウ">ウ 今のインスタンスタイプでリザーブドインスタンスを買う</li><li data-k="エ">エ すべてをスポットインスタンスに切り替える</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　新しく作る問い合わせ受付アプリで DynamoDB を使う。公開してみないとアクセス量が分からず、キャンペーンの日には急に増えると見込まれる。使わない能力に払う費用と、運用の手間の両方を小さくしたい。最も適切な設定はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア プロビジョンドモードで、キャンペーンの日のピークに合わせた大きな読み書き能力を常に設定する</li><li data-k="イ">イ プロビジョンドモードで、ふだんの量に合わせた小さな読み書き能力を固定で設定する</li><li data-k="ウ">ウ DynamoDB をやめ、ピークに合わせた大きさの RDS のインスタンスを用意する</li><li data-k="エ">エ オンデマンドモードでテーブルを作る</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ア">
+<p class="qz-stem"><strong>問7</strong>　プライベートサブネットのEC2が、同じリージョンのS3バケットへ毎日大量のファイルを書き込んでいる。請求を見ると、NATゲートウェイのデータ処理の料金が大きい。通信を外に出さず、最も費用を下げられる変更はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア S3のゲートウェイエンドポイントを作り、プライベートサブネットのルートテーブルに関連付ける</li><li data-k="イ">イ NATゲートウェイをやめ、大きなインスタンスタイプのNATインスタンスに置き換える</li><li data-k="ウ">ウ EC2をパブリックサブネットに移し、パブリックIPv4アドレスを付けてS3へ書き込むようにする</li><li data-k="エ">エ NATゲートウェイをもう1つ追加し、通信を2つに分ける</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong>　あるコールセンターの会社が、CRMをAWSで動かしている。本番のCRMは24時間ほぼ一定の負荷で、今後も3年は使い続け、止まると受付が止まる。開発環境は平日の日中しか使わない。夜間には、録音の文字起こしを大量に行うバッチがあり、途中で止まってもやり直せる。全体として最も費用対効果の高い組み合わせはどれか（場面は架空）。</p>
+<ol class="qz-ch"><li data-k="ア">ア 本番・開発・バッチのすべてをオンデマンドインスタンスで24時間動かす</li><li data-k="イ">イ 本番をスポットインスタンス、開発を3年のリザーブドインスタンス、バッチをオンデマンドインスタンスで動かすことで、3つの用途の支払い方を分ける</li><li data-k="ウ">ウ 本番の土台を Savings Plans でまかない、開発環境は業務時間外に自動で停止し、バッチはスポットインスタンスで動かす</li><li data-k="エ">エ 本番・開発・バッチのすべてを、3年の Savings Plans の対象にして24時間動かす</li></ol>
+</div>
+
+<h2 id="s9-c">9-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>コスト配分タグ・Cost Explorer・Budgets・CUR を、「分ける・見る・知らせる・細かく分析する」に結びつけて説明できる。タグは有効化しないと請求の分析に出ないことも言える。</li>
+<li>S3のストレージクラスを、使う頻度・取り出しの速さ・最低保存期間・取り出し料金・AZの数で選び分けられる。</li>
+<li>ライフサイクルと Intelligent-Tiering の分かれ目（使い方を自分で言えるか）と、小さいファイル・最低保存期間の落とし穴。</li>
+<li>EBSの gp3 が費用の基本になる理由と、st1・sc1・io1/io2 を選ぶ場面。gp2 から gp3 へ止めずに変える方法。</li>
+<li>購入オプション（オンデマンド・Savings Plans・リザーブド・スポット）を、「ずっと使うか」「中断してよいか」「何を約束できるか」で選び分けられる。</li>
+<li>Compute Optimizer で大きさを合わせてから約束する順番、スケジュールに基づくスケーリング、休止、Lambda の使いどころ。</li>
+<li>DynamoDBのオンデマンドとプロビジョンド、テーブルクラス、Aurora serverless の向く場面。RDSのバックアップ保持期間の範囲と、手動スナップショットが残り続けること。</li>
+<li>データ転送の料金が「送り元・送り先・量」で決まることと、NATゲートウェイの時間・処理量・AZまたぎの料金。</li>
+<li>NATゲートウェイをAZごとに置くか共有するか、NATインスタンスとの違い、ゲートウェイエンドポイントで費用を下げる方法、CloudFront・Direct Connect・VPCピアリング・Transit Gateway の選び分け。</li>
+<li>今の会社で、録音の保存期間・繁忙期の波・開発環境の使う時間を、誰に確認すればよいか。</li>
+</ul>
+
+<h2 id="s9-r">出典</h2>
+<ul>
+<li>Amazon Web Services「AWS Certified Solutions Architect - Associate (SAA-C03)」（ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html（2026年12月12日確認）。版1.1（2026年10月29日）。</li>
+<li>Amazon Web Services「Content Domain 4: Design Cost-Optimized Architectures」（ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain4.html（2026年12月12日確認）。日本語版「コンテンツ分野 4: コストを最適化したアーキテクチャの設計」https://docs.aws.amazon.com/ja_jp/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain4.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Billing User Guide：Organizing and tracking costs using AWS cost allocation tags」（ウェブページ）。https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Cost Management User Guide：Analyzing your costs and usage with AWS Cost Explorer」（ウェブページ）。https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Cost Management User Guide：Managing your costs with AWS Budgets」（ウェブページ）。https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Data Exports：What are AWS Cost and Usage Reports?」（ウェブページ）。https://docs.aws.amazon.com/cur/latest/userguide/what-is-cur.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 User Guide：Understanding and managing Amazon S3 storage classes」（ウェブページ）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 User Guide：Transitioning objects using Amazon S3 Lifecycle（General considerations）」（ウェブページ）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 User Guide：How S3 Intelligent-Tiering works」（ウェブページ）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 User Guide：Using Requester Pays general purpose buckets for storage transfers and usage」（ウェブページ）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/RequesterPaysBuckets.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EBS User Guide：Amazon EBS volume types」「General Purpose SSD volumes」（ウェブページ）。https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html、https://docs.aws.amazon.com/ebs/latest/userguide/general-purpose.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EFS User Guide：Managing storage lifecycle」（ウェブページ）。https://docs.aws.amazon.com/efs/latest/ug/lifecycle-management-efs.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS DataSync User Guide：What is AWS DataSync?」（ウェブページ）。https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EC2 User Guide：Amazon EC2 billing and purchasing options」（ウェブページ）。https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EC2 User Guide：Amazon EC2 Spot Instances」（ウェブページ）。https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EC2 User Guide：Hibernate your Amazon EC2 instance」（ウェブページ）。https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Savings Plans User Guide：What are Savings Plans?」「Savings Plans types」（ウェブページ）。https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html、https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Compute Optimizer User Guide：What is AWS Compute Optimizer?」（ウェブページ）。https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EC2 Auto Scaling User Guide：Scheduled scaling for Amazon EC2 Auto Scaling」（ウェブページ）。https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Lambda Developer Guide：What is AWS Lambda?」（ウェブページ）。https://docs.aws.amazon.com/lambda/latest/dg/welcome.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon DynamoDB Developer Guide：DynamoDB throughput capacity」（ウェブページ）。https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/capacity-mode.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon DynamoDB Developer Guide：DynamoDB provisioned capacity mode」（ウェブページ）。https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/provisioned-capacity-mode.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon DynamoDB Developer Guide：Table classes」（ウェブページ）。https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.TableClasses.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon Aurora User Guide：Using Aurora serverless」（ウェブページ）。https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-serverless-v2.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon RDS User Guide：Introduction to backups」「Backup retention period」（ウェブページ）。https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html、https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.BackupRetention.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon Redshift Database Developer Guide：Columnar storage」（ウェブページ）。https://docs.aws.amazon.com/redshift/latest/dg/c_columnar_storage_disk_mem_mgmnt.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon VPC User Guide：Compare NAT gateways and NAT instances」（ウェブページ）。https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-comparison.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon VPC User Guide：Pricing for NAT gateways」（ウェブページ）。https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-pricing.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon VPC Pricing」（ウェブページ）。https://aws.amazon.com/vpc/pricing/（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS PrivateLink：Gateway endpoints」（ウェブページ）。https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon VPC Peering Guide：How VPC peering connections work」（ウェブページ）。https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Transit Gateway pricing」（ウェブページ）。https://aws.amazon.com/transit-gateway/pricing/（2026年12月12日確認）</li>
+<li>Amazon Web Services「Cost Optimization Pillar - AWS Well-Architected Framework：COST08-BP01 Perform data transfer modeling」「COST08-BP03 Implement services to reduce data transfer costs」（ウェブページ）。https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/cost_data_transfer_modeling.html、https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/cost_data_transfer_implement_services.html（2026年12月12日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch09" data-qid="問1"><p>問1 正解 <strong>エ</strong>　四半期に1回ほど使い、ミリ秒で取り出す長期のデータには S3 Glacier Instant Retrieval が合い、1年後の「数時間待てる」保存には Deep Archive が合う。どちらも3つ以上のAZに置かれる（9-2、表9-1、図9-1）。アの One Zone-IA はAZを1つ失うことに耐えないので、条件に反する。イの Glacier Flexible Retrieval は使う前に復元が要り、取り出しに数分〜数時間かかるので、すぐ聞きたい期間に合わない。ウは1年で消すので保存の条件に反する。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch09" data-qid="問2"><p>問2 正解 <strong>イ</strong>　S3 Intelligent-Tiering は、使い方が分からない・変わる・予測できないデータ向けで、使われ方を見て自動で層を移し、取り出しの料金がかからない（9-2、表9-1）。アの Standard-IA とウの Glacier Instant Retrieval は、読むたびにGBあたりの取り出し料金がかかり、最低保存期間もある。エの One Zone-IA も取り出し料金がかかり、AZを1つ失うことに耐えない。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch09" data-qid="問3"><p>問3 正解 <strong>ア</strong>　gp3 は gp2 よりGiBあたりの料金が低く、3,000 IOPS と 125 MiB/秒の基本性能が料金に含まれる。Elastic Volumes で、EC2を止めずに種類を変えられる（9-3）。イの st1 は起動用のボリュームに使えず、小さな読み書きの多い業務アプリの性能にも合わない。ウの io2 は高いIOPSを保ち続ける必要があるワークロード向けで、費用を下げる答えではない。エの sc1 はめったに使わないデータ向けで、データベースの読み書きの性能に合わない。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch09" data-qid="問4"><p>問4 正解 <strong>ウ</strong>　スポットインスタンスは空いている容量を安く使え、動かす時間に融通がきき中断されてもよい処理（バッチ処理など）に向く。この処理は再開でき、朝までに終わればよい（9-4、表9-2）。アは処理の無い時間も払い続ける。イは動かすことはできるが、中断を許せる分の割引を逃す。エの Dedicated Hosts は、既存のライセンスの持ち込みやコンプライアンスの要件のためのもので、この要件の答えではない。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch09" data-qid="問5"><p>問5 正解 <strong>イ</strong>　Compute Savings Plans は、インスタンスのファミリー・サイズ・リージョン・OS・テナンシーにかかわらずEC2に効き、Fargate と Lambda の利用にも効く（9-4）。アの EC2 Instance Savings Plans は、選んだリージョンの特定のファミリーを約束するので、ファミリーを変えると効かなくなり、Lambda と Fargate にも効かない。ウのリザーブドインスタンスはインスタンスタイプなどの構成を約束するので、変化に合わない。エのスポットは中断されるので、使い続ける土台には向かない。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch09" data-qid="問6"><p>問6 正解 <strong>エ</strong>　オンデマンドモードはリクエストごとに払い、自動で伸びる。ほとんどのワークロードで既定かつ推奨の方式で、アクセス量の見積もりや能力の調整の手間がない（9-5、表9-3）。アは、プロビジョンドでは用意した能力の分を払うので、ピーク以外の日も大きな能力の料金がかかる。イは、キャンペーンの日に能力が足りず、読み書きが制限されるおそれがある。ウは、ピークに合わせたインスタンスを常に用意するので、使わない時間の費用がかかる。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch09" data-qid="問7"><p>問7 正解 <strong>ア</strong>　ゲートウェイエンドポイントは、インターネットゲートウェイやNATなしで同じリージョンのS3につながり、追加料金がかからない。NATゲートウェイを通さなくなるので、その分のデータ処理の料金がなくなる（9-6、表9-4、図9-3）。イのNATインスタンスは、OSの更新やフェイルオーバーを自分で管理する手間が増える。ウはサーバーを外に出すことになり、通信を外に出さない条件に反し、パブリックIPv4アドレスにも料金がかかる。エはNATゲートウェイを増やしても、通したデータ量の料金は減らず、時間の料金が増える。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch09" data-qid="ボス"><p>まとめ問題 正解 <strong>ウ</strong>　24時間一定で何年も続く本番の土台は、使用量を約束して安くする Savings Plans が合う。開発環境は使わない時間に止めれば、その時間のインスタンスの料金がかからない。やり直せる夜間のバッチは、中断を許して安くするスポットインスタンスが合う（9-4、図9-2、表9-2）。アは約束による割引も中断を許す割引も使わず、開発環境の夜と休日の分も払う。イは、止まると困る本番をスポットにしているので、AWSが容量を取り戻すと受付が止まる。エは、使わない時間まで約束の対象にして払うことになり、中断を許せるバッチの割引も使っていない。</p></div></template>
+
+<div class="pager"><span><a href="ch08.html">← 第8章 データの取り込みと変換</a></span><span><a href="../shikaku/map-saa.html">試験の地図：AWS SAA-C03 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

@@ -1,0 +1,482 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第12巻 第3章 AWSのセキュリティとアクセス管理 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第12巻 第3章 AWSのセキュリティとアクセス管理。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol12/ch03.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第12巻 AWSクラウド入門（CLF-C02）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 AWSクラウドの価値と設計原則</a><a class="" href="ch02.html">第2章 AWSクラウドへの移行</a><a class="cur" href="ch03.html">第3章 AWSのセキュリティとアクセス管理</a><a class="" href="ch04.html">第4章 AWSの使い方・世界の拠点・コンピューティング</a><a class="" href="ch05.html">第5章 データベース・ネットワーク・ストレージ</a><a class="" href="ch06.html">第6章 AI・分析とその他のサービス</a><a class="" href="ch07.html">第7章 料金・請求・サポート</a></nav><main>
+<h1>第3章 AWSのセキュリティとアクセス管理</h1>
+<p class="subtitle">― 責任共有モデル・IAM・守りのサービス</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 3</p>
+<p>クラウドの安全は、AWSとお客様（使う会社）が分担して守ります。この章では、その分担の決まり（責任共有モデル）、「誰が・何をしてよいか」を決める仕組み（IAM）、そしてAWSが用意している守りのサービスを、社内SEの目線で一つずつ確かめます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>5日　1日目 3-1、2日目 3-2、3日目 3-3、4日目 3-4、5日目 3-5〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★（この本の目安） コンテンツ分野2「セキュリティとコンプライアンス」は、採点対象の30%。「クラウドのセキュリティ（AWS）」と「クラウドにおけるセキュリティ（お客様）」の分け方、サービスの名前とその役目（何を見る・何を守る）、ルートユーザーでしかできない作業を結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>責任共有モデル：AWSは「クラウドのセキュリティ」（建物・機械・基盤のソフト）、お客様は「クラウドにおけるセキュリティ」（データ・権限・自分で入れたOSやアプリ）を担う。使うサービスで分担が変わる。</li>
+<li>コンプライアンス（法律や業界の基準を守ること）の証明書類は AWS Artifact から無料でダウンロードできる。ただし、自分の会社が法令を守る責任はお客様に残る。</li>
+<li>暗号化は「保管時」と「転送時」の2つ。鍵の管理は AWS KMS、通信の証明書は AWS Certificate Manager（ACM）。</li>
+<li>記録と監視：操作の記録は CloudTrail、設定の記録と点検は Config、数値の監視とログは CloudWatch。</li>
+<li>IAM：ユーザー・グループ・ロールに、ポリシー（許可の文書）を付けて権限を決める。必要な分だけ許す「最小権限の原則」が基本。</li>
+<li>ルートユーザーは日常で使わない。MFAを付け、アクセスキーを作らない。人のサインインは IAM Identity Center などのフェデレーションで一時的な認証情報を使う。</li>
+<li>守りのサービス：Inspector（弱点の点検）、GuardDuty（怪しい動きの発見）、Security Hub（結果をまとめる）、Shield（DDoS対策）、WAF（Webの攻撃を止める）、Firewall Manager（まとめて設定）。</li>
+</ul>
+</div>
+<p>範囲は、AWS『AWS Certified Cloud Practitioner (CLF-C02) 試験ガイド』版1.3（2026年10月29日）の、<span data-src="aws-clf-c02-guide">コンテンツ分野2「セキュリティとコンプライアンス」のタスク2.1「AWS の責任共有モデルを理解する」、タスク2.2「AWS クラウドのセキュリティ、ガバナンス、コンプライアンスのコンセプトを理解する」、タスク2.3「AWS アクセス管理機能を特定する」、タスク2.4「セキュリティのためのコンポーネントとリソースを特定する」</span>です。認証（本人確認）の仕組みそのものは<a href="../vol3/ch10.html">第3巻第10章（認証の仕組み）</a>、アカウントと権限の考え方は<a href="../vol3/ch17.html">第3巻第17章（アカウントと権限の管理）</a>、ファイアウォールなどネットワークの守りは<a href="../vol3/ch11.html">第3巻第11章（ネットワークの守り）</a>で学びました。この章はその上に、AWSでの形を積みます。</p>
+
+<h2 id="s3-1">3-1 責任共有モデル ― AWSとお客様の分担</h2>
+<h3>「クラウドのセキュリティ」と「クラウドにおけるセキュリティ」</h3>
+<p>責任共有モデル（shared responsibility model）は、AWSを使うときの安全を、AWSとお客様のどちらが受け持つかを決めた考え方です。<span data-src="aws-srm">AWSの公式ページは、AWSが「クラウドのセキュリティ」を、お客様が「クラウドにおけるセキュリティ」を担う、と分けています。</span></p>
+<ul>
+<li><strong>AWSの責任（クラウドのセキュリティ）</strong>：<span data-src="aws-srm">AWSクラウドのすべてのサービスを動かしている基盤（インフラ）を守ること。サービスが動いている建物（データセンター）の物理的な守りもふくみます。図では、ソフトウェア（コンピューティング・ストレージ・データベース・ネットワーク）、ハードウェア、リージョン、アベイラビリティーゾーン、エッジロケーションがAWSの側に描かれています。</span></li>
+<li><strong>お客様の責任（クラウドにおけるセキュリティ）</strong>：<span data-src="aws-srm">どのサービスを選ぶかで決まります。たとえば、自分で入れたOS（ゲストOS）の更新とセキュリティパッチ、自分で入れたアプリ、AWSが用意するファイアウォール（セキュリティグループ）の設定。データの管理（暗号化の選択をふくむ）、データの分類、IAMでの権限の設定もお客様です。</span></li>
+</ul>
+<p class="memo"><strong>言葉メモ</strong> リージョン・アベイラビリティーゾーン・エッジロケーションは、AWSの世界の拠点の単位です（第4章）。パッチは、ソフトの欠陥を直す更新プログラムです。</p>
+<figure id="fig3-1"><svg viewBox="0 0 380 470" role="img" aria-label="責任共有モデル。上の段がお客様のクラウドにおけるセキュリティ、下の段がAWSのクラウドのセキュリティ" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="360" height="214" rx="10" fill="#f4f7fc" stroke="#3d6bb3" stroke-width="2"/>
+<text x="24" y="36" font-size="17" fill="#1f4e9c" font-weight="bold">お客様の責任</text>
+<text x="24" y="58" font-size="15" fill="#1f4e9c">クラウド「における」セキュリティ</text>
+<rect x="24" y="70" width="332" height="38" rx="6" fill="#a9c0e4"/>
+<text x="190" y="95" font-size="15" fill="#1a1a1a" text-anchor="middle">データ（暗号化の選択をふくむ）・分類</text>
+<rect x="24" y="114" width="332" height="38" rx="6" fill="#a9c0e4"/>
+<text x="190" y="139" font-size="15" fill="#1a1a1a" text-anchor="middle">IAMでの権限（誰が何をしてよいか）</text>
+<rect x="24" y="158" width="332" height="54" rx="6" fill="#a9c0e4"/>
+<text x="190" y="180" font-size="15" fill="#1a1a1a" text-anchor="middle">自分で入れたOS・アプリのパッチ、</text>
+<text x="190" y="202" font-size="15" fill="#1a1a1a" text-anchor="middle">セキュリティグループの設定（EC2の例）</text>
+<text x="190" y="248" font-size="14" fill="#555" text-anchor="middle">▲ この線の位置は、使うサービスで上下する ▼</text>
+<line x1="10" y1="258" x2="370" y2="258" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="10" y="270" width="360" height="190" rx="10" fill="#1f4e9c"/>
+<text x="24" y="296" font-size="17" fill="#fff" font-weight="bold">AWSの責任</text>
+<text x="24" y="318" font-size="15" fill="#fff">クラウド「の」セキュリティ</text>
+<rect x="24" y="330" width="332" height="54" rx="6" fill="#3d6bb3"/>
+<text x="190" y="352" font-size="15" fill="#fff" text-anchor="middle">基盤のソフト：コンピューティング・</text>
+<text x="190" y="374" font-size="15" fill="#fff" text-anchor="middle">ストレージ・データベース・ネットワーク</text>
+<rect x="24" y="390" width="332" height="56" rx="6" fill="#6b8fc9"/>
+<text x="190" y="413" font-size="15" fill="#fff" text-anchor="middle">ハードウェア・建物の物理的な守り</text>
+<text x="190" y="435" font-size="15" fill="#fff" text-anchor="middle">リージョン・AZ・エッジロケーション</text>
+</svg><figcaption>図3-1 責任共有モデル（AWSの公式ページの説明をもとに、この本で描き直したもの。AZ＝アベイラビリティーゾーン）</figcaption></figure>
+<p>覚え方：「クラウド<strong>の</strong>」は入れ物そのものの安全、「クラウド<strong>における</strong>」は入れ物の中にお客様が置いたもの（データ・設定・アプリ）の安全です。</p>
+
+<h3>3種類の統制 ― 引き継ぐ・分け合う・お客様だけ</h3>
+<p>統制（コントロール）とは、安全を保つための決まりや仕組みのことです。AWSの公式ページは、統制を次の3つに分けて説明しています。</p>
+<p class="tabcap">表3-1 責任共有モデルの3種類の統制</p>
+<div class="tablewrap"><table>
+<thead><tr><th>種類</th><th>意味</th><th>公式ページの例</th></tr></thead>
+<tbody>
+<tr><td>継承された統制</td><td><span data-src="aws-srm">お客様がAWSから完全に引き継ぐ統制</span>。お客様は何もしなくてよい</td><td><span data-src="aws-srm">物理統制と環境統制</span>（建物の入退室、電源など）</td></tr>
+<tr><td>共有統制</td><td><span data-src="aws-srm">基盤の層とお客様の層の両方にあてはまる統制</span>。同じ項目を、それぞれの持ち場で行う</td><td><span data-src="aws-srm">パッチ管理（AWSは基盤、お客様はゲストOSとアプリ）、構成管理（AWSは基盤の機器、お客様は自分のゲストOS・データベース・アプリ）、意識とトレーニング（AWSは自社の従業員、お客様は自社の従業員）</span></td></tr>
+<tr><td>お客様固有の統制</td><td><span data-src="aws-srm">お客様がAWSの上に置くアプリに応じて、お客様だけが責任を負う統制</span></td><td><span data-src="aws-srm">サービスや通信の保護、ゾーンセキュリティ（特定のセキュリティ環境の中でデータの通り道や区分けを決めること）</span></td></tr>
+</tbody></table></div>
+<p>「パッチ」も「設定」も「教育」も、両方がそれぞれの持ち場でやる、という点が共有統制の大事なところです。</p>
+
+<h3>サービスによって分担が変わる ― EC2・RDS・Lambda</h3>
+<p>試験ガイドは、<span data-src="aws-clf-c02-guide">使うサービス（Amazon RDS、AWS Lambda、Amazon EC2 など）によって、AWSの責任とお客様の責任がどう変わるかを説明できること</span>を求めています。</p>
+<ul>
+<li><strong>Amazon EC2</strong>（仮想サーバーを借りるサービス）：<span data-src="aws-srm">公式ページは、EC2では必要なセキュリティの設定と管理の作業をすべてお客様が行う、と説明しています</span>。OSを入れるところからお客様の仕事です。</li>
+<li><strong>Amazon RDS</strong>（データベースを借りるサービス）：<span data-src="aws-rds-welcome">RDSの公式ドキュメントには、オンプレミス・EC2・RDSで誰が何を管理するかの表があります。RDSでは、OSのインストールとパッチ、データベースソフトのインストールとパッチ、バックアップ、高可用性（止まりにくくすること）、スケーリング（規模の調整）をAWSが受け持ち、アプリの最適化はお客様のまま</span>です。<span data-src="aws-rds-welcome">SQLの問い合わせの調整（クエリのチューニング）もお客様の責任</span>です。</li>
+<li><strong>AWS Lambda</strong>（プログラムを置くだけで動かせるサービス）：<span data-src="aws-lambda-welcome">Lambdaは、サーバーの保守、必要な能力の準備、規模の調整、パッチ適用をふくむ基盤を自動で管理し、お客様はアプリの処理（コード）に集中できる、と公式ドキュメントは説明しています</span>。</li>
+</ul>
+<p>どのサービスでも、<span data-src="aws-srm">データの管理（暗号化の選択をふくむ）と、IAMでの権限の設定</span>はお客様に残ります。</p>
+<figure id="fig3-2"><svg viewBox="0 0 380 420" role="img" aria-label="オンプレミス、EC2、RDSで、それぞれの作業をお客様とAWSのどちらが受け持つかを示す表の図" style="max-width:100%;height:auto">
+<text x="10" y="24" font-size="15" fill="#1a1a1a">濃い色＝お客様　うすい色＝AWS</text>
+<rect x="196" y="12" width="18" height="16" fill="#1f4e9c"/><rect x="220" y="12" width="18" height="16" fill="#a9c0e4"/>
+<text x="196" y="58" font-size="14" fill="#1a1a1a" text-anchor="middle">オンプレ</text>
+<text x="260" y="58" font-size="14" fill="#1a1a1a" text-anchor="middle">EC2</text>
+<text x="330" y="58" font-size="14" fill="#1a1a1a" text-anchor="middle">RDS</text>
+<text x="10" y="94" font-size="14" fill="#1a1a1a">アプリの最適化</text>
+<rect x="166" y="72" width="60" height="34" fill="#1f4e9c"/><rect x="230" y="72" width="60" height="34" fill="#1f4e9c"/><rect x="300" y="72" width="60" height="34" fill="#1f4e9c"/>
+<text x="10" y="136" font-size="14" fill="#1a1a1a">規模の調整・可用性</text>
+<rect x="166" y="114" width="60" height="34" fill="#1f4e9c"/><rect x="230" y="114" width="60" height="34" fill="#1f4e9c"/><rect x="300" y="114" width="60" height="34" fill="#a9c0e4"/>
+<text x="10" y="178" font-size="14" fill="#1a1a1a">DBのバックアップ</text>
+<rect x="166" y="156" width="60" height="34" fill="#1f4e9c"/><rect x="230" y="156" width="60" height="34" fill="#1f4e9c"/><rect x="300" y="156" width="60" height="34" fill="#a9c0e4"/>
+<text x="10" y="220" font-size="14" fill="#1a1a1a">DBソフトの導入・パッチ</text>
+<rect x="166" y="198" width="60" height="34" fill="#1f4e9c"/><rect x="230" y="198" width="60" height="34" fill="#1f4e9c"/><rect x="300" y="198" width="60" height="34" fill="#a9c0e4"/>
+<text x="10" y="262" font-size="14" fill="#1a1a1a">OSの導入・パッチ</text>
+<rect x="166" y="240" width="60" height="34" fill="#1f4e9c"/><rect x="230" y="240" width="60" height="34" fill="#1f4e9c"/><rect x="300" y="240" width="60" height="34" fill="#a9c0e4"/>
+<text x="10" y="304" font-size="14" fill="#1a1a1a">サーバーの保守</text>
+<rect x="166" y="282" width="60" height="34" fill="#1f4e9c"/><rect x="230" y="282" width="60" height="34" fill="#a9c0e4"/><rect x="300" y="282" width="60" height="34" fill="#a9c0e4"/>
+<text x="10" y="346" font-size="14" fill="#1a1a1a">ハードの寿命の管理</text>
+<rect x="166" y="324" width="60" height="34" fill="#1f4e9c"/><rect x="230" y="324" width="60" height="34" fill="#a9c0e4"/><rect x="300" y="324" width="60" height="34" fill="#a9c0e4"/>
+<text x="10" y="388" font-size="14" fill="#1a1a1a">電源・ネットワーク・冷却</text>
+<rect x="166" y="366" width="60" height="34" fill="#1f4e9c"/><rect x="230" y="366" width="60" height="34" fill="#a9c0e4"/><rect x="300" y="366" width="60" height="34" fill="#a9c0e4"/>
+<text x="190" y="416" font-size="14" fill="#555" text-anchor="middle">右へ行くほど、AWSに任せる部分が増える</text>
+</svg><figcaption>図3-2 オンプレミス・EC2・RDSの分担（Amazon RDS ユーザーガイドの比較表をもとに、この本で描き直したもの。「規模の調整・可用性」は表の2行をまとめた）</figcaption></figure>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 責任共有モデル shared responsibility model</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：AWSは「クラウドのセキュリティ」、お客様は「クラウドにおけるセキュリティ」を担う、という安全の分担の決まり</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：貸し倉庫。建物の鍵・防犯カメラ・耐震は倉庫会社、借りた区画に何を入れ、誰に合鍵を渡すかは借りた人</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>shared（分け合う）＋responsibility（責任）＋model（考え方の型）。安全の責任を分け合う型</dd>
+<dt>② 仕組み</dt><dd>基盤（建物・機械・基盤のソフト）はAWS、その上に置くデータ・権限・自分で入れたOSやアプリはお客様。境目は使うサービスで上下する（3-1）</dd>
+<dt>③ なぜ生まれたか</dt><dd>クラウドでは機械を自分で持たない。「どこまでがAWSの仕事で、どこからが自分の仕事か」をはっきりさせないと、誰も守っていない穴ができるため</dd>
+<dt>④ 世の中では</dt><dd>AWSは公式ページで、継承された統制・共有統制・お客様固有の統制の3つに分けて説明している</dd>
+<dt>⑤ 会社では</dt><dd>もしAWSなどのクラウドを使っているなら、OSのパッチや権限の設定を誰が担当しているかが入口。使っているか、担当は誰かは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>業務委託の契約書は、会社どうしで個別に決める。責任共有モデルは、AWSが全お客様に示す共通の分担の考え方</dd>
+<dt>⑦ よくある誤解</dt><dd>「クラウドに置けば安全はAWSが全部見てくれる」は誤解。データの扱いと権限の設定は、どのサービスでもお客様に残る</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 建物を守るのはAWS、中に入れた物を守るのは使う人、という分けかた</li><li><strong>中学生</strong> クラウドの土台はAWSが、置いたデータや設定は利用者が守る決まり</li><li><strong>高校生</strong> 基盤の安全はAWS、データ・権限・OS等は利用者が担う責任分界</li><li><strong>IT未経験の社会人</strong> 機械と建物はAWS、データとアクセス権の管理は自社、という役割分担</li><li><strong>専門家</strong> サービス形態に応じAWSと顧客の統制範囲を定める責任分界の枠組み</li></ol></div>
+<p class="drift">たとえのずれ：貸し倉庫は借りる区画の形がいつも同じだが、AWSはサービスによって、AWSが受け持つ範囲そのものが変わる</p>
+</div>
+</div>
+
+<h2 id="s3-2">3-2 セキュリティ・ガバナンス・コンプライアンスの考え方</h2>
+<h3>コンプライアンスとガバナンス</h3>
+<p>コンプライアンス（compliance）は、法律・規則・業界の基準を守ることです。ガバナンス（governance）は、組織のルールを決め、それが守られているかを見張る仕組みです（<a href="../vol9/ch01.html">第9巻第1章</a>のデータガバナンスと同じ「ガバナンス」）。</p>
+<p>AWSは、外部の監査（第三者のチェック）を受けた結果を公開しています。<span data-src="aws-compliance-programs">AWSのコンプライアンスプログラムのページは、基準を「認証と証明（第三者の監査を受けたもの）」「法律と規制」「整合とフレームワーク」の種類に分け、地域ごとに並べています。アジア太平洋の欄には、ISMAP、Japan FISC、Japan Medical Information Guidelines（日本の医療情報のガイドライン）なども載っています。</span>国や業界ごとに守るべき基準が違う、ということです。</p>
+<p>大事なのは、<span data-src="aws-compliance-programs">AWSのお客様は、自分にあてはまる法令・規制・プライバシーの決まりを守る責任を持ち続ける</span>、という点です。AWSが認証を持っていても、その上の自社のシステムが基準を満たすかは自社で確かめます。</p>
+<p>また、<span data-src="aws-services-in-scope">どのサービスがどのコンプライアンスプログラムの対象かはサービスごとに違い、AWSの公式ページでプログラムごとに確かめる形になっています</span>。</p>
+
+<h3>AWS Artifact ― 証明書類をダウンロードする場所</h3>
+<p><span data-src="aws-artifact">AWS Artifact は、AWSのセキュリティとコンプライアンスの文書を、必要なときにダウンロードできるサービスです。ISO（国際標準化機構）の規格やPCI（クレジットカード業界のセキュリティ基準）への準拠の報告書、SOC（System and Organization Controls）レポートなどが入っています。AWSとの契約（合意書）の確認・受け入れ・状況の管理もできます。文書と契約は無料で提供されています。</span></p>
+<p><span data-src="aws-artifact">ダウンロードした文書は、監査人や規制当局に「監査の証拠」として出すことができます</span>。「AWSのコンプライアンス情報はどこで見られるか」と聞かれたら、AWS Artifact です。</p>
+
+<h3>暗号化 ― 保管時と転送時</h3>
+<p>暗号化は、<span data-src="aws-wa-rest">中身を、元に戻すための秘密の鍵がなければ読めない形に変えること</span>です。試験ガイドは、クラウドのセキュリティの利点の例として暗号化を挙げ、<span data-src="aws-clf-c02-guide">転送時の暗号化と保管時の暗号化</span>を見分けることを求めています。</p>
+<ul>
+<li><strong>保管時の暗号化（encryption at rest）</strong>：<span data-src="aws-wa-rest">保管中のデータ（ブロックストレージ、オブジェクトストレージ、データベース、アーカイブなど、電源を切っても消えない場所に置かれたデータ）</span>を暗号化します。ディスクを盗まれても読めないようにするためです。</li>
+<li><strong>転送時の暗号化（encryption in transit）</strong>：<span data-src="aws-wa-transit">あるシステムから別のシステムへ送られる途中のデータ</span>を暗号化します。<span data-src="aws-wa-transit-encrypt">AWSのサービスは、TLS（通信を暗号化する決まり）を使ったHTTPSの窓口を用意しています。</span>通り道で盗み見られても読めないようにするためです。</li>
+</ul>
+<p>暗号化を支える2つのサービスがあります。</p>
+<ul>
+<li><strong>AWS Key Management Service（AWS KMS）</strong>：<span data-src="aws-kms">データの暗号化や署名に使う鍵を作り、管理するサービスです。KMSで作った鍵は、FIPS 140-3 セキュリティレベル3の認定を受けたハードウェアセキュリティモジュール（HSM＝鍵を守る専用の機械）で守られ、暗号化されないままKMSの外に出ることはありません。</span><span data-src="aws-wa-rest">KMSの鍵が使われるたびに、その記録がCloudTrailに残ります。</span></li>
+<li><strong>AWS Certificate Manager（ACM）</strong>：<span data-src="aws-acm">Webサイトやアプリを守るSSL/TLS証明書（通信相手が本物であることを示し、暗号化に使う電子的な証明書）の作成・保管・更新を引き受けるサービスです。ACMで管理する証明書そのものに追加料金はかかりません。</span></li>
+</ul>
+<p class="memo"><strong>言葉メモ</strong> TLS（Transport Layer Security）は、通信を暗号化し、相手が本物かを確かめるための決まりです。ブラウザの「https://」の「s」がこれにあたります。</p>
+
+<h3>記録と監視 ― CloudTrail・Config・CloudWatch</h3>
+<p>試験ガイドは、ガバナンスとコンプライアンスに役立つサービスとして、<span data-src="aws-clf-c02-guide">Amazon CloudWatch によるモニタリング、AWS CloudTrail と AWS Config による監査、アクセスレポートを使ったレポート作成</span>を挙げています。3つは名前が似ていますが、見ているものが違います。</p>
+<ul>
+<li><strong>AWS CloudTrail</strong>：<span data-src="aws-cloudtrail">ユーザー・ロール・AWSのサービスが行った操作を「イベント」として記録します。マネジメントコンソール（ブラウザの管理画面）、AWS CLI（コマンドで操作する道具）、SDKやAPIからの操作がふくまれます。「誰が、何を、どのリソースに、いつしたか」を調べられます。</span><span data-src="aws-cloudtrail">イベント履歴では、リージョンごとに過去90日分の管理イベントを見て検索でき、見るだけならCloudTrailの料金はかかりません（公式ページ、2026年12月確認）。長く残したいときは「証跡（トレイル）」を作り、Amazon S3 に保存します。</span></li>
+<li><strong>AWS Config</strong>：<span data-src="aws-config">AWSのリソース（EC2やセキュリティグループなど、AWSで扱う一つひとつのもの）の設定がどうなっているか、過去にどう設定されていて、どう変わったかを記録します。Config ルールで設定を点検し、ルールに合わないリソースを「非準拠」として知らせます。コンプライアンスを示すのに必要な、設定の履歴を提供します。</span></li>
+<li><strong>Amazon CloudWatch</strong>：<span data-src="aws-cloudwatch">AWSのリソースとアプリを実時間で監視するサービスです。メトリクス（CPU使用率などの数値）を集め、決めたしきい値を超えたらアラームで知らせ、ダッシュボードで一覧にし、CloudWatch Logs でログ（記録）をためて検索できます。</span></li>
+</ul>
+<p class="tabcap">表3-2 CloudTrail・Config・CloudWatch の違い</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>CloudTrail</th><th>Config</th><th>CloudWatch</th></tr></thead>
+<tbody>
+<tr><td>記録するもの</td><td>操作（誰が何をしたか）</td><td>設定の状態と変化</td><td>数値（メトリクス）とログ</td></tr>
+<tr><td>答える問い</td><td>このサーバーを止めたのは誰か</td><td>このセキュリティグループは先週どう設定されていたか、ルールに合っているか</td><td>CPU使用率が上がりすぎていないか</td></tr>
+<tr><td>主な用途</td><td>監査・調査</td><td>監査・設定の点検</td><td>監視・通知</td></tr>
+</tbody></table></div>
+<p>レポートの例として、IAMには認証情報レポートがあります。<span data-src="aws-iam-credreport">アカウントのすべてのIAMユーザーと、パスワード・アクセスキー・MFAデバイスなどの認証情報の状態を一覧にしたCSV形式のファイルで、監査やコンプライアンスの取り組みに使えます。</span></p>
+
+<h2 id="s3-3">3-3 IAM ― 誰が、何をしてよいかを決める</h2>
+<h3>IAMとは</h3>
+<p><span data-src="aws-iam-intro">AWS Identity and Access Management（IAM）は、AWSのリソースへのアクセスを安全に管理するためのサービスです。誰が認証され（サインインできる）、誰が認可される（権限を持つ）かを管理します。IAM、IAM Identity Center、AWS STS（一時的な認証情報を発行する仕組み）は、追加料金なしで使えるアカウントの機能です。</span></p>
+<p class="memo"><strong>言葉メモ</strong> 認証（authentication）は「あなたは誰か」を確かめること、認可（authorization）は「あなたは何をしてよいか」を決めることです。くわしくは<a href="../vol3/ch10.html">第3巻第10章</a>で学びました。</p>
+
+<h3>ユーザー・グループ・ロール</h3>
+<p>IAMで権限を持たせる相手（アイデンティティ）には、次の種類があります。</p>
+<ul>
+<li><strong>ルートユーザー</strong>：<span data-src="aws-iam-id">AWSアカウントを最初に作ったときにできる、アカウントのすべてのサービスとリソースに完全にアクセスできるサインインの身元</span>です（3-4でくわしく）。</li>
+<li><strong>IAM ユーザー</strong>：<span data-src="aws-iam-id">1人の人、または1つのアプリに対して、特定の許可を持つ、AWSアカウント内のアイデンティティ</span>です。</li>
+<li><strong>IAM ユーザーグループ</strong>：<span data-src="aws-iam-id">IAMユーザーの集まりを指定するアイデンティティ</span>です。「経理チーム」のようなグループに許可を付ければ、入っている人全員に同じ許可が付きます。</li>
+<li><strong>IAM ロール</strong>：<span data-src="aws-iam-id">特定の許可を持つアイデンティティで、IAMユーザーに似ていますが、特定の人に結びついていません。</span><span data-src="aws-iam-roles">ロールにはパスワードやアクセスキーのような長期の認証情報がなく、ロールを引き受ける（assume）と、そのときだけ使える一時的な認証情報が渡されます。</span></li>
+</ul>
+<p><span data-src="aws-iam-roles">ロールを引き受けられるのは、同じアカウントや別のアカウントのIAMユーザー、同じアカウントのロール、AWSのサービス、外部のID提供者（SAML 2.0 や OpenID Connect に対応したもの）で認証された外部のユーザーです。</span>EC2のサーバーやLambdaのプログラムがほかのAWSサービスを使うときも、<span data-src="aws-iam-bp">AWSがロールの一時的な認証情報を渡すので、長期の認証情報を配る必要がありません</span>。</p>
+
+<h3>ポリシー ― 許可を書いた文書</h3>
+<p>ポリシー（policy）は、「どの操作を、どのリソースに対して、許すか（または拒否するか）」を書いた文書です。ユーザー・グループ・ロールにポリシーを付けて、権限を決めます。ポリシーには種類があります。</p>
+<ul>
+<li><strong>AWS 管理ポリシー</strong>：<span data-src="aws-iam-policies">AWSが作成し、管理している単独のポリシー</span>。よくある仕事向けにAWSが用意したひな形です。</li>
+<li><strong>カスタマー管理ポリシー</strong>：<span data-src="aws-iam-policies">お客様が自分のアカウントで作る単独のポリシーで、IAMユーザー・グループ・ロールに付けられます。自分の使い方に合わせて、何度でも変更できます。</span></li>
+<li><strong>インラインポリシー</strong>：<span data-src="aws-iam-policies">1つのアイデンティティ（ユーザー、ユーザーグループ、ロール）に埋め込まれたポリシー。ポリシーとアイデンティティが1対1で、アイデンティティを消すとポリシーも消えます。複数に使えそうなポリシーなら、管理ポリシーのほうがよいとされています。</span></li>
+</ul>
+<figure id="fig3-3"><svg viewBox="0 0 380 336" role="img" aria-label="IAMの関係。ポリシーをグループとロールに付ける。ユーザーはグループに入って許可を受け取る。ロールは引き受けた人やサービスに一時的な認証情報を渡す" style="max-width:100%;height:auto">
+<rect x="90" y="10" width="200" height="60" rx="8" fill="#1f4e9c"/>
+<text x="190" y="36" font-size="17" fill="#fff" text-anchor="middle">ポリシー</text>
+<text x="190" y="58" font-size="14" fill="#fff" text-anchor="middle">許可を書いた文書</text>
+<line x1="140" y1="70" x2="95" y2="118" stroke="#1a1a1a" stroke-width="2"/><polygon points="90,110 102,116 92,124" fill="#1a1a1a"/>
+<line x1="240" y1="70" x2="285" y2="118" stroke="#1a1a1a" stroke-width="2"/><polygon points="278,116 290,110 288,124" fill="#1a1a1a"/>
+<text x="190" y="104" font-size="14" fill="#1a1a1a" text-anchor="middle">付ける</text>
+<rect x="10" y="124" width="170" height="64" rx="8" fill="#3d6bb3"/>
+<text x="95" y="150" font-size="16" fill="#fff" text-anchor="middle">IAM ユーザーグループ</text>
+<text x="95" y="174" font-size="14" fill="#fff" text-anchor="middle">例：ヘルプデスク班</text>
+<rect x="200" y="124" width="170" height="64" rx="8" fill="#3d6bb3"/>
+<text x="285" y="150" font-size="16" fill="#fff" text-anchor="middle">IAM ロール</text>
+<text x="285" y="174" font-size="14" fill="#fff" text-anchor="middle">長期の認証情報なし</text>
+<rect x="10" y="214" width="78" height="56" rx="8" fill="#a9c0e4"/>
+<text x="49" y="240" font-size="14" fill="#1a1a1a" text-anchor="middle">IAM</text>
+<text x="49" y="260" font-size="14" fill="#1a1a1a" text-anchor="middle">ユーザーA</text>
+<rect x="102" y="214" width="78" height="56" rx="8" fill="#a9c0e4"/>
+<text x="141" y="240" font-size="14" fill="#1a1a1a" text-anchor="middle">IAM</text>
+<text x="141" y="260" font-size="14" fill="#1a1a1a" text-anchor="middle">ユーザーB</text>
+<line x1="49" y1="214" x2="49" y2="188" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="141" y1="214" x2="141" y2="188" stroke="#1a1a1a" stroke-width="2"/>
+<text x="95" y="296" font-size="14" fill="#1a1a1a" text-anchor="middle">グループに入ると</text>
+<text x="95" y="316" font-size="14" fill="#1a1a1a" text-anchor="middle">同じ許可がつく</text>
+<line x1="285" y1="188" x2="285" y2="222" stroke="#1a1a1a" stroke-width="2"/><polygon points="278,220 292,220 285,228" fill="#1a1a1a"/>
+<text x="292" y="210" font-size="14" fill="#1a1a1a">引き受ける</text>
+<rect x="200" y="228" width="170" height="96" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="285" y="252" font-size="14" fill="#1a1a1a" text-anchor="middle">別アカウントの人</text>
+<text x="285" y="274" font-size="14" fill="#1a1a1a" text-anchor="middle">AWSのサービス（EC2など）</text>
+<text x="285" y="296" font-size="14" fill="#1a1a1a" text-anchor="middle">外部IDでサインインした人</text>
+<text x="285" y="316" font-size="14" fill="#555" text-anchor="middle">→ 一時的な認証情報</text>
+</svg><figcaption>図3-3 IAMのユーザー・グループ・ロールとポリシーの関係（例の班の名前は架空）</figcaption></figure>
+
+<h3>最小権限の原則</h3>
+<p>最小権限の原則（principle of least privilege）は、<span data-src="aws-iam-bp">仕事に必要な権限だけを与えること</span>です。IAMのベストプラクティスは、<span data-src="aws-iam-bp">まずAWS管理ポリシーから始め、それが必要より広い場合があるので、使い方に合わせたカスタマー管理ポリシーを作って最小権限に近づけていくこと</span>、そして<span data-src="aws-iam-bp">使われていないユーザー・ロール・権限・ポリシー・認証情報を定期的に見直して取り除くこと</span>をすすめています。</p>
+<p>たとえば「ヘルプデスク班はサーバーの状態を見るだけ」なら、見る操作だけを許すポリシーをグループに付けます。間違いや乗っ取りの被害を、その範囲に閉じこめられます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 最小権限の原則 principle of least privilege</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：仕事に必要な権限だけを与え、それ以上は与えないという考え方</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：ホテルのカードキー。泊まる部屋とエレベーターだけ開き、ほかの客室や事務所は開かない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>least（いちばん少ない）＋privilege（特権・権限）。「いちばん少ない権限で」という原則</dd>
+<dt>② 仕組み</dt><dd>IAMのポリシーで、許す操作・対象のリソース・条件をしぼる。AWS管理ポリシーから始め、カスタマー管理ポリシーで絞りこみ、使っていない権限を定期的に外す</dd>
+<dt>③ なぜ生まれたか</dt><dd>全員に強い権限を配ると、うっかりミスや、パスワードを盗まれたときの被害が大きくなるため</dd>
+<dt>④ 世の中では</dt><dd>IAMのセキュリティのベストプラクティスに「Apply least-privilege permissions」（最小権限の許可を適用する）がある</dd>
+<dt>⑤ 会社では</dt><dd>チャットツールやグループウェアの管理者権限を誰に渡すか、と同じ考え。今の権限の配り方は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>職務の分離は「1人に全部をやらせない」。最小権限は「1人に必要以上を持たせない」。どちらも被害をおさえる考え方</dd>
+<dt>⑦ よくある誤解</dt><dd>「最初に全部許して、困ったら減らす」は逆。最初は少なく、必要になったら足すのが原則</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> その仕事に使うカギだけをわたして、ほかのカギはわたさないこと</li><li><strong>中学生</strong> 必要なことだけできるようにして、よけいな操作はさせない決まり</li><li><strong>高校生</strong> 職務の遂行に必要な最小限の権限のみを付与する設計の原則</li><li><strong>IT未経験の社会人</strong> 見るだけの人には見る権限だけ。消す権限は本当に必要な人だけに</li><li><strong>専門家</strong> 主体に必要最小限の操作・資源・条件のみを許可する権限設計原則</li></ol></div>
+<p class="drift">たとえのずれ：カードキーは泊まる間だけ有効と決まっているが、IAMの権限は見直さないと付けたまま残る。定期的な見直しが要る</p>
+</div>
+</div>
+
+<h3>パスワードポリシー・アクセスキー・MFA</h3>
+<ul>
+<li><strong>パスワードポリシー</strong>：<span data-src="aws-iam-pwpolicy">IAMユーザーのパスワードの決まり（長さ、文字の種類、有効期間、使い回しの禁止など）をアカウントで設定できます。設定しないときは、AWSの既定のパスワードポリシー（8〜128文字、大文字・小文字・数字・記号のうち3種類以上など）が使われます。このポリシーはルートユーザーのパスワードやアクセスキーにはあてはまりません。</span></li>
+<li><strong>アクセスキー</strong>：<span data-src="aws-iam-accesskeys">IAMユーザーやルートユーザーの長期の認証情報で、アクセスキーIDとシークレットアクセスキーの2つを組で使い、コマンド（AWS CLI）やプログラムからの操作に使います。シークレットアクセスキーは作ったときにしか取り出せず、なくしたら作り直します。</span><span data-src="aws-iam-accesskeys">ベストプラクティスは、アクセスキーのような長期の認証情報を作る前に、IAMロールなどの一時的な認証情報を使えないか考えることです。</span></li>
+<li><strong>MFA（多要素認証）</strong>：パスワード（知っているもの）に加えて、スマホのアプリやセキュリティキー（持っているもの）でも確かめる方法です。<span data-src="aws-iam-bp">IAMのベストプラクティスは、IAMユーザーやルートユーザーを使う場合にMFAを必須にし、できればパスキーやセキュリティキーのようなフィッシングに強い方法を選ぶことをすすめています。</span></li>
+</ul>
+
+<h3>認証情報をコードに書かない ― Secrets Manager と Systems Manager</h3>
+<p>プログラムの中にデータベースのパスワードを直接書くと、プログラムを見た人に知られてしまいます。試験ガイドは<span data-src="aws-clf-c02-guide">認証情報のストレージ（AWS Secrets Manager、AWS Systems Manager など）</span>を挙げています。</p>
+<ul>
+<li><strong>AWS Secrets Manager</strong>：<span data-src="aws-secrets">データベースの認証情報、アプリの認証情報、OAuthトークン、APIキーなどの「シークレット（秘密の値）」を管理・取り出し・ローテーション（定期的に新しい値に取り替えること）するサービスです。プログラムに書いていた認証情報を、必要なときにSecrets Managerから取り出す形に置き換えられます。自動ローテーションの予定を組めます。</span></li>
+<li><strong>AWS Systems Manager の Parameter Store</strong>：<span data-src="aws-ssm-ps">名前の付いた値（パラメータ）を置く設定データの保管場所です。SecureString という種類にすると、値をAWS KMSで暗号化して保存します。公式ドキュメントは、パスワードなどのシークレットの管理には Secrets Manager をすすめ、認証情報の自動ローテーションは Secrets Manager にしかない、と比べています。</span></li>
+</ul>
+
+<h2 id="s3-4">3-4 ルートユーザーを守る・サインインの方法</h2>
+<h3>ルートユーザーは日常で使わない</h3>
+<p><span data-src="aws-iam-intro">AWSアカウントを作ると、すべてのAWSサービスとリソースに完全にアクセスできるルートユーザーという1つのサインインの身元から始まります。AWSは、日々の作業にルートユーザーを使わないよう強くすすめています。</span>ルートユーザーが乗っ取られると、アカウントのすべてが乗っ取られるのと同じだからです。</p>
+<p>ルートユーザーのベストプラクティスとして、公式ドキュメントには次のようなものが並んでいます。</p>
+<ul>
+<li><span data-src="aws-root-bp">必要な作業のときだけ使い、認証情報を本当に必要な人以外と共有しない。強く、ほかで使っていないパスワードにする。</span></li>
+<li><span data-src="aws-root-bp">サインインにMFAを付ける。アクセスキーを作らない（ルートユーザーは請求情報をふくむすべてにアクセスできるため）。</span></li>
+<li><span data-src="aws-root-bp">パスワードを持つ人とMFAを持つ人を分ける（複数人の承認）。会社が管理するグループのメールアドレスを使う。</span></li>
+<li><span data-src="aws-root-bp">サインインと利用を監視し、通知する（CloudTrail、GuardDutyなどを使う）。</span></li>
+</ul>
+<p>日々の作業はどうするかというと、<span data-src="aws-root-tasks">公式ドキュメントは、IAM Identity Center で管理用のユーザーを作り、日常の作業とリソースへのアクセスに使うことをすすめています。</span></p>
+
+<h3>ルートユーザーでしかできない作業</h3>
+<p>一部の作業は、ルートユーザーでサインインしたときにしかできません。試験ガイドは<span data-src="aws-clf-c02-guide">アカウントのルートユーザーのみが実行できるタスクの特定</span>を求めています。主なものを表にします。</p>
+<p class="tabcap">表3-3 ルートユーザーの認証情報が必要な主な作業（公式ドキュメントから抜き出したもの）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>分類</th><th>作業</th></tr></thead>
+<tbody>
+<tr><td>アカウントの管理</td><td><span data-src="aws-root-tasks">アカウント設定の変更（AWS Organizations に入っていない単独のアカウントでは、メールアドレス、ルートユーザーのパスワード、ルートユーザーのアクセスキーの変更）</span></td></tr>
+<tr><td>アカウントの管理</td><td><span data-src="aws-root-tasks">AWSアカウントの解約（単独のアカウントの場合）と、解約後の期間中の再開</span></td></tr>
+<tr><td>アカウントの管理</td><td><span data-src="aws-root-tasks">ただ1人のIAM管理者がうっかり自分の権限を外してしまったときに、ポリシーを直して権限を戻す</span></td></tr>
+<tr><td>請求</td><td><span data-src="aws-root-tasks">請求とコスト管理のコンソールへのIAMアクセスを有効にする</span></td></tr>
+<tr><td>Amazon EC2</td><td><span data-src="aws-root-tasks">リザーブドインスタンスマーケットプレイスに出品者として登録する</span></td></tr>
+<tr><td>Amazon S3</td><td><span data-src="aws-root-tasks">S3バケットでMFAを有効にする設定、すべての相手を拒否してしまったバケットポリシーの編集・削除</span></td></tr>
+</tbody></table></div>
+<p>逆に、<span data-src="aws-root-tasks">アカウント名、連絡先、代わりの連絡先、支払いの通貨、使うリージョンなどの設定は、ルートユーザーの認証情報がなくても変えられます</span>。「アカウント設定はぜんぶルート」ではない点に注意します。</p>
+
+<h3>フェデレーションと IAM Identity Center</h3>
+<p>フェデレーション（federation、ID連携）は、<span data-src="aws-iam-roles">外部のID提供者（IdP）とAWSの間に信頼関係を作り、外部でサインインした人をIAMロールに割り当て、一時的な認証情報でAWSを使えるようにする仕組み</span>です。会社のふだんのID（社員のアカウント）でAWSにも入れるので、AWS用のIAMユーザーをいちいち作らずにすみます。<span data-src="aws-iam-bp">IAMのベストプラクティスの1つ目は、人がAWSを使うときはID提供者とのフェデレーションで一時的な認証情報を使うこと、そのためにIAM Identity Centerを使うことです。</span></p>
+<p><strong>AWS IAM Identity Center</strong>（日本語の試験ガイドでは「AWS IAM アイデンティティセンター」）は、<span data-src="aws-idc">社員などの利用者を、AWSのアカウントやAWSのアプリにつなぐ仕組みです。今あるID提供者をつなぐことも、IAM Identity Center の中で直接ユーザーを作ることもできます。利用者は「AWS アクセスポータル」から、割り当てられたアプリやAWSアカウントに入れます（シングルサインオン＝1回のサインインで複数に入れること）。</span><span data-src="aws-idc">許可セットを使うと、管理者などの仕事ごとの権限をまとめて作り、複数のAWSアカウントに配って、ユーザーやグループに割り当てられます。</span></p>
+<p>試験ガイドが挙げる認証の方法は、<span data-src="aws-clf-c02-guide">多要素認証（MFA）、IAM Identity Center、クロスアカウントの IAM ロール</span>です。クロスアカウントのIAMロールは、<span data-src="aws-iam-roles">あるアカウントのリソースへのアクセスを、別のアカウントの信頼された相手に許すロールで、アカウントをまたぐアクセスを許す主な方法</span>です。</p>
+
+<h3>複数のアカウントをまとめる ― AWS Organizations</h3>
+<p><span data-src="aws-orgs">AWS Organizations は、複数のAWSアカウントをまとめて管理するサービスです。アカウントを作り、組織単位（OU）というグループに分け、ガバナンスのためのポリシーをかけ、1つの支払い方法で請求をまとめられます。サービスコントロールポリシー（SCP）を使うと、組織の中で使えるAWSのリソース・サービス・リージョンを制御できます。</span><span data-src="aws-iam-bp">ただし、SCPはそれだけでは権限を与えず、ガードレール（はみ出さないための柵）として働きます。</span></p>
+<p class="memo"><strong>言葉メモ</strong> アプリの利用者（お客様側のエンドユーザー）のサインインには、別のサービスがあります。<span data-src="aws-cognito">Amazon Cognito は、Webやスマホのアプリ向けのID基盤で、組み込みのユーザーディレクトリや、Google などの外部のID提供者で利用者を認証・認可できます。</span>社員がAWSに入るのは IAM Identity Center、アプリの利用者がアプリに入るのは Cognito、と分けて覚えます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ルートユーザー root user</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：AWSアカウントを作ったときにできる、アカウントのすべてにアクセスできる最初のサインインの身元</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：ビルの親鍵（マスターキー）。全部の部屋が開くので、ふだんは金庫にしまい、各部屋の鍵で仕事をする</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>root は「根」。UNIXやLinuxでも、何でもできる管理者を root と呼ぶ</dd>
+<dt>② 仕組み</dt><dd>アカウント作成時のメールアドレスとパスワードでサインインする。権限をしぼれず、一部の作業はルートユーザーでしかできない（表3-3）</dd>
+<dt>③ なぜ生まれたか</dt><dd>アカウントを作った直後は、ほかのユーザーがまだいない。最初の設定と、アカウントそのものの管理をする身元が必要なため</dd>
+<dt>④ 世の中では</dt><dd>IAMのドキュメントは、日常の作業に使わない、MFAを付ける、アクセスキーを作らない、などのベストプラクティスを示している</dd>
+<dt>⑤ 会社では</dt><dd>もしAWSを使っているなら、ルートユーザーのメールアドレス・MFAの持ち主・保管の方法が決まっているか。すべて職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>管理者の権限を付けたIAMユーザーやIdentity Centerのユーザーは、権限をあとで変えられる。ルートユーザーは権限をしぼれない</dd>
+<dt>⑦ よくある誤解</dt><dd>「アカウントの設定は全部ルートでないと変えられない」は誤解。アカウント名や連絡先などはルートなしで変えられる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> なんでも開けられる、いちばん強いカギ。ふだんは使わずしまっておく</li><li><strong>中学生</strong> アカウントを作った最初の身元で、全部の操作ができる特別なユーザー</li><li><strong>高校生</strong> 全権限を持ち制限できない初期の身元。限られた作業にだけ使う</li><li><strong>IT未経験の社会人</strong> 会社の契約そのものを動かせる親鍵。MFAを付け、日常は別のIDで</li><li><strong>専門家</strong> アカウント作成時の全権主体。MFA必須・キー不作成・利用監視が原則</li></ol></div>
+<p class="drift">たとえのずれ：親鍵は物なので盗まれれば気づけるが、ルートユーザーのパスワードは盗まれても気づきにくい。だから監視の仕組みも要る</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> IAM ロール IAM role</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：特定の人に結びつかない「役割」としての身元。引き受けた人やサービスに、一時的な認証情報を渡す</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：受付で借りる来客用の入館証。決まった部屋だけ入れて、帰るときに返す。名前入りの社員証ではない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>role は「役割・役」。人ではなく、役割に権限を付けるという意味</dd>
+<dt>② 仕組み</dt><dd>ロールに許可のポリシーと、誰が引き受けてよいかの信頼の設定を付ける。引き受けると、その間だけ使える認証情報が発行される</dd>
+<dt>③ なぜ生まれたか</dt><dd>長く使えるパスワードやアクセスキーを配ると、もれたときに悪用され続ける。必要なときだけ使える鍵にするため</dd>
+<dt>④ 世の中では</dt><dd>IAMのドキュメントは、ロールをアカウントをまたぐアクセスを許す主な方法と説明し、フェデレーションでもロールが使われる</dd>
+<dt>⑤ 会社では</dt><dd>取引先のベンダーに、一時的に自社の環境を見てもらうときの考え方に近い。実際にどう渡しているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>IAMユーザーは1人の人やアプリ用で長期の認証情報を持てる。ロールは長期の認証情報を持たず、引き受けて使う</dd>
+<dt>⑦ よくある誤解</dt><dd>「ロールは人間しか使えない」は誤解。EC2やLambdaなどのAWSのサービスもロールを引き受けて、ほかのサービスを使う</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 使うときだけかりて、終わったら返す、決まった部屋だけ入れる入館証</li><li><strong>中学生</strong> 人ではなく役割に権限を付け、必要なときだけ一時的に使える身元</li><li><strong>高校生</strong> 長期の認証情報を持たず、引き受けた主体に一時的な権限を与える仕組み</li><li><strong>IT未経験の社会人</strong> 別アカウントの人やサーバーに、時間限定の鍵を渡すための役割</li><li><strong>専門家</strong> 信頼ポリシーで引受主体を定め、一時認証情報を発行するIAM主体</li></ol></div>
+<p class="drift">たとえのずれ：入館証は人が受付で手で受け取るが、ロールはプログラムやAWSのサービスも自動で引き受けられる</p>
+</div>
+</div>
+<div class="tip"><p><strong>今の会社では：もしAWSを使っているなら確認すること</strong></p>
+<ul>
+<li>会社でAWS（またはほかのクラウド）を使っているか。</li>
+<li>ルートユーザーのメールアドレスは個人のものか、会社が管理するグループのアドレスか。MFAは付いているか。ルートユーザーのアクセスキーが作られていないか。</li>
+<li>共有のIDを複数人で使い回していないか。会社のIDとつないでいるか（IAM Identity Center など）。</li>
+<li>退職者のユーザーやアクセスキーが残っていないか（チャットツール やグループウェアのアカウントの棚卸しと同じ）。</li>
+<li>CloudTrail の証跡を残しているか、誰が見ているか。すべて職場で確認し、社内SEが一人で設定を変えず、担当者と相談して進めます。</li>
+</ul>
+</div>
+
+<h2 id="s3-5">3-5 守りのサービスと情報源</h2>
+<p>試験ガイドが例に挙げる守りのサービス（<span data-src="aws-clf-c02-guide">Inspector、Security Hub、GuardDuty、Shield、WAF、Firewall Manager</span>）を、役目ごとに分けて覚えます。</p>
+
+<h3>入口で止める ― Shield・WAF・Firewall Manager</h3>
+<ul>
+<li><strong>AWS Shield</strong>：DDoS攻撃（たくさんの機械から大量の通信を送りつけて、サービスを止める攻撃）への守りです。<span data-src="aws-shield">AWSの上にアプリを作ると、UDPリフレクション攻撃やTCP SYNフラッドのような、よくある大量通信型のDDoS攻撃から自動で守られ、これに追加の費用はかかりません（AWS Shield Standard）。重要なアプリには、検知・緩和・対応の機能を足した有料の AWS Shield Advanced があります。</span></li>
+<li><strong>AWS WAF</strong>：WAFは Web Application Firewall（Webアプリ用のファイアウォール）の略です。<span data-src="aws-waf">守っているWebアプリに届くHTTP(S)のリクエストを見て、送り元のIPアドレスや問い合わせ文字列などの条件にもとづき、中身を返すか、HTTP 403（禁止）を返すかなどを決めます。Amazon CloudFront、Amazon API Gateway、Application Load Balancer などを守れます。</span><span data-src="aws-waf-rules">ルールでは、クロスサイトスクリプティング（悪意のあるスクリプトの埋めこみ）、SQLインジェクション（悪意のあるSQLの埋めこみ）、IPアドレス、国や地域などを調べられます。</span></li>
+<li><strong>AWS Firewall Manager</strong>：<span data-src="aws-fms">複数のアカウントとリソースにまたがる守りの設定を、1回設定すれば、アカウントやリソースが増えても自動で当てはめるサービスです。AWS Organizations の組織のすべてのメンバーアカウント、または一部に適用できます。管理できるのは AWS WAF、AWS Shield Advanced、セキュリティグループとネットワークACL、AWS Network Firewall、Route 53 Resolver DNS Firewall です。</span></li>
+</ul>
+<p class="memo"><strong>言葉メモ</strong> Shield は通信の「量」で止めにくる攻撃、WAF はリクエストの「中身」に毒を混ぜる攻撃、と分けると区別できます。</p>
+
+<h3>見つける・まとめる・調べる ― Inspector・GuardDuty・Security Hub・Macie・Detective</h3>
+<ul>
+<li><strong>Amazon Inspector</strong>：<span data-src="aws-inspector">脆弱性（ソフトの弱点）を管理するサービスです。EC2インスタンス、Amazon ECRのコンテナイメージ、Lambda関数を自動で見つけ、ソフトの脆弱性と、意図しないネットワークへの露出がないかを続けて点検し、見つけたら「検出結果」を作ります。</span></li>
+<li><strong>Amazon GuardDuty</strong>：<span data-src="aws-guardduty">脅威を検出するサービスです。CloudTrailの管理イベント、VPCフローログ、DNSログなどのデータを続けて分析し、悪意のあるIPアドレスやドメインの一覧などの脅威インテリジェンスと機械学習を使って、怪しい動きを見つけます。有効にすると、基本のデータ源の取りこみは自動で始まります。</span></li>
+<li><strong>AWS Security Hub</strong>：<span data-src="aws-securityhub">公式ドキュメントでは AWS Security Hub CSPM（Cloud Security Posture Management＝クラウドの守りの状態の管理）という名前で説明されています。AWSのセキュリティの状態を全体で見られるようにし、業界の基準やベストプラクティスに照らして点検します。GuardDuty・Inspector・Macie などのほかのサービスや、対応するサードパーティ製品の検出結果も受け取り、1か所で見られるようにします。</span></li>
+<li><strong>Amazon Macie</strong>：<span data-src="aws-macie">機械学習とパターンの照合で機密データを見つけるデータセキュリティのサービスです。Amazon S3 のオブジェクトの中から、個人を特定できる情報（PII）、金融の情報、認証情報などを見つけて報告し、S3バケットのセキュリティとアクセス制御も評価します。</span></li>
+<li><strong>Amazon Detective</strong>：<span data-src="aws-detective">セキュリティの検出結果や怪しい動きを分析・調査し、根本の原因をすばやく見つけるのを助けるサービスです。CloudTrailとVPCフローログからサインインの試みやAPI呼び出しなどを取り出し、GuardDutyの検出結果も取りこんで、機械学習と図で見られるようにします。</span></li>
+</ul>
+<p>Inspector は「弱点がないか」の点検、GuardDuty は「今、怪しいことが起きていないか」の見張り、Detective は「なぜ起きたか」の調査、と分けて覚えます（表3-4）。</p>
+<p class="tabcap">表3-4 守りのサービス早見表</p>
+<div class="tablewrap"><table>
+<thead><tr><th>サービス</th><th>一言で</th><th>覚えるキーワード</th></tr></thead>
+<tbody>
+<tr><td>AWS Shield</td><td>DDoS攻撃から守る</td><td>Standardは自動・追加費用なし、Advancedは有料</td></tr>
+<tr><td>AWS WAF</td><td>Webへのリクエストの中身を見て止める</td><td>SQLインジェクション、クロスサイトスクリプティング、IPアドレス</td></tr>
+<tr><td>AWS Firewall Manager</td><td>守りの設定を複数アカウントにまとめて当てはめる</td><td>Organizations、WAF・Shield Advanced・セキュリティグループ</td></tr>
+<tr><td>Amazon Inspector</td><td>弱点（脆弱性）を自動で点検</td><td>EC2・コンテナイメージ・Lambda、ネットワークへの露出</td></tr>
+<tr><td>Amazon GuardDuty</td><td>怪しい動き（脅威）を見つける</td><td>CloudTrail・VPCフローログ・DNSログ、機械学習</td></tr>
+<tr><td>AWS Security Hub</td><td>検出結果を1か所にまとめ、基準で点検</td><td>全体の状態、ベストプラクティスとの比較</td></tr>
+<tr><td>Amazon Macie</td><td>S3の中の機密データを見つける</td><td>個人情報（PII）、S3バケットの公開状態</td></tr>
+<tr><td>Amazon Detective</td><td>怪しい動きの根本原因を調べる</td><td>調査、図で見る、GuardDutyの結果を取りこむ</td></tr>
+</tbody></table></div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Amazon GuardDuty</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：AWSの中のログを続けて分析し、乗っ取りや攻撃の疑いがある怪しい動きを見つける脅威検出サービス</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：警備会社の監視センター。防犯カメラの映像（ログ）を見続け、不審者リストや普段と違う動きから異変を知らせる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>guard（見張る・守る）＋duty（任務）。見張り番の任務</dd>
+<dt>② 仕組み</dt><dd>CloudTrailの管理イベント・VPCフローログ・DNSログなどを取りこみ、悪意のあるIPアドレスの一覧などの脅威インテリジェンスと機械学習で調べ、検出結果を出す</dd>
+<dt>③ なぜ生まれたか</dt><dd>ログは量が多く、人が全部を見て異変に気づくのは難しい。自動で見張り、怪しいものだけを知らせるため</dd>
+<dt>④ 世の中では</dt><dd>試験ガイドでは、タスク2.2（リソースを守る方法）とタスク2.4（セキュリティのサービス）の両方に名前が出ている</dd>
+<dt>⑤ 会社では</dt><dd>社内のパソコンでいえば、資産管理ソフトなどの警告に近い役目。AWSで使っているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Inspectorは「弱点がないか」の点検、GuardDutyは「今、怪しいことが起きていないか」の見張り、Detectiveは「なぜ起きたか」の調査</dd>
+<dt>⑦ よくある誤解</dt><dd>「CloudTrailやGuardDutyがあれば攻撃を自動で止めてくれる」は誤解。CloudTrailは記録、GuardDutyは見つけて知らせるのが役目で、止める対応は別に決めておく</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> あやしい動きがないか、ずっと見はって知らせてくれる見はり番</li><li><strong>中学生</strong> AWSの記録を自動で調べて、攻撃や乗っ取りの疑いを知らせる仕組み</li><li><strong>高校生</strong> ログと脅威情報と機械学習で、不審な活動を検出するサービス</li><li><strong>IT未経験の社会人</strong> 怪しい場所からのアクセスなどを見つけて教えてくれる監視センター</li><li><strong>専門家</strong> CloudTrail・フローログ・DNSログを分析するマネージド脅威検出</li></ol></div>
+<p class="drift">たとえのずれ：警備会社は駆けつけてくれるが、GuardDutyは知らせるまで。対応の手順はお客様が決める</p>
+</div>
+</div>
+
+<h3>点検の助けと情報源 ― Trusted Advisor・Marketplace・セキュリティの情報</h3>
+<ul>
+<li><strong>AWS Trusted Advisor</strong>：<span data-src="aws-ta">AWSの環境を点検し、費用の節約、可用性と性能の改善、セキュリティの穴をふさぐ機会があるときに、おすすめを出すサービスです。使えるチェックの範囲はサポートプランで変わります</span>（第7章）。試験ガイドは、<span data-src="aws-clf-c02-guide">セキュリティの問題を見つけるためのサービスの例</span>として挙げています。</li>
+<li><strong>AWS Marketplace</strong>：<span data-src="aws-marketplace">サードパーティ（AWS以外の会社）のソフトウェア・データ・サービスを探し、買い、使えるようにするための、厳選されたデジタルカタログです。セキュリティ、ネットワーク、ストレージなどの分類があります。</span>試験ガイドは、<span data-src="aws-clf-c02-guide">サードパーティーのセキュリティ製品を AWS Marketplace で入手できること</span>の理解を求めています。</li>
+<li><strong>セキュリティの情報源</strong>：試験ガイドは、<span data-src="aws-clf-c02-guide">AWS ナレッジセンター、AWS セキュリティセンター、AWS Security Blog</span>を挙げています。<span data-src="aws-security-center">AWSのクラウドセキュリティのページ（セキュリティセンター）からは、セキュリティのサービス、コンプライアンス、データ保護、Security Blog などへ進めます。</span><span data-src="aws-security-blog">AWS Security Blog は、セキュリティ・ID・コンプライアンスについてのAWSの記事の一覧です。</span></li>
+</ul>
+
+<h2 id="s3-q">3-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。本試験は択一選択と複数選択ですが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-clf.html">試験の地図：AWS CLF-C02</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　Amazon EC2 のインスタンスに自分で入れたOS（ゲストOS）に、セキュリティパッチを当てる責任を持つのは誰か。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS。EC2はAWSのサービスなので、AWSがすべてのパッチを当てる</li><li data-k="イ">イ AWSとお客様が交代で、1か月ごとに担当する</li><li data-k="ウ">ウ お客様。ゲストOSの更新とセキュリティパッチは、お客様の責任になる</li><li data-k="エ">エ OSを作った会社。AWSとお客様には責任がない</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="イ">
+<p class="qz-stem"><strong>問2</strong>　監査人に出すために、AWSのSOCレポートやISO規格への準拠の報告書をダウンロードしたい。使うサービスとして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS Config</li><li data-k="イ">イ AWS Artifact</li><li data-k="ウ">ウ Amazon Inspector</li><li data-k="エ">エ AWS Trusted Advisor</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　AWSアカウントで、昨日だれかがセキュリティグループの設定を変えた。「誰が、いつ、その操作をしたか」を調べるのに、最も適切なサービスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon CloudWatch のメトリクス</li><li data-k="イ">イ Amazon Macie</li><li data-k="ウ">ウ AWS Shield</li><li data-k="エ">エ AWS CloudTrail</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ウ">
+<p class="qz-stem"><strong>問4</strong>　AWS Organizations に入っていない単独のAWSアカウントで、ルートユーザーの認証情報が必要な作業はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア アカウント名や連絡先の変更</li><li data-k="イ">イ IAMユーザーの作成と、グループへの追加</li><li data-k="ウ">ウ AWSアカウントの解約</li><li data-k="エ">エ Amazon CloudWatch のアラームの作成</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="イ">
+<p class="qz-stem"><strong>問5</strong>　IAM ロールの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 1人の社員専用の身元で、長期のパスワードとアクセスキーを持つ</li><li data-k="イ">イ 特定の人に結びつかず、引き受けた人やサービスに一時的な認証情報を渡す身元</li><li data-k="ウ">ウ IAMユーザーをまとめて権限を付けるための入れ物で、ロール自体はAWSを操作できない</li><li data-k="エ">エ アカウントを作ったときにでき、すべての操作ができる身元</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="ウ">
+<p class="qz-stem"><strong>問6</strong>　公開しているWebアプリに、SQLインジェクションやクロスサイトスクリプティングをふくむリクエストが届いている。リクエストの中身を調べて止めたいとき、最も適切なサービスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS Shield Standard</li><li data-k="イ">イ Amazon GuardDuty</li><li data-k="ウ">ウ AWS WAF</li><li data-k="エ">エ Amazon Macie</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="イ">
+<p class="qz-stem"><strong>問7</strong>　社員が、会社で今使っているID提供者のアカウントで1回サインインするだけで、割り当てられた複数のAWSアカウントに入れるようにしたい。最も適切なサービスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon Cognito</li><li data-k="イ">イ AWS IAM Identity Center</li><li data-k="ウ">ウ AWS Secrets Manager</li><li data-k="エ">エ AWS Key Management Service（AWS KMS）</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ア">
+<p class="qz-stem"><strong>まとめ問題</strong>　（架空の場面）ある会社では、AWSアカウントのルートユーザーのパスワードを担当者3人で共有し、毎日の作業もルートユーザーで行っていた。ルートユーザーにはMFAがなく、アクセスキーも作られている。担当者の1人が近く退職する。社内SEとして、最も適切な改善案はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 担当者と相談のうえ、ルートユーザーのパスワードを変えてMFAを付け、アクセスキーを削除する。日々の作業は1人ずつの身元（IAM Identity Center のユーザーなど）に、仕事に必要な権限だけを付けて行う</li><li data-k="イ">イ 退職する人に口外しないと約束してもらい、今の運用を続ける</li><li data-k="ウ">ウ ルートユーザーのアクセスキーを全員のパソコンに保存し、管理画面を使わずにコマンドで作業する</li><li data-k="エ">エ 3人それぞれにIAMユーザーを作り、全員に管理者の権限（AdministratorAccess）を付けたうえで、ルートユーザーもこれまでどおり共有して使う</li></ol>
+</div>
+
+<h2 id="s3-c">3-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>責任共有モデルの「クラウドのセキュリティ（AWS）」と「クラウドにおけるセキュリティ（お客様）」の違い。</li>
+<li>継承された統制・共有統制・お客様固有の統制と、共有統制の例（パッチ管理・構成管理・意識とトレーニング）。</li>
+<li>EC2・RDS・Lambdaで、AWSとお客様の分担がどう変わるか。どのサービスでもお客様に残るもの。</li>
+<li>AWS Artifact で何が手に入るか。コンプライアンスの責任がお客様にも残る理由。</li>
+<li>保管時の暗号化と転送時の暗号化の違い、KMSとACMの役目。</li>
+<li>CloudTrail・Config・CloudWatch がそれぞれ何を記録・監視するか。</li>
+<li>IAMのユーザー・グループ・ロール・ポリシー（AWS管理・カスタマー管理・インライン）と、最小権限の原則。</li>
+<li>ルートユーザーを守る方法と、ルートユーザーでしかできない主な作業。</li>
+<li>フェデレーション、IAM Identity Center、クロスアカウントのIAMロール、Organizations、Cognito の違い。</li>
+<li>Shield・WAF・Firewall Manager・Inspector・GuardDuty・Security Hub・Macie・Detective・Trusted Advisor の役目の違い。</li>
+</ul>
+
+<h2 id="s3-r">出典</h2>
+<ul>
+<li>Amazon Web Services「AWS Certified Cloud Practitioner (CLF-C02) 試験ガイド」コンテンツ分野2 セキュリティとコンプライアンス（ウェブページ、日本語版と英語版）。https://docs.aws.amazon.com/ja_jp/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain2.html 、https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain2.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「Exam Guide (CLF-C02)」と「In-scope AWS services」（ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.html 、https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-in-scope-services.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「責任共有モデル」（ウェブページ、日本語版と英語版）。https://aws.amazon.com/jp/compliance/shared-responsibility-model/ 、https://aws.amazon.com/compliance/shared-responsibility-model/（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is Amazon Relational Database Service (Amazon RDS)?」（ウェブページ）。https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is AWS Lambda?」（ウェブページ）。https://docs.aws.amazon.com/lambda/latest/dg/welcome.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Identity and Access Management ユーザーガイド」の各ページ（What is IAM?／IAM アイデンティティ／IAM roles／管理ポリシーとインラインポリシー／Security best practices in IAM／Root user best practices for your AWS account／Tasks that require root user credentials／Manage access keys for IAM users／Set an account password policy for IAM users／Generate credential reports for your AWS account）（ウェブページ、一部は日本語版も）。https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html 、https://docs.aws.amazon.com/ja_jp/IAM/latest/UserGuide/id.html 、https://docs.aws.amazon.com/IAM/latest/UserGuide/id.html 、https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html 、https://docs.aws.amazon.com/ja_jp/IAM/latest/UserGuide/access_policies_managed-vs-inline.html 、https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_managed-vs-inline.html 、https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html 、https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html 、https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-tasks.html 、https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html 、https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_passwords_account-policy.html 、https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_getting-report.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is IAM Identity Center?」（ウェブページ）。https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is AWS Organizations?」（ウェブページ）。https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is AWS Secrets Manager?」（ウェブページ）。https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Systems Manager Parameter Store」（ウェブページ）。https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is Amazon Cognito?」（ウェブページ）。https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is AWS Artifact?」（ウェブページ）。https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Compliance Programs」（ウェブページ）。https://aws.amazon.com/compliance/programs/（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Services in Scope by Compliance Program」（ウェブページ）。https://aws.amazon.com/compliance/services-in-scope/（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Key Management Service」（ウェブページ）。https://docs.aws.amazon.com/kms/latest/developerguide/overview.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is AWS Certificate Manager?」（ウェブページ）。https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Well-Architected Framework セキュリティの柱：Protecting data at rest／Protecting data in transit／SEC09-BP02 Enforce encryption in transit」（ウェブページ）。https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/protecting-data-at-rest.html 、https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/protecting-data-in-transit.html 、https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_protect_data_transit_encrypt.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What Is AWS CloudTrail?」（ウェブページ）。https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What Is AWS Config?」（ウェブページ）。https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is Amazon CloudWatch?」（ウェブページ）。https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is Amazon Inspector?」（ウェブページ）。https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is Amazon GuardDuty?」（ウェブページ）。https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「Introduction to AWS Security Hub CSPM」（ウェブページ）。https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is Amazon Macie?」（ウェブページ）。https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is Amazon Detective?」（ウェブページ）。https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What are AWS WAF, AWS Shield, and AWS Firewall Manager?」「AWS WAF rules」「How AWS Shield works」「AWS Firewall Manager」（ウェブページ）。https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html 、https://docs.aws.amazon.com/waf/latest/developerguide/waf-rules.html 、https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html 、https://docs.aws.amazon.com/waf/latest/developerguide/fms-chapter.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Trusted Advisor」（ウェブページ）。https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is AWS Marketplace?」（ウェブページ）。https://docs.aws.amazon.com/marketplace/latest/buyerguide/what-is-marketplace.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Cloud Security」（ウェブページ）。https://aws.amazon.com/security/（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Security Blog」（ウェブページ）。https://aws.amazon.com/blogs/security/（2026年12月11日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch03" data-qid="問1"><p>問1 正解 <strong>ウ</strong>　責任共有モデルでは、EC2で自分で入れたゲストOSの更新とセキュリティパッチはお客様の責任（3-1、図3-1、図3-2）。アは誤り。AWSが受け持つのは基盤（ハードウェアやサーバーの保守など）で、ゲストOSは含まない。イのような交代の決まりはない。パッチ管理は「共有統制」だが、AWSは基盤、お客様はゲストOSとアプリ、と持ち場が分かれているだけ。エも誤りで、EC2の上のOSを管理する責任はお客様にある。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch03" data-qid="問2"><p>問2 正解 <strong>イ</strong>　AWS Artifact は、ISO・PCI・SOCなどのAWSのセキュリティとコンプライアンスの文書を無料でダウンロードできる場所（3-2）。アのConfigは自社のリソースの設定を記録・点検するもので、AWSの監査報告書は入っていない。ウのInspectorはEC2などの脆弱性を点検するサービス。エのTrusted Advisorは自社の環境を点検しておすすめを出すサービスで、AWSの監査報告書は出さない。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch03" data-qid="問3"><p>問3 正解 <strong>エ</strong>　CloudTrailは、ユーザー・ロール・サービスの操作をイベントとして記録し、「誰が、何を、いつしたか」を調べられる（3-2、表3-2）。アのCloudWatchのメトリクスはCPU使用率などの数値で、誰が操作したかは分からない。イのMacieはS3の中の機密データを見つけるサービス。ウのShieldはDDoS攻撃から守るサービスで、操作の記録はしない。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch03" data-qid="問4"><p>問4 正解 <strong>ウ</strong>　Organizations に入っていない単独のアカウントを解約するには、ルートユーザーの認証情報が必要（3-4、表3-3）。アは誤り。公式ドキュメントは、アカウント名や連絡先などの設定はルートユーザーの認証情報なしで変えられるとしている。イとエは、必要な権限を持つIAMのユーザーやロールで行える日常の作業で、ルートユーザーを使うべきではない。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch03" data-qid="問5"><p>問5 正解 <strong>イ</strong>　IAMロールは特定の人に結びつかず、長期の認証情報を持たない。引き受けると一時的な認証情報が渡される（3-3、図3-3）。アはIAMユーザーの説明に近いが、ロールはパスワードやアクセスキーを持たない。ウはIAMユーザーグループの説明。エはルートユーザーの説明。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch03" data-qid="問6"><p>問6 正解 <strong>ウ</strong>　AWS WAFは、Webへのリクエストの中身を調べ、SQLインジェクションやクロスサイトスクリプティングなどを条件に止められる（3-5、表3-4）。アのShield Standardは大量の通信によるDDoS攻撃への守りで、リクエストの中身のルールで止める道具ではない。イのGuardDutyはログから怪しい動きを見つけて知らせるサービスで、Webのリクエストを止めない。エのMacieはS3の機密データを見つけるサービス。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch03" data-qid="問7"><p>問7 正解 <strong>イ</strong>　IAM Identity Center は、今あるID提供者をつなぎ、社員がAWSアクセスポータルから割り当てられた複数のAWSアカウントに入れるようにする（3-4）。アのCognitoは、Webやスマホのアプリの利用者のためのID基盤で、社員が複数のAWSアカウントに入るための仕組みではない。ウのSecrets Managerはデータベースのパスワードなどのシークレットを保管・ローテーションするサービス。エのKMSは暗号化の鍵を管理するサービス。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch03" data-qid="ボス"><p>まとめ問題 正解 <strong>ア</strong>　ルートユーザーは日常で使わず、強いパスワードとMFAで守り、アクセスキーは作らない。日々の作業は個人ごとの身元に必要な権限だけを付けて行う（3-3 最小権限の原則、3-4 ルートユーザーのベストプラクティス、IAM Identity Center）。設定の変更は社内SEが一人で決めず、担当者と相談して進める。イは、退職後もパスワードを知る人が残り、MFAもアクセスキーの問題も残る。ウは、すべてにアクセスできる長期の鍵を何台にも広げることになり、ルートユーザーのアクセスキーを作らないというベストプラクティスに反する。エは、全員に必要以上の権限を付けていて最小権限の原則に反し、ルートユーザーの共有も続いている。</p></div></template>
+
+<div class="pager"><span><a href="ch02.html">← 第2章 AWSクラウドへの移行</a></span><span><a href="ch04.html">第4章 AWSの使い方・世界の拠点・コンピューティング →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

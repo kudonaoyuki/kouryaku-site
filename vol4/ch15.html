@@ -1,0 +1,559 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 第15章　プログラムで計算する | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 第15章　プログラムで計算する。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css">
+<link rel="stylesheet" href="../tools.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch15.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="cur" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第15章　プログラムで計算する -->
+<h1>第15章　プログラムで計算する</h1>
+<p>― 統計・行列・数値計算の入口</p>
+<p><strong>平均・ばらつき・行列・数列・対数・近似の計算。式の意味と、それを1行ずつのコードに直す方法をつかむ。</strong></p>
+<h3>この章でできるようになること</h3>
+<ul>
+<li>平均・分散・標準偏差を計算し、データの集計・加工をコードで読める</li>
+<li>ベクトル・行列の計算と逆行列、数列・対数・三角関数の意味を説明できる</li>
+<li>ニュートン法・オイラー法・数値積分の考え方と、絶対誤差・相対誤差を計算できる</li>
+</ul>
+<table>
+<tr><th><strong>目安日数（1日30分の場合）</strong><strong>5日</strong><br>1日目 15-1〜15-2、2日目 15-3〜15-4、3日目 15-5〜15-6、4日目15-7〜15-8、5日目 15-9〜確認問題</th><th><strong>試験での重要度</strong><strong>★★☆</strong><br>出題数・配点は公式資料に記載なし。科目Bの「4 諸分野への適用」（統計量・集計・行列とベクトル）と、小分類1の応用数学の範囲</th></tr>
+</table>
+<div class="point">
+<p><strong>■ この章のポイント</strong></p>
+<ul>
+<li><strong>統計量</strong>：<strong>平均</strong>（ならした値）、<strong>中央値</strong>（真ん中の値）、<strong>分散</strong>・<strong>標準偏差</strong>（ばらつき）。プログラムでは、合計と繰返しで計算する。</li>
+<li><strong>ベクトル</strong>は数の並び、<strong>行列</strong>は数の表、<strong>テンソル</strong>はそれを3次元以上に広げたもの。<strong>逆行列</strong>は「掛けると元に戻る」行列。AIの計算の土台。</li>
+<li><strong>等差数列</strong>・<strong>等比数列</strong>、<strong>対数</strong>（何乗すればその数になるか）、<strong>三角関数</strong>、<strong>因数分解</strong>は、計算量や数値計算を読むための道具。</li>
+<li><strong>数値解析</strong>は、式で解けない問題を、くり返しの計算で近似する方法。<strong>ニュートン法</strong>（方程式の解）、<strong>オイラー法</strong>（変化の予測）、<strong>数値積分</strong>（面積）。</li>
+<li>近似には<strong>誤差</strong>がつきもの。<strong>絶対誤差</strong>＝ずれの大きさ、<strong>相対誤差</strong>＝ずれの割合。丸め・打切りなど誤差の種類は第2巻（コンピューターとOS）2-4。</li>
+<li><strong>待ち行列理論</strong>は、待ち時間を計算する数学。利用率が1に近づくと、待ち時間は急に長くなる。</li>
+</ul>
+</div>
+<h2>15-1 統計量 ― データの特徴を数で表す</h2>
+<p>たくさんのデータを、少しの数で表したものを<strong>統計量</strong>と呼びます。シラバス案の科目Bには「統計量の算出、データの集計・加工」が挙がっています。</p>
+<table>
+<tr><th><strong>統計量</strong></th><th><strong>意味</strong></th><th><strong>計算のしかた</strong></th></tr>
+<tr><td>平均（算術平均）</td><td>全部をならした値</td><td>合計 ÷ 個数</td></tr>
+<tr><td>中央値（メジアン）</td><td>小さい順に並べたときの真ん中の値</td><td>個数が偶数なら、真ん中の2つの平均</td></tr>
+<tr><td>最頻値（モード）</td><td>いちばん多く出てくる値</td><td>値ごとに数えて、最多のもの</td></tr>
+<tr><td>分散</td><td>平均からのずれの大きさ（ばらつき）</td><td>（各値−平均）²の平均</td></tr>
+<tr><td>標準偏差</td><td>ばらつきを、元の単位で表したもの</td><td>分散の平方根（√）</td></tr>
+<tr><td>範囲（レンジ）</td><td>いちばん大きい値と小さい値の差</td><td>最大値 − 最小値</td></tr>
+</table>
+<p>平均は、とびぬけた値（外れ値）に引っぱられます。ある日だけ応対時間が極端に長いと、平均は大きく上がりますが、中央値はあまり動きません。</p>
+<p><strong>コード15-1 応対時間の統計量を、自分で計算する</strong> <small>（Python）</small></p>
+<pre><code>times = [180, 240, 210, 600, 195, 225]
+n = len(times)
+mean = sum(times) / n
+s = sorted(times)
+median = (s[n // 2 - 1] + s[n // 2]) / 2
+var = sum((x - mean) ** 2 for x in times) / n
+sd = var ** 0.5
+print(mean, median)
+print(round(var, 1), round(sd, 1))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>275.0 217.5
+21500.0 146.6</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>6件の応対時間（秒）を並べる</td><td>600秒（10分）の長い応対が1件ある</td></tr>
+<tr><td><strong>2</strong></td><td>個数 n</td><td></td></tr>
+<tr><td><strong>3</strong></td><td>平均＝合計÷個数</td><td>1650÷6＝275秒</td></tr>
+<tr><td><strong>4</strong></td><td>小さい順に並べた新しいリスト</td><td>中央値を求めるため。元の times は変えない</td></tr>
+<tr><td><strong>5</strong></td><td>個数が偶数なので、真ん中の2つ（0から数えて2番と3番）の平均を中央値にする</td><td>個数が奇数なら <code>s[n // 2]</code> だけでよい</td></tr>
+<tr><td><strong>6</strong></td><td>各値と平均の差を2乗して、その平均を分散にする</td><td>2乗するのは、プラスとマイナスのずれが打ち消し合わないようにするため</td></tr>
+<tr><td><strong>7</strong></td><td>分散の平方根を標準偏差にする</td><td><code>** 0.5</code> は 0.5乗＝平方根。単位が「秒」に戻る</td></tr>
+<tr><td><strong>8</strong></td><td>平均と中央値を表示する</td><td>平均275は、600に引っぱられて中央値217.5より大きい</td></tr>
+<tr><td><strong>9</strong></td><td>分散と標準偏差を表示する</td><td></td></tr>
+</table>
+<p><strong>コード15-2 標準ライブラリ statistics で同じ計算をする</strong> <small>（Python）</small></p>
+<pre><code>import statistics as st
+
+times = [180, 240, 210, 600, 195, 225]
+print(st.mean(times), st.median(times))
+print(round(st.pvariance(times), 1), round(st.pstdev(times), 1))
+print(round(st.stdev(times), 1))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>275 217.5
+21500 146.6
+160.6</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>statistics を st という短い名前で取り込む</td><td><code>as</code> で別名をつけられる</td></tr>
+<tr><td><strong>3</strong></td><td>同じデータ</td><td></td></tr>
+<tr><td><strong>4</strong></td><td>平均と中央値</td><td>自分で計算した結果と同じになることを確かめる</td></tr>
+<tr><td><strong>5</strong></td><td><strong>母</strong>分散・<strong>母</strong>標準偏差（p＝population）</td><td>「n で割る」計算。上のコードと同じ</td></tr>
+<tr><td><strong>6</strong></td><td><strong>標本</strong>標準偏差</td><td>「n−1 で割る」計算。データが全体の一部（標本）のとき、全体のばらつきを見積もるのに使う。少し大きくなる</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">標準偏差<small>　standard deviation</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>データが平均から、だいたいどれくらい離れているか（ばらつき）を表す数</p>
+<p class="tc-ana"><strong>たとえ：</strong>クラスのテストの点の「散らばり具合」。みんなが平均点の近くなら小さく、0点と100点がいれば大きい</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>standard（標準の）＋deviation（ずれ・偏り）。「平均からの標準的なずれ」。記号はσ（シグマ）、SD</dd>
+<dt><strong>② 仕組み</strong></dt><dd>各値と平均の差を2乗して平均した「分散」の、平方根をとる。2乗で単位が変わったのを、平方根で元の単位に戻している</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>平均だけでは、データが集まっているのか散らばっているのか分からない。ばらつきを1つの数で比べるために使われてきた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>偏差値（平均50・標準偏差10にそろえた点数）、工場の品質管理、投資の値動きの大きさ（リスク）</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>オペレーターごとの応対時間のばらつき、日ごとの着信数のばらつきを比べるとき。ばらつきが大きい日は、人員の配置を厚くする判断材料になる</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>標準偏差</strong>はばらつき（元の単位）。<strong>分散</strong>はその2乗（単位も2乗）。<strong>平均</strong>は中心の位置。<strong>母</strong>標準偏差はnで、<strong>標本</strong>標準偏差はn−1で割る</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「標準偏差が同じなら、データの形も同じ」は誤解。同じ標準偏差でも、山が2つある分布など、形はいろいろある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　みんなのあたいが、どれくらいばらばらかをあらわす数</li>
+<li><strong>中学生</strong>　データが平均からどれくらい散らばっているかを表す数</li>
+<li><strong>高校生</strong>　偏差の2乗平均（分散）の平方根。分布の広がりを元の単位で示す</li>
+<li><strong>IT未経験の社会人</strong>　数字のばらつきの大きさ。小さいほど、毎日が安定している</li>
+<li><strong>専門家</strong>　二次モーメントの平方根。母集団はn、標本は不偏分散のn−1で割る</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：テストの点は0〜100の範囲だが、標準偏差は外れ値1つで大きく変わり、全体が散らばっていなくても大きくなることがある</p>
+</div>
+</div>
+</div>
+<h2>15-2 データの集計・加工</h2>
+<p><strong>集計</strong>は、データをグループごとにまとめて、件数や合計を出すことです。<strong>加工</strong>は、並べかえ・絞り込み・形の変換などで、使いやすい形にすることです。</p>
+<p><strong>コード15-3 オペレーターごとに、件数と平均の応対時間を集計する</strong> <small>（Python）</small></p>
+<pre><code>records = [("山田", 180), ("佐藤", 240), ("山田", 210),
+           ("鈴木", 600), ("佐藤", 195), ("山田", 225)]
+total = {}
+count = {}
+for name, sec in records:
+    total[name] = total.get(name, 0) + sec
+    count[name] = count.get(name, 0) + 1
+for name in sorted(total):
+    print(name, count[name], "件", total[name] / count[name], "秒")</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>佐藤 2 件 217.5 秒
+山田 3 件 205.0 秒
+鈴木 1 件 600.0 秒</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1〜2</strong></td><td>（オペレーター名, 応対時間）の記録</td><td>CSV（第18章）から読み込んだつもり</td></tr>
+<tr><td><strong>3</strong></td><td>名前ごとの合計時間を入れる辞書</td><td></td></tr>
+<tr><td><strong>4</strong></td><td>名前ごとの件数を入れる辞書</td><td></td></tr>
+<tr><td><strong>5</strong></td><td>記録を1件ずつ取り出す</td><td></td></tr>
+<tr><td><strong>6</strong></td><td>その人の合計に、時間を足す</td><td><code>get(name, 0)</code> は、初めての人なら0から（第7章7-5と同じ形）</td></tr>
+<tr><td><strong>7</strong></td><td>その人の件数を1増やす</td><td></td></tr>
+<tr><td><strong>8</strong></td><td>名前の順に並べてくり返す</td><td>辞書を sorted に渡すと、キーが並んで出てくる<ins class="fix" title="修正 4-029: sortedは文字コード順で五十音順とは限らない">（文字コードの順で、五十音順とは限らない）</ins></td></tr>
+<tr><td><strong>9</strong></td><td>名前・件数・平均を表示する</td><td>平均＝合計÷件数</td></tr>
+</table>
+<p>このような集計は、Excelのピボットテーブルや、データベースのSQL（ <code>GROUP BY</code> 。第5巻（データベースとCRM））でも同じことができます。プログラムで書くと、中で何をしているかが1行ずつ分かります。</p>
+<h2>15-3 ベクトル・行列・テンソル</h2>
+<table>
+<tr><th><strong>言葉</strong></th><th><strong>意味</strong></th><th><strong>例</strong></th></tr>
+<tr><td>スカラ</td><td>ただ1つの数</td><td>3、0.5</td></tr>
+<tr><td>ベクトル</td><td>数を1列に並べたもの</td><td>(2, 5, 1)。ある顧客の「件数・時間・満足度」</td></tr>
+<tr><td>行列</td><td>数を縦横の表に並べたもの</td><td>曜日×時間帯の件数の表（第7章の2次元配列）</td></tr>
+<tr><td>テンソル</td><td>行列を3次元以上に広げたもの</td><td>拠点×曜日×時間帯の件数。カラー画像（縦×横×色）</td></tr>
+</table>
+<h3>■ 行列の掛け算</h3>
+<p>行列 A（m行n列）と B（n行p列）の掛け算 A×B は、<strong>「Aの i 行目」と「Bの j 列目」の、対応する数どうしを掛けて足した値</strong>を、i 行 j 列に置いた行列です。<strong>Aの列の数とBの行の数が同じ</strong>ときだけ掛けられます。</p>
+<p><strong>コード15-4 2×2の行列の掛け算と、逆行列</strong> <small>（Python）</small></p>
+<pre><code>A = [[2, 1],
+     [5, 3]]
+B = [[1, 4],
+     [2, 0]]
+C = [[sum(A[i][k] * B[k][j] for k in range(2)) for j in range(2)] for i in range(2)]
+print(C)
+det = A[0][0] * A[1][1] - A[0][1] * A[1][0]
+inv = [[A[1][1] / det, -A[0][1] / det], [-A[1][0] / det, A[0][0] / det]]
+print(det, inv)
+I = [[sum(A[i][k] * inv[k][j] for k in range(2)) for j in range(2)] for i in range(2)]
+print(I)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>[[4, 8], [11, 20]]
+1 [[3.0, -1.0], [-5.0, 2.0]]
+[[1.0, 0.0], [0.0, 1.0]]</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1〜2</strong></td><td>2行2列の行列 A</td><td>2次元のリスト（第7章）で表す</td></tr>
+<tr><td><strong>3〜4</strong></td><td>2行2列の行列 B</td><td></td></tr>
+<tr><td><strong>5</strong></td><td>A×B を計算して C に入れる</td><td>i 行 j 列は「Aの i 行」と「Bの j 列」を k でそろえて掛けて足した値。3重の繰返しを内包表記で1行に書いている</td></tr>
+<tr><td><strong>6</strong></td><td>C を表示する</td><td>1行1列は 2×1＋1×2＝4</td></tr>
+<tr><td><strong>7</strong></td><td>行列式 det を計算する</td><td>2×2なら ad−bc。0だと逆行列はない</td></tr>
+<tr><td><strong>8</strong></td><td>2×2の逆行列の公式で、逆行列を作る</td><td>(1/det)×[[d, −b], [−c, a]]</td></tr>
+<tr><td><strong>9</strong></td><td>det と逆行列を表示する</td><td>det＝2×3−1×5＝1</td></tr>
+<tr><td><strong>10</strong></td><td>A×（逆行列）を計算する</td><td></td></tr>
+<tr><td><strong>11</strong></td><td>結果を表示する</td><td>単位行列（対角が1、ほかが0）になれば、逆行列が正しい</td></tr>
+</table>
+<p><strong>逆行列</strong>は、掛けると<strong>単位行列</strong>（数の掛け算の「1」にあたる行列）になる行列です。数で「2×0.5＝1」のように、行列の世界の「割り算」の役目をします。連立方程式を解くのにも使われます。</p>
+<p>実際のデータ分析では、Pythonの外部ライブラリ <strong>NumPy</strong>（ナムパイ）を使うと、行列の計算を1行で、速く書けます。AI（機械学習）の計算は、ほとんどが大量の行列・テンソルの掛け算です。</p>
+<div class="tc">
+<h3 class="term tc-name">行列<small>　matrix</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>数を縦（行）と横（列）の表に並べ、決まった規則で計算できるようにしたもの</p>
+<p class="tc-ana"><strong>たとえ：</strong>曜日×時間帯の件数表。表まるごとを1つの「数」のように足したり掛けたりできる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>matrix＝母体・型（ラテン語の mater＝母から）。日本語の「行列」は、行と列で並べることから</dd>
+<dt><strong>② 仕組み</strong></dt><dd>足し算は同じ位置どうし。掛け算は「行と列の、対応する数の積の和」。A（m×n）とB（n×p）なら掛けられ、結果は m×p。順番を変えると結果が変わる（A×B≠B×A）</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>たくさんの連立方程式や、図形の回転・拡大を、まとめて扱うために数学で生まれた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>3DゲームやCGの座標の変換、画像の加工、AIの計算（ニューラルネットワーク）、検索の順位づけ</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>「拠点×月の件数表」に「1件あたりの単価」を掛けて金額にする、のような表どうしの計算は、行列の考え方</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>行列</strong>は2次元の数の表。<strong>ベクトル</strong>は1列（1行）。<strong>テンソル</strong>は3次元以上。<strong>2次元配列</strong>（第7章）は、行列をプログラムで持つ入れ物</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「行列の掛け算は、同じ位置どうしを掛ける」は誤解。それは要素ごとの積（アダマール積）で、ふつうの行列の積とは別</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　数をたてとよこの表にならべたもの</li>
+<li><strong>中学生</strong>　数を縦横の表に並べたもの。決まった方法で掛け算や足し算ができる</li>
+<li><strong>高校生</strong>　数を矩形に配列したもの。積は行と列の内積で定義され非可換</li>
+<li><strong>IT未経験の社会人</strong>　数字の一覧表を、まとめて計算できる形にしたもの</li>
+<li><strong>専門家</strong>　線形写像の表現。積は合成に対応し、逆行列は行列式が0でないとき存在</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：件数表は眺めて終わりだが、行列は表どうしを掛けると、まったく別の意味を持つ表が生まれる</p>
+</div>
+</div>
+</div>
+<h2>15-4 数列・対数・三角関数・因数分解</h2>
+<h3>■ 等差数列と等比数列</h3>
+<table>
+<tr><th></th><th><strong>等差数列</strong></th><th><strong>等比数列</strong></th></tr>
+<tr><td>決まり</td><td>前の項に、同じ数（公差 d）を<strong>足す</strong></td><td>前の項に、同じ数（公比 r）を<strong>掛ける</strong></td></tr>
+<tr><td>例</td><td>3, 5, 7, 9 …（d＝2）</td><td>3, 6, 12, 24 …（r＝2）</td></tr>
+<tr><td>n 番目の項</td><td>a＋(n−1)d</td><td>a × rⁿ⁻¹</td></tr>
+<tr><td>n 項までの和</td><td>n×(最初＋最後)÷2</td><td>a(rⁿ−1)÷(r−1)（r≠1）</td></tr>
+<tr><td>プログラムでは</td><td>1重の繰返しの回数の合計</td><td>データが毎回2倍・半分になる処理</td></tr>
+</table>
+<p>選択ソートの比較の回数 (n−1)＋(n−2)＋…＋1 は、等差数列の和で n(n−1)÷2 です（第12章の O(n²) の理由）。</p>
+<h3>■ 対数</h3>
+<p><strong>対数</strong>（logarithm）は、「<strong>ある数（底）を何乗すれば、その数になるか</strong>」です。2を10乗すると1024なので、log₂1024＝10 です。</p>
+<ul>
+<li>2分探索法（第11章）で、1024件を半分ずつにすると、10回で1件になる。これが O(log n) の正体。</li>
+<li>対数は、掛け算を足し算に変える：log(a×b)＝log a＋log b。</li>
+<li>底が10の対数を<strong>常用対数</strong>、底がe（約2.718）の対数を<strong>自然対数</strong>と呼ぶ。</li>
+</ul>
+<p><strong>コード15-5 対数と数列を、Pythonで計算する</strong> <small>（Python）</small></p>
+<pre><code>import math
+
+print(math.log2(1024), math.log10(1000), round(math.log(math.e), 1))
+print(sum(range(1, 101)), 100 * (1 + 100) // 2)
+print([3 * 2 ** (n - 1) for n in range(1, 6)])
+print(math.sin(math.radians(30)), math.cos(0))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>10.0 3.0 1.0
+5050 5050
+[3, 6, 12, 24, 48]
+0.49999999999999994 1.0</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>数学の部品を取り込む</td><td></td></tr>
+<tr><td><strong>3</strong></td><td>底2・底10・底e の対数</td><td>10.0、3.0、1.0。 <code>math.e</code> は自然対数の底</td></tr>
+<tr><td><strong>4</strong></td><td>1〜100の和を、足し算と、等差数列の公式の両方で求める</td><td>どちらも5050。公式なら繰返しが要らない（O(1)）</td></tr>
+<tr><td><strong>5</strong></td><td>初項3・公比2の等比数列の最初の5項</td><td>[3, 6, 12, 24, 48]</td></tr>
+<tr><td><strong>6</strong></td><td>三角関数：sin 30° と cos 0°</td><td><code>radians</code> で角度（度）をラジアン（円の半径を単位にした角度）に変換してから渡す。sin 30° は 0.5 のはずが、誤差で 0.49999999999999994 になる（15-6）</td></tr>
+</table>
+<h3>■ 三角関数</h3>
+<p><strong>三角関数</strong>（sin・cos・tan）は、直角三角形の角度と辺の比の関係です。プログラムでは、角度から座標を計算する（地図、図形の回転、ゲームの動き）、波（音・電気・周期的な変化）を表す、のに使われます。</p>
+<h3>■ 因数分解</h3>
+<p><strong>因数分解</strong>は、数や式を、掛け算の形に分けることです。12＝2×2×3（素因数分解）、x²−5x＋6＝(x−2)(x−3) など。大きな数の素因数分解は、とても時間がかかることが知られていて、その難しさが、公開鍵暗号（RSA暗号。第3巻（セキュリティ）第8章）の安全の根拠になっています。</p>
+<p><strong>コード15-6 素因数分解（割れるだけ割っていく）</strong> <small>（Python）</small></p>
+<pre><code>def factorize(n):
+    result = []
+    d = 2
+    while d * d &lt;= n:
+        while n % d == 0:
+            result.append(d)
+            n = n // d
+        d = d + 1
+    if n &gt; 1:
+        result.append(n)
+    return result
+
+print(factorize(12), factorize(360), factorize(97))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>[2, 2, 3] [2, 2, 2, 3, 3, 5] [97]</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>n を素因数分解して、素因数のリストを返す関数</td><td></td></tr>
+<tr><td><strong>2</strong></td><td>結果のリスト</td><td></td></tr>
+<tr><td><strong>3</strong></td><td>割る数 d を2から始める</td><td></td></tr>
+<tr><td><strong>4</strong></td><td>d×d が n 以下の間くり返す</td><td>n が d×d より小さければ、n 自身が素数か1になっている。全部の数を試すより速い</td></tr>
+<tr><td><strong>5〜7</strong></td><td>d で割り切れる間、d を結果に加え、n を d で割る</td><td>剰余（第3章）で割り切れるかを調べる。同じ素因数が何回もあることがある</td></tr>
+<tr><td><strong>8</strong></td><td>次の d へ</td><td></td></tr>
+<tr><td><strong>9〜10</strong></td><td>残った n が1より大きければ、それも素因数</td><td>97のような素数は、そのまま残る</td></tr>
+<tr><td><strong>11</strong></td><td>結果を返す</td><td></td></tr>
+<tr><td><strong>13</strong></td><td>3つの数を試す</td><td>12＝2×2×3、360＝2³×3²×5、97は素数</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">対数<small>　logarithm</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>ある数（底）を何乗すれば、その数になるかを表す数</p>
+<p class="tc-ana"><strong>たとえ：</strong>紙を半分に折り続けるとき、「何回折ればこの厚さになるか」。回数が対数</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>logos（比・ことば）＋arithmos（数）。17世紀にネイピアが、大きな数の掛け算を足し算で計算するために考えた</dd>
+<dt><strong>② 仕組み</strong></dt><dd>2ˣ＝8 なら x＝log₂8＝3。掛け算が足し算になり（log ab＝log a＋log b）、とても大きな数を小さな数で表せる</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>天文学や航海の、けたの大きな掛け算を手で速く計算する必要があった。対数表と計算尺が、電卓のない時代の計算を支えた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>地震のマグニチュード、音の大きさ（デシベル）、酸性度（pH）。どれも対数の目盛り</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>「顧客が1000件から100万件に増えても、2分探索なら比較は10回から20回」という見積もり（第12章）は、対数の計算</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>対数</strong>は「何乗か」。<strong>べき乗</strong>（指数）はその逆で「何回掛けるか」。<strong>常用対数</strong>は底10、<strong>自然対数</strong>は底e、計算量では底2が多い</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「log は、データが増えるとどんどん大きくなる」は半分誤解。増えはするが、とてもゆっくり（100万でも約20）</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　2を何回かければ、その数になるかの回数</li>
+<li><strong>中学生</strong>　ある数を何乗すれば、目的の数になるかを表す数</li>
+<li><strong>高校生</strong>　aˣ＝b のときの x＝logₐb。積を和に変え、指数関数の逆関数になる</li>
+<li><strong>IT未経験の社会人</strong>　「件数が何倍になったら、手間はいくつ増えるか」を小さく表す計算</li>
+<li><strong>専門家</strong>　指数関数の逆関数。計算量では底を問わず O(log n) と書く</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：紙は実際には8回ほどしか折れないが、対数の計算には、そうした物の限界はない</p>
+</div>
+</div>
+</div>
+<h2>15-5 微分と積分の意味</h2>
+<p><strong>微分</strong>は「<strong>変化の速さ</strong>」、<strong>積分</strong>は「<strong>変化の積み重ね（面積）</strong>」です。</p>
+<ul>
+<li>車の位置の変化の速さが<strong>速度</strong>（微分）、速度を時間で積み重ねると<strong>進んだ距離</strong>（積分）。</li>
+<li>「1時間あたり何件の着信が来ているか」が微分、「今日1日で何件来たか」が積分の考え方。</li>
+</ul>
+<p>微分と積分は、互いに逆の関係です。コンピューターは、式のままでは微分・積分できない問題が多いので、細かく区切って近似します（15-7）。</p>
+<h2>15-6 誤差 ― 近似の「ずれ」を測る</h2>
+<p>コンピューターの計算は、近似です。0.1 は2進数でぴったり表せず（第2巻（コンピューターとOS）2-2）、数値計算は途中で打ち切ります。<strong>丸め誤差・打切り誤差・桁落ち・情報落ち</strong>の意味は、第2巻（コンピューターとOS）2-4で学びました。ここでは、誤差の<strong>大きさの測り方</strong>を学びます。</p>
+<table>
+<tr><th><strong>言葉</strong></th><th><strong>計算</strong></th><th><strong>意味</strong></th></tr>
+<tr><td><strong>絶対誤差</strong></td><td>近似値 − 真の値（の大きさ）</td><td>ずれの大きさそのもの</td></tr>
+<tr><td><strong>相対誤差</strong></td><td>絶対誤差 ÷ 真の値（の大きさ）</td><td>ずれの割合。値の大きさが違うもの同士を比べられる</td></tr>
+</table>
+<p>1kmを1001mと測った誤差（1m）と、1mを2mと測った誤差（1m）は、絶対誤差は同じでも、相対誤差は0.1％と100％で、まったく違います。</p>
+<p><strong>コード15-7 絶対誤差と相対誤差を計算する</strong> <small>（Python）</small></p>
+<pre><code>import math
+
+true_value = math.sqrt(2)
+approx = 1.41
+abs_err = abs(approx - true_value)
+rel_err = abs_err / abs(true_value)
+print(round(abs_err, 6), round(rel_err * 100, 4), "%")
+print(0.1 + 0.2, abs(0.1 + 0.2 - 0.3) &lt; 1e-9)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>0.004214 0.2979 %
+0.30000000000000004 True</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>数学の部品を取り込む</td><td></td></tr>
+<tr><td><strong>3</strong></td><td>真の値を √2 とする</td><td>実際は、これもコンピューターの中では近似値（約16けたまで正確）</td></tr>
+<tr><td><strong>4</strong></td><td>近似値を 1.41 とする</td><td></td></tr>
+<tr><td><strong>5</strong></td><td>絶対誤差＝ずれの大きさ</td><td><code>abs</code> は絶対値（マイナスを取る）</td></tr>
+<tr><td><strong>6</strong></td><td>相対誤差＝絶対誤差÷真の値</td><td></td></tr>
+<tr><td><strong>7</strong></td><td>絶対誤差と、相対誤差（％）を表示する</td><td>約0.004、約0.3％</td></tr>
+<tr><td><strong>8</strong></td><td>0.1＋0.2 と、「0.3とのずれが、とても小さいか」を表示する</td><td>0.300000<code>000</code>00000004 になる（丸め誤差）。小数を比べるときは <code>==</code> ではなく、「差が十分小さいか」で比べる。 <code>1e-9</code> は10の−9乗</td></tr>
+</table>
+<h2>15-7 数値解析 ― くり返しで近似する</h2>
+<p><strong>数値解析</strong>は、式の変形では答えが出ない問題を、<strong>くり返しの計算で、答えに近づけていく</strong>方法です。シラバスには、ニュートン法・オイラー法・数値積分が挙がっています。</p>
+<h3>■ ニュートン法 ― 方程式の解に近づく</h3>
+<p><strong>ニュートン法</strong>は、f(x)＝0 となる x（方程式の解）を求める方法です。</p>
+<ol>
+<li>答えの近くに、最初の x を決める。</li>
+<li>その点で、グラフの<strong>接線</strong>（その点での傾きの直線）を引き、接線が x 軸と交わる点を、次の x にする。式にするとx ← x − f(x) ÷ f′(x)（f′ は f の傾き＝微分）。</li>
+<li>x がほとんど変わらなくなるまでくり返す。</li>
+</ol>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 542 856 328" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図15-1 ニュートン法で x²−2＝0（答えは √2＝1.41421…）を解く" style="--mw:702px"><path d="M96,820 L96,555" fill="none" stroke="#222" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M96,748 L652,748" fill="none" stroke="#222" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><text x="88" y="562.0" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">8</text><text x="88" y="609.75" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">6</text><text x="88" y="657.5" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">4</text><text x="88" y="705.25" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">2</text><text x="88" y="753.0" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">0</text><text x="88" y="800.75" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">-2</text><text x="96.0" y="837" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">0</text><text x="269.33000000000004" y="837" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">1</text><text x="442.66" y="837" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">2</text><text x="615.99" y="837" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">3</text><text x="664" y="753" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">x</text><text x="107" y="570" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">y</text><polyline points="96.0,795.8 97.7,795.7 99.5,795.7 101.2,795.7 102.9,795.7 104.7,795.7 106.4,795.7 108.1,795.6 109.9,795.6 111.6,795.6 113.3,795.5 115.1,795.5 116.8,795.4 118.5,795.3 120.3,795.3 122.0,795.2 123.7,795.1 125.5,795.1 127.2,795.0 128.9,794.9 130.7,794.8 132.4,794.7 134.1,794.6 135.9,794.5 137.6,794.4 139.3,794.3 141.1,794.1 142.8,794.0 144.5,793.9 146.3,793.7 148.0,793.6 149.7,793.5 151.5,793.3 153.2,793.2 154.9,793.0 156.7,792.8 158.4,792.7 160.1,792.5 161.9,792.3 163.6,792.1 165.3,791.9 167.1,791.7 168.8,791.5 170.5,791.3 172.3,791.1 174.0,790.9 175.7,790.7 177.5,790.5 179.2,790.2 180.9,790.0 182.7,789.8 184.4,789.5 186.1,789.3 187.9,789.0 189.6,788.8 191.3,788.5 193.1,788.3 194.8,788.0 196.5,787.7 198.3,787.4 200.0,787.2 201.7,786.9 203.5,786.6 205.2,786.3 206.9,786.0 208.7,785.7 210.4,785.4 212.1,785.0 213.9,784.7 215.6,784.4 217.3,784.1 219.1,783.7 220.8,783.4 222.5,783.0 224.3,782.7 226.0,782.3 227.7,782.0 229.5,781.6 231.2,781.2 232.9,780.8 234.7,780.5 236.4,780.1 238.1,779.7 239.9,779.3 241.6,778.9 243.3,778.5 245.1,778.1 246.8,777.7 248.5,777.3 250.3,776.8 252.0,776.4 253.7,776.0 255.5,775.5 257.2,775.1 258.9,774.7 260.7,774.2 262.4,773.7 264.1,773.3 265.9,772.8 267.6,772.4 269.3,771.9 271.1,771.4 272.8,770.9 274.5,770.4 276.3,769.9 278.0,769.4 279.7,768.9 281.5,768.4 283.2,767.9 284.9,767.4 286.7,766.9 288.4,766.3 290.1,765.8 291.9,765.3 293.6,764.7 295.3,764.2 297.1,763.6 298.8,763.1 300.5,762.5 302.3,761.9 304.0,761.4 305.7,760.8 307.5,760.2 309.2,759.6 310.9,759.0 312.7,758.4 314.4,757.8 316.1,757.2 317.9,756.6 319.6,756.0 321.3,755.4 323.1,754.8 324.8,754.2 326.5,753.5 328.3,752.9 330.0,752.2 331.7,751.6 333.5,750.9 335.2,750.3 336.9,749.6 338.7,749.0 340.4,748.3 342.1,747.6 343.9,746.9 345.6,746.2 347.3,745.6 349.1,744.9 350.8,744.2 352.5,743.5 354.3,742.7 356.0,742.0 357.7,741.3 359.5,740.6 361.2,739.9 362.9,739.1 364.7,738.4 366.4,737.6 368.1,736.9 369.9,736.1 371.6,735.4 373.3,734.6 375.1,733.9 376.8,733.1 378.5,732.3 380.3,731.5 382.0,730.8 383.7,730.0 385.5,729.2 387.2,728.4 388.9,727.6 390.7,726.8 392.4,725.9 394.1,725.1 395.9,724.3 397.6,723.5 399.3,722.6 401.1,721.8 402.8,721.0 404.5,720.1 406.3,719.3 408.0,718.4 409.7,717.5 411.5,716.7 413.2,715.8 414.9,714.9 416.7,714.0 418.4,713.2 420.1,712.3 421.9,711.4 423.6,710.5 425.3,709.6 427.1,708.7 428.8,707.7 430.5,706.8 432.3,705.9 434.0,705.0 435.7,704.0 437.5,703.1 439.2,702.2 440.9,701.2 442.7,700.2 444.4,699.3 446.1,698.3 447.9,697.4 449.6,696.4 451.3,695.4 453.1,694.4 454.8,693.4 456.5,692.5 458.3,691.5 460.0,690.5 461.7,689.5 463.5,688.4 465.2,687.4 466.9,686.4 468.7,685.4 470.4,684.4 472.1,683.3 473.9,682.3 475.6,681.2 477.3,680.2 479.1,679.1 480.8,678.1 482.5,677.0 484.3,676.0 486.0,674.9 487.7,673.8 489.5,672.7 491.2,671.6 492.9,670.5 494.7,669.5 496.4,668.4 498.1,667.2 499.9,666.1 501.6,665.0 503.3,663.9 505.1,662.8 506.8,661.6 508.5,660.5 510.3,659.4 512.0,658.2 513.7,657.1 515.5,655.9 517.2,654.8 518.9,653.6 520.7,652.4 522.4,651.3 524.1,650.1 525.9,648.9 527.6,647.7 529.3,646.5 531.1,645.3 532.8,644.1 534.5,642.9 536.3,641.7 538.0,640.5 539.7,639.3 541.5,638.1 543.2,636.8 544.9,635.6 546.7,634.4 548.4,633.1 550.1,631.9 551.9,630.6 553.6,629.4 555.3,628.1 557.1,626.8 558.8,625.5 560.5,624.3 562.3,623.0 564.0,621.7 565.7,620.4 567.5,619.1 569.2,617.8 570.9,616.5 572.7,615.2 574.4,613.9 576.1,612.6 577.9,611.2 579.6,609.9 581.3,608.6 583.1,607.2 584.8,605.9 586.5,604.5 588.3,603.2 590.0,601.8 591.7,600.5 593.5,599.1 595.2,597.7 596.9,596.3 598.7,595.0 600.4,593.6 602.1,592.2 603.9,590.8 605.6,589.4 607.3,588.0 609.1,586.6 610.8,585.2 612.5,583.7 614.3,582.3 616.0,580.9 617.7,579.4 619.5,578.0 621.2,576.6 622.9,575.1 624.7,573.7 626.4,572.2 628.1,570.7 629.9,569.3 631.6,567.8 633.3,566.3 635.1,564.8 636.8,563.3 638.5,561.8 640.3,560.4 642.0,558.9 643.7,557.3" fill="none" stroke="#1c2f5e" stroke-width="2.2"/><path d="M615.99,580.875 L615.99,748" fill="none" stroke="#5f6b7e" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 3"/><path d="M615.99,580.875 L413.765889,748" fill="none" stroke="#1e8a7a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M413.765889,715.50639025125 L413.765889,748" fill="none" stroke="#5f6b7e" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 3"/><path d="M413.765889,715.50639025125 L349.425793,748" fill="none" stroke="#1e8a7a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="413.8" cy="748" rx="5" ry="5" fill="#1e8a7a"/><ellipse cx="349.4" cy="748" rx="5" ry="5" fill="#1e8a7a"/><ellipse cx="341.3" cy="748" rx="5" ry="5" fill="#1e8a7a"/><text x="458" y="771" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">x1＝1.8333</text><text x="394" y="788" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">x2＝1.4621</text><text x="390" y="805" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">x3＝1.4150</text><text x="618" y="572" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">y＝x²-2</text></svg></div><figcaption>図15-1 ニュートン法で x²−2＝0（答えは √2＝1.41421…）を解く。x＝3から始め、接線（緑）と x 軸の交点を次の x にすると、3回で</figcaption></figure>
+<p>1.415 まで近づく</p>
+<p><strong>コード15-8 ニュートン法で √2 を求める</strong> <small>（Python）</small></p>
+<pre><code>x = 3.0
+for k in range(1, 6):
+    x = x - (x * x - 2) / (2 * x)
+    print(k, x)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>1 1.8333333333333333
+2 1.4621212121212122
+3 1.4149984298948028
+4 1.4142137800471977
+5 1.4142135623731118</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>最初の x を 3 にする</td><td>答えの近くなら、どこから始めてもよい（遠すぎると失敗することもある）</td></tr>
+<tr><td><strong>2</strong></td><td>5回くり返す</td><td>本当は「x の変化が十分小さくなったら止める」と書く</td></tr>
+<tr><td><strong>3</strong></td><td>x ← x − f(x)÷f′(x) で次の x を計算する</td><td>f(x)＝x²−2、f′(x)＝2x（x² の傾きは 2x）</td></tr>
+<tr><td><strong>4</strong></td><td>回数と x を表示する</td><td>5回目には、√2（1.4142135623730951）と小数第<ins class="fix" title="修正 4-015: 5回目の値は小数第12位まで一致(…373|11 と …373|09)">12</ins>位まで一致する</td></tr>
+</table>
+<h3>■ オイラー法 ― 変化から未来を予測する</h3>
+<p><strong>オイラー法</strong>は、「今の値と、今の<strong>変化の速さ</strong>」から、少し先の値を予測することをくり返す方法です。y の変化の速さが y 自身に比例する（y′＝y。増えるほど速く増える）とき、刻み幅を h として、y ← y ＋ h × (変化の速さ) をくり返します。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 894 856 316" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図15-2 オイラー法で y′＝y、y(0)＝1 を解く（本当の答えは eᵗ）。" style="--mw:702px"><path d="M96,1160 L96,906" fill="none" stroke="#222" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M96,1160 L652,1160" fill="none" stroke="#222" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><text x="88" y="913.0" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">8</text><text x="88" y="976.0" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">6</text><text x="88" y="1039.0" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">4</text><text x="88" y="1102.0" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">2</text><text x="88" y="1165.0" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">0</text><text x="96.0" y="1181" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">0</text><text x="231.25" y="1181" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">0.5</text><text x="366.5" y="1181" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">1</text><text x="501.75" y="1181" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">1.5</text><text x="637.0" y="1181" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">2</text><text x="663" y="1165" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">t</text><text x="107" y="921" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">y</text><polyline points="96.0,1128.5 98.7,1128.2 101.4,1127.9 104.1,1127.5 106.8,1127.2 109.5,1126.9 112.2,1126.6 114.9,1126.2 117.6,1125.9 120.3,1125.5 123.0,1125.2 125.8,1124.8 128.5,1124.5 131.2,1124.1 133.9,1123.8 136.6,1123.4 139.3,1123.0 142.0,1122.7 144.7,1122.3 147.4,1121.9 150.1,1121.5 152.8,1121.1 155.5,1120.7 158.2,1120.4 160.9,1120.0 163.6,1119.6 166.3,1119.1 169.0,1118.7 171.7,1118.3 174.4,1117.9 177.1,1117.5 179.9,1117.1 182.6,1116.6 185.3,1116.2 188.0,1115.7 190.7,1115.3 193.4,1114.9 196.1,1114.4 198.8,1113.9 201.5,1113.5 204.2,1113.0 206.9,1112.5 209.6,1112.1 212.3,1111.6 215.0,1111.1 217.7,1110.6 220.4,1110.1 223.1,1109.6 225.8,1109.1 228.5,1108.6 231.2,1108.1 234.0,1107.5 236.7,1107.0 239.4,1106.5 242.1,1105.9 244.8,1105.4 247.5,1104.9 250.2,1104.3 252.9,1103.7 255.6,1103.2 258.3,1102.6 261.0,1102.0 263.7,1101.4 266.4,1100.9 269.1,1100.3 271.8,1099.7 274.5,1099.1 277.2,1098.4 279.9,1097.8 282.6,1097.2 285.4,1096.6 288.1,1095.9 290.8,1095.3 293.5,1094.6 296.2,1094.0 298.9,1093.3 301.6,1092.6 304.3,1092.0 307.0,1091.3 309.7,1090.6 312.4,1089.9 315.1,1089.2 317.8,1088.5 320.5,1087.8 323.2,1087.0 325.9,1086.3 328.6,1085.6 331.3,1084.8 334.0,1084.1 336.7,1083.3 339.5,1082.5 342.2,1081.7 344.9,1081.0 347.6,1080.2 350.3,1079.4 353.0,1078.6 355.7,1077.7 358.4,1076.9 361.1,1076.1 363.8,1075.2 366.5,1074.4 369.2,1073.5 371.9,1072.6 374.6,1071.8 377.3,1070.9 380.0,1070.0 382.7,1069.1 385.4,1068.2 388.1,1067.2 390.8,1066.3 393.6,1065.4 396.3,1064.4 399.0,1063.5 401.7,1062.5 404.4,1061.5 407.1,1060.5 409.8,1059.5 412.5,1058.5 415.2,1057.5 417.9,1056.5 420.6,1055.4 423.3,1054.4 426.0,1053.3 428.7,1052.2 431.4,1051.1 434.1,1050.1 436.8,1048.9 439.5,1047.8 442.2,1046.7 444.9,1045.6 447.7,1044.4 450.4,1043.3 453.1,1042.1 455.8,1040.9 458.5,1039.7 461.2,1038.5 463.9,1037.3 466.6,1036.0 469.3,1034.8 472.0,1033.5 474.7,1032.3 477.4,1031.0 480.1,1029.7 482.8,1028.4 485.5,1027.0 488.2,1025.7 490.9,1024.4 493.6,1023.0 496.3,1021.6 499.0,1020.2 501.8,1018.8 504.5,1017.4 507.2,1016.0 509.9,1014.5 512.6,1013.1 515.3,1011.6 518.0,1010.1 520.7,1008.6 523.4,1007.1 526.1,1005.5 528.8,1004.0 531.5,1002.4 534.2,1000.8 536.9,999.2 539.6,997.6 542.3,996.0 545.0,994.3 547.7,992.7 550.4,991.0 553.1,989.3 555.8,987.6 558.6,985.8 561.3,984.1 564.0,982.3 566.7,980.5 569.4,978.7 572.1,976.9 574.8,975.1 577.5,973.2 580.2,971.3 582.9,969.4 585.6,967.5 588.3,965.6 591.0,963.6 593.7,961.7 596.4,959.7 599.1,957.7 601.8,955.6 604.5,953.6 607.2,951.5 609.9,949.4 612.7,947.3 615.4,945.1 618.1,943.0 620.8,940.8 623.5,938.6 626.2,936.4 628.9,934.1 631.6,931.9 634.3,929.6 637.0,927.2 639.7,924.9 642.4,922.5 645.1,920.2 647.8,917.7 650.5,915.3" fill="none" stroke="#1c2f5e" stroke-width="2.2"/><polyline points="96.0,1128.5 231.2,1112.8 366.5,1089.1 501.8,1053.7 637.0,1000.5" fill="none" stroke="#1e8a7a" stroke-width="2" stroke-dasharray="6 4"/><ellipse cx="96.0" cy="1128.5" rx="4.5" ry="4.5" fill="#1e8a7a"/><ellipse cx="231.2" cy="1112.8" rx="4.5" ry="4.5" fill="#1e8a7a"/><ellipse cx="366.5" cy="1089.1" rx="4.5" ry="4.5" fill="#1e8a7a"/><ellipse cx="501.8" cy="1053.7" rx="4.5" ry="4.5" fill="#1e8a7a"/><ellipse cx="637.0" cy="1000.5" rx="4.5" ry="4.5" fill="#1e8a7a"/><polyline points="96.0,1128.5 163.6,1120.6 231.2,1110.8 298.9,1098.5 366.5,1083.1 434.1,1063.9 501.8,1039.8 569.4,1009.8 637.0,972.2" fill="none" stroke="#c0651a" stroke-width="2" stroke-dasharray="2 3"/><ellipse cx="96.0" cy="1128.5" rx="4.5" ry="4.5" fill="#c0651a"/><ellipse cx="163.6" cy="1120.6" rx="4.5" ry="4.5" fill="#c0651a"/><ellipse cx="231.2" cy="1110.8" rx="4.5" ry="4.5" fill="#c0651a"/><ellipse cx="298.9" cy="1098.5" rx="4.5" ry="4.5" fill="#c0651a"/><ellipse cx="366.5" cy="1083.1" rx="4.5" ry="4.5" fill="#c0651a"/><ellipse cx="434.1" cy="1063.9" rx="4.5" ry="4.5" fill="#c0651a"/><ellipse cx="501.8" cy="1039.8" rx="4.5" ry="4.5" fill="#c0651a"/><ellipse cx="569.4" cy="1009.8" rx="4.5" ry="4.5" fill="#c0651a"/><ellipse cx="637.0" cy="972.2" rx="4.5" ry="4.5" fill="#c0651a"/><text x="643" y="934" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="start">本当の答え eᵗ</text><text x="643" y="978" font-size="15.7" fill="#c0651a" font-weight="700" text-anchor="start">オイラー法 h＝0.25</text><text x="643" y="1021" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="start">オイラー法 h＝0.5</text></svg></div><figcaption>図15-2 オイラー法で y′＝y、y(0)＝1 を解く（本当の答えは eᵗ）。刻み幅 h が小さいほど本当の答えに近いが、それでも少しずつずれていく（打切り誤差）</figcaption></figure>
+<p><strong>コード15-9 オイラー法で、刻み幅による違いを見る</strong> <small>（Python）</small></p>
+<pre><code>import math
+
+for h in [0.5, 0.25, 0.01]:
+    y, t = 1.0, 0.0
+    while t &lt; 2 - 1e-9:
+        y = y + h * y
+        t = t + h
+    print(h, round(y, 4), round(math.exp(2), 4))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>0.5 5.0625 7.3891
+0.25 5.9605 7.3891
+0.01 7.316 7.3891</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>本当の答え e² を計算するために取り込む</td><td></td></tr>
+<tr><td><strong>3</strong></td><td>刻み幅を3通り試す</td><td></td></tr>
+<tr><td><strong>4</strong></td><td>最初の値 y＝1、時刻 t＝0</td><td></td></tr>
+<tr><td><strong>5</strong></td><td>t が2になるまで</td><td><code>- 1e-9</code> は、小数の誤差で t がわずかに2に届かず1回多く回るのを防ぐ工夫</td></tr>
+<tr><td><strong>6</strong></td><td>予測：y ← y ＋ h×（今の変化の速さ y）</td><td>「今の速さのまま h だけ進んだら」と考える</td></tr>
+<tr><td><strong>7</strong></td><td>時刻を h 進める</td><td></td></tr>
+<tr><td><strong>8</strong></td><td>刻み幅、予測した y、本当の答えを表示する</td><td>h が小さいほど 7.3891 に近づく。そのかわり、くり返しの回数が増える</td></tr>
+</table>
+<h3>■ 数値積分 ― 面積を細かく区切って足す</h3>
+<p><strong>数値積分</strong>は、グラフと x 軸の間の面積を、細い図形に区切って足し合わせて近似する方法です。区切った1つ1つを台形とみなすのが<strong>台形公式</strong>です。</p>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 24 856 286" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図15-3 y＝x² の 0〜2 の面積（本当は 8/3＝2.666…）を、4つ" style="--mw:702px"><polygon points="96,261 96,261.0 222.0,248.5625 348,211.25 474.0,149.0625 600,62.0 600,261" fill="#e9eef7" stroke="none" stroke-width="0" stroke-linejoin="round"/><polyline points="96.0,261.0 222.0,248.6 348.0,211.2 474.0,149.1 600.0,62.0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><path d="M222.0,248.5625 L222.0,261" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M348,211.25 L348,261" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M474.0,149.0625 L474.0,261" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M600,62.0 L600,261" fill="none" stroke="#1c2f5e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M96,261 L96,35" fill="none" stroke="#222" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M96,261 L652,261" fill="none" stroke="#222" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><text x="88" y="67.0" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">4</text><text x="88" y="116.75" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">3</text><text x="88" y="166.5" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">2</text><text x="88" y="216.25" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">1</text><text x="88" y="266.0" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">0</text><text x="96" y="282" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">0</text><text x="222.0" y="282" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">0.5</text><text x="348" y="282" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">1</text><text x="474.0" y="282" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">1.5</text><text x="600" y="282" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">2</text><text x="664" y="266" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">x</text><text x="107" y="46" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">y</text><polyline points="96.0,261.0 98.5,261.0 101.0,261.0 103.6,261.0 106.1,260.9 108.6,260.9 111.1,260.8 113.6,260.8 116.2,260.7 118.7,260.6 121.2,260.5 123.7,260.4 126.2,260.3 128.8,260.2 131.3,260.0 133.8,259.9 136.3,259.7 138.8,259.6 141.4,259.4 143.9,259.2 146.4,259.0 148.9,258.8 151.4,258.6 154.0,258.4 156.5,258.1 159.0,257.9 161.5,257.6 164.0,257.4 166.6,257.1 169.1,256.8 171.6,256.5 174.1,256.2 176.6,255.9 179.2,255.6 181.7,255.2 184.2,254.9 186.7,254.6 189.2,254.2 191.8,253.8 194.3,253.4 196.8,253.0 199.3,252.6 201.8,252.2 204.4,251.8 206.9,251.4 209.4,250.9 211.9,250.5 214.4,250.0 217.0,249.5 219.5,249.1 222.0,248.6 224.5,248.1 227.0,247.5 229.6,247.0 232.1,246.5 234.6,246.0 237.1,245.4 239.6,244.8 242.2,244.3 244.7,243.7 247.2,243.1 249.7,242.5 252.2,241.9 254.8,241.3 257.3,240.6 259.8,240.0 262.3,239.3 264.8,238.7 267.4,238.0 269.9,237.3 272.4,236.6 274.9,235.9 277.4,235.2 280.0,234.5 282.5,233.8 285.0,233.0 287.5,232.3 290.0,231.5 292.6,230.7 295.1,230.0 297.6,229.2 300.1,228.4 302.6,227.5 305.2,226.7 307.7,225.9 310.2,225.1 312.7,224.2 315.2,223.3 317.8,222.5 320.3,221.6 322.8,220.7 325.3,219.8 327.8,218.9 330.4,218.0 332.9,217.0 335.4,216.1 337.9,215.2 340.4,214.2 343.0,213.2 345.5,212.2 348.0,211.2 350.5,210.3 353.0,209.2 355.6,208.2 358.1,207.2 360.6,206.2 363.1,205.1 365.6,204.0 368.2,203.0 370.7,201.9 373.2,200.8 375.7,199.7 378.2,198.6 380.8,197.5 383.3,196.3 385.8,195.2 388.3,194.1 390.8,192.9 393.4,191.7 395.9,190.5 398.4,189.4 400.9,188.2 403.4,187.0 406.0,185.7 408.5,184.5 411.0,183.3 413.5,182.0 416.0,180.8 418.6,179.5 421.1,178.2 423.6,176.9 426.1,175.6 428.6,174.3 431.2,173.0 433.7,171.7 436.2,170.3 438.7,169.0 441.2,167.6 443.8,166.3 446.3,164.9 448.8,163.5 451.3,162.1 453.8,160.7 456.4,159.3 458.9,157.8 461.4,156.4 463.9,155.0 466.4,153.5 469.0,152.0 471.5,150.6 474.0,149.1 476.5,147.6 479.0,146.1 481.6,144.5 484.1,143.0 486.6,141.5 489.1,139.9 491.6,138.4 494.2,136.8 496.7,135.2 499.2,133.6 501.7,132.0 504.2,130.4 506.8,128.8 509.3,127.2 511.8,125.6 514.3,123.9 516.8,122.3 519.4,120.6 521.9,118.9 524.4,117.2 526.9,115.5 529.4,113.8 532.0,112.1 534.5,110.4 537.0,108.6 539.5,106.9 542.0,105.1 544.6,103.4 547.1,101.6 549.6,99.8 552.1,98.0 554.6,96.2 557.2,94.4 559.7,92.6 562.2,90.7 564.7,88.9 567.2,87.0 569.8,85.2 572.3,83.3 574.8,81.4 577.3,79.5 579.8,77.6 582.4,75.7 584.9,73.8 587.4,71.8 589.9,69.9 592.4,67.9 595.0,66.0 597.5,64.0 600.0,62.0 602.5,60.0 605.0,58.0 607.6,56.0 610.1,54.0 612.6,51.9 615.1,49.9 617.6,47.8 620.2,45.8 622.7,43.7 625.2,41.6 627.7,39.5 630.2,37.4 632.8,35.3 635.3,33.2 637.8,32.2 640.3,32.2 642.8,32.2 645.4,32.2 647.9,32.2 650.4,32.2 652.9,32.2 655.4,32.2" fill="none" stroke="#b8323f" stroke-width="2.2"/><text x="608" y="69" font-size="15.7" fill="#b8323f" font-weight="700" text-anchor="start">y＝x²</text><text x="446" y="237" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="middle">台形の面積の和で近似</text></svg></div><figcaption>図15-3 y＝x² の 0〜2 の面積（本当は 8/3＝2.666…）を、4つの台形で近似する</figcaption></figure>
+<p><strong>コード15-10 台形公式で面積を求める</strong> <small>（Python）</small></p>
+<pre><code>def trapezoid(f, a, b, n):
+    h = (b - a) / n
+    s = (f(a) + f(b)) / 2
+    for i in range(1, n):
+        s = s + f(a + i * h)
+    return s * h
+
+f = lambda x: x * x
+for n in [4, 100]:
+    print(n, trapezoid(f, 0, 2, n), 8 / 3)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>4 2.75 2.6666666666666665
+100 2.6668000000000003 2.6666666666666665</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>f を a〜b で n 個の台形に区切って面積を返す関数</td><td></td></tr>
+<tr><td><strong>2</strong></td><td>1つの台形の幅 h</td><td></td></tr>
+<tr><td><strong>3</strong></td><td>両はしの高さは、半分ずつ数える</td><td>台形の面積は（上底＋下底）×高さ÷2。まん中の高さは隣り合う2つの台形で使うので、まとめると両はしだけ半分になる</td></tr>
+<tr><td><strong>4〜5</strong></td><td>まん中の点の高さを全部足す</td><td></td></tr>
+<tr><td><strong>6</strong></td><td>高さの合計に幅を掛けて、面積にする</td><td></td></tr>
+<tr><td><strong>8</strong></td><td>f(x)＝x² を、小さな関数（lambda）で作る</td><td></td></tr>
+<tr><td><strong>9〜10</strong></td><td>4分割と100分割で計算し、本当の値と並べる</td><td>4分割は2.75、100分割は2.6668。区切るほど近づく</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">ニュートン法<small>　Newton's method</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>接線と x 軸の交点を次の予想にすることをくり返し、方程式の解に近づく方法</p>
+<p class="tc-ana"><strong>たとえ：</strong>坂道を下りながら谷底を探すとき、足元の傾きを見て「このまま行けば、ここで平らになる」と見当をつけて進む</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>物理学者アイザック・ニュートンの名前から。ニュートン・ラフソン法とも</dd>
+<dt><strong>② 仕組み</strong></dt><dd>x ← x − f(x)÷f′(x) をくり返す。f′(x) は x での傾き（微分）。答えの近くから始めると、1回ごとに正しいけたの数がおよそ2倍になる</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>x⁵＋x＝3 のように、式の変形では解けない方程式の答えを、数値で求める必要があった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>電卓やコンピューターの平方根の計算、AIの学習（傾きを使って誤差を小さくする方法の仲間）</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>直接使う場面は少ないが、「くり返して近づける」「止める条件を決める」という考え方は、数値計算のコードを読むときの基本</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>ニュートン法</strong>は傾き（微分）を使って速く近づく。<strong>2分法</strong>（第11章の2分探索の考え方）は範囲を半分ずつにする（遅いが確実）</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「ニュートン法はいつでも答えに近づく」は誤解。始める点が悪い、傾きが0に近い、などのときは、遠くへ飛んだり、行ったり来たりする</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　線をひいて、こたえにだんだん近づけていく計算のしかた</li>
+<li><strong>中学生</strong>　グラフの接線を使って、方程式の答えにくり返し近づく方法</li>
+<li><strong>高校生</strong>　接線の x 切片を次の近似値とする反復法。近似解は2次収束する</li>
+<li><strong>IT未経験の社会人</strong>　今の傾きから見当をつけ、何度か修正して答えを絞り込む方法</li>
+<li><strong>専門家</strong>　非線形方程式の反復解法。局所的に2次収束、初期値依存性がある</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：坂道は足で確かめながら進むが、ニュートン法は傾きの式（微分）が分からないと使えない</p>
+</div>
+</div>
+</div>
+<h2>15-8 待ち行列理論の入口</h2>
+<p><strong>待ち行列理論</strong>は、窓口や電話のように、「お客さまが来て、並んで、サービスを受ける」仕組みで、<strong>どれくらい待つか</strong>を計算する数学です。キュー（第8章）の、待ち時間の数学です。</p>
+<p>いちばん簡単な形（<strong>M/M/1</strong>：来る間隔も応対時間もばらばら（ランダム）で、窓口が1つ）では、次の式が知られています。</p>
+<table>
+<tr><th><strong>言葉</strong></th><th><strong>記号・式</strong></th><th><strong>意味</strong></th></tr>
+<tr><td>平均到着率</td><td>λ（ラムダ）</td><td>1分あたり、平均何人来るか</td></tr>
+<tr><td>平均サービス率</td><td>μ（ミュー）</td><td>1分あたり、平均何人に応対できるか</td></tr>
+<tr><td>利用率</td><td>ρ（ロー）＝ λ ÷ μ</td><td>窓口がふさがっている割合。1未満でないと、列はどこまでも長くなる</td></tr>
+<tr><td>平均待ち時間</td><td>ρ ÷ (1 − ρ) × 平均応対時間</td><td>並んでから応対が始まるまでの平均</td></tr>
+</table>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 334 856 304" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図15-4 M/M/1 の平均待ち時間（平均応対時間の何倍か）。利用率 ρ が0" style="--mw:702px"><path d="M96,590 L96,350" fill="none" stroke="#222" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M96,590 L651,590" fill="none" stroke="#222" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/><text x="88" y="355" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">20</text><text x="88" y="415" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">15</text><text x="88" y="475" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">10</text><text x="88" y="535" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">5</text><text x="88" y="595" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="end">0</text><text x="96.0" y="610" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">0</text><text x="207.0" y="610" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">0.2</text><text x="318.0" y="610" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">0.4</text><text x="429.0" y="610" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">0.6</text><text x="540.0" y="610" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">0.8</text><text x="651.0" y="610" font-size="13.5" fill="#5f6b7e" font-weight="400" text-anchor="middle">1.0</text><text x="696" y="595" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">ρ（利用率）</text><text x="225" y="356" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">待ち時間（平均の応対時間の何倍か）</text><polyline points="96.0,590.0 98.2,590.0 100.4,589.9 102.7,589.9 104.9,589.8 107.1,589.8 109.3,589.7 111.5,589.7 113.8,589.6 116.0,589.6 118.2,589.5 120.4,589.4 122.6,589.4 124.9,589.3 127.1,589.3 129.3,589.2 131.5,589.2 133.7,589.1 136.0,589.1 138.2,589.0 140.4,589.0 142.6,588.9 144.8,588.8 147.1,588.8 149.3,588.7 151.5,588.7 153.7,588.6 155.9,588.5 158.2,588.5 160.4,588.4 162.6,588.4 164.8,588.3 167.0,588.2 169.3,588.2 171.5,588.1 173.7,588.0 175.9,588.0 178.1,587.9 180.4,587.8 182.6,587.8 184.8,587.7 187.0,587.6 189.2,587.6 191.5,587.5 193.7,587.4 195.9,587.4 198.1,587.3 200.3,587.2 202.6,587.1 204.8,587.1 207.0,587.0 209.2,586.9 211.4,586.8 213.7,586.8 215.9,586.7 218.1,586.6 220.3,586.5 222.5,586.5 224.8,586.4 227.0,586.3 229.2,586.2 231.4,586.1 233.6,586.0 235.9,586.0 238.1,585.9 240.3,585.8 242.5,585.7 244.7,585.6 247.0,585.5 249.2,585.4 251.4,585.3 253.6,585.2 255.8,585.1 258.1,585.1 260.3,585.0 262.5,584.9 264.7,584.8 266.9,584.7 269.2,584.6 271.4,584.5 273.6,584.4 275.8,584.2 278.0,584.1 280.3,584.0 282.5,583.9 284.7,583.8 286.9,583.7 289.1,583.6 291.4,583.5 293.6,583.4 295.8,583.2 298.0,583.1 300.2,583.0 302.5,582.9 304.7,582.8 306.9,582.6 309.1,582.5 311.3,582.4 313.6,582.3 315.8,582.1 318.0,582.0 320.2,581.9 322.4,581.7 324.7,581.6 326.9,581.5 329.1,581.3 331.3,581.2 333.5,581.0 335.8,580.9 338.0,580.7 340.2,580.6 342.4,580.4 344.6,580.3 346.9,580.1 349.1,579.9 351.3,579.8 353.5,579.6 355.7,579.4 358.0,579.3 360.2,579.1 362.4,578.9 364.6,578.7 366.8,578.6 369.1,578.4 371.3,578.2 373.5,578.0 375.7,577.8 377.9,577.6 380.2,577.4 382.4,577.2 384.6,577.0 386.8,576.8 389.0,576.6 391.3,576.4 393.5,576.1 395.7,575.9 397.9,575.7 400.1,575.5 402.4,575.2 404.6,575.0 406.8,574.7 409.0,574.5 411.2,574.2 413.5,574.0 415.7,573.7 417.9,573.4 420.1,573.2 422.3,572.9 424.6,572.6 426.8,572.3 429.0,572.0 431.2,571.7 433.4,571.4 435.7,571.1 437.9,570.8 440.1,570.4 442.3,570.1 444.5,569.7 446.8,569.4 449.0,569.0 451.2,568.7 453.4,568.3 455.6,567.9 457.9,567.5 460.1,567.1 462.3,566.7 464.5,566.3 466.7,565.9 469.0,565.4 471.2,565.0 473.4,564.5 475.6,564.0 477.8,563.5 480.1,563.0 482.3,562.5 484.5,562.0 486.7,561.5 488.9,560.9 491.2,560.3 493.4,559.7 495.6,559.1 497.8,558.5 500.0,557.9 502.3,557.2 504.5,556.5 506.7,555.8 508.9,555.1 511.1,554.4 513.4,553.6 515.6,552.8 517.8,552.0 520.0,551.2 522.2,550.3 524.5,549.4 526.7,548.4 528.9,547.5 531.1,546.4 533.3,545.4 535.6,544.3 537.8,543.2 540.0,542.0 542.2,540.8 544.4,539.5 546.7,538.2 548.9,536.8 551.1,535.3 553.3,533.8 555.5,532.2 557.8,530.6 560.0,528.8 562.2,527.0 564.4,525.1 566.6,523.1 568.9,520.9 571.1,518.7 573.3,516.3 575.5,513.8 577.7,511.1 580.0,508.2 582.2,505.2 584.4,502.0 586.6,498.6 588.8,494.9 591.1,490.9 593.3,486.6 595.5,482.0 597.7,477.0 599.9,471.6 602.2,465.6 604.4,459.1 606.6,452.0 608.8,444.1 611.0,435.3 613.3,425.5 615.5,414.5 617.7,402.0 619.9,387.7 622.1,371.2 624.4,352.0" fill="none" stroke="#1c2f5e" stroke-width="2.2"/><ellipse cx="373.5" cy="578.0" rx="5.5" ry="5.5" fill="#1e8a7a"/><text x="364.5" y="583.0" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="end">ρ＝0.5 → 1倍</text><ellipse cx="540.0" cy="542.0" rx="5.5" ry="5.5" fill="#1e8a7a"/><text x="531.0" y="547.0" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="end">ρ＝0.8 → 4倍</text><ellipse cx="595.5" cy="482.0" rx="5.5" ry="5.5" fill="#1e8a7a"/><text x="586.5" y="487.0" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="end">ρ＝0.9 → 9倍</text></svg></div><figcaption>図15-4 M/M/1 の平均待ち時間（平均応対時間の何倍か）。利用率 ρ が0.8を超えると、待ち時間は急に長くなる</figcaption></figure>
+<p><strong>コード15-11 M/M/1 の平均待ち時間を計算する</strong> <small>（Python）</small></p>
+<pre><code>service = 4
+for rho in [0.5, 0.8, 0.9, 0.95]:
+    wait = rho / (1 - rho) * service
+    print(rho, round(wait, 1), "分")</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>0.5 4.0 分
+0.8 16.0 分
+0.9 36.0 分
+0.95 76.0 分</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>平均応対時間を4分とする</td><td>μ＝1÷4（1分あたり0.25人）</td></tr>
+<tr><td><strong>2</strong></td><td>利用率を4通り試す</td><td></td></tr>
+<tr><td><strong>3</strong></td><td>平均待ち時間＝ρ÷(1−ρ)×平均応対時間</td><td></td></tr>
+<tr><td><strong>4</strong></td><td>利用率と待ち時間を表示する</td><td>0.5なら4分、0.8なら16分、0.9なら36分、0.95なら76分</td></tr>
+</table>
+<p>利用率が80％から90％に上がると、待ち時間は16分から36分に2倍以上になります。<strong>少しの混み具合の差が、待ち時間の大きな差になる</strong>のが、待ち行列の大事な性質です。</p>
+<div class="tool" data-tool="mm1"></div><div class="tc">
+<h3 class="term tc-name">待ち行列理論<small>　queueing theory</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>並んで待つ仕組みで、待ち時間や列の長さを確率で計算する数学</p>
+<p class="tc-ana"><strong>たとえ：</strong>スーパーのレジの混み具合を、来る人の多さとレジの速さから、前もって見積もる</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>queue（待ち行列）＋theory（理論）。デンマークの技術者アーランが、電話交換機の回線数を決めるために研究したのが始まりとされる</dd>
+<dt><strong>② 仕組み</strong></dt><dd>来る間隔と応対時間の分布、窓口の数でモデルを決め（M/M/1 など）、利用率 ρ＝λ/μ から平均待ち時間や列の長さを計算する</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>電話の回線や交換手の数を、どれだけ用意すれば待たせずに済むかを、勘ではなく計算で決めたかった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>レジや銀行の窓口の数、Webサーバーの台数、道路の信号、病院の受付の設計</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>コールセンターのオペレーターの人数の見積もり（「アーランC式」という、窓口が複数ある場合の式がよく使われる）。実際の算出方法は<strong>職場で確認</strong></dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>待ち行列理論</strong>は待ち時間の数学。<strong>キュー</strong>（第8章）は待ち行列のデータ構造。<strong>M/M/1</strong> は窓口1つ、<strong>M/M/c</strong> は窓口 c 個のモデル</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「利用率が90％なら、10％の余裕がある」と考えるのは誤解。待ち時間は ρ÷(1−ρ) で増えるので、90％ではとても長く待たせる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　ならんでまつじかんを、けいさんでよそうする学問</li>
+<li><strong>中学生</strong>　並んで待つ人の数や待ち時間を、来る人数と応対の速さから計算する数学</li>
+<li><strong>高校生</strong>　到着とサービスの確率過程から待ち時間・待ち行列長を求める理論</li>
+<li><strong>IT未経験の社会人</strong>　「何人で受ければ、何分以内に応答できるか」を見積もる計算</li>
+<li><strong>専門家</strong>　確率過程に基づく待ち行列系の解析。M/M/1のWq＝ρ/(μ−λ)</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：レジの見積もりは経験でもできるが、待ち行列理論は「来る間隔がランダム」などの前提の上の計算で、前提が違うと答えもずれる</p>
+</div>
+</div>
+</div>
+<div class="tip">
+<p><strong>● 今の会社では：応対件数や待ち時間を集計する</strong></p>
+<ul>
+<li>コールセンターの応対を数字で見る指標には、着信数・応答率・平均待ち時間・平均応対時間（AHT：Average Handling Time）などがあります。電話システムの管理画面やCSVに、どの指標がどの名前で出るかは<strong>職場で確認</strong>。</li>
+<li>平均だけでなく、中央値と標準偏差を見ると、「一部の長い応対が平均を押し上げているのか」が分かります。</li>
+<li>必要なオペレーター数の見積もりは、待ち行列理論（アーランC式）を使うツールで行うことが多い。会社でどう決めているかは<strong>職場で確認</strong>。</li>
+</ul>
+</div>
+<p><strong>★ 試験ではこう出る</strong></p>
+<ul>
+<li>科目Bの「諸分野への適用」に向けて、平均・分散の計算や、行列の掛け算・集計の処理を、擬似言語のプログラムとして読めるようにしておく。科目Aに向けては、相対誤差・利用率と待ち時間・ニュートン法の考え方の計算を、自分でできるようにしておく。</li>
+</ul>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong> データ 2, 4, 4, 4, 5, 5, 7, 9 の、平均と母標準偏差の組合せはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 平均5、標準偏差2</li><li data-k="イ"><strong>イ</strong> 平均5、標準偏差4</li><li data-k="ウ"><strong>ウ</strong> 平均4.5、標準偏差2</li><li data-k="エ"><strong>エ</strong> 平均5、標準偏差1.5</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="イ">
+<p class="qz-stem"><strong>問2</strong> 行列 A＝[[1, 2], [3, 4]] と B＝[[2, 0], [1, 3]] の積 A×B の1行1列の値はどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 2</li><li data-k="イ"><strong>イ</strong> 4</li><li data-k="ウ"><strong>ウ</strong> 6</li><li data-k="エ"><strong>エ</strong> 10</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="イ">
+<p class="qz-stem"><strong>問3</strong> 真の値が 200、測った値が 196 のとき、相対誤差はどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 4</li><li data-k="イ"><strong>イ</strong> 0.02</li><li data-k="ウ"><strong>ウ</strong> 0.04</li><li data-k="エ"><strong>エ</strong> 0.98</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong> ニュートン法で f(x)＝x²−9 の解を、x＝5 から1回だけ求めた次の x はどれか（f′(x)＝2x）。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 3</li><li data-k="イ"><strong>イ</strong> 3.4</li><li data-k="ウ"><strong>ウ</strong> 4.6</li><li data-k="エ"><strong>エ</strong> 1.6</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ウ">
+<p class="qz-stem"><strong>問5</strong> M/M/1 のモデルで、利用率が0.75、平均応対時間が4分のとき、平均待ち時間はどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 3分</li><li data-k="イ"><strong>イ</strong> 4分</li><li data-k="ウ"><strong>ウ</strong> 12分</li><li data-k="エ"><strong>エ</strong> 16分</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong> コールセンターで、1時間に平均12件の着信があり、オペレーター1人が1件に平均4分かかる。M/M/1（オペレーター1人）とみなすとき、利用率と平均待ち時間の組合せとして正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 利用率0.48、平均待ち時間3.7分</li><li data-k="イ"><strong>イ</strong> 利用率0.8、平均待ち時間4分</li><li data-k="ウ"><strong>ウ</strong> 利用率0.8、平均待ち時間16分</li><li data-k="エ"><strong>エ</strong> 利用率1.25、平均待ち時間は計算できない</li></ol>
+</div>
+<div class="pager"><span><a href="ch14.html">← 第14章　論理と言語の数学</a></span><span><a href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch15" data-qid="問1">
+<p><strong>問1 答え ア</strong>合計40÷8＝5。偏差の2乗は 9, 1, 1, 1, 0, 0, 4, 16 で合計32、÷8で分散4、平方根で標準偏差2（15-1）。検算：<code>statistics.mean</code> が 5、 <code>statistics.pstdev</code> が 2.0。イは分散（4）を標準偏差と取り違えた誤り。ウは中央値（4.5）を平均と取り違えた誤り。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch15" data-qid="問2">
+<p><strong>問2 答え イ</strong> Aの1行目 (1, 2) と Bの1列目 (2, 1) を掛けて足すと 1×2＋2×1＝4（15-3）。検算：本文の行列の掛け算のコードで [[4, 6], [10, 12]] を確認。アは同じ位置どうしを掛けた（1×2）誤り。ウは1行2列、エは2行1列の値。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch15" data-qid="問3">
+<p><strong>問3 答え イ</strong>絶対誤差は |196−200|＝4、相対誤差は 4÷200＝0.02（2％）（15-6）。検算：Pythonで <code>abs(196 - 200) / 200</code>が 0.02。アは絶対誤差。ウは 4÷100 と割る数を間違えた誤り。エは 196÷200 で、比の値そのもの。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch15" data-qid="問4">
+<p><strong>問4 答え イ</strong> x − f(x)÷f′(x) ＝ 5 − (25−9)÷10 ＝ 5 − 1.6 ＝ 3.4（15-7）。検算：Pythonで <code>5 - (5*5 - 9) / (2*5)</code> が 3.4。アは真の解（何回かくり返すと近づく）。エは引く量（1.6）だけ。ウは<ins class="fix" title="修正 4-010: 4.6は5−0.4。引く量1.6ではなく0.4(4分の1)になっている">引く量が1.6ではなく0.4（4分の1）になっていて、割り算を取り違えた</ins>誤り。</p>
+</div></template><template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch15" data-qid="問5">
+<p><strong>問5 答え ウ</strong> 0.75÷(1−0.75)×4 ＝ 3×4 ＝ 12分（15-8）。検算：Pythonで <code>0.75 / (1 - 0.75) * 4</code> が 12.0。アは ρ÷(1−ρ)の 3 を分だと考えた誤り。イは平均応対時間そのもの。エは待ち時間＋応対時間（系にいる時間）と考えた誤りで、平均待ち時間ではない。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch15" data-qid="ボス">
+<p><strong>まとめ問題 答え ウ</strong> 1分あたりの到着は 12÷60＝0.2件、1分あたりの応対は 1÷4＝0.25件。利用率 ρ＝0.2÷0.25＝0.8。平均待ち時間は 0.8÷(1−0.8)×4 ＝ 16 分（ 15-8 ）。検算： Python で計算し 0.8 と 16.0 を確認（小数の誤差で16.000000000000004 になるため、丸めて確認）。イは待ち時間を平均応対時間とした誤り。アは時間の単位をそろえず 12×4÷100 のように計算した誤り。エは μ÷λ と逆に割った誤り（逆にすると1を超え、列が無限に伸びることになる）。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol4.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../tools.js" defer></script><script src="../app.js" defer></script></body></html>

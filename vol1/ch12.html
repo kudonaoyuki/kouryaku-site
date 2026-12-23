@@ -1,0 +1,118 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第1巻 第12章 回線と拠点をつなぐ ― WAN・インターネット回線・VPN・モバイル | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第1巻 第12章 回線と拠点をつなぐ ― WAN・インターネット回線・VPN・モバイル。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol1/ch12.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第1巻 ネットワークの基礎</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 ネットワークとは何か ― 全体像</a><a class="" href="ch02.html">第2章 数の準備 ― ビット・2進数・通信速度</a><a class="" href="ch03.html">第3章 LANの中身 ― ケーブル・スイッチ・無線LAN</a><a class="" href="ch04.html">第4章 通信の「階層」 ― OSI参照モデルとTCP/IP</a><a class="" href="ch05.html">第5章 IPアドレス ― ネットワークの住所</a><a class="" href="ch06.html">第6章 ルーターと住所の変換 ― 外へ出る道</a><a class="" href="ch07.html">第7章 TCP・UDP・ポート番号 ― 届け方と部屋番号</a><a class="" href="ch08.html">第8章 DHCP ― 設定を自動で配る係</a><a class="" href="ch09.html">第9章 DNS ― 名前を住所に変える</a><a class="" href="ch10.html">第10章 Webの仕組み ― ブラウザで何が起きているか</a><a class="" href="ch11.html">第11章 メールの仕組み ― 先輩が聞かれた質問に答える</a><a class="cur" href="ch12.html">第12章 回線と拠点をつなぐ ― WAN・インターネット回線・VPN・モバイル</a><a class="" href="ch13.html">第13章 ネットワークの入口を守る ― セキュリティへの橋渡し</a><a class="" href="ch14.html">第14章 「ネットが見られない」を切り分ける ― 実践とネットワーク管理</a><a class="" href="ch15.html">第15章 職場で確認すること ― 自分の会社のネットワーク図を描く</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録（シラバス対応表・用語集・出典一覧）</a></nav><main><!-- title: 第12章 回線と拠点をつなぐ ― WAN・インターネット回線・VPN・モバイル -->
+<h1>第12章　回線と拠点をつなぐ ― WAN・インターネット回線・VPN・モバイル</h1>
+<p>東京・栃木・千葉・石川。離れた拠点を、1つの会社としてつなぐ道。</p>
+<div class="point">
+<p><strong>この章のポイント</strong></p>
+<p>建物の外とつながるには回線（光回線など）とISP（プロバイダ）が要る。光回線のつなぎ方にはPPPoEとIPoEがある。</p>
+<p>拠点どうしは、専用線・閉域網か、インターネット＋VPNでつなぐ。VPNはトンネリング＋暗号化で「仮想の専用線」を作る。</p>
+<p>スマホはLTE・5Gの基地局につながる。SIM・eSIMが契約情報、MVNOは回線を借りる事業者、MNPは番号そのままの乗り換え。</p>
+</div>
+
+<h2>12-1 インターネット回線と通信事業者（光回線・ISP・IPoE）</h2>
+<p>会社や家からインターネットにつなぐには、ふつう2つの契約が関わります。</p>
+<table>
+<tr><th>役割</th><th>何を提供する？</th><th>たとえ</th></tr>
+<tr><td>回線事業者</td><td>建物まで光ファイバーなどの物理的な道を引く。ONU（第3章）を設置する</td><td>道路を作る会社</td></tr>
+<tr><td>ISP（プロバイダ）</td><td>Internet Service Provider。その道をインターネットにつなぐ。グローバルIPアドレスの割り当てなど</td><td>道路から高速道路への入口を管理する会社</td></tr>
+</table>
+<p>2つがセットになった契約もあり、請求書が1枚なのか2枚なのかは契約次第です。</p>
+<h3>光回線のつなぎ方：PPPoE と IPoE</h3>
+<table>
+<tr><th>方式</th><th>仕組み（ざっくり）</th><th>特徴</th></tr>
+<tr><td>PPPoE</td><td>PPP over Ethernet。ID・パスワードで認証してからつなぐ昔からの方式。途中の「網終端装置」を通る</td><td>利用者が多い時間帯に、その装置で混雑しやすい</td></tr>
+<tr><td>IPoE</td><td>IP over Ethernet。認証の手順を挟まず、IPv6でそのままつなぐ方式。IPv4の通信はIPv6の中に包んで運ぶ方式（IPv4 over IPv6）を併用することが多い</td><td>混雑しにくく速い傾向。ルーターがIPoE対応である必要がある</td></tr>
+</table>
+<p>PPPoE・IPoEの比較は一般的な説明です。IPoEはシラバスの「データリンク層」の用語例にあります。</p>
+<ul>
+<li>ベストエフォート：「最大1Gbps」のように、最大速度は目標で保証しないサービス。安い。</li>
+<li>帯域保証：「最低○Mbpsは保証する」サービス。高い。重要な拠点や業務で使う。</li>
+</ul>
+
+<h2>12-2 拠点同士をつなぐ方法とVPN、トンネリング</h2>
+<table>
+<tr><th>方法</th><th>仕組み</th><th>費用・安全性の傾向</th></tr>
+<tr><td>専用線</td><td>2拠点の間を自分たちだけの回線でつなぐ</td><td>高い。安全・品質が安定</td></tr>
+<tr><td>閉域網（IP-VPN・広域イーサネット）</td><td>通信事業者の網の中に、その会社専用の区画を作ってもらい、複数拠点をつなぐ</td><td>中くらい。インターネットを通らない</td></tr>
+<tr><td>インターネットVPN</td><td>各拠点のふつうのインターネット回線の上に、暗号化したトンネルを作ってつなぐ（IPsecなど）</td><td>安い。品質はインターネット次第</td></tr>
+<tr><td>リモートアクセスVPN</td><td>社外のPC1台から、会社のネットワークへトンネルを作る（SSL-VPNなど）</td><td>テレワークで使う</td></tr>
+<tr><td>クラウド中心</td><td>拠点どうしはつながず、全拠点がインターネット経由でクラウドサービスを使う</td><td>拠点間の通信が少ない会社向き</td></tr>
+</table>
+<p>分類と傾向は一般的な説明です。複数の回線を、ソフトウェアで状況に応じて使い分けるSD-WAN（Software-Defined WAN）という形もあります。</p>
+<h3>トンネリングとオーバーレイネットワーク</h3>
+<p>トンネリングは、あるパケットを、別のパケットの中にまるごと包んで運ぶことです（第4章のカプセル化を、もう一段重ねるイメージ）。インターネットの上を通っていても、中身は「石川のLANから東京のLANへ」のパケットのまま運べます。包むときに暗号化もすれば、途中で見られません。これがVPNの基本です。</p>
+<p>このように、実際の網（インターネットなど）の上に、仮想的な別のネットワークを重ねて作るものをオーバーレイネットワーク（overlay＝上に重ねる）といいます。VPNやSD-WANはその例です。シラバスでは「トンネリング」は中分類16のネットワーク管理、「オーバーレイネットワーク」はインターネット技術の用語例にあります。</p>
+<figure><svg class="redrawn" viewBox="0 0 380 522" role="img" aria-label="図12-1 トンネリングとVPN" style="max-width:100%;height:auto"><g data-step="1"><rect x="90" y="8" width="200" height="88" rx="8" fill="#e6f5f2" stroke="#1e8a7a" stroke-width="2"/><text x="190" y="32" font-size="15" fill="#1e8a7a" font-weight="700" text-anchor="middle">石川のLAN</text><rect x="126" y="46" width="128" height="38" rx="8" fill="#4a5a7a"/><text x="190.0" y="69.7" font-size="12" fill="#fff" text-anchor="middle">VPNルーター</text></g><g data-step="2"><ellipse cx="190" cy="232" rx="182" ry="112" fill="#f3f5f9" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="6 4"/><text x="60" y="226" font-size="13" fill="#6b7280" text-anchor="middle">インターネット</text><text x="60" y="244" font-size="12" fill="#6b7280" text-anchor="middle">（誰でも通る道）</text><path d="M190,96 L190,152" fill="none" stroke="#4a5a7a" stroke-width="3"/><rect x="112" y="152" width="156" height="166" rx="44" fill="#fff" stroke="#2c3e66" stroke-width="4"/><text x="190" y="176" font-size="13" fill="#2c3e66" font-weight="700" text-anchor="middle">トンネル（暗号化）</text></g><g data-step="3"><rect x="128" y="190" width="124" height="30" rx="8" fill="#c96a12"/><text x="190.0" y="209.7" font-size="12" fill="#fff" text-anchor="middle">外側の札</text><rect x="128" y="226" width="124" height="60" rx="8" fill="#fff" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="6 4"/><text x="190.0" y="250.7" font-size="12" fill="#1a1a1a" text-anchor="middle">中身：</text><text x="190.0" y="270.7" font-size="12" fill="#1a1a1a" text-anchor="middle">石川PC→東京PC</text></g><g data-step="4"><path d="M190,318 L190,362" fill="none" stroke="#4a5a7a" stroke-width="3"/><rect x="90" y="362" width="200" height="88" rx="8" fill="#e6f5f2" stroke="#1e8a7a" stroke-width="2"/><text x="190" y="386" font-size="15" fill="#1e8a7a" font-weight="700" text-anchor="middle">東京のLAN</text><rect x="126" y="400" width="128" height="38" rx="8" fill="#4a5a7a"/><text x="190.0" y="423.7" font-size="12" fill="#fff" text-anchor="middle">VPNルーター</text></g><g data-step="5"><text x="190" y="474" font-size="12" fill="#555" text-anchor="middle">外側の札＝インターネットを通るための住所</text><text x="190" y="492" font-size="12" fill="#555" text-anchor="middle">（ルーターどうしのグローバルIP）</text><text x="190" y="512" font-size="12" fill="#555" text-anchor="middle">中身＝社内のパケットをまるごと暗号化したもの</text></g></svg><figcaption>図12-1　トンネリングとVPN。パケットを別のパケットで包み、暗号化してインターネットを通す（図の中身：石川のLAN ― VPNルーター ―［トンネル（暗号化）］― インターネット（誰でも通る道）― VPNルーター ― 東京のLAN。外側の札＝インターネットを通るための住所（ルーターどうしのグローバルIP）、中身＝社内のパケットをまるごと暗号化したもの（石川PC→東京PC））</figcaption></figure>
+<figure>
+<table>
+<tr><th>東京</th><td rowspan="2" style="text-align:center">？<br>インターネット／閉域網／クラウド（職場で確認）</td><th>千葉</th></tr>
+<tr><td>回線：<br>ISP：<br>ルーター：<br>IPの範囲：</td><td>回線：<br>ISP：<br>ルーター：<br>IPの範囲：</td></tr>
+<tr><th>栃木</th><td></td><th>石川（システム部）</th></tr>
+<tr><td>回線：<br>ISP：<br>ルーター：<br>IPの範囲：</td><td></td><td>回線：<br>ISP：<br>ルーター：<br>IPの範囲：</td></tr>
+</table>
+<figcaption>図12-2　東京・栃木・千葉・石川の4拠点をつなぐ図（白地図）。実際のつなぎ方は不明なので、点線と「？」の部分を職場で確認して書き込む</figcaption></figure>
+
+<h2>12-3 スマホの通信（LTE・5G・SIM・MVNO・MNP など）</h2>
+<p>スマホは、街中にある基地局（携帯電話の電波を出すアンテナの設備）と電波でつながり、基地局から先は通信事業者の網を通ってインターネットや電話網へつながります。用語はシラバスの「モバイル通信・IoT通信の特徴」の用語例です。説明は一般的な内容です。</p>
+<table>
+<tr><th>用語</th><th>意味</th></tr>
+<tr><td>LTE</td><td>Long Term Evolution。いわゆる「4G」として広く使われている携帯電話の通信方式</td></tr>
+<tr><td>5G</td><td>第5世代移動通信システム。高速・大容量、低遅延（遅れが少ない）、多数同時接続が特徴</td></tr>
+<tr><td>ローカル5G</td><td>通信事業者ではなく、企業や自治体が自分の敷地内で免許を受けて作る5Gのネットワーク（工場など）</td></tr>
+<tr><td>SIMカード</td><td>Subscriber Identity Module。契約者を識別する情報が入った小さなICカード。スマホに挿して使う</td></tr>
+<tr><td>eSIM</td><td>embedded SIM。SIMの機能を本体に組み込んだもの。カードを挿さず、契約情報をダウンロードして書き込む</td></tr>
+<tr><td>MVNO</td><td>仮想移動体通信事業者（Mobile Virtual Network Operator）。自分で基地局を持たず、大手の通信網を借りてサービスを出す事業者。いわゆる格安SIMの会社</td></tr>
+<tr><td>MNP</td><td>Mobile Number Portability。電話番号をそのままに、他の通信事業者へ乗り換えられる制度</td></tr>
+<tr><td>ハンドオーバー</td><td>移動しながら通信するとき、つながる基地局を自動で切り替えること（通話が途切れないように）</td></tr>
+<tr><td>ローミング</td><td>契約している事業者のエリア外（海外など）で、提携する他の事業者の網を使って通信すること</td></tr>
+<tr><td>MIMO</td><td>複数のアンテナで同時に送受信して速くする技術（第3章のWi-Fiでも使う）</td></tr>
+<tr><td>LPWA</td><td>Low Power Wide Area。速度は遅いが、少ない電力で遠くまで届く通信。電池で何年も動くセンサー（IoT）向け</td></tr>
+<tr><td>IoTエリアネットワーク</td><td>IoT機器（ネットにつながるセンサーや家電など）が、近くの中継装置（ゲートウェイ）まで通信する範囲のネットワーク（Bluetooth・Zigbeeなどの近距離無線）</td></tr>
+</table>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 811 241" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図12-3 ハンドオーバー" style="--mw:665px"><defs><marker id="v1f12_3ac0651a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0651a"/></marker></defs><ellipse cx="236" cy="130" rx="228" ry="168" fill="#edf1f8" stroke="#1c2f5e" stroke-width="1.6" stroke-dasharray="6 4"/><ellipse cx="575" cy="130" rx="228" ry="170" fill="#e6f4f1" fill-opacity=".65" stroke="#1e8a7a" stroke-width="1.6" stroke-dasharray="2 4"/><path d="M163,66 L175,18 L187,66" fill="none" stroke="#1c2f5e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M167,51 L183,51" fill="none" stroke="#1c2f5e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M160,66 L190,66" fill="none" stroke="#1c2f5e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="175" y="91" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">基地局A</text><path d="M624,66 L636,18 L648,66" fill="none" stroke="#1c2f5e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M628,51 L644,51" fill="none" stroke="#1c2f5e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M621,66 L651,66" fill="none" stroke="#1c2f5e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="636" y="91" font-size="16.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">基地局B</text><rect x="298" y="140" width="34" height="52" rx="6" fill="#fff" stroke="#1c2f5e" stroke-width="2.5"/><text x="315" y="224" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">スマホ</text><path d="M345,168 L498,168" fill="none" stroke="#c0651a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v1f12_3ac0651a)"/><text x="420" y="155" font-size="15.1" fill="#c0651a" font-weight="700" text-anchor="middle">移動</text><text x="405" y="72" font-size="16.2" fill="#333" font-weight="700" text-anchor="middle">重なった所で</text><text x="405" y="95" font-size="16.2" fill="#333" font-weight="700" text-anchor="middle">A→Bに切り替え</text><text x="405" y="118" font-size="16.2" fill="#333" font-weight="700" text-anchor="middle">＝ハンドオーバー</text></svg></div><figcaption>図12-3　ハンドオーバー。基地局のエリア（円）の線の種類で区別（図の中身：基地局A・基地局Bの2つのエリアの間をスマホが移動し、「重なった所で A→B に切り替え＝ハンドオーバー」と注記）</figcaption></figure>
+
+<div class="tc">
+<h3 class="tc-name">重要用語　VPN　Virtual Private Network（仮想の専用ネットワーク）</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>① 一言で</strong>共用の網（インターネットなど）の上に、自分たち専用の通り道を仮想的に作る仕組み</p>
+<p class="tc-ana"><strong>② たとえ</strong>誰でも通る道路の中に、関係者しか入れない透明で中の見えないトンネルを通す</p>
+<dl class="tc-seven"><dt>③ 仕組み</dt><dd>社内のパケットを別のパケットで包み（トンネリング）、暗号化して送る。受け取った側で外して社内に流す。IPsecやSSL-VPNなどの方式がある</dd><dt>④ なぜ必要か</dt><dd>専用線より安く、拠点間やテレワークの通信を盗み見・改ざんから守るため</dd><dt>⑤ 現場では</dt><dd>拠点間の接続、テレワーク用のVPN接続ソフト、「VPNにつながらない」問い合わせ</dd><dt>⑥ 関連用語</dt><dd>トンネリング、オーバーレイネットワーク、IPsec、TLS、専用線、閉域網</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong>みんなが使う道の中に、自分たちだけの「秘密のトンネル」を作って通るしくみ。</li><li><strong>中学生</strong>インターネットを通るけど、中身は暗号で包んであるから、途中で見られても読めない。離れた支店どうしがつながる。</li><li><strong>高校生</strong>パケットをカプセル化して暗号化し、インターネット上に仮想の専用線を作る。拠点間型とリモートアクセス型がある。</li><li><strong>IT未経験の社会人</strong>家や外出先から、会社の中にいるのと同じように社内のシステムを使うための接続。つなぐ前と後で見えるものが変わる。</li><li><strong>専門家</strong>IPsec（トンネルモード、IKEで鍵交換）やTLSベースのVPNで、オーバーレイ上に機密性・完全性・認証を提供する。閉域網型のIP-VPNは事業者網内での論理分離（MPLSなど）による。</li></ol></div>
+<h4>たとえの「ずれ」</h4>
+<p>トンネルは物理的に別の道ですが、VPNは同じ道を通っています。だから混雑の影響は受けますし、「閉域網のVPN（IP-VPN）」は暗号化ではなく事業者の網の中での区分けで守る方式で、仕組みが違います。</p>
+</div>
+</div>
+
+<h3>■ 今の会社ではどこで出てくるか</h3>
+<ul>
+<li>回線手配（ベンダーコントロール）：新しい拠点や席の増設のとき、回線事業者・ISP・工事日程・ルーターの設定を調整する。回線の種類（光、帯域保証の有無）、PPPoEかIPoEか、固定IPの有無を確認する観点になる。</li>
+<li>4拠点のつなぎ方：図12-2を持って先輩に聞く（第15章）。請求書（回線・ISP・VPNサービス）の明細からも、どんな契約があるかのヒントが得られます。</li>
+<li>スマホの購入：通信事業者（大手かMVNOか）、SIMかeSIMか、MNPの手続き、海外出張時のローミング。会社のスマホの契約先は職場で確認。</li>
+</ul>
+
+<h2>確認問題　第12章</h2>
+<div class="qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong>　インターネットを利用して拠点間を接続し、通信を暗号化して専用線のように使う技術はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　NAT</li><li data-k="イ">イ　VPN</li><li data-k="ウ">ウ　DHCP</li><li data-k="エ">エ　MNP</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　MVNOの説明として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　自ら基地局などの設備を持ち、移動通信サービスを提供する事業者</li><li data-k="イ">イ　スマートフォン本体に組み込まれたSIM</li><li data-k="ウ">ウ　電話番号を変えずに通信事業者を変更できる制度</li><li data-k="エ">エ　他の事業者の無線通信網を借りて、移動通信サービスを提供する事業者</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　移動中の端末が、通信を継続したまま接続する基地局を切り替えることを何と呼ぶか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　ローミング</li><li data-k="イ">イ　フラッディング</li><li data-k="ウ">ウ　テザリング</li><li data-k="エ">エ　ハンドオーバー</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　省電力で広い範囲をカバーし、少量のデータを送るIoT機器に向く無線通信はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　5G</li><li data-k="イ">イ　LPWA</li><li data-k="ウ">ウ　IEEE 802.11be</li><li data-k="エ">エ　光回線</li></ol>
+</div>
+<div class="box ans">
+<h3>答えと解説（第12章）</h3>
+<div class="ans-item" data-qid="問1"><p><strong>問1　イ</strong>　アは住所の変換、ウは設定の自動配布、エは番号そのままの乗り換え制度です。</p></div>
+<div class="ans-item" data-qid="問2"><p><strong>問2　エ</strong>　アはMNO（自前の網を持つ事業者）、ウはMNP、イはeSIMの説明です。</p></div>
+<div class="ans-item" data-qid="問3"><p><strong>問3　エ</strong>　アは契約外のエリアで他の事業者の網を使うこと、ウはスマホを親機にして他の機器をネットにつなぐこと、イはスイッチの動作（第3章）です。</p></div>
+<div class="ans-item" data-qid="問4"><p><strong>問4　イ</strong>　アの5Gは高速・大容量向きで、省電力・長距離に特化したものではありません。ウはWi-Fi 7で高速向き、エは有線です。</p></div>
+</div>
+<div class="pager"><span><a href="ch11.html">← 第11章 メールの仕組み ― 先輩が聞かれた質問に答える</a></span><span><a href="ch13.html">第13章 ネットワークの入口を守る ― セキュリティへの橋渡し →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol1.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

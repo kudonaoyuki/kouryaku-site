@@ -1,0 +1,517 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第10巻 第3章 情報倫理とAI倫理 ― 技術者としての責任 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第10巻 第3章 情報倫理とAI倫理 ― 技術者としての責任。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol10/ch03.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第10巻 AI</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 AIの仕組み ― 機械学習から生成AI・AIエージェントまで</a><a class="" href="ch02.html">第2章 AIを仕事で使う ― できること・できないことを見分ける</a><a class="cur" href="ch03.html">第3章 情報倫理とAI倫理 ― 技術者としての責任</a><a class="" href="ch04.html">第4章 AI駆動開発 ― AIと一緒にソフトウェアを作る</a></nav><main>
+<h1>第3章 情報倫理とAI倫理</h1>
+<p class="subtitle">― 技術者としての責任</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 3</p>
+<p>ネットで情報を出す・受け取るときの心がけ（情報倫理）と、AIを社会で安心して使うための考え方（AI倫理・AIガバナンス）、そして技術者として判断をまちがえないための考え方（技術者倫理）を学ぶ。コールセンターで個人情報やAIの出力を扱う場面で、「何を確かめてから動くか」を言えるようになることが目標です。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>3日　1日目 3-1、2日目 3-2、3日目 3-3〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p data-src="ipa-fe-syllabus-0.1">★★☆（この本の目安）　出題数・配点は公式資料に記載なし。シラバス案では「情報倫理・AI倫理」が1つの中分類として立てられている。カタカナの用語（フィルターバブル、エコーチェンバー、マルインフォメーションなど）と、その意味を結びつけて覚える。誤情報・偽情報・マルインフォメーションの違い、説明可能性と解釈可能性の違い、ヒューマンインザループの意味を押さえる</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>自分の意思で自律的にデジタル社会と関わっていく考え方がデジタルシティズンシップ。一度ネットに出た情報は消しにくい（デジタルタトゥー）ので、出しすぎ（オーバーシェアリング）に気をつける。</li>
+<li>人の注目を集めることが価値になる仕組み（アテンションエコノミー）や、好みに合う情報ばかり見える状態（フィルターバブル）、似た意見が響き合う状態（エコーチェンバー）が、偏りや偽・誤情報の広がりを強める。</li>
+<li>誤った情報・害のある情報は、内容が正しいかと、だます・傷つけるつもりの有無で3つに分ける。誤情報（ミスインフォメーション）・偽情報（ディスインフォメーション）・マルインフォメーション。</li>
+<li>AIの判断の理由を人が分かるようにする技術が説明可能なAI（XAI）。大事な判断には人が途中で確かめる（ヒューマンインザループ）。組織としてAIを管理する仕組みがAIガバナンス、社内の決まりがAI利用ポリシー。</li>
+<li>AIのリスクには、ハルシネーション、古い出力情報、ディープフェイク、スロップスクワッティングがある。</li>
+<li>技術者は、法律を守る（遵法）だけでなく、学会などの倫理綱領を手がかりに、社会への影響を考えて判断する。集団思考に流されず、必要なら決まった窓口に知らせる（内部告発）。</li>
+</ul>
+</div>
+<p data-src="ipa-fe-syllabus-0.1">この章の範囲は、IPA「基本情報技術者試験 シラバス（案）Ver.0.1（2026年9月30日掲載）」の中分類27「情報倫理・AI倫理」の小分類1〜3（情報倫理・情報モラル、AI倫理・AIガバナンス、技術者倫理）です。IPAは内容を変更する可能性があると明記しています。</p>
+<p data-src="meti-soumu-ai-jigyosha-gl-1.2 iso-iec-42001-2023">AIがどう動くかは<a href="ch01.html">第1章 AIの仕組み</a>、AIを使うときの原則・指針（人間中心のAI社会原則、AI事業者ガイドライン、ISO/IEC 42001 など）は<a href="ch02.html#s2-1">第2章 2-1 AI利活用の原則と指針</a>で学びます。この章では、それらの土台の上で「使う人・作る人として、どうふるまうか」を扱います。著作権は<a href="../vol8/ch11.html">第8巻 第11章 知的財産権</a>、個人情報保護法は<a href="../vol8/ch12.html">第8巻 第12章 セキュリティの法律</a>と<a href="../vol3/ch15.html">第3巻 第15章 法律とルール</a>で学びました。</p>
+
+<h2 id="s3-1">3-1 情報倫理・情報モラル</h2>
+<p>情報倫理とは、情報を作る・出す・受け取る・広めるときに、人や社会を傷つけないための考え方です。情報モラルは、その考え方を日々の行動に移したもの（してよいこと・してはいけないことの感覚）と考えると分かりやすいです。法律で決まっていなくても、人を傷つける使い方は避ける、というのが出発点です。</p>
+
+<h3>デジタルシティズンシップとELSI</h3>
+<p data-src="soumu-wp-r05-digital-citizenship">デジタルシティズンシップ（digital citizenship）は、「デジタル社会の市民であること」という意味です。総務省の令和5年版情報通信白書は、人々が自分の意思で、自律的にデジタル社会と関わっていく考え方として紹介しています。そして総務省が、この考え方をふまえて、これからのデジタル社会で求められるリテラシーの在り方について、2022年11月から検討会を開いて検討を進めていることを説明しています。</p>
+<p data-src="ipa-fe-syllabus-0.1 nhgri-elsi-program nhgri-elsi-history">ELSI（エルシー）は、新しい技術を社会に出すときに、技術の面だけでなく、倫理的（Ethical）・法的（Legal）・社会的（Social）な課題もあわせて考えよう、という考え方です。シラバス案では「Ethical, Legal and Social Issues（倫理的・法的・社会的な課題）」と書かれています。もともとはアメリカのヒトゲノム計画の中で生まれた考え方です。アメリカ国立ヒトゲノム研究所（NHGRI）の記録によると、1990年に、ELSI の作業部会（ELSI Working Group）の報告を受けて、ELSI を担当する部門（ELSI Branch）が設けられました。NHGRI の研究プログラムは、それ以来 ELSI（こちらは Ethical, Legal and Social Implications＝倫理的・法的・社会的な影響）の研究を支えています。AIのように影響の大きい技術でも、同じ考え方が使われます。</p>
+
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> デジタルシティズンシップ digital citizenship</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：デジタル社会の一員として、自分の意思で、自律的にデジタル社会と関わっていく考え方</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：町の住民として、言われたからではなく、自分で考えて町の活動に関わること</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>「デジタル」＋「シティズンシップ（市民であること・市民としての資質）」</dd>
+<dt>② 仕組み</dt><dd>一人ひとりが自分の意思で判断し、自律的にデジタル社会と関わる。総務省は、この考え方をふまえたリテラシーの在り方を検討している</dd>
+<dt>③ なぜ生まれたか</dt><dd>ネットが生活や仕事の土台になり、禁止や注意だけでは足りなくなった。自分で考えて使う力が必要になった</dd>
+<dt>④ 世の中では</dt><dd data-src="soumu-wp-r05-digital-citizenship">総務省が2022年11月から検討会を開き、この考え方をふまえたリテラシーの在り方を検討している（令和5年版情報通信白書）</dd>
+<dt>⑤ 会社では</dt><dd>社員としてSNSで発信するとき、お客様や同僚を傷つけない、会社の情報を出さない、と自分で判断すること。社内のSNS利用の決まりは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>情報モラルは、情報を扱うときの行動の感覚（3-1）。デジタルシティズンシップは、デジタル社会との関わり方についての考え方</dd>
+<dt>⑦ よくある誤解</dt><dd>パソコンやスマホの操作の上手さのことではない。自分の意思で、自律的にデジタル社会と関わる姿勢を指す</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> ネットの町の、よい住民になろうという考え</li><li><strong>中学生</strong> ネットを自分で考えて使い、人を傷つけず、社会に役立てる力</li><li><strong>高校生</strong> 自分の意思で自律的にデジタル社会と関わる、市民としての姿勢</li><li><strong>IT未経験の社会人</strong> 社員としての発信や情報の扱いを、自分で正しく判断できる力</li><li><strong>専門家</strong> 自律的なデジタル社会への関与を軸に、リテラシーの在り方を考える概念</li></ol></div>
+<p class="drift">たとえのずれ：町の住民は住所で決まるが、ネットでは誰でもすぐ世界中に発信でき、影響の範囲がずっと広い</p>
+</div>
+</div>
+
+<h3>出す側の注意：デジタルタトゥーとオーバーシェアリング</h3>
+<p>デジタルタトゥー（digital tattoo）は、一度ネットに出た文章や写真が、コピー・保存・転送で広がり、あとから完全に消すのが難しいことを、消しにくい入れ墨（タトゥー）にたとえた言葉です。自分が投稿を消しても、ほかの人の端末やサイトに残ることがあります。</p>
+<p>オーバーシェアリング（oversharing）は、情報を出しすぎることです。たとえば、職場の写真に写り込んだ画面やホワイトボード、勤務先と行動が分かる投稿は、本人が気づかないうちに、会社やお客様の情報、自分の居場所を明かしてしまいます。</p>
+
+<h3>受け取る側の注意：アテンションエコノミー、フィルターバブル、エコーチェンバー</h3>
+<p data-src="soumu-wp-r05-attention">アテンションエコノミー（attention economy＝関心の経済）は、人の注目（アテンション）や時間そのものが、お金になる価値として取り合われる仕組みです。総務省の令和5年版情報通信白書は、情報があふれる社会では人が払える注目や時間のほうが足りなくなり、それが経済的な価値をもつこと、注目を集める競争の中で、目を引く過激な見出しや事実でない情報が広がりやすくなることを説明しています。</p>
+<p data-src="soumu-wp-r05-filterbubble">同じ白書は、次の2つの状態も説明しています。</p>
+<ul data-src="soumu-wp-r05-filterbubble">
+<li><strong>フィルターバブル</strong>（filter bubble）：サービスの運営会社が、利用者のクリックの記録などから好みを分析し（プロファイリング）、関心を持ちそうな情報を優先して表示する。その結果、利用者は自分の好みに合う情報に囲まれ、反対の意見に気づきにくくなる。泡（バブル）の中にいるような状態。</li>
+<li><strong>エコーチェンバー</strong>（echo chamber＝反響室）：SNSで、考えの似た人どうしがつながってやり取りするうちに、自分と同じ意見ばかりが返ってきて、その意見が強まっていく状態。</li>
+</ul>
+<p data-src="soumu-wp-r05-filterbubble">白書は、人には見たいもの・信じたいものを信じる傾向（確証バイアス）があり、フィルターバブルやエコーチェンバーで意見が極端になり（集団分極化）、社会の分断を招くおそれがある、と指摘しています。</p>
+
+<figure id="fig3-1" data-src="soumu-wp-r05-filterbubble"><svg viewBox="0 0 380 470" role="img" aria-label="フィルターバブルができる流れ。見た・押した記録が残る、好みを分析する、好みに合う情報を優先して表示する、同じような情報をまた見る、の4つが輪になってくり返され、反対の意見が見えにくくなる" style="max-width:100%;height:auto">
+<rect x="0" y="0" width="380" height="470" fill="#ffffff"/>
+<rect x="30" y="10" width="300" height="64" rx="10" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/>
+<text x="180" y="38" font-size="17" fill="#1f2a44" text-anchor="middle" font-weight="bold">① 見た・押した</text>
+<text x="180" y="62" font-size="15" fill="#1f2a44" text-anchor="middle">記録が残る（クリック履歴）</text>
+<line x1="180" y1="76" x2="180" y2="96" stroke="#1f4e9c" stroke-width="3"/><polygon points="172,94 188,94 180,104" fill="#1f4e9c"/>
+<rect x="30" y="106" width="300" height="64" rx="10" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/>
+<text x="180" y="134" font-size="17" fill="#1f2a44" text-anchor="middle" font-weight="bold">② 好みを分析する</text>
+<text x="180" y="158" font-size="15" fill="#1f2a44" text-anchor="middle">（プロファイリング）</text>
+<line x1="180" y1="172" x2="180" y2="192" stroke="#1f4e9c" stroke-width="3"/><polygon points="172,190 188,190 180,200" fill="#1f4e9c"/>
+<rect x="30" y="202" width="300" height="64" rx="10" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/>
+<text x="180" y="230" font-size="17" fill="#1f2a44" text-anchor="middle" font-weight="bold">③ 好みに合う情報を</text>
+<text x="180" y="254" font-size="15" fill="#1f2a44" text-anchor="middle">優先して表示する</text>
+<line x1="180" y1="268" x2="180" y2="288" stroke="#1f4e9c" stroke-width="3"/><polygon points="172,286 188,286 180,296" fill="#1f4e9c"/>
+<rect x="30" y="298" width="300" height="64" rx="10" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/>
+<text x="180" y="326" font-size="17" fill="#1f2a44" text-anchor="middle" font-weight="bold">④ 同じような情報を</text>
+<text x="180" y="350" font-size="15" fill="#1f2a44" text-anchor="middle">また見る・押す</text>
+<path d="M330 330 H360 V42 H338" fill="none" stroke="#b36b00" stroke-width="3"/><polygon points="340,34 340,50 330,42" fill="#b36b00"/>
+<text x="346" y="196" font-size="14" fill="#5a3500" text-anchor="middle" transform="rotate(90 346 196)">くり返す</text>
+<rect x="10" y="384" width="360" height="76" rx="10" fill="#fff4e0" stroke="#b36b00" stroke-width="2"/>
+<text x="190" y="414" font-size="16" fill="#5a3500" text-anchor="middle" font-weight="bold">結果：泡（バブル）の中にいる状態</text>
+<text x="190" y="442" font-size="15" fill="#5a3500" text-anchor="middle">反対の意見が見えにくくなる</text>
+</svg><figcaption>図3-1 フィルターバブルができる流れ。総務省 令和5年版情報通信白書の説明をもとに、この本で図にしたもの</figcaption></figure>
+
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> フィルターバブル filter bubble</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：サービスが好みに合う情報を優先して見せるため、利用者が自分好みの情報に囲まれ、反対の意見に気づきにくくなる状態</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：いつも同じ店員が「お好きでしょう」と同じ系統の本だけを差し出してくる本屋</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>「フィルター（ふるい分け）」＋「バブル（泡）」。ふるい分けられた情報の泡の中にいる、という意味</dd>
+<dt>② 仕組み</dt><dd>クリックの記録などから好みを分析し（プロファイリング）、おすすめや広告を一人ひとりに合わせて表示する</dd>
+<dt>③ なぜ生まれたか</dt><dd>情報が多すぎるので、サービスは利用者が見たいものを選んで見せる。注目を集めるほど利益になる（アテンションエコノミー）</dd>
+<dt>④ 世の中では</dt><dd data-src="soumu-wp-r05-filterbubble">総務省の令和5年版情報通信白書が、エコーチェンバーとあわせて、偏りや分断を強めるものとして説明している</dd>
+<dt>⑤ 会社では</dt><dd>障害やトラブルの情報をSNSで調べるとき、自分のタイムラインだけで判断せず、公式の発表や一次情報を確かめる。情報の確かめ方の決まりは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>フィルターバブルは「サービスの仕組み（アルゴリズム）」が原因。エコーチェンバーは「似た人どうしのつながり」が原因</dd>
+<dt>⑦ よくある誤解</dt><dd>「自分は偏っていない」と思っていても、泡の中にいること自体に気づきにくいのがこの問題の特徴</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 好きなものばかり見せられて、ほかの考えが見えなくなること</li><li><strong>中学生</strong> おすすめ機能のせいで、自分と同じ意見ばかりが目に入る状態</li><li><strong>高校生</strong> 個人向けの表示の最適化が、情報の偏りと孤立を生む現象</li><li><strong>IT未経験の社会人</strong> 自分のタイムラインが世の中の全体だと思い込みやすくなる状態</li><li><strong>専門家</strong> プロファイリングに基づく推薦で、利用者の接する情報が偏る現象</li></ol></div>
+<p class="drift">たとえのずれ：本屋なら別の店員に聞けるが、フィルターバブルは表示の仕組みが見えないため、偏りに気づくこと自体が難しい</p>
+</div>
+</div>
+
+<p class="tabcap">表3-1　フィルターバブルとエコーチェンバーのちがい</p>
+<div class="tablewrap" data-src="soumu-wp-r05-filterbubble"><table>
+<thead><tr><th></th><th>フィルターバブル</th><th>エコーチェンバー</th></tr></thead>
+<tbody>
+<tr><td>主な原因</td><td>サービスの表示の仕組み（好みの分析とおすすめ）</td><td>考えの似た人どうしのつながりとやり取り</td></tr>
+<tr><td>起きること</td><td>好みに合う情報に囲まれ、反対の意見に気づきにくい</td><td>同じ意見がくり返し返ってきて、意見が強まる</td></tr>
+<tr><td>覚え方</td><td>「泡」の中に閉じ込められる</td><td>「反響室」で自分の声がこだまする</td></tr>
+</tbody></table>
+</div>
+
+<h3>誤った情報・害のある情報の3つの分け方</h3>
+<p data-src="coe-information-disorder-2017 uk-gcs-resist3-qrg">ネットには誤った情報や、人を傷つける使い方をされた情報が流れています。これを、「内容が正しいか」と「だます・傷つけるつもりがあるか」の2つで分けると、次の3つになります。この3つの言葉は、欧州評議会（Council of Europe）が2017年に出した報告書「Information disorder（情報の混乱）」（Claire Wardle、Hossein Derakhshan 著）で「情報の混乱」の3つの種類として示され、害を与える意図があるかどうかでも分けられています。イギリス政府（内閣府 Government Communications）の手引き「RESIST 3」の早見表（2025年）も、同じ3つの言葉を定義しています。</p>
+<figure id="fig3-2" data-src="uk-gcs-resist3-qrg coe-information-disorder-2017"><svg viewBox="0 0 380 450" role="img" aria-label="誤った情報・害のある情報の3つの分け方。ミスインフォメーションは内容が誤りでだますつもりはない。ディスインフォメーションは内容が誤りでだますつもりがある。マルインフォメーションは内容は本物か一部本物だが、傷つける・誤解させるために使われる" style="max-width:100%;height:auto">
+<rect x="0" y="0" width="380" height="450" fill="#ffffff"/>
+<text x="190" y="26" font-size="16" fill="#333333" text-anchor="middle" font-weight="bold">内容は正しい？ だますつもりは？</text>
+<rect x="20" y="42" width="340" height="120" rx="10" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="70" font-size="17" fill="#1f2a44" text-anchor="middle" font-weight="bold">ミスインフォメーション（誤情報）</text>
+<text x="190" y="98" font-size="15" fill="#1f2a44" text-anchor="middle">内容：誤り</text>
+<text x="190" y="122" font-size="15" fill="#1f2a44" text-anchor="middle">だますつもり：ない</text>
+<text x="190" y="148" font-size="14" fill="#1f2a44" text-anchor="middle">例：古い情報を、善意でそのまま転送</text>
+<rect x="20" y="176" width="340" height="120" rx="10" fill="#f6dede" stroke="#9c1f1f" stroke-width="2"/>
+<text x="190" y="204" font-size="17" fill="#4a1010" text-anchor="middle" font-weight="bold">ディスインフォメーション（偽情報）</text>
+<text x="190" y="232" font-size="15" fill="#4a1010" text-anchor="middle">内容：誤り</text>
+<text x="190" y="256" font-size="15" fill="#4a1010" text-anchor="middle">だますつもり：ある</text>
+<text x="190" y="282" font-size="14" fill="#4a1010" text-anchor="middle">例：うその情報を、わざと作って流す</text>
+<rect x="20" y="310" width="340" height="128" rx="10" fill="#fff4e0" stroke="#b36b00" stroke-width="2"/>
+<text x="190" y="338" font-size="17" fill="#5a3500" text-anchor="middle" font-weight="bold">マルインフォメーション</text>
+<text x="190" y="366" font-size="15" fill="#5a3500" text-anchor="middle">内容：本物（または一部本物）</text>
+<text x="190" y="390" font-size="15" fill="#5a3500" text-anchor="middle">使い方：傷つける・誤解させる</text>
+<text x="190" y="418" font-size="14" fill="#5a3500" text-anchor="middle">例：私的なメールを、傷つける目的で暴露</text>
+</svg><figcaption>図3-2 誤った情報・害のある情報の3つの分け方。定義はイギリス政府の手引き「RESIST 3」の早見表と、欧州評議会の報告書による。例はこの本で作ったもの</figcaption></figure>
+<p class="tabcap">表3-2　誤情報・偽情報・マルインフォメーションのちがい</p>
+<div class="tablewrap" data-src="uk-gcs-resist3-qrg coe-information-disorder-2017"><table>
+<thead><tr><th>名前（英語）</th><th>内容は正しいか</th><th>意図</th><th>コールセンターでの例（この本で作った例）</th></tr></thead>
+<tbody>
+<tr><td>ミスインフォメーション（misinformation、誤情報）</td><td>誤り</td><td>だますつもりはない</td><td>改定前の料金表を、正しいと思ってお客様に案内してしまう</td></tr>
+<tr><td>ディスインフォメーション（disinformation、偽情報）</td><td>誤り</td><td>だますつもりがある</td><td>会社をかたる偽の「お知らせ」を作って広める</td></tr>
+<tr><td>マルインフォメーション（malinformation）</td><td>本物、または一部本物</td><td>傷つける・誤解させるために使う</td><td>お客様の本物の個人情報や私的なメールを、傷つける目的でネットに暴露する</td></tr>
+</tbody></table>
+</div>
+<p>ミスインフォメーションとディスインフォメーションは「内容が誤り」で共通し、違いは意図です。マルインフォメーションは「内容は本当」なのに害になる点が違います。「本当のことだから広めてよい」とは限らない、と覚えます。</p>
+
+<h3>有害サイトアクセス制限（フィルタリング）</h3>
+<p>有害サイトアクセス制限は、暴力・犯罪・出会い系など、見る人に害を与えうるサイトに、つながらないようにする仕組みです。一般にフィルタリングと呼ばれます。URLやサイトの分類ごとに、見てよいかどうかを決めます。</p>
+<p data-src="egov-seishonen-internet-ho soumu-wp-r03-seishonen">日本では「青少年が安全に安心してインターネットを利用できる環境の整備等に関する法律」（青少年インターネット環境整備法、平成20年法律第79号）が、18歳未満を「青少年」とし（第2条）、携帯電話の通信会社に、使う人が青少年のときは有害情報のフィルタリングを使うことを条件にサービスを出すよう義務づけています（第15条。保護者が使わないと申し出た場合は除く）。2018年（平成30年）2月に施行された改正では、販売時のフィルタリングの設定などの義務が加わりました。会社の中でも、業務と関係のないサイトや危ないサイトへのアクセスを、プロキシなどで止めることがあります。</p>
+
+<p class="tabcap">表3-3　情報倫理・情報モラルの用語のまとめ</p>
+<div class="tablewrap"><table>
+<thead><tr><th>用語</th><th>意味（短く）</th><th>気をつけること</th></tr></thead>
+<tbody>
+<tr data-src="soumu-wp-r05-digital-citizenship"><td>デジタルシティズンシップ</td><td>自分の意思で、自律的にデジタル社会と関わる考え方</td><td>自分で判断して関わる</td></tr>
+<tr data-src="ipa-fe-syllabus-0.1 nhgri-elsi-program"><td>ELSI</td><td>技術の倫理的・法的・社会的な課題</td><td>技術の便利さだけで決めない</td></tr>
+<tr><td>デジタルタトゥー</td><td>ネットに出た情報は消しにくい</td><td>投稿する前に、ずっと残ってもよいか考える</td></tr>
+<tr><td>オーバーシェアリング</td><td>情報の出しすぎ</td><td>写り込み、勤務先や居場所が分かる投稿</td></tr>
+<tr><td>アテンションエコノミー</td><td>注目や時間がお金になる仕組み</td><td>目を引く見出しほど疑ってみる</td></tr>
+<tr><td>フィルターバブル</td><td>好みに合う情報に囲まれる</td><td>自分の画面が世の中の全部ではない</td></tr>
+<tr><td>エコーチェンバー</td><td>似た意見が響き合って強まる</td><td>反対の立場の情報も見る</td></tr>
+<tr><td>ミス／ディス／マルインフォメーション</td><td>誤情報／偽情報／本当の情報の悪用</td><td>広める前に一次情報を確かめる</td></tr>
+<tr data-src="egov-seishonen-internet-ho"><td>有害サイトアクセス制限</td><td>害のあるサイトにつながらないようにする（フィルタリング）</td><td>18歳未満の携帯電話には法律の義務がある</td></tr>
+</tbody></table>
+</div>
+
+<div class="tip"><p><strong>今の会社では：SNSでの発信と情報の扱いで確かめること</strong></p>
+<ul>
+<li>社員のSNS利用の決まりがあるか（会社名を出してよいか、業務の話を書いてよいか）。</li>
+<li>職場の写真を撮ってよい場所と、写してはいけないもの（画面、お客様の情報、ホワイトボード）。</li>
+<li>お客様の個人情報や通話の内容を、社外で話したり書いたりしてはいけない範囲。個人情報保護法は<a href="../vol8/ch12.html">第8巻 第12章</a>。</li>
+<li>会社についての誤った情報や偽の情報を見つけたときに、知らせる先。</li>
+<li>社内ネットワークで、どのサイトへのアクセスが制限されているか。</li>
+<li>すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s3-2">3-2 AI倫理・AIガバナンス</h2>
+<p data-src="meti-soumu-ai-jigyosha-gl-1.2">AI倫理は、AIを作る・使うときに、人を傷つけず、公平で、理由を説明できるようにするための考え方です。考え方の土台になる原則（公平性、透明性、アカウンタビリティ＝説明責任 など）は、<a href="ch02.html#s2-1">第2章 2-1</a>の人間中心のAI社会原則とAI事業者ガイドラインで学びました。この節では、それを実際に守るための技術と仕組みを見ていきます。</p>
+<p>たとえば、AIが過去のデータから学ぶとき、データに偏り（バイアス）があると、AIの判断も偏ります。特定の人たちに不利な判断が続けば、公平性が損なわれます。そこで、「なぜその判断になったのか」を確かめられること（透明性・説明可能性）と、人が途中で確かめる仕組み（ヒューマンインザループ）が大切になります。</p>
+
+<h3>説明可能なAI（XAI）、説明可能性と解釈可能性</h3>
+<p>ディープラーニングのような複雑なAIは、とても多くの数（パラメータ）を組み合わせて答えを出すので、人が中を見ても「なぜその答えになったか」が分かりにくいです。中が見えない箱という意味で、ブラックボックスと呼ばれます（仕組みは<a href="ch01.html">第1章</a>）。</p>
+<p>説明可能なAI（XAI：Explainable AI＝説明できるAI）は、AIの判断の理由や根拠を、人が理解できる形で示せるようにする技術や考え方の総称です。理由が分かれば、偏りやまちがいに気づけますし、AIの判断を受ける人に説明もできます。</p>
+<p>似た言葉に、説明可能性と解釈可能性があります。使い分けは文献によって違いがありますが、この本では次のように分けて覚えます。</p>
+<p class="tabcap">表3-4　説明可能性と解釈可能性のちがい（この本での整理）</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>解釈可能性（interpretability）</th><th>説明可能性（explainability）</th></tr></thead>
+<tbody>
+<tr><td>意味</td><td>AIの仕組みそのものを、人が見て理解できること</td><td>AIの出した答えについて、理由を人に分かる形で示せること</td></tr>
+<tr><td>例</td><td>決定木（「はい／いいえ」の分かれ道をたどる）、少ない項目の足し算で決まるモデル</td><td>複雑なモデルの答えに、あとから「どの項目がどれだけ効いたか」を示す</td></tr>
+<tr><td>覚え方</td><td>中身がガラス張り</td><td>中身は見えないが、理由を説明してくれる</td></tr>
+</tbody></table>
+</div>
+<p>あとから理由を示す手法として、名前がよく挙がるものに次の2つがあります。</p>
+<ul>
+<li data-src="arxiv-1602-04938"><strong>LIME</strong>（Local Interpretable Model-agnostic Explanations）：1つの答えの近くだけを、分かりやすい単純なモデルでまねして、その答えに効いた項目を示す。論文は Marco Tulio Ribeiro、Sameer Singh、Carlos Guestrin「"Why Should I Trust You?": Explaining the Predictions of Any Classifier」（2016年）。</li>
+<li data-src="arxiv-1705-07874"><strong>SHAP</strong>（SHapley Additive exPlanations）：ゲーム理論のシャープレイ値という考え方を使い、答えに対する各項目の貢献の大きさを数で示す。論文は Scott Lundberg、Su-In Lee「A Unified Approach to Interpreting Model Predictions」（2017年）。</li>
+</ul>
+<p>試験では、手法の中身より「XAIは判断の理由を人が分かるようにするもの」という意味を押さえます。</p>
+
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 説明可能なAI（XAI） Explainable AI</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：AIがその答えを出した理由や根拠を、人が理解できる形で示せるようにする技術や考え方</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：結論だけでなく「なぜそう判断したか」を書き添えてくれる部下の報告書</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Explainable（説明できる）＋AI。XはExplainableのX</dd>
+<dt>② 仕組み</dt><dd>単純で中が分かるモデルを使うか、複雑なモデルの答えに、あとから効いた項目を示す（LIME、SHAP など）</dd>
+<dt>③ なぜ生まれたか</dt><dd>ディープラーニングは精度が高い一方、理由が分からない（ブラックボックス）。偏りやまちがいに気づけず、説明責任も果たせないため</dd>
+<dt>④ 世の中では</dt><dd>お金を貸すか、病気かどうか、など人に大きな影響がある判断で、理由を示すことが求められる。原則・指針は第2章</dd>
+<dt>⑤ 会社では</dt><dd>AIが「この問い合わせはクレーム」と分類したとき、理由が分かれば誤分類を直せる。使っているAIが理由を示せるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>解釈可能性は「仕組み自体が分かる」こと。説明可能性は「答えの理由を示せる」こと（表3-4）</dd>
+<dt>⑦ よくある誤解</dt><dd>理由が示されても、その答えが正しいとは限らない。説明は確かめる手がかりで、正しさの保証ではない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> AIに「どうしてそう思ったの？」と聞ける仕組み</li><li><strong>中学生</strong> AIの答えの理由を、人に分かるように見せる技術</li><li><strong>高校生</strong> ブラックボックスなAIの判断根拠を人が理解できる形で示す技術</li><li><strong>IT未経験の社会人</strong> AIの判断を、根拠を確かめてから使えるようにする技術</li><li><strong>専門家</strong> 解釈可能なモデルや事後説明（LIME、SHAP 等）で判断根拠を示す技術群</li></ol></div>
+<p class="drift">たとえのずれ：部下は自分の考えを説明するが、XAIの説明はモデルの動きを外から近似したものもあり、AIの「本当の考え」とは限らない</p>
+</div>
+</div>
+
+<h3>ヒューマンインザループ（HITL）</h3>
+<p>ヒューマンインザループ（HITL：Human-in-the-Loop＝人間が輪の中にいる）は、AIの処理の流れ（ループ）の途中に人が入り、AIの出力を確かめたり、直したり、最後の判断をしたりする仕組みです。AIにすべてをまかせず、大事なところで人が責任をもって判断します。第2章で学んだAIエージェントの最終承認・例外処理（<a href="ch02.html#s2-4">2-4</a>）も、この考え方の例です。</p>
+<figure id="fig3-3"><svg viewBox="0 0 380 450" role="img" aria-label="コールセンターでのヒューマンインザループの例。AIが返信の下書きを作る。オペレーターが内容・個人情報・言い方を確かめて直す。人が承認したものだけをお客様に送る。おかしいところは記録して、AIの使い方の見直しに使う" style="max-width:100%;height:auto">
+<rect x="0" y="0" width="380" height="450" fill="#ffffff"/>
+<rect x="20" y="10" width="340" height="66" rx="10" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="38" font-size="17" fill="#1f2a44" text-anchor="middle" font-weight="bold">① AIが返信の下書きを作る</text>
+<text x="190" y="62" font-size="15" fill="#1f2a44" text-anchor="middle">（そのまま送らない）</text>
+<line x1="190" y1="78" x2="190" y2="98" stroke="#1f4e9c" stroke-width="3"/><polygon points="182,96 198,96 190,106" fill="#1f4e9c"/>
+<rect x="20" y="108" width="340" height="120" rx="10" fill="#1f4e9c"/>
+<text x="190" y="138" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">② 人（オペレーター）が確かめる</text>
+<text x="190" y="166" font-size="15" fill="#ffffff" text-anchor="middle">事実は正しいか・古くないか</text>
+<text x="190" y="190" font-size="15" fill="#ffffff" text-anchor="middle">個人情報が入っていないか</text>
+<text x="190" y="214" font-size="15" fill="#ffffff" text-anchor="middle">言い方は失礼でないか</text>
+<line x1="190" y1="230" x2="190" y2="250" stroke="#1f4e9c" stroke-width="3"/><polygon points="182,248 198,248 190,258" fill="#1f4e9c"/>
+<rect x="20" y="260" width="340" height="66" rx="10" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="288" font-size="17" fill="#1f2a44" text-anchor="middle" font-weight="bold">③ 人が承認したものだけ</text>
+<text x="190" y="312" font-size="15" fill="#1f2a44" text-anchor="middle">お客様に送る</text>
+<rect x="20" y="346" width="340" height="94" rx="10" fill="#fff4e0" stroke="#b36b00" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="190" y="374" font-size="16" fill="#5a3500" text-anchor="middle" font-weight="bold">おかしい所は記録する</text>
+<text x="190" y="400" font-size="15" fill="#5a3500" text-anchor="middle">AIの使い方・ルールの見直しに使う</text>
+<text x="190" y="424" font-size="15" fill="#5a3500" text-anchor="middle">（誰が見直すかは職場で確認）</text>
+</svg><figcaption>図3-3 ヒューマンインザループの例（AIで返信の下書きを作る場合）。手順はこの本で作った例。実際の手順は職場で確認</figcaption></figure>
+
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ヒューマンインザループ（HITL） Human-in-the-Loop</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：AIの処理の流れの途中に人が入り、出力を確かめ、直し、大事な判断を人が行う仕組み</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：新人が作った見積書を、先輩が見てハンコを押してから出すこと</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Human（人間）＋in the Loop（輪＝処理の流れの中に）</dd>
+<dt>② 仕組み</dt><dd>AIの出力 → 人が確認・修正・承認 → 実行。人の直しを記録して、AIや手順の改善にも使う</dd>
+<dt>③ なぜ生まれたか</dt><dd>AIはまちがえる（ハルシネーション、偏り）。人に大きな影響が出る判断を、AIだけにまかせないため</dd>
+<dt>④ 世の中では</dt><dd>人に影響の大きい判断や、取り消せない操作の前に、人が確かめる形で使われる</dd>
+<dt>⑤ 会社では</dt><dd>AIが作ったお客様への返信や要約を、オペレーターが確かめてから使う。誰が確かめるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>完全自動はAIが最後まで実行する。HITLは途中で人が判断する。第2章の最終承認は、HITLのうち実行直前の確認</dd>
+<dt>⑦ よくある誤解</dt><dd>人が「見るだけ」では意味がない。中身を確かめず承認ボタンを押し続けると、形だけの確認になる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> ロボットの仕事を、最後に人がチェックすること</li><li><strong>中学生</strong> AIの答えを、人が確かめてから使う仕組み</li><li><strong>高校生</strong> AIの処理の流れに人の確認と判断を組み込む設計</li><li><strong>IT未経験の社会人</strong> AIの下書きを人が直して承認する、責任ある使い方</li><li><strong>専門家</strong> 人の判断・修正をAIの運用ループに組み込み、品質と責任を担保する設計</li></ol></div>
+<p class="drift">たとえのずれ：先輩は新人を育てられるが、人がAIの出力を直しても、使っているAIがそのまま賢くなるとは限らない</p>
+</div>
+</div>
+
+<h3>AIガバナンス、AI利用ポリシー、オプトアウトポリシー</h3>
+<p data-src="iso-iec-42001-2023">AIガバナンス（AI governance）は、組織がAIを安全・公平に、法律や倫理に沿って使うために、方針・体制・ルールを決め、使い方を点検し、直していく仕組みのことです。ガバナンスは「統治、管理のしくみ」という意味です。組織の仕組みとしての国際規格 ISO/IEC 42001 は<a href="ch02.html#s2-1">第2章</a>で学びました。</p>
+<p>AI利用ポリシーは、AIガバナンスの中で、社員がAIをどう使ってよいかを決めた社内の決まりです。使ってよいAIサービス、入力してはいけない情報、出力を確かめる人、などを定めます。</p>
+<p>AIサービスのオプトアウトポリシーは、AIサービスを提供する会社が、利用者が入力した内容などを、AIの学習（モデルの改善）に使うかどうか、使わせない（オプトアウトする）方法があるかを示した方針です。オプトアウトとは「抜ける、断る」という意味です。サービスや契約の種類によって扱いが違うので、使う前に規約や設定を確かめます。個人情報保護法でのオプトアウト（第三者提供のしくみ）は<a href="../vol8/ch12.html">第8巻 第12章</a>で学びました。言葉は同じでも、指すものが違う点に気をつけます。</p>
+<figure id="fig3-4" data-src="iso-iec-42001-2023"><svg viewBox="0 0 380 430" role="img" aria-label="AIガバナンスの回し方。方針を決める（AI利用ポリシー）、体制と手順を作る、使って記録する、点検する、直す、の5つを輪のようにくり返す" style="max-width:100%;height:auto">
+<rect x="0" y="0" width="380" height="430" fill="#ffffff"/>
+<rect x="30" y="10" width="290" height="62" rx="10" fill="#1f4e9c"/>
+<text x="175" y="38" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">① 方針を決める</text>
+<text x="175" y="60" font-size="15" fill="#ffffff" text-anchor="middle">AI利用ポリシー</text>
+<line x1="175" y1="74" x2="175" y2="88" stroke="#1f4e9c" stroke-width="3"/><polygon points="167,86 183,86 175,96" fill="#1f4e9c"/>
+<rect x="30" y="98" width="290" height="62" rx="10" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/>
+<text x="175" y="126" font-size="17" fill="#1f2a44" text-anchor="middle" font-weight="bold">② 体制と手順を作る</text>
+<text x="175" y="148" font-size="15" fill="#1f2a44" text-anchor="middle">責任者・確認する人・相談先</text>
+<line x1="175" y1="162" x2="175" y2="176" stroke="#1f4e9c" stroke-width="3"/><polygon points="167,174 183,174 175,184" fill="#1f4e9c"/>
+<rect x="30" y="186" width="290" height="62" rx="10" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/>
+<text x="175" y="214" font-size="17" fill="#1f2a44" text-anchor="middle" font-weight="bold">③ 使って記録する</text>
+<text x="175" y="236" font-size="15" fill="#1f2a44" text-anchor="middle">人が確かめてから使う</text>
+<line x1="175" y1="250" x2="175" y2="264" stroke="#1f4e9c" stroke-width="3"/><polygon points="167,262 183,262 175,272" fill="#1f4e9c"/>
+<rect x="30" y="274" width="290" height="62" rx="10" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/>
+<text x="175" y="302" font-size="17" fill="#1f2a44" text-anchor="middle" font-weight="bold">④ 点検する</text>
+<text x="175" y="324" font-size="15" fill="#1f2a44" text-anchor="middle">偏り・誤り・規約の変更</text>
+<line x1="175" y1="338" x2="175" y2="352" stroke="#1f4e9c" stroke-width="3"/><polygon points="167,350 183,350 175,360" fill="#1f4e9c"/>
+<rect x="30" y="362" width="290" height="58" rx="10" fill="#fff4e0" stroke="#b36b00" stroke-width="2"/>
+<text x="175" y="397" font-size="17" fill="#5a3500" text-anchor="middle" font-weight="bold">⑤ 直す</text>
+<path d="M320 391 H360 V41 H332" fill="none" stroke="#b36b00" stroke-width="3"/><polygon points="334,33 334,49 324,41" fill="#b36b00"/>
+<text x="350" y="216" font-size="14" fill="#5a3500" text-anchor="middle" transform="rotate(90 350 216)">くり返す</text>
+</svg><figcaption>図3-4 AIガバナンスの回し方（この本で作った模式図）。ISO/IEC 42001 のようなマネジメントシステムも、継続的に改善する（第2章 2-1）</figcaption></figure>
+<p class="tabcap">表3-5　AIガバナンス・AI利用ポリシー・オプトアウトポリシーのちがい</p>
+<div class="tablewrap"><table>
+<thead><tr><th>名前</th><th>誰が決めるか</th><th>何を決めるか</th></tr></thead>
+<tbody>
+<tr><td>AIガバナンス</td><td>AIを使う・作る組織（経営）</td><td>AIを管理する仕組みの全体（方針・体制・点検・改善）</td></tr>
+<tr><td>AI利用ポリシー</td><td>AIを使う組織</td><td>社員がAIをどう使ってよいか（使ってよいサービス、入れてはいけない情報、確認する人）</td></tr>
+<tr><td>AIサービスのオプトアウトポリシー</td><td>AIサービスを提供する会社</td><td>利用者の入力などを学習に使うか、使わせない方法があるか</td></tr>
+</tbody></table>
+</div>
+
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> AIガバナンス AI governance</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：組織がAIを安全・公平に、法律と倫理に沿って使うための、方針・体制・点検・改善の仕組み</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：社用車を使うときの、運転してよい人・点検の日・事故のときの連絡先を決めた車両管理の仕組み</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>AI＋ガバナンス（governance＝統治・管理の仕組み）</dd>
+<dt>② 仕組み</dt><dd>方針（AI利用ポリシー）を決め、責任者と手順を作り、使い方を記録・点検し、直すことをくり返す（図3-4）</dd>
+<dt>③ なぜ生まれたか</dt><dd>AIは便利だが、誤り・偏り・情報漏えいのリスクがある。社員が自由に使うだけでは、組織として責任を取れない</dd>
+<dt>④ 世の中では</dt><dd data-src="meti-soumu-ai-jigyosha-gl-1.2 iso-iec-42001-2023">総務省・経済産業省のAI事業者ガイドラインや、国際規格 ISO/IEC 42001 が、組織の取り組みの手がかりになる（第2章）</dd>
+<dt>⑤ 会社では</dt><dd>AIの利用ルール、相談先、点検する部署があるかは職場で確認。社内SEがルール作りに関わることもある</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>AIガバナンスは仕組みの全体。AI利用ポリシーはその中の「社員向けの決まり」（表3-5）</dd>
+<dt>⑦ よくある誤解</dt><dd>「AIを禁止すること」ではない。リスクに合わせて守りながら、AIを役立てるための仕組み</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> AIを安全に使うための、会社のお約束と見回り</li><li><strong>中学生</strong> AIの使い方のルールを決めて、守れているか確かめ、直す仕組み</li><li><strong>高校生</strong> 組織がAIのリスクを管理し、責任ある利用を続ける体制</li><li><strong>IT未経験の社会人</strong> 社内のAI利用ルール・担当・点検をまとめた管理の仕組み</li><li><strong>専門家</strong> 方針・体制・リスク評価・監視・改善でAIの利用と開発を統制する仕組み</li></ol></div>
+<p class="drift">たとえのずれ：車は性能が変わらないが、AIサービスは更新で動きや規約が変わるので、点検をくり返す必要がより大きい</p>
+</div>
+</div>
+
+<h3>AIのリスク・脅威</h3>
+<p data-src="ipa-fe-syllabus-0.1">シラバス案は、AIのリスク・脅威として次の4つを挙げています。AIへの攻撃（データポイズニングなど）は<a href="../vol3/ch07.html">第3巻 第7章 7-5 AIシステムへの攻撃</a>でも触れました。</p>
+<p class="tabcap">表3-6　AIのリスク・脅威</p>
+<div class="tablewrap"><table>
+<thead><tr><th>名前</th><th>何が起きるか</th><th>防ぎ方の例</th></tr></thead>
+<tbody>
+<tr><td>ハルシネーション（hallucination＝幻覚）</td><td>生成AIが、事実でない内容を、もっともらしく答える</td><td>一次情報（公式の資料、社内の正式な文書）で確かめる。人が確認してから使う</td></tr>
+<tr><td>古い出力情報</td><td>学習データの時点より後の情報は、検索などで補わない限り答えに入らない。そのため、その後に変わった料金・制度・手順について、古い内容を答える</td><td>日付が大事な情報は、最新の公式情報で確かめる。社内文書を検索して答えさせる仕組み（RAG、<a href="ch01.html#s1-5">第1章 1-5</a>）も手がかり</td></tr>
+<tr><td>ディープフェイク（deepfake）</td><td>AIで、実在の人の顔や声をまねた、本物そっくりの偽の画像・動画・音声を作る。なりすましや偽情報に悪用される</td><td>声や映像だけで本人と決めない。お金や個人情報が絡む依頼は、別の決まった連絡手段で本人に確かめる</td></tr>
+<tr data-src="ipa-fe-syllabus-0.1 arxiv-2406-10279"><td>スロップスクワッティング（slopsquatting）</td><td>コードを作るAIが、実在しないソフトの部品（パッケージ）の名前を答えることがある。攻撃者がその名前で悪意のある部品を先に登録し、信じた人に入れさせる（AIが実在しない部品名を答える現象は、Spracklen ほかの論文（2024年）が分析している。論文に slopsquatting の語は出てこず、語はシラバス案による）</td><td>AIが示した部品名は、公式の配布元で実在と評判を確かめてから入れる</td></tr>
+</tbody></table>
+</div>
+<p>ハルシネーションと古い出力情報は、どちらも「答えが誤り」ですが、原因が違います。ハルシネーションは、知らないことでも、もっともらしい文章を作ってしまう生成AIの性質から起きます。古い出力情報は、学習したデータの時点が古いことから起きます。どちらも、AIの答えをうのみにせず確かめることで防ぎます。</p>
+
+<div class="tip"><p><strong>今の会社では：AIの出力をお客様に使う前に確かめること</strong></p>
+<ul>
+<li>AIの出力（返信の下書き、要約、案内文）を、誰が確かめてからお客様に使うのか（ヒューマンインザループの担当）。</li>
+<li>料金・手続き・制度など、日付で変わる情報の正しい確認先（最新のマニュアルや委託元の資料）。</li>
+<li>使っているAIサービスが、入力した内容を学習に使うかどうか（オプトアウトの設定や契約）。会社として確かめているか。</li>
+<li>電話の声やビデオ会議の映像だけで本人と判断してよい場面と、別の方法で確かめる場面の決まり。</li>
+<li>社内のAI利用ポリシーと、困ったときの相談先。</li>
+<li>すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s3-3">3-3 技術者倫理</h2>
+<p>技術者倫理は、技術を持つ人が、その力を社会のために正しく使い、人を傷つけないための考え方です。ITの技術者は、多くの人の個人情報や、会社や社会の仕組みを動かすシステムに触れます。小さな判断のまちがいが、大きな被害につながることがあります。</p>
+
+<h3>技術者の倫理綱領</h3>
+<p>倫理綱領（りんりこうりょう）とは、ある職業や団体の人が守るべき行動の基準を、文章にまとめたものです。法律ではありませんが、専門家として何を大事にするかを示します。</p>
+<p data-src="ipsj-rinri-koryo">例として、情報処理学会（IT分野の学会）の倫理綱領を見ます。1996年5月20日に施行され、2022年6月27日に改訂されました。前文で、情報処理技術が社会に強い影響を与えることを自覚し、法令を守ることに加えて行動規範に従う、としています。本文は3つの立場に分かれています。</p>
+<p class="tabcap">表3-7　情報処理学会の倫理綱領の構成（項目の要旨は、この本の言葉でまとめたもの）</p>
+<div class="tablewrap" data-src="ipsj-rinri-koryo"><table>
+<thead><tr><th>立場</th><th>項目の数</th><th>主な中身（この本の要約）</th></tr></thead>
+<tbody>
+<tr><td>1. 社会の一員として</td><td>9（1.1〜1.9）</td><td>人の生命・安全・財産を傷つけない。個人の尊厳とプライバシーを守る。知的財産を尊重する。多様性を尊重し差別しない。危険を及ぼす情報は速やかに知らせる</td></tr>
+<tr><td>2. 専門家として</td><td>6（2.1〜2.6）</td><td>能力を高め続ける。事実やデータを尊重する。技術が社会に与える影響とリスクを考える。依頼者の秘密を守る。利益相反を避け、生じたら知らせる。違法行為をしない</td></tr>
+<tr><td>3. 組織責任者として</td><td>5（3.1〜3.5）</td><td>影響を受ける人の尊厳を守る。資源の利用ルールを作り責任を持つ。構成員が技術のリスクを学ぶ機会を作る。綱領に反することを報告した人を守り、仕返しをしない</td></tr>
+</tbody></table>
+</div>
+<p data-src="ipsj-rinri-koryo">綱領の注には、どの項目をどう当てはめるかは会員一人ひとりの判断に任される、という趣旨のことが書かれています。決まりを機械的に当てはめるのではなく、自分で考えて判断する手がかりだ、ということです。ほかの学会や職業団体にも、それぞれの倫理綱領があります。</p>
+
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 技術者の倫理綱領 code of ethics</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：技術者や学会の会員が、社会に対して守るべき行動の基準を文章にまとめたもの</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：医師や看護師の「職業の誓い」の、技術者版</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>「倫理（人として守る道）」＋「綱領（おおもとの方針をまとめたもの）」</dd>
+<dt>② 仕組み</dt><dd>前文で目的を示し、社会の一員・専門家・組織の責任者などの立場ごとに、守る行動を並べる</dd>
+<dt>③ なぜ生まれたか</dt><dd>技術の影響が大きくなり、法律だけでは決めきれない場面で、専門家として判断する基準が必要になった</dd>
+<dt>④ 世の中では</dt><dd data-src="ipsj-rinri-koryo">情報処理学会の倫理綱領（1996年5月20日施行、2022年6月27日改訂）など、学会や職業団体が定めている</dd>
+<dt>⑤ 会社では</dt><dd>会社の行動規範（コンプライアンスの決まり）が、同じ役割をもつことがある。社内の行動規範があるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>法律は国が定め、強制力がある。倫理綱領は団体が定め、法律より広く「よい行い」を示す</dd>
+<dt>⑦ よくある誤解</dt><dd>「法律を守っていれば十分」は誤解。綱領は法令を守ったうえで、さらに社会への影響を考えることを求めている</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 技術を使う人が守る、みんなとの約束を書いたもの</li><li><strong>中学生</strong> 技術者が、人や社会のために守る行動のきまりの文書</li><li><strong>高校生</strong> 専門職が法令順守に加えて守る行動規範をまとめた文書</li><li><strong>IT未経験の社会人</strong> 仕事で迷ったときの、技術者としての判断のよりどころ</li><li><strong>専門家</strong> 学会等が定める、社会・専門職・組織責任の各立場の行動規範</li></ol></div>
+<p class="drift">たとえのずれ：医師の誓いは昔からの伝統だが、IT分野の倫理綱領は技術の変化に合わせて改訂される</p>
+</div>
+</div>
+
+<h3>社会的責任、モラル、プロフェッショナリズム、集団思考、内部告発</h3>
+<p class="tabcap">表3-8　技術者倫理の言葉</p>
+<div class="tablewrap"><table>
+<thead><tr><th>用語</th><th>意味（短く）</th><th>コールセンター・社内SEの場面（例）</th></tr></thead>
+<tbody>
+<tr><td>技術者の社会的責任</td><td>自分の作ったもの・したことが、社会や利用者に与える影響に責任を持つこと</td><td>システムの不具合で、お客様に誤った案内が出ないかまで考えて作る</td></tr>
+<tr><td>モラル（遵法の意識）</td><td>法律やルールを守ろうとする意識。遵法（じゅんぽう）は「法に従う」こと</td><td>管理者の権限があっても、業務に必要のない個人情報は見ない</td></tr>
+<tr><td>プロフェッショナリズム</td><td>専門家として、能力を高め続け、質の高い仕事に責任を持つ姿勢</td><td>分からないことは調べ、確かめてから答える。できないことは「できない」と言う</td></tr>
+<tr><td>集団思考（グループシンク）</td><td>まとまりの強い集団で、反対意見を言いにくくなり、全員が誤った判断に流されること</td><td>「みんな問題ないと言っている」と、気づいた危険を黙ってしまう</td></tr>
+<tr><td>内部告発</td><td>組織の中の人が、組織の不正を、決まった窓口や外部に知らせること</td><td>社内の通報窓口を使う。要件を満たす通報（公益通報）をした人は法律で守られる（公益通報者保護法、<a href="../vol8/ch13.html">第8巻 第13章 13-7</a>）</td></tr>
+</tbody></table>
+</div>
+<p data-src="ipsj-rinri-koryo">集団思考を防ぐには、反対の意見を言いやすくする工夫が役に立ちます。たとえば、わざと反対の立場から意見を言う役を決める、決める前に一人ずつ意見を書き出す、などです。情報処理学会の倫理綱領が「事実やデータを尊重する」ことを挙げているのも、雰囲気で決めないための手がかりになります。</p>
+<p>内部告発は、組織の不正を正す大事な手段ですが、まず社内で決められた手順（相談窓口や通報窓口）を確かめることが出発点です。社内の窓口に知らせることは、一般に「内部通報」と呼びます。公益通報者保護法は、要件を満たす通報（公益通報）をした人を、解雇などの不利益な扱いから守る法律です。中身は<a href="../vol8/ch13.html">第8巻 第13章</a>で学びました。</p>
+
+<figure id="fig3-5"><svg viewBox="0 0 380 440" role="img" aria-label="技術者として迷ったときに確かめる順番。1 法律に反しないか。2 倫理綱領や社内の行動規範に照らしてどうか。3 一人で抱えず上司や相談窓口に相談する。4 重大な不正は、決められた通報窓口に知らせる" style="max-width:100%;height:auto">
+<rect x="0" y="0" width="380" height="440" fill="#ffffff"/>
+<text x="190" y="26" font-size="16" fill="#333333" text-anchor="middle" font-weight="bold">迷ったときに確かめる順番</text>
+<rect x="20" y="42" width="340" height="74" rx="10" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="72" font-size="17" fill="#1f2a44" text-anchor="middle" font-weight="bold">1 法律に反しないか</text>
+<text x="190" y="98" font-size="15" fill="#1f2a44" text-anchor="middle">個人情報保護法・著作権法など</text>
+<line x1="190" y1="118" x2="190" y2="134" stroke="#1f4e9c" stroke-width="3"/><polygon points="182,132 198,132 190,142" fill="#1f4e9c"/>
+<rect x="20" y="144" width="340" height="74" rx="10" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="174" font-size="17" fill="#1f2a44" text-anchor="middle" font-weight="bold">2 倫理綱領・社内規程に照らす</text>
+<text x="190" y="200" font-size="15" fill="#1f2a44" text-anchor="middle">人や社会を傷つけないか</text>
+<line x1="190" y1="220" x2="190" y2="236" stroke="#1f4e9c" stroke-width="3"/><polygon points="182,234 198,234 190,244" fill="#1f4e9c"/>
+<rect x="20" y="246" width="340" height="74" rx="10" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="276" font-size="17" fill="#1f2a44" text-anchor="middle" font-weight="bold">3 一人で抱えず相談する</text>
+<text x="190" y="302" font-size="15" fill="#1f2a44" text-anchor="middle">上司・相談窓口（職場で確認）</text>
+<line x1="190" y1="322" x2="190" y2="338" stroke="#1f4e9c" stroke-width="3"/><polygon points="182,336 198,336 190,346" fill="#1f4e9c"/>
+<rect x="20" y="348" width="340" height="82" rx="10" fill="#fff4e0" stroke="#b36b00" stroke-width="2"/>
+<text x="190" y="378" font-size="17" fill="#5a3500" text-anchor="middle" font-weight="bold">4 重大な不正は通報窓口へ</text>
+<text x="190" y="402" font-size="15" fill="#5a3500" text-anchor="middle">要件を満たす通報（公益通報）をした人は</text>
+<text x="190" y="424" font-size="15" fill="#5a3500" text-anchor="middle">法律で守られる</text>
+</svg><figcaption>図3-5 技術者として迷ったときに確かめる順番（この本で作った目安）。通報窓口の場所と手順は職場で確認。公益通報者保護法は第8巻 第13章</figcaption></figure>
+
+<div class="tip"><p><strong>今の会社では：技術者として確かめておくこと</strong></p>
+<ul>
+<li>会社の行動規範やコンプライアンスの決まりが、どこに書かれているか。</li>
+<li>社内SEとして、管理者の権限で見てよい情報と、見てはいけない情報の範囲（お客様の個人情報、社員のメールなど）。</li>
+<li>仕事で不正や危険に気づいたときの相談窓口・通報窓口と、その手順。</li>
+<li>委託元との契約で、お客様の情報について特に決められていること。</li>
+<li>すべて職場で確認します。</li>
+</ul>
+</div>
+<p>★ 試験ではこう出る</p>
+<ul><li>カタカナ用語（デジタルタトゥー、オーバーシェアリング、アテンションエコノミー、フィルターバブル、エコーチェンバー、スロップスクワッティング）の意味を選ぶ形で押さえます。誤情報・偽情報・マルインフォメーションは「内容が正しいか」と「意図」の組み合わせ、説明可能性と解釈可能性の違い、ヒューマンインザループの意味、集団思考と内部告発の意味を、説明と結びつけて覚えます。</li></ul>
+
+<h2 id="s3-q">3-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。新制度の出題形式は公式資料に記載がないため、形式は本試験と同じとは限りません。範囲は<a href="../shikaku/map-fe.html">試験の地図：基本情報</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="エ">
+<p class="qz-stem"><strong>問1</strong>　ある人が実際に書いた私的なメールを、その人を傷つける目的でSNSに暴露した。この章の定義（RESIST 3 と欧州評議会の報告書）にもとづいて、誤った情報・害のある情報の分け方でこれに当たるものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア ミスインフォメーション</li><li data-k="イ">イ ディスインフォメーション</li><li data-k="ウ">ウ フィルターバブル</li><li data-k="エ">エ マルインフォメーション</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="イ">
+<p class="qz-stem"><strong>問2</strong>　フィルターバブルの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 考えの似た人どうしがSNSでやり取りするうちに、同じ意見ばかりが返ってきて、その意見が強まっていく状態で、反対の意見を持つ人を見かけにくくなるもの</li><li data-k="イ">イ サービスが利用者の閲覧の記録から好みを分析して情報を優先表示するため、利用者が好みに合う情報に囲まれ、反対の意見に気づきにくくなる状態</li><li data-k="ウ">ウ 人の注目や時間が経済的な価値をもち、それを集める競争が起きる仕組み</li><li data-k="エ">エ 一度ネットに出た情報が、コピーや保存で広がり、あとから完全に消すのが難しいこと</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong>　説明可能なAI（XAI）の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AIがその答えを出した理由や根拠を、人が理解できる形で示せるようにする技術や考え方</li><li data-k="イ">イ AIの出力を、人が途中で確かめて直し、大事な判断は人が行う仕組み</li><li data-k="ウ">ウ AIの答えの正しさを必ず保証するために、出力を複数回生成して多数決をとる技術のことである</li><li data-k="エ">エ AIサービスの提供者が、利用者の入力を学習に使うかどうかを示した方針</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ウ">
+<p class="qz-stem"><strong>問4</strong>　コールセンターで、生成AIが作った返信の下書きをオペレーターが確かめて直し、承認したものだけをお客様に送る。この仕組みを表す言葉として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア エコーチェンバー</li><li data-k="イ">イ オーバーシェアリング</li><li data-k="ウ">ウ ヒューマンインザループ</li><li data-k="エ">エ アテンションエコノミー</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="イ">
+<p class="qz-stem"><strong>問5</strong>　スロップスクワッティングの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 実在の人物の顔や声をAIでまねて、本物そっくりの偽の動画や音声を作る</li><li data-k="イ">イ コードを作るAIが答えがちな、実在しないソフトの部品の名前で、攻撃者が悪意のある部品を先に登録しておき、信じた人に入れさせる</li><li data-k="ウ">ウ AIが学習するデータに不正なデータを混ぜて、AIにまちがった判断をさせる</li><li data-k="エ">エ AIが学習した時点より後に変わった情報を知らずに、古い内容を答える</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　説明可能性と解釈可能性の説明の組み合わせとして、この本での整理に合うものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 説明可能性は、AIの答えが必ず正しいこと。解釈可能性は、AIの答えが速く出ること</li><li data-k="イ">イ 説明可能性は、AIの仕組みそのものを人が見て理解できること。解釈可能性は、答えの理由をあとから示せることであり、2つは同じ技術で実現する</li><li data-k="ウ">ウ 説明可能性も解釈可能性も、AIの学習に使うデータの量を表す指標のこと</li><li data-k="エ">エ 解釈可能性は、AIの仕組みそのものを人が見て理解できること。説明可能性は、AIの答えについて理由を人に分かる形で示せること</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ア">
+<p class="qz-stem"><strong>問7</strong>　まとまりの強いチームで、メンバーが反対意見を言いにくくなり、全員が誤った判断に流されてしまう現象を何というか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 集団思考</li><li data-k="イ">イ 内部告発</li><li data-k="ウ">ウ プロフェッショナリズム</li><li data-k="エ">エ デジタルシティズンシップ</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong>　コールセンターで、生成AIを使ってお客様への案内文を作ることになった。ある日、AIの案内文に、すでに改定された古い料金が書かれていた。また、同僚の一人が、この件をSNSに職場の画面の写真つきで投稿しようとしている。社内SEのあなたの対応として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AIは学習済みなので料金の誤りは一時的なものとみなし、案内文はそのまま送り続ける。SNSの投稿は個人の自由なので何もしない</li><li data-k="イ">イ 誤りが出たので生成AIの利用を全面的に禁止し、理由は説明せずにすべての記録を消す</li><li data-k="ウ">ウ 案内文は最新の料金表で人が確かめてから送る手順にし、社内のAI利用ポリシーと相談先に沿って報告する。同僚には、画面の写り込みや業務の情報を投稿しないよう伝え、社内のSNS利用の決まりを確かめてもらう</li><li data-k="エ">エ 料金の誤りはAIの提供会社の責任なので、社内では何もせず、提供会社への苦情をSNSに投稿する</li></ol>
+</div>
+
+<h2 id="s3-c">3-c チェックリスト</h2>
+<p>説明できるようになったことに、印をつけます。</p>
+<ul>
+<li>デジタルシティズンシップとELSIの意味を説明できる。</li>
+<li>デジタルタトゥーとオーバーシェアリングの意味と、SNSで発信するときの注意を言える。</li>
+<li>アテンションエコノミー、フィルターバブル、エコーチェンバーの違いを説明できる。</li>
+<li>ミスインフォメーション・ディスインフォメーション・マルインフォメーションを、内容の正しさと意図で分けられる。</li>
+<li>有害サイトアクセス制限（フィルタリング）と、青少年インターネット環境整備法の義務の要点を言える。</li>
+<li>説明可能なAI（XAI）の意味と、説明可能性・解釈可能性の違いを説明できる。</li>
+<li>ヒューマンインザループ、AIガバナンス、AI利用ポリシー、AIサービスのオプトアウトポリシーの違いを説明できる。</li>
+<li>ハルシネーション、古い出力情報、ディープフェイク、スロップスクワッティングの意味と防ぎ方、技術者の倫理綱領・集団思考・内部告発の意味を説明できる。</li>
+</ul>
+
+<h2 id="s3-r">出典</h2>
+<ul>
+<li data-src="ipa-fe-syllabus-0.1">IPA（独立行政法人情報処理推進機構）「基本情報技術者試験 シラバス（案）」Ver.0.1、2026年9月30日掲載、大分類7 中分類27「情報倫理・AI倫理」。<a href="https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi00000068ss-att/syllabus_fe_ver0_1.pdf">https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi00000068ss-att/syllabus_fe_ver0_1.pdf</a>　IPAは変更の可能性を明記。</li>
+<li data-src="soumu-wp-r05-attention soumu-wp-r05-filterbubble">総務省「令和5年版 情報通信白書」「アテンション・エコノミーの広まり」<a href="https://www.soumu.go.jp/johotsusintokei/whitepaper/ja/r05/html/nd123110.html">https://www.soumu.go.jp/johotsusintokei/whitepaper/ja/r05/html/nd123110.html</a>、「フィルターバブル、エコーチェンバー」<a href="https://www.soumu.go.jp/johotsusintokei/whitepaper/ja/r05/html/nd123120.html">https://www.soumu.go.jp/johotsusintokei/whitepaper/ja/r05/html/nd123120.html</a>（2026年12月9日確認）</li>
+<li data-src="soumu-wp-r05-digital-citizenship">総務省「令和5年版 情報通信白書」「「デジタル・シティズンシップ」の考え方を踏まえたリテラシーの向上推進」。<a href="https://www.soumu.go.jp/johotsusintokei/whitepaper/ja/r05/html/nd256540.html">https://www.soumu.go.jp/johotsusintokei/whitepaper/ja/r05/html/nd256540.html</a>（2026年12月9日確認）</li>
+<li data-src="uk-gcs-resist3-qrg">UK Government Communications（Cabinet Office）「RESIST 3: a quick reference guide」、2025年11月10日。<a href="https://www.communications.gov.uk/publications/resist-3-a-quick-reference-guide/">https://www.communications.gov.uk/publications/resist-3-a-quick-reference-guide/</a>（misinformation・disinformation・malinformation の定義。2026年12月10日確認）</li>
+<li data-src="coe-information-disorder-2017">Council of Europe「Information disorder: Toward an interdisciplinary framework for research and policy making」、Claire Wardle、Hossein Derakhshan 著、Council of Europe Publishing、2017年。<a href="https://edoc.coe.int/en/media/7495-information-disorder-toward-an-interdisciplinary-framework-for-research-and-policy-making.html">https://edoc.coe.int/en/media/7495-information-disorder-toward-an-interdisciplinary-framework-for-research-and-policy-making.html</a>（mis-・dis-・mal-information を3つの種類（three types）として示す。2026年12月10日確認）</li>
+<li data-src="nhgri-elsi-program">National Human Genome Research Institute（NHGRI）「ELSI Research Program」。<a href="https://www.genome.gov/Funded-Programs-Projects/ELSI-Research-Program-ethical-legal-social-implications">https://www.genome.gov/Funded-Programs-Projects/ELSI-Research-Program-ethical-legal-social-implications</a>（1990年の創設を確認。2026年12月10日確認）</li>
+<li data-src="nhgri-elsi-history">National Human Genome Research Institute（NHGRI）「ELSI Planning and Evaluation History」。<a href="https://www.genome.gov/10001754/elsi-planning-and-evaluation-history">https://www.genome.gov/10001754/elsi-planning-and-evaluation-history</a>（1990年に ELSI Working Group の報告を受けて ELSI Branch を設置。2026年12月10日確認）</li>
+<li data-src="egov-seishonen-internet-ho soumu-wp-r03-seishonen">「青少年が安全に安心してインターネットを利用できる環境の整備等に関する法律」（平成20年法律第79号）第2条・第15条。e-Gov法令検索：<a href="https://laws.e-gov.go.jp/law/420AC1000000079">https://laws.e-gov.go.jp/law/420AC1000000079</a>（2026年12月10日確認）。2018年2月施行の改正は、総務省「令和3年版 情報通信白書」「青少年のインターネット利用環境の整備」による。<a href="https://www.soumu.go.jp/johotsusintokei/whitepaper/ja/r03/html/nd252430.html">https://www.soumu.go.jp/johotsusintokei/whitepaper/ja/r03/html/nd252430.html</a>（2026年12月10日確認）</li>
+<li data-src="arxiv-1602-04938">Marco Tulio Ribeiro, Sameer Singh, Carlos Guestrin「"Why Should I Trust You?": Explaining the Predictions of Any Classifier」、arXiv:1602.04938、2016年。<a href="https://arxiv.org/abs/1602.04938">https://arxiv.org/abs/1602.04938</a>（2026年12月9日確認）</li>
+<li data-src="arxiv-1705-07874">Scott Lundberg, Su-In Lee「A Unified Approach to Interpreting Model Predictions」、arXiv:1705.07874、2017年（NIPS 2017 掲載予定と記載）。<a href="https://arxiv.org/abs/1705.07874">https://arxiv.org/abs/1705.07874</a>（2026年12月9日確認）</li>
+<li data-src="arxiv-2406-10279">Spracklen ほか「We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating LLMs」、arXiv:2406.10279、2024年6月12日（v1）。<a href="https://arxiv.org/abs/2406.10279">https://arxiv.org/abs/2406.10279</a>（スロップスクワッティングの仕組みの根拠。論文に slopsquatting の語は出てこず、語はシラバス案による。2026年12月10日確認）</li>
+<li data-src="ipsj-rinri-koryo">一般社団法人情報処理学会「倫理綱領」、1996年5月20日施行、2022年6月27日改訂。<a href="https://www.ipsj.or.jp/ipsjcode.html">https://www.ipsj.or.jp/ipsjcode.html</a>（2026年12月9日確認）</li>
+<li data-src="meti-soumu-ai-jigyosha-gl-1.2 iso-iec-42001-2023">AI事業者ガイドライン（総務省・経済産業省、第1.2版）と ISO/IEC 42001:2023 は、名前を挙げてリンクしただけです。出典の詳細は<a href="ch02.html#s2-r">第2章の出典</a>にあります。</li>
+<li>説明可能性と解釈可能性の使い分け、図3-3〜図3-5の手順、表の「例」は、この本で作った整理・例です。</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch03" data-qid="問1">
+<p>問1 正解 <strong>エ</strong>　メールの内容は本物だが、傷つける目的で使っているのでマルインフォメーション（3-1、図3-2・表3-2）。アは内容が誤りで、だますつもりがないもの。イは内容が誤りで、だますつもりがあるもの。ウは好みの情報に囲まれる状態で、情報の分け方ではない。</p>
+</div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch03" data-qid="問2">
+<p>問2 正解 <strong>イ</strong>　サービスの表示の仕組みが原因で、好みの情報に囲まれるのがフィルターバブル（3-1、図3-1・表3-1）。アはエコーチェンバー、ウはアテンションエコノミー、エはデジタルタトゥーの説明。</p>
+</div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch03" data-qid="問3">
+<p>問3 正解 <strong>ア</strong>　XAIは判断の理由を人が分かるようにする（3-2）。イはヒューマンインザループ。ウは誤り。理由が示されても答えの正しさは保証されない。エはAIサービスのオプトアウトポリシー。</p>
+</div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch03" data-qid="問4">
+<p>問4 正解 <strong>ウ</strong>　AIの処理の流れの途中に人が入って確かめ、承認するのがヒューマンインザループ（3-2、図3-3）。アは似た意見が響き合う状態、イは情報の出しすぎ、エは注目が価値になる仕組み。</p>
+</div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch03" data-qid="問5">
+<p>問5 正解 <strong>イ</strong>　AIが答える実在しない部品名を、攻撃者が先に登録しておくのがスロップスクワッティング（3-2、表3-6）。アはディープフェイク、ウはデータポイズニング（第3巻 第7章）、エは古い出力情報。</p>
+</div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch03" data-qid="問6">
+<p>問6 正解 <strong>エ</strong>　この本での整理では、仕組み自体が分かるのが解釈可能性、答えの理由を示せるのが説明可能性（3-2、表3-4）。イは2つを逆にしている。アとウは、どちらの意味にも当たらない。</p>
+</div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch03" data-qid="問7">
+<p>問7 正解 <strong>ア</strong>　反対意見が出にくくなり、全員が誤った判断に流されるのが集団思考（3-3、表3-8）。イは組織の不正を窓口などに知らせること。ウは専門家として質の高い仕事に責任を持つ姿勢。エはデジタル社会に責任をもって参加する考え方。</p>
+</div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch03" data-qid="ボス">
+<p>まとめ問題 正解 <strong>ウ</strong>　古い出力情報への対策として、最新の公式情報で人が確かめてから送る（ヒューマンインザループ）。社内のAI利用ポリシーと相談先に沿って報告し（AIガバナンス）、同僚にはオーバーシェアリングやデジタルタトゥーの危なさを伝える（3-1、3-2、表3-6）。アはAIの答えをうのみにし、写り込みの危険も見逃している。イは理由も示さず記録まで消しており、原因を調べて直すことができない。エは社内で直すべきことを放置し、SNSに投稿して問題を広げている。</p>
+</div></template>
+
+<div class="pager"><span><a href="ch02.html">← 第2章 AIを仕事で使う ― できること・できないことを見分ける</a></span><span><a href="ch04.html">第4章 AI駆動開発 ― AIと一緒にソフトウェアを作る →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

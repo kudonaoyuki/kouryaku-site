@@ -1,0 +1,344 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 第8章　データ構造（1） | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 第8章　データ構造（1）。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css">
+<link rel="stylesheet" href="../tools.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch08.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="cur" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第8章　データ構造（1） -->
+<h1>第8章　データ構造（1）</h1>
+<p>― 並べ方の工夫</p>
+<p><strong>「入れた順に出す」「最後に入れた物から出す」「つなぎ目でつなぐ」。データの並べ方で、できることが変わる。</strong></p>
+<h3>この章でできるようになること</h3>
+<ul>
+<li>スタック（LIFO）とキュー（FIFO）の出し入れを、図とトレースで追える</li>
+<li>連結リストの挿入・削除が、配列より速い理由を説明できる</li>
+<li>ポインタ（参照）でつながったデータを、擬似言語で読める</li>
+</ul>
+<table>
+<tr><th><strong>目安日数（1日30分の場合）</strong><strong>3日</strong><br>1日目 8-1〜8-3、2日目 8-4〜8-5、3日目 8-6〜確認問題</th><th><strong>試験での重要度</strong><strong>★★★</strong><br>出題数・配点は公式資料に記載なし。科目Bの「データ構造」で、スタック・キュー・連結リストは定番</th></tr>
+</table>
+<div class="point">
+<p><strong>■ この章のポイント</strong></p>
+<ul>
+<li><strong>データ構造</strong>は、データの並べ方と、それに対する操作（入れる・出す・探す）のセット。目的に合った並べ方を選ぶと、処理が速く、簡単になる。</li>
+<li><strong>スタック</strong>は、最後に入れた物を最初に出す（<strong>LIFO</strong>）。積み重ねたお皿。関数の呼出し（第10章）や「元に戻す」で使う。</li>
+<li><strong>キュー</strong>は、最初に入れた物を最初に出す（<strong>FIFO</strong>）。行列（待ち行列）。コールセンターの<strong>待ち呼</strong>がまさにこれ。</li>
+<li><strong>連結リスト</strong>は、要素どうしを<strong>ポインタ</strong>（次の要素の場所）でつなぐ。途中への挿入・削除は、つなぎ目をかえるだけで速いが、何番目かを探すには先頭からたどる必要がある。</li>
+</ul>
+</div>
+<h2>8-1 データ構造とは</h2>
+<p>第7章の配列は、番号で何番目でもすぐに読める並べ方でした。データの<strong>並べ方</strong>と、それに対してできる<strong>操作</strong>を組にしたものを<strong>データ構造</strong>（data structure）と呼びます。シラバス案の小分類2「データ構造」には、配列、リスト、スタックとキュー、木構造、ハッシュ表、グラフが挙がっています。</p>
+<p>「どう使うか（操作）」だけを決めて、「中でどう並べるか」を隠したものを<strong>抽象データ型</strong>（ADT：Abstract Data Type）と呼びます。たとえばスタックは「上に積む」「上から取る」という操作だけが決まっていて、中身を配列で作っても連結リストで作ってもかまいません。</p>
+<h2>8-2 スタック ― 最後に入れた物から出す</h2>
+<p><strong>スタック</strong>（stack＝積み重ね）は、<strong>最後に入れたデータを、最初に取り出す</strong>データ構造です。この性質を <strong>LIFO</strong>（Last In, First Out＝後入れ先出し）と呼びます。</p>
+<ul>
+<li><strong>push</strong>（プッシュ＝押し込む）：いちばん上に積む。</li>
+<li><strong>pop</strong>（ポップ＝ポンと取り出す）：いちばん上から取り出す。</li>
+</ul>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 858 856 282" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図8-1 スタックの変化。A・B・Cを積み、popでCが出る。Dを積んでからpo" style="--mw:702px"><path d="M52,917 L52,1077 L117,1077 L117,917" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><text x="84.5" y="1099" font-size="15.1" fill="#1c2f5e" font-weight="700" text-anchor="middle">はじめ</text><path d="M149,917 L149,1077 L214,1077 L214,917" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="153" y="1045" width="57" height="29" rx="0" fill="#1c2f5e"/><text x="181.5" y="1065" font-size="15.1" fill="#fff" font-weight="700" text-anchor="middle">A</text><text x="181.5" y="1099" font-size="14.0" fill="#1c2f5e" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">push(A)</text><path d="M246,917 L246,1077 L311,1077 L311,917" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="250" y="1045" width="57" height="29" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.4"/><text x="278.5" y="1065" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">A</text><rect x="250" y="1014" width="57" height="29" rx="0" fill="#1c2f5e"/><text x="278.5" y="1034" font-size="15.1" fill="#fff" font-weight="700" text-anchor="middle">B</text><text x="278.5" y="1099" font-size="14.0" fill="#1c2f5e" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">push(B)</text><path d="M343,917 L343,1077 L408,1077 L408,917" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="347" y="1045" width="57" height="29" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.4"/><text x="375.5" y="1065" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">A</text><rect x="347" y="1014" width="57" height="29" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.4"/><text x="375.5" y="1034" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">B</text><rect x="347" y="983" width="57" height="29" rx="0" fill="#1c2f5e"/><text x="375.5" y="1003" font-size="15.1" fill="#fff" font-weight="700" text-anchor="middle">C</text><text x="375.5" y="1099" font-size="14.0" fill="#1c2f5e" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">push(C)</text><path d="M440,917 L440,1077 L505,1077 L505,917" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="444" y="1045" width="57" height="29" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.4"/><text x="472.5" y="1065" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">A</text><rect x="444" y="1014" width="57" height="29" rx="0" fill="#1c2f5e"/><text x="472.5" y="1034" font-size="15.1" fill="#fff" font-weight="700" text-anchor="middle">B</text><text x="472.5" y="1099" font-size="14.0" fill="#1c2f5e" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">pop()→C</text><path d="M537,917 L537,1077 L602,1077 L602,917" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="541" y="1045" width="57" height="29" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.4"/><text x="569.5" y="1065" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">A</text><rect x="541" y="1014" width="57" height="29" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.4"/><text x="569.5" y="1034" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">B</text><rect x="541" y="983" width="57" height="29" rx="0" fill="#1c2f5e"/><text x="569.5" y="1003" font-size="15.1" fill="#fff" font-weight="700" text-anchor="middle">D</text><text x="569.5" y="1099" font-size="14.0" fill="#1c2f5e" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">push(D)</text><path d="M634,917 L634,1077 L699,1077 L699,917" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="638" y="1045" width="57" height="29" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.4"/><text x="666.5" y="1065" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">A</text><rect x="638" y="1014" width="57" height="29" rx="0" fill="#1c2f5e"/><text x="666.5" y="1034" font-size="15.1" fill="#fff" font-weight="700" text-anchor="middle">B</text><text x="666.5" y="1099" font-size="14.0" fill="#1c2f5e" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">pop()→D</text><path d="M731,917 L731,1077 L796,1077 L796,917" fill="none" stroke="#222" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><rect x="735" y="1045" width="57" height="29" rx="0" fill="#1c2f5e"/><text x="763.5" y="1065" font-size="15.1" fill="#fff" font-weight="700" text-anchor="middle">A</text><text x="763.5" y="1099" font-size="14.0" fill="#1c2f5e" font-weight="700" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">pop()→B</text><text x="472.5" y="878" font-size="15.1" fill="#1e8a7a" font-weight="700" text-anchor="middle">出た：C</text><text x="666.5" y="878" font-size="15.1" fill="#1e8a7a" font-weight="700" text-anchor="middle">出た：D</text><text x="763.5" y="878" font-size="15.1" fill="#1e8a7a" font-weight="700" text-anchor="middle">出た：B</text><text x="698" y="1123" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="middle">紺の箱＝いちばん上（次に出るもの）</text></svg></div><figcaption>図8-1 スタックの変化。A・B・Cを積み、popでCが出る。Dを積んでからpopするとD、次はB</figcaption></figure>
+<p><strong>コード8-1 Pythonのリストをスタックとして使う</strong> <small>（Python）</small></p>
+<pre><code>stack = []
+stack.append("A")
+stack.append("B")
+stack.append("C")
+print(stack.pop(), stack)
+stack.append("D")
+print(stack.pop(), stack.pop(), stack)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>C ['A', 'B']
+D B ['A']</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>空のスタックを作る</td><td>Pythonではリストの末尾を「いちばん上」として使うのが定番</td></tr>
+<tr><td><strong>2</strong></td><td>A を積む（push）</td><td><code>append</code> は末尾に追加。末尾＝上</td></tr>
+<tr><td><strong>3</strong></td><td>B を積む</td><td></td></tr>
+<tr><td><strong>4</strong></td><td>C を積む</td><td>上から C, B, A の順</td></tr>
+<tr><td><strong>5</strong></td><td>いちばん上を取り出して表示し、残りも表示する</td><td><code>pop()</code> は末尾の要素を取り除いて返す。C が出て、残りは A, B</td></tr>
+<tr><td><strong>6</strong></td><td>D を積む</td><td></td></tr>
+<tr><td><strong>7</strong></td><td>2回取り出して、残りを表示する</td><td>左から順に評価される（第3章3-5）ので D、次に B。残りは A だけ</td></tr>
+</table>
+<div class="tool" data-tool="stack"></div><h3>■ スタックで「かっこの対応」を調べる</h3>
+<p>スタックの代表的な使いみちが、かっこが正しく閉じているかの確認です。開きかっこが来たら積み、閉じかっこが来たら取り出して、対になっているかを見ます。</p>
+<p><strong>コード8-2 かっこが正しく閉じているかを、スタックで調べる</strong> <small>（Python）</small></p>
+<pre><code>def balanced(s):
+    stack = []
+    pairs = {")": "(", "]": "["}
+    for ch in s:
+        if ch in "([":
+            stack.append(ch)
+        elif ch in ")]":
+            if not stack or stack.pop() != pairs[ch]:
+                return False
+    return not stack
+
+print(balanced("a[(b+c)*d]"), balanced("(]"), balanced("(("))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>True False False</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>文字列 s のかっこが正しいかを返す関数</td><td>True（正しい）か False を返す</td></tr>
+<tr><td><strong>2</strong></td><td>空のスタックを作る</td><td>まだ閉じていない開きかっこを積んでおく</td></tr>
+<tr><td><strong>3</strong></td><td>閉じかっこ→対になる開きかっこ、の辞書を作る</td><td>辞書（第7章7-6）で対応表を作ると、if をたくさん書かずにすむ</td></tr>
+<tr><td><strong>4</strong></td><td>1文字ずつ ch に取り出してくり返す</td><td>文字列も for で1文字ずつ取り出せる</td></tr>
+<tr><td><strong>5</strong></td><td>開きかっこなら</td><td><code>in "(["</code> は「( か [ のどれかか」</td></tr>
+<tr><td><strong>6</strong></td><td>スタックに積む</td><td></td></tr>
+<tr><td><strong>7</strong></td><td>閉じかっこなら</td><td></td></tr>
+<tr><td><strong>8</strong></td><td>スタックが空、または取り出した開きかっこが対でなければ</td><td><code>not stack</code> は「空なら真」。空のときは短絡評価で popしない（空で pop するとエラー）</td></tr>
+<tr><td><strong>9</strong></td><td>正しくないので False を返す</td><td></td></tr>
+<tr><td><strong>10</strong></td><td>最後まで見て、スタックが空なら True</td><td>開いたまま閉じていないかっこが残っていたら False</td></tr>
+<tr><td><strong>11</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>12</strong></td><td>3つの例を試す</td><td>True、False（形が違う）、False（閉じていない）</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">スタック<small>　stack</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>最後に入れたデータを、最初に取り出すデータ構造（LIFO）</p>
+<p class="tc-ana"><strong>たとえ：</strong>積み重ねたお皿。洗った皿は上に置き、使うときも上から取る</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>stack＝積み重ね（干し草の山）。LIFO＝Last In, First Out（後入れ先出し）。日本語では「プッシュダウン」とも</dd>
+<dt><strong>② 仕組み</strong></dt><dd>上（トップ）の位置だけを覚え、push で上に積み、pop で上から取り出す。配列で作るなら、末尾を上にすると速い</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>「途中までやった仕事を置いて、急ぎの仕事をして、また戻る」という入れ子の処理を、機械で管理するために生まれた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>ブラウザの「戻る」ボタン、文書作成ソフトの「元に戻す（Ctrl＋Z）」、電卓の計算（第14章の逆ポーランド表記法）</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>関数を呼ぶたびに、戻り先をスタックに積む（第10章）。エラーメッセージの「Traceback」（第17章）は、そのスタックの中身の表示</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>スタック</strong>は後入れ先出し。<strong>キュー</strong>は先入れ先出し。OSの<strong>スタック領域</strong>（第2巻第4章）は、関数呼出しのためのスタックを置くメモリの場所</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「スタックは途中の物も取り出せる」は誤解。取り出せるのは、いちばん上だけ</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　さいごに入れたものから、さきにとりだす入れもの</li>
+<li><strong>中学生</strong>　最後に積んだものから順に取り出す、積み重ねの形のデータ</li>
+<li><strong>高校生</strong>　後入れ先出し（LIFO）の線形構造。push と pop で操作する</li>
+<li><strong>IT未経験の社会人</strong>　後から来た急ぎの仕事から先に片づける、仕事の山</li>
+<li><strong>専門家</strong>　LIFO の抽象データ型。push・pop・top が O(1) で実装できる</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：お皿は途中から引き抜けるが、スタックは決まりとして、いちばん上以外にはさわれない</p>
+</div>
+</div>
+</div>
+<h2>8-3 キュー ― 入れた順に出す</h2>
+<p><strong>キュー</strong>（queue＝順番待ちの列）は、<strong>最初に入れたデータを、最初に取り出す</strong>データ構造です。この性質を <strong>FIFO</strong>（First In, First Out＝先入れ先出し）と呼びます。日本語では<strong>待ち行列</strong>とも呼びます。</p>
+<ul>
+<li><strong>enqueue</strong>（エンキュー）：末尾に並ぶ。</li>
+<li><strong>dequeue</strong>（デキュー）：先頭から取り出す。</li>
+</ul>
+<figure><svg class="redrawn" viewBox="0 0 380 300" role="img" aria-label="図8-2 キューの変化。A・B・Cの順に並び、最初に出るのは先頭のA。新しく来た" style="max-width:100%;height:auto"><g data-step="1"><text x="108" y="29" font-size="12" fill="#2c3e66" font-weight="700" text-anchor="end">はじめ</text><text x="112" y="29" font-size="12" fill="#555">先頭</text><text x="152" y="29" font-size="12" fill="#555">← 末尾</text></g><g data-step="2"><text x="108" y="70" font-size="12" fill="#2c3e66" font-weight="700" text-anchor="end">enqueue(A)</text><text x="112" y="70" font-size="12" fill="#555">先頭</text><rect x="146" y="49" width="42" height="32" rx="3" fill="#4a5a7a"/><text x="167.0" y="69.7" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">A</text><text x="196" y="70" font-size="12" fill="#555">← 末尾</text></g><g data-step="3"><text x="108" y="111" font-size="12" fill="#2c3e66" font-weight="700" text-anchor="end">enqueue(B)</text><text x="112" y="111" font-size="12" fill="#555">先頭</text><rect x="146" y="90" width="42" height="32" rx="3" fill="#4a5a7a"/><text x="167.0" y="110.7" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">A</text><rect x="190" y="90" width="42" height="32" rx="3" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="211.0" y="110.7" font-size="14" fill="#1a1a1a" font-weight="700" text-anchor="middle">B</text><text x="240" y="111" font-size="12" fill="#555">← 末尾</text></g><g data-step="4"><text x="108" y="152" font-size="12" fill="#2c3e66" font-weight="700" text-anchor="end">enqueue(C)</text><text x="112" y="152" font-size="12" fill="#555">先頭</text><rect x="146" y="131" width="42" height="32" rx="3" fill="#4a5a7a"/><text x="167.0" y="151.7" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">A</text><rect x="190" y="131" width="42" height="32" rx="3" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="211.0" y="151.7" font-size="14" fill="#1a1a1a" font-weight="700" text-anchor="middle">B</text><rect x="234" y="131" width="42" height="32" rx="3" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="255.0" y="151.7" font-size="14" fill="#1a1a1a" font-weight="700" text-anchor="middle">C</text><text x="284" y="152" font-size="12" fill="#555">← 末尾</text></g><g data-step="5"><text x="108" y="193" font-size="12" fill="#2c3e66" font-weight="700" text-anchor="end">dequeue()→A</text><text x="112" y="193" font-size="12" fill="#555">先頭</text><rect x="146" y="172" width="42" height="32" rx="3" fill="#4a5a7a"/><text x="167.0" y="192.7" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">B</text><rect x="190" y="172" width="42" height="32" rx="3" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="211.0" y="192.7" font-size="14" fill="#1a1a1a" font-weight="700" text-anchor="middle">C</text><text x="240" y="193" font-size="12" fill="#555">← 末尾</text><text x="306" y="193" font-size="12.5" fill="#1e8a7a" font-weight="700">出た：A</text></g><g data-step="6"><text x="108" y="234" font-size="12" fill="#2c3e66" font-weight="700" text-anchor="end">enqueue(D)</text><text x="112" y="234" font-size="12" fill="#555">先頭</text><rect x="146" y="213" width="42" height="32" rx="3" fill="#4a5a7a"/><text x="167.0" y="233.7" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">B</text><rect x="190" y="213" width="42" height="32" rx="3" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="211.0" y="233.7" font-size="14" fill="#1a1a1a" font-weight="700" text-anchor="middle">C</text><rect x="234" y="213" width="42" height="32" rx="3" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="255.0" y="233.7" font-size="14" fill="#1a1a1a" font-weight="700" text-anchor="middle">D</text><text x="284" y="234" font-size="12" fill="#555">← 末尾</text></g><g data-step="7"><text x="108" y="275" font-size="12" fill="#2c3e66" font-weight="700" text-anchor="end">dequeue()→B</text><text x="112" y="275" font-size="12" fill="#555">先頭</text><rect x="146" y="254" width="42" height="32" rx="3" fill="#4a5a7a"/><text x="167.0" y="274.7" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">C</text><rect x="190" y="254" width="42" height="32" rx="3" fill="#fff" stroke="#1a1a1a" stroke-width="2"/><text x="211.0" y="274.7" font-size="14" fill="#1a1a1a" font-weight="700" text-anchor="middle">D</text><text x="240" y="275" font-size="12" fill="#555">← 末尾</text><text x="306" y="275" font-size="12.5" fill="#1e8a7a" font-weight="700">出た：B</text></g></svg><figcaption>図8-2 キューの変化。A・B・Cの順に並び、最初に出るのは先頭のA。新しく来たDは末尾に並ぶ</figcaption></figure>
+<p><strong>コード8-3 待ち呼を、キューで順番に処理する</strong> <small>（Python）</small></p>
+<pre><code>from collections import deque
+
+calls = deque()
+calls.append("着信1")
+calls.append("着信2")
+calls.append("着信3")
+print(calls.popleft(), "に応答")
+calls.append("着信4")
+print(calls.popleft(), "に応答", list(calls))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>着信1 に応答
+着信2 に応答 ['着信3', '着信4']</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>標準ライブラリから deque（デック）を取り込む</td><td>deque＝double-ended queue（両端キュー）。先頭からの取り出しが速い</td></tr>
+<tr><td><strong>2</strong></td><td>空行</td><td></td></tr>
+<tr><td><strong>3</strong></td><td>待ち呼の列 calls を空で作る</td><td>電話がつながるのを待っている着信の列</td></tr>
+<tr><td><strong>4〜6</strong></td><td>着信1〜3を、来た順に末尾に並べる</td><td><code>append</code> で末尾に追加（enqueue）</td></tr>
+<tr><td><strong>7</strong></td><td>先頭の着信を取り出して、応答する</td><td><code>popleft</code> は左端（先頭）を取り出す（dequeue）。着信1</td></tr>
+<tr><td><strong>8</strong></td><td>着信4が末尾に並ぶ</td><td></td></tr>
+<tr><td><strong>9</strong></td><td>次の先頭（着信2）に応答し、残りの列を表示する</td><td>残りは着信3、着信4。来た順が守られている</td></tr>
+</table>
+<div class="warn">
+<p><strong>▲ 注意：Pythonのリストの pop(0) は遅い</strong></p>
+<p>リストでも <code>pop(0)</code> で先頭を取り出せますが、残りの要素を全部1つずつ前にずらすので、要素が多いと遅くなります（第12章の計算量）。キューには <code>collections.deque</code> を使うのが、Pythonの公式ドキュメントのすすめです。</p>
+</div>
+<div class="tool" data-tool="stack" data-opt="queue"></div><div class="tc">
+<h3 class="term tc-name">キュー<small>　queue</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>最初に入れたデータを、最初に取り出すデータ構造（FIFO）</p>
+<p class="tc-ana"><strong>たとえ：</strong>レジの行列。先に並んだ人から順に会計する。あとから来た人は列の最後に並ぶ</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>queue＝（イギリス英語で）順番待ちの列。フランス語の「しっぽ」から。FIFO＝First In, First Out（先入れ先出し）</dd>
+<dt><strong>② 仕組み</strong></dt><dd>先頭と末尾の位置を覚え、enqueue で末尾に加え、dequeue で先頭から取り出す。配列で作るときは、末尾から先頭へ回り込む「リングバッファ」にすると、ずらさずに済む</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>来た順に、公平に、取りこぼしなく処理するために使われてきた。待ち行列理論（第15章）で、待ち時間を計算できるようになった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>プリンターの印刷待ち、キーボードの入力の受付、ネット通販の注文の処理、チャットのメッセージの配信</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>コールセンターの<strong>待ち呼</strong>（つながるのを待っている着信）は、来た順に空いたオペレーターへつなぐキュー</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>キュー</strong>は先入れ先出し。<strong>スタック</strong>は後入れ先出し。<strong>優先度つきキュー</strong>は、来た順ではなく優先度の高い順に出す（第9章のヒープ）</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「キューは必ず来た順」は、ふつうのキューの話。コールセンターでは、VIP優先などで優先度つきキューにしていることもある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　さきに入れたものから、じゅんばんにとりだす入れもの</li>
+<li><strong>中学生</strong>　先に並んだものから順番に取り出す、行列の形のデータ</li>
+<li><strong>高校生</strong>　先入れ先出し（FIFO）の線形構造。enqueueとdequeueで操作</li>
+<li><strong>IT未経験の社会人</strong>　受け付けた順に処理する、順番待ちの列</li>
+<li><strong>専門家</strong>　FIFO の抽象データ型。リングバッファや連結リストで O(1) 実装できる</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：人の行列は割り込みや途中で帰る人がいるが、ふつうのキューは決まりとして、先頭以外からは出られない</p>
+</div>
+</div>
+</div>
+<h2>8-4 連結リスト ― つなぎ目でつなぐ</h2>
+<p>配列は要素をメモリに<strong>連続して</strong>並べるので、途中に入れたり消したりすると、後ろの要素を全部ずらす必要がありました（第7章）。そこで、要素を好きな場所に置き、<strong>それぞれの要素に「次の要素の場所」を持たせてつなぐ</strong>のが<strong>連結リスト</strong>（linked list）です。シラバスでは「リスト（線形リスト、単方向リスト、双方向リスト）」と書かれています。</p>
+<ul>
+<li>1つの要素（<strong>ノード</strong>＝節）は、<strong>データ</strong>と、次のノードの場所を指す<strong>ポインタ</strong>の組。</li>
+<li>最後のノードのポインタは「次がない」（None、擬似言語では未定義）。</li>
+<li>先頭のノードの場所を覚えておく変数を、<strong>先頭ポインタ</strong>（head）と呼ぶ。</li>
+</ul>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 1164 856 299" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図8-3 単方向リストへの挿入。配列のように後ろをずらさず、つなぎ目（ポインタ）" style="--mw:702px"><defs><marker id="v4f8_3a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker><marker id="v4f8_3a1e8a7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e8a7a"/></marker></defs><text x="37" y="1184" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="start">① 挿入する前</text><rect x="72" y="1196" width="80" height="40" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="112" y="1222" font-size="15.7" fill="#222" font-weight="400" text-anchor="middle">山田</text><rect x="152" y="1196" width="35" height="40" rx="0" fill="#e9eef7" stroke="#8a94a6" stroke-width="1.2"/><ellipse cx="170" cy="1216" rx="4" ry="4" fill="#1c2f5e"/><rect x="288" y="1196" width="80" height="40" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="328" y="1222" font-size="15.7" fill="#222" font-weight="400" text-anchor="middle">鈴木</text><rect x="368" y="1196" width="35" height="40" rx="0" fill="#e9eef7" stroke="#8a94a6" stroke-width="1.2"/><ellipse cx="386" cy="1216" rx="4" ry="4" fill="#1c2f5e"/><rect x="504" y="1196" width="80" height="40" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="544" y="1222" font-size="15.7" fill="#222" font-weight="400" text-anchor="middle">田中</text><rect x="584" y="1196" width="35" height="40" rx="0" fill="#e9eef7" stroke="#8a94a6" stroke-width="1.2"/><text x="601.5" y="1222" font-size="16.2" fill="#5f6b7e" font-weight="400" text-anchor="middle">×</text><path d="M170,1216 L285,1216" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f8_3a1c2f5e)"/><path d="M386,1216 L501,1216" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f8_3a1c2f5e)"/><text x="628" y="1222" font-size="15.1" fill="#5f6b7e" font-weight="400" text-anchor="start">最後は次がない（×）</text><text x="37" y="1287" font-size="15.7" fill="#1c2f5e" font-weight="700" text-anchor="start">② 「鈴木」と「田中」の間に「佐藤」を入れる（つなぎ目を2本かえるだけ）</text><rect x="72" y="1304" width="80" height="40" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="112" y="1330" font-size="15.7" fill="#222" font-weight="400" text-anchor="middle">山田</text><rect x="152" y="1304" width="35" height="40" rx="0" fill="#e9eef7" stroke="#8a94a6" stroke-width="1.2"/><ellipse cx="170" cy="1324" rx="4" ry="4" fill="#1c2f5e"/><rect x="288" y="1304" width="80" height="40" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="328" y="1330" font-size="15.7" fill="#222" font-weight="400" text-anchor="middle">鈴木</text><rect x="368" y="1304" width="35" height="40" rx="0" fill="#e9eef7" stroke="#8a94a6" stroke-width="1.2"/><ellipse cx="386" cy="1324" rx="4" ry="4" fill="#1c2f5e"/><rect x="504" y="1304" width="80" height="40" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="544" y="1330" font-size="15.7" fill="#222" font-weight="400" text-anchor="middle">田中</text><rect x="584" y="1304" width="35" height="40" rx="0" fill="#e9eef7" stroke="#8a94a6" stroke-width="1.2"/><text x="601.5" y="1330" font-size="16.2" fill="#5f6b7e" font-weight="400" text-anchor="middle">×</text><path d="M170,1324 L285,1324" fill="none" stroke="#1c2f5e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f8_3a1c2f5e)"/><rect x="397" y="1383" width="80" height="40" rx="0" fill="#fdf6e0" stroke="#d4a017" stroke-width="1.6"/><text x="437" y="1409" font-size="15.7" fill="#222" font-weight="700" text-anchor="middle">佐藤</text><rect x="477" y="1383" width="35" height="40" rx="0" fill="#e9eef7" stroke="#8a94a6" stroke-width="1.2"/><ellipse cx="495" cy="1403" rx="4" ry="4" fill="#1c2f5e"/><path d="M386,1324 Q420,1338 420,1380" fill="none" stroke="#1e8a7a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f8_3a1e8a7a)"/><path d="M497,1403 Q550,1398 551,1347" fill="none" stroke="#1e8a7a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v4f8_3a1e8a7a)"/><text x="323" y="1443" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">ア：鈴木の「次」を佐藤に</text><text x="648" y="1419" font-size="15.7" fill="#1e8a7a" font-weight="700" text-anchor="middle">イ：佐藤の「次」を田中に</text></svg></div><figcaption>図8-3 単方向リストへの挿入。配列のように後ろをずらさず、つなぎ目（ポインタ）を2本かえるだけで、途中に入れられる</figcaption></figure>
+<table>
+<tr><th></th><th><strong>配列</strong></th><th><strong>連結リスト</strong></th></tr>
+<tr><td>何番目かを読む</td><td>すぐ読める（番号から場所を計算）</td><td>先頭から1つずつたどる（遅い）</td></tr>
+<tr><td>途中に入れる・消す</td><td>後ろを全部ずらす（遅い）</td><td>つなぎ目をかえるだけ（速い）</td></tr>
+<tr><td>メモリ</td><td>連続した場所が要る</td><td>ばらばらでよいが、ポインタの分だけ多く使う</td></tr>
+</table>
+<h3>■ 単方向リストと双方向リスト</h3>
+<ul>
+<li><strong>単方向リスト</strong>：各ノードが「次」のポインタだけを持つ。前には戻れない。</li>
+<li><strong>双方向リスト</strong>：各ノードが「次」と「前」の2つのポインタを持つ。前後どちらへもたどれ、削除も楽だが、ポインタの分メモリを使う。</li>
+<li><strong>循環リスト</strong>：最後のノードが先頭を指して、輪になったリスト。</li>
+</ul>
+<div class="tc">
+<h3 class="term tc-name">連結リスト<small>　linked list</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>各要素に「次の要素の場所」を持たせて、つなぎ目でつないだデータ構造</p>
+<p class="tc-ana"><strong>たとえ：</strong>宝探しのメモ。1枚目に「次は本棚」、本棚のメモに「次は机」と、次の場所が書いてある</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>linked（つながれた）＋list（一覧）。シラバスでは「リスト（線形リスト）」。ノード（node＝結び目・節）とポインタでできる</dd>
+<dt><strong>② 仕組み</strong></dt><dd>先頭ポインタから、各ノードのポインタをたどる。挿入は「新しいノードの次」と「前のノードの次」の2本をかえる。削除は前のノードの次を、消すノードの次にかえる</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>配列の「途中に入れると全部ずらす」問題と、「最初に大きさを決める」問題を解決するために生まれた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>音楽アプリの再生リスト（前の曲・次の曲）、ブラウザの履歴の前後の移動は、双方向リストの考え方</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>直接書く機会は少ないが、科目Bの定番。データベースやOSの内部（空きメモリの管理など）でも使われている</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>連結リスト</strong>はつなぎ目でつなぐ。<strong>配列</strong>は連続して並べる。Pythonの<strong>リスト</strong>は名前が同じだが、中身は配列に近い</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「連結リストはいつも配列より速い」は誤解。途中の挿入・削除は速いが、何番目かを読むのは先頭からたどるので遅い</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　つぎの場所を書いたメモで、つながっていくならびかた</li>
+<li><strong>中学生</strong>　それぞれのデータが「次はここ」という情報を持って、つながったデータ</li>
+<li><strong>高校生</strong>　ノードをポインタで連結した線形構造。挿入・削除が局所的</li>
+<li><strong>IT未経験の社会人</strong>　次の担当者の名前を書いて回す、回覧板のつながり</li>
+<li><strong>専門家</strong>　ノードとポインタによる線形リスト。挿入削除O(1)、探索O(n)</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：宝探しのメモは紙なので失くすと終わりだが、連結リストもポインタを1本間違えるだけで、その先の全部のデータにたどり着けなくなる</p>
+</div>
+</div>
+</div>
+<h2>8-5 ポインタの考え方</h2>
+<p><strong>ポインタ</strong>（pointer＝指し示すもの）は、<strong>データそのものではなく、データが置いてある場所（番地）</strong>を値として持つものです。C言語などでは、メモリの番地（第2巻（コンピューターとOS）第4章）を直接あつかいます。</p>
+<p>Python・TypeScriptには、番地を直接さわるポインタはありません。代わりに、変数は値（オブジェクト）への<strong>参照</strong>を持っています（第5章5-4）。連結リストの「次」には、次のノードへの参照を入れます。考え方はポインタと同じです。</p>
+<div class="warn">
+<p><strong>▲ 注意：直接メモリアクセスは制限される</strong></p>
+<p>番地を直接さわるプログラムは速い反面、間違った番地に書き込むと、ほかのデータやプログラムを壊します（第3巻（セキュリティ）のバッファオーバーフロー）。コーディング標準で「直接メモリアクセスの制限」がシラバスに挙がっているのは、このためです（第17章）。</p>
+</div>
+<div class="tc">
+<h3 class="term tc-name">ポインタ<small>　pointer</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>データそのものではなく、データが置いてある場所（番地）を持つ値</p>
+<p class="tc-ana"><strong>たとえ：</strong>家の住所を書いたメモ。メモを渡せば、相手はその家に行ける。家そのものは動かさない</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>pointer＝指し示すもの（point＝指す）。番地を「指している」ことから。値が番地なので「アドレス」とも呼ぶ</dd>
+<dt><strong>② 仕組み</strong></dt><dd>ポインタの値（番地）をたどって、その場所のデータを読み書きする（参照する）。どこも指さないことを表す特別な値（null・None）がある</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>大きなデータをコピーせずに受け渡し、つなぎ目でつながる構造（連結リスト・木）を作るために生まれた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>OSやデバイスドライバ、ゲームの描画など、速さが必要なプログラムを書くC・C++で、ポインタは基本の道具</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>Pythonで書かれたCRMでも、変数どうしが同じリストを指す（参照の共有）ことで、思わぬ書きかえが起きる。考え方を知っていると原因に気づける</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>ポインタ</strong>は番地を直接持つ（C・C++）。<strong>参照</strong>は場所を指すが、番地の計算はできない（Python・Java）。<strong>値</strong>はデータそのもの</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「ポインタはC言語だけの話」は半分誤解。Pythonの変数も、裏では参照（ポインタの仲間）で値を指している</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　ものがどこにあるかを書いた「しるし」</li>
+<li><strong>中学生</strong>　データ本体ではなく、データがある場所を指す値</li>
+<li><strong>高校生</strong>　記憶領域の番地を値とする変数。参照外しで指す先にアクセスする</li>
+<li><strong>IT未経験の社会人</strong>　原本の保管場所を書いた付せん。付せんをたどれば原本に着く</li>
+<li><strong>専門家</strong>　アドレスを保持する値。参照外し・ポインタ演算・nullの扱いが要点</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：住所のメモは書き間違えても家は壊れないが、ポインタは間違った番地に書き込むと、そこにあった別のデータを壊す</p>
+</div>
+</div>
+</div>
+<h2>8-6 擬似言語で連結リストを読む</h2>
+<p>科目Bでは、連結リストは<strong>クラス</strong>（第16章）を使って書かれます。ノードのクラスに、値を入れる<strong>メンバ変数</strong>（val）と、次のノードを指すメンバ変数（next）を持たせます。 <code>.</code> で「〜の」を表します（ <code>p.next</code> は「p の次」）。</p>
+<p><strong>コード8-4 連結リストをたどって、値を全部足す</strong> <small>（同じ意味の行を横にそろえて並べています）</small></p>
+<table>
+<tr><th>擬似言語</th><th>Python</th></tr>
+<tr><td><code style="white-space:pre">（クラス ListElement は val と next を持つ）</code></td><td><code style="white-space:pre">class ListElement:</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">    def __init__(self, val, nxt=None):</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">        self.val = val</code></td></tr>
+<tr><td><code style="white-space:pre"></code></td><td><code style="white-space:pre">        self.next = nxt</code></td></tr>
+<tr><td><code style="white-space:pre">（先頭 head は、3 →  5 →  8 のリスト）</code></td><td><code style="white-space:pre">head = ListElement(3, ListElement(5, ListElement(8)))</code></td></tr>
+<tr><td><code style="white-space:pre">ListElement: p ←  head</code></td><td><code style="white-space:pre">p = head</code></td></tr>
+<tr><td><code style="white-space:pre">整数型: total ←  0</code></td><td><code style="white-space:pre">total = 0</code></td></tr>
+<tr><td><code style="white-space:pre">while (p が 未定義でない)</code></td><td><code style="white-space:pre">while p is not None:</code></td></tr>
+<tr><td><code style="white-space:pre"> total ←  total ＋ p.val</code></td><td><code style="white-space:pre">    total = total + p.val</code></td></tr>
+<tr><td><code style="white-space:pre"> p ←  p.next</code></td><td><code style="white-space:pre">    p = p.next</code></td></tr>
+<tr><td><code style="white-space:pre">endwhile</code></td><td><code style="white-space:pre"></code></td></tr>
+<tr><td><code style="white-space:pre">（total を表示する）</code></td><td><code style="white-space:pre">print(total)</code></td></tr>
+</table>
+<p><strong>▶ Python列の実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>16</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td>1〜4</td><td>ノードの形（val と next）を決める</td><td>クラスは第16章。ここでは「val と next の2つの箱を持つ型」と読めばよい。 <code>nxt=None</code> は「次を渡さなければ None」</td></tr>
+<tr><td>5</td><td>3→5→8 とつながったリストを作り、先頭を head に入れる</td><td>内側から作っている。最後のノード（8）の next はNone</td></tr>
+<tr><td>6</td><td>p に先頭を入れる</td><td>p は「今見ているノード」を指す。head を直接動かすと、先頭が分からなくなるので、別の変数を使う</td></tr>
+<tr><td>8</td><td>p が「次がない」でない間くり返す</td><td>最後のノードの次（None）まで来たら終わり</td></tr>
+<tr><td>9</td><td>今のノードの値を足す</td><td><code>p.val</code> は「p の val」</td></tr>
+<tr><td>10</td><td>p を次のノードに進める</td><td><code>p ← p.next</code> が、連結リストをたどる定番の1行</td></tr>
+</table>
+<table>
+<tr><th><strong>手順</strong></th><th><strong>p が指すノード</strong></th><th><strong>total</strong></th><th><strong>メモ</strong></th></tr>
+<tr><td>1</td><td>3のノード</td><td>0</td><td>6〜7行目</td></tr>
+<tr><td>2</td><td>5のノード</td><td>3</td><td>9〜10行目（1回目）</td></tr>
+<tr><td>3</td><td>8のノード</td><td>8</td><td>9〜10行目（2回目）</td></tr>
+<tr><td>4</td><td>未定義（None）</td><td>16</td><td>9〜10行目（3回目）のあと、8行目で偽になり抜ける</td></tr>
+</table>
+<div class="tip">
+<p><strong>● 今の会社では：コールセンターの「待ち呼」はキュー</strong></p>
+<ul>
+<li>着信が集中すると、空いているオペレーターがいない着信は「待ち呼」として列に並びます。来た順に空いたオペレーターへつなぐのがキュー（FIFO）の動きです。この振り分けをする仕組みを<strong>ACD</strong>（Automatic Call Distributor＝着信呼自動分配装置）と呼びます。</li>
+<li>実際の電話システムで、待ち呼の順番が「来た順」だけか、スキル（得意分野）や優先度で変わるのかは<strong>職場で確認</strong>。設定画面の「待ち呼数」「最大待ち時間」も、キューの言葉で読めます。</li>
+</ul>
+</div>
+<p><strong>★ 試験ではこう出る</strong></p>
+<ul>
+<li>科目Aでは「スタックとキューに、この順で入れて出したときの順番」を問う問題が定番。科目Bでは、連結リストの「挿入・削除で、どのポインタをどう書きかえるか」を空欄で問う形が出る。 <code>p.next</code> の書きかえを図に描いて確かめる。</li>
+</ul>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong> 空のスタックに、push(1)、push(2)、pop()、push(3)、pop()、pop() の順に操作した。取り出された値の順番はどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 1, 2, 3</li><li data-k="イ"><strong>イ</strong> 2, 3, 1</li><li data-k="ウ"><strong>ウ</strong> 2, 1, 3</li><li data-k="エ"><strong>エ</strong> 3, 2, 1</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="イ">
+<p class="qz-stem"><strong>問2</strong> 空のキューに、A、B、C の順に enqueue し、1回 dequeue したあと、D を enqueue した。次に dequeue されるのはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> A</li><li data-k="イ"><strong>イ</strong> B</li><li data-k="ウ"><strong>ウ</strong> C</li><li data-k="エ"><strong>エ</strong> D</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong> 単方向リストで、ノード p の直後のノードを削除する操作として正しいものはどれか（p の直後にはノードがあるものとする）。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> <code>p ← p.next</code></li><li data-k="イ"><strong>イ</strong> <code>p.next ← 未定義の値</code></li><li data-k="ウ"><strong>ウ</strong> <code>p.next ← p</code></li><li data-k="エ"><strong>エ</strong> <code>p.next ← p.next.next</code></li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="エ">
+<p class="qz-stem"><strong>問4</strong> 配列と比べた連結リストの特徴として、正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 何番目の要素でも、すぐに読める</li><li data-k="イ"><strong>イ</strong> 要素をメモリに必ず連続して並べる</li><li data-k="ウ"><strong>ウ</strong> ポインタがないので、メモリを配列より少なく使う</li><li data-k="エ"><strong>エ</strong> 途中への挿入・削除で、後ろの要素をずらす必要がない</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong> 3 → 5 → 8 の単方向リストの先頭を head とする。次の処理のあと、head からたどった値の並びはどれか。</p>
+
+<pre><code>ListElement: q ←  ListElement(4)   /* val が 4、next が未定義の新しいノード */
+q.next ←  head.next
+head.next ←  q</code></pre>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 4 → 3 → 5 → 8</li><li data-k="イ"><strong>イ</strong> 3 → 4 → 5 → 8</li><li data-k="ウ"><strong>ウ</strong> 3 → 4</li><li data-k="エ"><strong>エ</strong> 3 → 5 → 4 → 8</li></ol>
+</div>
+<div class="pager"><span><a href="ch07.html">← 第7章　配列と文字列</a></span><span><a href="ch09.html">第9章　データ構造（2） →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch08" data-qid="問1">
+<p><strong>問1 答え イ</strong> 1・2を積んで pop で 2、3を積んで pop で 3、最後に残った 1（8-2のLIFO）。検算：Pythonのリストで同じ操作をして [2, 3, 1] を確認。アはキュー（FIFO）と考えた誤り。エは全部積んでから取り出した順。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch08" data-qid="問2">
+<p><strong>問2 答え イ</strong>最初の dequeue で先頭の A が出て、列は B, C, D。次に出るのは先頭の B（8-3のFIFO）。検算：deque で同じ操作をして B を確認。エはスタックと考えた誤り（最後に入れた D）。アはすでに出ている。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch08" data-qid="問3">
+<p><strong>問3 答え エ</strong> p の「次」を、消すノードの「次」につなぎかえれば、消すノードは飛ばされる（8-4）。アは p を進めるだけで、つながりは変わらない。ウは p が自分を指して輪になってしまう。イは p より後ろが全部切り離される（直後の1つだけでなく、その先もすべて失う）。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch08" data-qid="問4">
+<p><strong>問4 答え エ</strong>連結リストはつなぎ目をかえるだけで挿入・削除できる（8-4の表）。アは配列の特徴で、連結リストは先頭からたどる。ウはポインタの分、多く使う。イは配列の特徴で、連結リストはばらばらでよい。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch08" data-qid="ボス">
+<p><strong>まとめ問題 答え イ</strong> 2行目で q の次を「5のノード」にし、3行目で先頭（3）の次を q にする。3 → 4 → 5 → 8 になる（8-4の挿入の順番）。検算：同じ操作をPythonのクラスで行い、たどった値が [3, 4, 5, 8] になることを確認。アは先頭の前に入れたと考えた誤り（それには head ← q が必要）。ウは2行目を書き忘れたときの結果で、5より後ろを失う（なお、2行目と3行目の順番を逆にすると、q が自分自身を指して、たどりが終わらなくなる）。エは5のノードの後ろに入れたと考えた誤り。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol4.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../tools.js" defer></script><script src="../app.js" defer></script></body></html>

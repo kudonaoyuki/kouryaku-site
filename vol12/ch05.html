@@ -1,0 +1,483 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第12巻 第5章 データベース・ネットワーク・ストレージ | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第12巻 第5章 データベース・ネットワーク・ストレージ。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol12/ch05.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第12巻 AWSクラウド入門（CLF-C02）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 AWSクラウドの価値と設計原則</a><a class="" href="ch02.html">第2章 AWSクラウドへの移行</a><a class="" href="ch03.html">第3章 AWSのセキュリティとアクセス管理</a><a class="" href="ch04.html">第4章 AWSの使い方・世界の拠点・コンピューティング</a><a class="cur" href="ch05.html">第5章 データベース・ネットワーク・ストレージ</a><a class="" href="ch06.html">第6章 AI・分析とその他のサービス</a><a class="" href="ch07.html">第7章 料金・請求・サポート</a></nav><main>
+<h1>第5章 データベース・ネットワーク・ストレージ</h1>
+<p class="subtitle">― データをしまう・つなぐ・届けるサービスを、用途で見分ける</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 5</p>
+<p>AWSでデータを「しまう」（データベースとストレージ）サービスと、「つなぐ・届ける」（ネットワーク）サービスを学びます。サービスの数は多いですが、大事なのは「この用途にはどのサービスか」を見分ける力です。社内のファイルサーバー・回線・バックアップと並べて覚えます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>5日　1日目 5-1〜5-2、2日目 5-3、3日目 5-4〜5-5、4日目 5-6、5日目 練習問題とふり返り</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★（この本の目安） 分野3「クラウドテクノロジーとサービス」は採点対象の34%（試験ガイド）。タスクごとの配分は公式資料に記載なし。用途（データの種類、つなぎ方、データの置き方と使う頻度）と、サービス名を結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>データベースは種類で選ぶ：リレーショナル（表の形）は Amazon RDS・Amazon Aurora、NoSQL は Amazon DynamoDB、メモリ上のキャッシュは Amazon ElastiCache、ドキュメントは Amazon DocumentDB、グラフ（つながり）は Amazon Neptune。</li>
+<li>EC2に自分でデータベースを入れるか、マネージド（管理をAWSに任せる）サービスを使うかで、お客様が受け持つ作業の量が変わる。</li>
+<li>データベースの移行：AWS SCT（と DMS Schema Conversion）が設計図（スキーマ）を変換し、AWS DMS がデータを運ぶ。</li>
+<li>VPCは自分専用の仮想ネットワーク。サブネットは1つのアベイラビリティーゾーンの中に置く。インターネットゲートウェイは外との出入口、NATゲートウェイは「中から外へだけ」の出口。</li>
+<li>VPCの守り：セキュリティグループはインスタンス単位・ステートフル・許可だけ。ネットワークACLはサブネット単位・ステートレス・許可と拒否。脆弱性を探すのは Amazon Inspector。</li>
+<li>つなぐ・届ける：AWS VPN（Site-to-Site VPN と Client VPN）、AWS Direct Connect、Amazon Route 53（DNS）、Amazon CloudFront（配信の高速化）など。</li>
+<li>ストレージ：オブジェクトは Amazon S3、ブロックは Amazon EBS とインスタンスストア、ファイルは Amazon EFS と Amazon FSx、オンプレミスとクラウドの橋渡しは AWS Storage Gateway。S3のライフサイクルで移動・削除を自動にし、AWS Backup でバックアップをまとめて管理する。</li>
+</ul>
+</div>
+<p>範囲は、AWS『AWS Certified Cloud Practitioner (CLF-C02) 試験ガイド』版1.3（2026年10月29日）の、コンテンツ分野3「クラウドテクノロジーとサービス」の<span data-src="aws-clf-c02-guide-ja">タスク3.4「AWS データベースサービスを特定する。」、タスク3.5「AWS のネットワークサービスを特定する。」、タスク3.6「AWS ストレージサービスを特定する。」</span>です。データベースそのもの（表・SQL）は<a href="../vol5/ch01.html">第5巻 第1章 データベースとは何か</a>、IPアドレス・ルーター・DNSなどは<a href="../vol1/ch00.html">第1巻 ネットワークの基礎</a>、ディスクやファイルシステムは<a href="../vol2/ch05.html">第2巻 第5章 ストレージとファイルシステム</a>で学びました。EC2やアベイラビリティーゾーンは<a href="ch04.html">第4章</a>、移行の考え方は<a href="ch02.html">第2章</a>、IAMなどの守りは<a href="ch03.html">第3章</a>で扱います。この章はその上に積みます。</p>
+
+<h2 id="s5-1">5-1 データベースのサービス ― 種類で選ぶ</h2>
+<h3>自分で動かすか、任せるか</h3>
+<p>AWSでデータベースを使う方法は、大きく2つあります。1つは、EC2（AWSで借りる仮想サーバー、<a href="ch04.html">第4章</a>）に、自分でデータベースのソフトを入れて動かす方法。もう1つは、AWSが用意した<strong>マネージドデータベース</strong>（managed＝管理された。日々の管理作業をAWSが受け持つデータベース）を使う方法です。</p>
+<p><span data-src="aws-rds">Amazon RDS の公式ドキュメントは、オンプレミス（自社の建物に機械を置く形）・EC2・RDS の3つで、誰が何を受け持つかを表にしています。オンプレミスでは、サーバー・OS・データベースソフトの全責任をお客様が負います。EC2ではハードウェアの層をAWSが受け持ちますが、OSやデータベースソフトの更新、バックアップ、拡張、高可用性（止まりにくくすること）はお客様の仕事です。RDSでは、それらの多くをAWSが受け持ちます。アプリケーションの最適化（クエリの調整など）は、3つともお客様の仕事です。</span></p>
+<figure id="fig5-1"><svg viewBox="0 0 385 330" role="img" aria-label="データベースの受け持ちの分担。オンプレミス、EC2、RDSの順に、AWSが受け持つ範囲が広がる" style="max-width:100%;height:auto">
+<text x="179" y="28" font-size="15" fill="#1a1a1a" text-anchor="middle">オンプレ</text>
+<text x="261" y="28" font-size="15" fill="#1a1a1a" text-anchor="middle">EC2</text>
+<text x="343" y="28" font-size="15" fill="#1a1a1a" text-anchor="middle">RDS</text>
+<text x="8" y="66" font-size="14" fill="#1a1a1a">アプリの最適化</text>
+<text x="8" y="86" font-size="14" fill="#555">（クエリの調整）</text>
+<rect x="140" y="42" width="78" height="62" rx="6" fill="#1f4e9c"/><text x="179" y="79" font-size="15" fill="#fff" text-anchor="middle">お客様</text>
+<rect x="222" y="42" width="78" height="62" rx="6" fill="#1f4e9c"/><text x="261" y="79" font-size="15" fill="#fff" text-anchor="middle">お客様</text>
+<rect x="304" y="42" width="78" height="62" rx="6" fill="#1f4e9c"/><text x="343" y="79" font-size="15" fill="#fff" text-anchor="middle">お客様</text>
+<text x="8" y="132" font-size="14" fill="#1a1a1a">拡張・高可用性・</text>
+<text x="8" y="152" font-size="14" fill="#1a1a1a">バックアップ・</text>
+<text x="8" y="172" font-size="14" fill="#1a1a1a">ソフトとOSの更新</text>
+<rect x="140" y="114" width="78" height="72" rx="6" fill="#1f4e9c"/><text x="179" y="156" font-size="15" fill="#fff" text-anchor="middle">お客様</text>
+<rect x="222" y="114" width="78" height="72" rx="6" fill="#1f4e9c"/><text x="261" y="156" font-size="15" fill="#fff" text-anchor="middle">お客様</text>
+<rect x="304" y="114" width="78" height="72" rx="6" fill="#a9c0e4"/><text x="343" y="156" font-size="15" fill="#1a1a1a" text-anchor="middle">AWS</text>
+<text x="8" y="216" font-size="14" fill="#1a1a1a">サーバー保守・</text>
+<text x="8" y="236" font-size="14" fill="#1a1a1a">ハードの寿命管理・</text>
+<text x="8" y="256" font-size="14" fill="#1a1a1a">電源・回線・冷却</text>
+<rect x="140" y="196" width="78" height="72" rx="6" fill="#1f4e9c"/><text x="179" y="238" font-size="15" fill="#fff" text-anchor="middle">お客様</text>
+<rect x="222" y="196" width="78" height="72" rx="6" fill="#a9c0e4"/><text x="261" y="238" font-size="15" fill="#1a1a1a" text-anchor="middle">AWS</text>
+<rect x="304" y="196" width="78" height="72" rx="6" fill="#a9c0e4"/><text x="343" y="238" font-size="15" fill="#1a1a1a" text-anchor="middle">AWS</text>
+<text x="8" y="300" font-size="14" fill="#555">右へ行くほど、AWSが受け持つ範囲が広い</text>
+<text x="8" y="322" font-size="14" fill="#555">（濃い色：お客様、薄い色：AWS）</text>
+</svg><figcaption>図5-1 データベースを動かす3つの形と、受け持ちの分担（Amazon RDS ユーザーガイドの比較表を、この本で3段にまとめたもの）</figcaption></figure>
+<p>同じページは、<span data-src="aws-rds">ほとんどのリレーショナルデータベースでは RDS を既定の選択肢として勧め、EC2で動かす欠点として、OSやデータベースソフトを手作業で更新したときに誤って止めてしまうなど、人のミスが起きやすいことを挙げています。</span>一方、<span data-src="aws-rds">RDSが動かせるデータベースエンジン（データベースのソフトの種類）は、IBM Db2・MariaDB・Microsoft SQL Server・MySQL・Oracle Database・PostgreSQL</span>です。これ以外のソフトをAWSで動かしたいときや、OSから自分で細かく設定したいときは、EC2に自分で入れる形になり、そのぶん受け持つ作業が増えます。「手間を減らしたいならマネージド、自分で全部決めたいならEC2」と覚えます。</p>
+<p class="memo"><strong>言葉メモ</strong> 責任の分担（責任共有モデル）は<a href="ch03.html">第3章</a>で扱います。</p>
+
+<h3>リレーショナルデータベース ― Amazon RDS と Amazon Aurora</h3>
+<p>リレーショナルデータベースは、データを行と列の表で持ち、SQLで操作するデータベースです（<a href="../vol5/ch01.html">第5巻第1章</a>）。CRMの顧客表や応対履歴のように、形が決まったデータに向きます。</p>
+<p><span data-src="aws-rds">Amazon RDS（Amazon Relational Database Service）は、AWSクラウドでリレーショナルデータベースを簡単にセットアップし、運用し、拡張できるサービスです。バックアップ、ソフトウェアのパッチ（修正の当て込み）、障害の自動検出と復旧を管理します。オプションで、別のアベイラビリティーゾーンに待機用のデータベースを自動で用意する「マルチAZ配置」も選べます。</span></p>
+<p><span data-src="aws-aurora">Amazon Aurora は、MySQL と PostgreSQL に互換性がある（同じように使える）フルマネージドのリレーショナルデータベースエンジンで、Amazon RDS の一部です。</span>「RDSの中にある、AWSが作ったエンジン」と押さえておきます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Amazon RDS（マネージドデータベース） Amazon Relational Database Service</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：リレーショナルデータベースを、バックアップ・パッチ・障害の復旧などの管理つきで使えるAWSのサービス</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：管理人つきの賃貸マンション。部屋（データベース）の使い方は自分で決めるが、建物の点検や修理は管理会社がしてくれる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Relational（関係の＝表どうしを関連づける）＋Database＋Service の頭文字。「リレーショナルデータベースのサービス」という意味</dd>
+<dt>② 仕組み</dt><dd>使いたいエンジン（MySQL、PostgreSQL など6種類）を選んで作る。OSやデータベースソフトの更新、バックアップ、障害の検出と復旧はAWSが受け持つ。マルチAZ配置を選ぶと、別のAZに待機用が用意される</dd>
+<dt>③ なぜ生まれたか</dt><dd>データベースサーバーの更新やバックアップは手間がかかり、手作業だとミスで止めてしまうこともある。その作業をAWSに任せられるようにするため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-rds">公式ドキュメントは、ほとんどのリレーショナルデータベースで RDS を既定の選択肢として勧めている</span></dd>
+<dt>⑤ 会社では</dt><dd>CRMのデータベースが、社内のサーバーで動いているのか、クラウドのサービスで動いているのか。誰が更新とバックアップをしているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Amazon Aurora は RDS の一部で、MySQL・PostgreSQL互換のAWS製エンジン。EC2にデータベースを入れる形は、OSから上をお客様が受け持つ</dd>
+<dt>⑦ よくある誤解</dt><dd>「マネージドだから全部AWSの責任」は誤解。テーブルの設計、クエリの調整、誰に見せるかの設定は、お客様の受け持ちのまま</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データベースのめんどうな世話を、AWSがかわりにしてくれるサービス</li><li><strong>中学生</strong> 表の形のデータベースを、バックアップや更新つきで借りられるもの</li><li><strong>高校生</strong> 6種のエンジンから選べ、管理作業をAWSが担うリレーショナルDB</li><li><strong>IT未経験の社会人</strong> DBサーバーの更新やバックアップを任せ、中身の設計に集中できる</li><li><strong>専門家</strong> パッチ・バックアップ・障害復旧・マルチAZを担うマネージドRDB</li></ol></div>
+<p class="drift">たとえのずれ：マンションの建物は1種類だが、RDSではエンジン（MySQL、PostgreSQL など6種類）を選べる。選んだエンジンの決まりに合わせて使う</p>
+</div>
+</div>
+
+<h3>NoSQL・インメモリ・その他のデータベース</h3>
+<p>NoSQL（「SQLだけではない」という意味）は、表とSQLにしばられない形でデータを持つデータベースの総称です。</p>
+<p><span data-src="aws-dynamodb">Amazon DynamoDB は、サーバーレス（サーバーの用意や管理が要らない）でフルマネージドの分散NoSQLデータベースで、どんな規模でも1桁ミリ秒（1000分の1秒が数個分）の応答を出すとされています。キーと値（key-value）のモデルと、ドキュメントのモデルの両方を扱えます。リレーショナルデータベースと違い、表どうしを結合する JOIN は使えません。既定で、3つのアベイラビリティーゾーンにデータを自動で複製します。</span></p>
+<p><span data-src="aws-elasticache">Amazon ElastiCache は、クラウドで分散インメモリ（メモリ上に置く）のデータストアやキャッシュの環境を、簡単に用意・管理・拡張できるサービスです。Valkey・Memcached・Redis OSS のエンジンで動きます。サーバーレスの形と、ノード（サーバー）を自分で並べる形の2つがあります。</span>キャッシュは「よく使うデータを手前の速い場所に置いておくこと」です。ディスクより速いメモリに置くことで、データベースへの問い合わせを減らします。</p>
+<p><span data-src="aws-documentdb">Amazon DocumentDB（MongoDB互換）は、フルマネージドのドキュメントデータベースのサービスで、MongoDB で使うのと同じアプリケーションのコード・ドライバー・ツールを使えます。</span><span data-src="aws-neptune">Amazon Neptune は、つながりの多いデータを扱うフルマネージドのグラフデータベースのサービスで、おすすめの仕組み（推奨エンジン）・不正の検出・知識グラフ・ネットワークセキュリティなどに使われます。</span></p>
+<p class="tabcap">表5-1 データベースのサービスの見分け方</p>
+<div class="tablewrap"><table>
+<thead><tr><th>サービス</th><th>種類</th><th>覚え方</th></tr></thead>
+<tbody>
+<tr><td>Amazon RDS</td><td>リレーショナル</td><td>6種類のエンジンから選ぶ。管理作業の多くをAWSが受け持つ</td></tr>
+<tr><td>Amazon Aurora</td><td>リレーショナル</td><td>MySQL・PostgreSQL互換。RDSの一部</td></tr>
+<tr><td>Amazon DynamoDB</td><td>NoSQL（キーと値・ドキュメント）</td><td>サーバーレス。規模が大きくても1桁ミリ秒の応答</td></tr>
+<tr><td>Amazon ElastiCache</td><td>インメモリ（キャッシュ）</td><td>よく使うデータをメモリに置いて速くする</td></tr>
+<tr><td>Amazon DocumentDB</td><td>ドキュメント</td><td>MongoDB互換</td></tr>
+<tr><td>Amazon Neptune</td><td>グラフ</td><td>人・物・出来事の「つながり」をたどる</td></tr>
+</tbody></table></div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Amazon DynamoDB</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：サーバーの用意が要らない、キーと値・ドキュメントを扱うフルマネージドのNoSQLデータベース</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：番号札つきの巨大なロッカー。札（キー）を言えばすぐ荷物（値）が出てくる。ただし「AのロッカーとBのロッカーを組み合わせて見る」ことは苦手</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>AWSが付けたサービス名。DB は DataBase（データベース）の略</dd>
+<dt>② 仕組み</dt><dd>データをキーで出し入れする。表どうしの JOIN は使えない。既定で3つのAZに自動で複製する。容量は使い方に合わせて自動で増減できる（オンデマンド）</dd>
+<dt>③ なぜ生まれたか</dt><dd>利用者の数がどれだけ増えても速く応答し、しかもサーバーの用意や更新をしなくてよいデータベースが求められたため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-dynamodb">公式ドキュメントは、利用者が100人でも1億人でも一貫して1桁ミリ秒の応答を出すと説明している</span></dd>
+<dt>⑤ 会社では</dt><dd>表どうしを結合して集計することが多いデータには、JOIN を使えるリレーショナルが向く。DynamoDB を選ぶなら、その点を確かめる。今のCRMが何で作られているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ElastiCache はメモリ上のキャッシュで、主にデータベースの前に置いて速くする。DynamoDB はデータを保存しておく本体のデータベース</dd>
+<dt>⑦ よくある誤解</dt><dd>「NoSQLはリレーショナルより新しいから上位」は誤解。結合や複雑な集計が多いならリレーショナルが向く。用途で選ぶ</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> たくさんの人が同時に使っても、すぐ答えてくれるデータのしまい場所</li><li><strong>中学生</strong> 表どうしを結合しない代わりに、速さと大きさに強いデータベース</li><li><strong>高校生</strong> キーと値・ドキュメント型を扱うサーバーレスのNoSQLデータベース</li><li><strong>IT未経験の社会人</strong> サーバーの用意も更新も要らず、量が増えても速さが落ちにくいDB</li><li><strong>専門家</strong> 1桁ミリ秒の応答と既定3AZ複製を備えたフルマネージド分散NoSQL</li></ol></div>
+<p class="drift">たとえのずれ：ロッカーには札1枚で1つの荷物だが、DynamoDBはドキュメントの形で、1つの項目の中に入れ子のデータも持てる</p>
+</div>
+</div>
+
+<h2 id="s5-2">5-2 データベースの移行 ― AWS DMS と AWS SCT</h2>
+<h3>データを運ぶ DMS、設計図を変える SCT</h3>
+<p>社内のデータベースをAWSへ移すとき、運ぶものは2つあります。1つはデータそのもの。もう1つは、表の形や列の型、手続き（ストアドプロシージャ）などの設計図にあたる<strong>スキーマ</strong>です。</p>
+<p><span data-src="aws-dms">AWS DMS（AWS Database Migration Service）は、リレーショナルデータベース、データウェアハウス、NoSQLデータベースなどのデータストアを移行するクラウドサービスです。違うエンジンどうしの移行（たとえば Oracle から PostgreSQL へ）にも、同じエンジンのままの移行にも使えます。1回だけの移行も、変更を続けて複製して、移行元と移行先をそろえ続けることもできます。</span></p>
+<p><span data-src="aws-dms">違うエンジンへ移すときは、DMS Schema Conversion でスキーマを評価・変換するか、AWS SCT（AWS Schema Conversion Tool）を自分のパソコンにダウンロードして変換します。変換したスキーマを移行先に当てたあと、AWS DMS でデータを移します。</span><span data-src="aws-sct">AWS SCT は、データベースエンジンの間で既存のスキーマを変換するツールで、C++・C#・Java などのアプリケーションのコードの中のSQLも変換できます。SCT から DMS のタスクを作って動かすこともできます。</span></p>
+<figure id="fig5-2"><svg viewBox="0 0 380 300" role="img" aria-label="違うエンジンへのデータベース移行の流れ。移行元のデータベースから、スキーマはAWS SCTまたはDMS Schema Conversionで変換して移行先に当て、データはAWS DMSで運ぶ" style="max-width:100%;height:auto">
+<rect x="10" y="110" width="110" height="80" rx="8" fill="#a9c0e4"/>
+<text x="65" y="142" font-size="15" fill="#1a1a1a" text-anchor="middle">移行元のDB</text>
+<text x="65" y="166" font-size="14" fill="#1a1a1a" text-anchor="middle">（例：Oracle）</text>
+<rect x="260" y="110" width="110" height="80" rx="8" fill="#1f4e9c"/>
+<text x="315" y="142" font-size="15" fill="#fff" text-anchor="middle">移行先のDB</text>
+<text x="315" y="166" font-size="14" fill="#fff" text-anchor="middle">（例：Aurora）</text>
+<rect x="135" y="20" width="110" height="64" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="190" y="46" font-size="15" fill="#1f4e9c" text-anchor="middle">AWS SCT など</text>
+<text x="190" y="70" font-size="14" fill="#1a1a1a" text-anchor="middle">① 設計図を変換</text>
+<path d="M65,110 V52 H135" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+<path d="M245,52 H315 V102" fill="none" stroke="#1a1a1a" stroke-width="2"/><polygon points="308,100 322,100 315,110" fill="#1a1a1a"/>
+<rect x="135" y="216" width="110" height="64" rx="8" fill="#6b8fc9"/>
+<text x="190" y="242" font-size="15" fill="#fff" text-anchor="middle">AWS DMS</text>
+<text x="190" y="266" font-size="14" fill="#fff" text-anchor="middle">② データを運ぶ</text>
+<path d="M65,190 V248 H135" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+<path d="M245,248 H315 V198" fill="none" stroke="#1a1a1a" stroke-width="2"/><polygon points="308,200 322,200 315,190" fill="#1a1a1a"/>
+<text x="190" y="146" font-size="14" fill="#555" text-anchor="middle">同じエンジンなら</text>
+<text x="190" y="166" font-size="14" fill="#555" text-anchor="middle">①は要らないことも</text>
+</svg><figcaption>図5-2 違うエンジンへの移行の流れ（AWS DMS ユーザーガイドの説明をもとにこの本で図にしたもの。エンジンの組み合わせは例）</figcaption></figure>
+
+<h2 id="s5-3">5-3 VPCの部品 ― サブネットとゲートウェイ</h2>
+<h3>VPCは自分専用の仮想ネットワーク</h3>
+<p><span data-src="aws-vpc">Amazon VPC（Amazon Virtual Private Cloud）を使うと、論理的に隔離された（ほかの利用者と区切られた）仮想ネットワークの中で、AWSのリソースを動かせます。この仮想ネットワークは、自社のデータセンターで運用してきた従来のネットワークによく似ています。</span>社内LANを、AWSの中に作るイメージです。</p>
+<p>VPCの主な部品は次のとおりです（<span data-src="aws-vpc">公式ドキュメントの説明をもとに</span>）。</p>
+<ul>
+<li><strong>サブネット</strong>：VPCのIPアドレスの範囲。1つのアベイラビリティーゾーンの中に置く。社内LANの「セグメント」にあたる。</li>
+<li><strong>ルートテーブル</strong>：サブネットやゲートウェイからの通信を、どこへ送るかを決める表。ルーターの経路の設定にあたる。</li>
+<li><strong>ゲートウェイ</strong>：VPCを別のネットワークにつなぐ。インターネットにつなぐのが<span data-src="aws-igw">インターネットゲートウェイ（冗長で可用性が高い）</span>。</li>
+<li><strong>NATゲートウェイ</strong>：<span data-src="aws-natgw">プライベートサブネットのインスタンスがVPCの外へつなげるが、外からはつなぎ始められないようにする</span>。家庭用ルーターのNATと同じ考え方。</li>
+<li><strong>VPCエンドポイント</strong>：インターネットゲートウェイやNATを使わずに、AWSのサービスへプライベートにつなぐ。</li>
+<li><strong>VPCピアリング接続</strong>：2つのVPCの間で通信できるようにする。</li>
+</ul>
+
+<h3>パブリックサブネットとプライベートサブネット</h3>
+<p><span data-src="aws-vpc-subnets">サブネットは、1つのアベイラビリティーゾーンの中に完全に収まっている必要があり、複数のゾーンにまたがれません。インターネットゲートウェイへの直接の経路があるサブネットをパブリックサブネット、ないサブネットをプライベートサブネットと呼びます。プライベートサブネットのリソースがインターネットへ出るには、NATの仕組みが必要です。</span></p>
+<p><span data-src="aws-igw">インターネットゲートウェイを通すと、パブリックIPアドレスを持つパブリックサブネットのリソースはインターネットにつながり、インターネット側からもそのリソースへの接続を始められます。</span>一方、<span data-src="aws-natgw">NATゲートウェイ（パブリックの場合）はパブリックサブネットに作り、プライベートサブネットのインスタンスはそれを通してインターネットにつながりますが、インターネットからの頼んでいない接続は受け取りません。</span></p>
+<figure id="fig5-3"><svg viewBox="0 0 380 470" role="img" aria-label="VPCの部品の例。インターネットゲートウェイ、パブリックサブネットのWebサーバーとNATゲートウェイ、プライベートサブネットのデータベース" style="max-width:100%;height:auto">
+<rect x="120" y="8" width="140" height="40" rx="20" fill="#a9c0e4"/>
+<text x="190" y="34" font-size="16" fill="#1a1a1a" text-anchor="middle">インターネット</text>
+<line x1="190" y1="48" x2="190" y2="76" stroke="#1a1a1a" stroke-width="2"/>
+<rect x="8" y="94" width="364" height="368" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<rect x="95" y="76" width="190" height="36" rx="6" fill="#1f4e9c"/>
+<text x="190" y="99" font-size="14" fill="#fff" text-anchor="middle">インターネットゲートウェイ</text>
+<text x="20" y="134" font-size="16" fill="#1f4e9c" font-weight="bold">VPC</text>
+<rect x="20" y="144" width="340" height="306" rx="8" fill="none" stroke="#6b8fc9" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="32" y="166" font-size="14" fill="#3d6bb3">アベイラビリティーゾーン</text>
+<rect x="32" y="176" width="316" height="118" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="44" y="198" font-size="15" fill="#1f4e9c">パブリックサブネット</text>
+<rect x="44" y="210" width="130" height="70" rx="6" fill="#6b8fc9"/>
+<text x="109" y="240" font-size="15" fill="#fff" text-anchor="middle">Webサーバー</text>
+<text x="109" y="262" font-size="14" fill="#fff" text-anchor="middle">（EC2）</text>
+<rect x="204" y="210" width="132" height="70" rx="6" fill="#3d6bb3"/>
+<text x="270" y="240" font-size="15" fill="#fff" text-anchor="middle">NAT</text>
+<text x="270" y="262" font-size="15" fill="#fff" text-anchor="middle">ゲートウェイ</text>
+<rect x="32" y="310" width="316" height="128" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="44" y="332" font-size="15" fill="#1f4e9c">プライベートサブネット</text>
+<rect x="44" y="344" width="130" height="80" rx="6" fill="#a9c0e4"/>
+<text x="109" y="378" font-size="15" fill="#1a1a1a" text-anchor="middle">データベース</text>
+<text x="109" y="400" font-size="14" fill="#1a1a1a" text-anchor="middle">（RDS）</text>
+<path d="M174,384 H270 V288" fill="none" stroke="#1a1a1a" stroke-width="2"/><polygon points="263,290 277,290 270,280" fill="#1a1a1a"/>
+<text x="186" y="404" font-size="14" fill="#1a1a1a">外へ出るだけ</text>
+<text x="186" y="424" font-size="14" fill="#555">（更新の取得など）</text>
+<line x1="109" y1="210" x2="109" y2="112" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="270" y1="210" x2="270" y2="112" stroke="#1a1a1a" stroke-width="2"/>
+</svg><figcaption>図5-3 VPCの部品の例（構成は説明のための架空のもの）</figcaption></figure>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Amazon VPC Amazon Virtual Private Cloud</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：AWSの中に作る、ほかの利用者と区切られた自分専用の仮想ネットワーク</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：大きな貸しビルの中の、自社専用フロア。フロアの中の部屋割り（サブネット）や出入口（ゲートウェイ）は自分で決める</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Virtual（仮想の）＋Private（専用の）＋Cloud。「クラウドの中の、仮想の専用網」という意味</dd>
+<dt>② 仕組み</dt><dd>IPアドレスの範囲を決め、サブネットに分け、ルートテーブルで通信の行き先を決め、ゲートウェイで外のネットワークとつなぐ</dd>
+<dt>③ なぜ生まれたか</dt><dd>クラウドでも、社内LANと同じように「どのサーバーを外に見せ、どれを内側に隠すか」を自分で決めたいという必要があったため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-vpc">公式ドキュメントは、VPCを自社のデータセンターで運用してきた従来のネットワークによく似たものと説明している</span></dd>
+<dt>⑤ 会社では</dt><dd>社内LANのセグメント分け（事務用・通話用・来客用など）と同じ考え方。今の社内LANがどう分かれているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>サブネットはVPCの中の区切りで、1つのAZの中に置く。VPCはそれらをまとめる全体の枠（AZは第4章）</dd>
+<dt>⑦ よくある誤解</dt><dd>「VPCに置けば自動でインターネットから見えなくなる」は誤解。インターネットゲートウェイへの経路があり、守りの設定が開いていれば外とつながる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> クラウドの中に作る、自分たちだけのネットワークのへや</li><li><strong>中学生</strong> AWSの中に区切って作る、自分専用の仮想のネットワーク</li><li><strong>高校生</strong> アドレス範囲・サブネット・経路を自分で決める隔離された仮想網</li><li><strong>IT未経験の社会人</strong> 社内LANと同じ考え方で、AWSの中に作る自社専用のネットワーク</li><li><strong>専門家</strong> サブネット・ルートテーブル・ゲートウェイで構成する論理分離網</li></ol></div>
+<p class="drift">たとえのずれ：ビルのフロアは広さが決まっているが、VPCの中のサーバーは必要に応じて増やしたり減らしたりできる</p>
+</div>
+</div>
+
+<h2 id="s5-4">5-4 VPCの守りと、名前・配信のサービス</h2>
+<h3>セキュリティグループとネットワークACL</h3>
+<p>VPCの中の通信を絞る仕組みは2段あります。<strong>セキュリティグループ</strong>は、インスタンス（EC2などのサーバー）ごとにかける守り、<strong>ネットワークACL</strong>（Access Control List＝通してよいかの一覧）は、サブネットごとにかける守りです。</p>
+<p>大事な違いが「ステートフル」と「ステートレス」です。ステートフル（state＝状態を覚えている）は、行きの通信を許可すれば、その返事は自動で通します。ステートレス（状態を覚えない）は、行きと帰りを別々に許可する必要があります。</p>
+<p class="tabcap">表5-2 セキュリティグループとネットワークACLの違い</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>セキュリティグループ</th><th>ネットワークACL</th></tr></thead>
+<tbody>
+<tr><td>かける単位</td><td><span data-src="aws-vpc-sec">インスタンス</span></td><td><span data-src="aws-vpc-sec">サブネット</span></td></tr>
+<tr><td>戻りの通信</td><td><span data-src="aws-vpc-sec">自動で許可（ステートフル）</span></td><td><span data-src="aws-vpc-sec">明示的に許可が必要（ステートレス）</span></td></tr>
+<tr><td>書けるルール</td><td><span data-src="aws-vpc-sec">許可だけ</span></td><td><span data-src="aws-vpc-sec">許可と拒否</span></td></tr>
+<tr><td>ルールの見方</td><td><span data-src="aws-vpc-sec">すべてのルールを見てから決める</span></td><td><span data-src="aws-vpc-sec">番号の小さい順に見て、最初に合ったもので決める</span></td></tr>
+</tbody></table></div>
+<p><span data-src="aws-inspector">Amazon Inspector は、ソフトウェアの脆弱性（ぜいじゃくせい＝攻撃に使われる弱点）や、意図しないネットワークの露出がないかを、自動で見つけて継続的に調べる脆弱性管理のサービスです。EC2インスタンス、Amazon ECR のコンテナイメージ、Lambda 関数を調べます。</span>試験ガイドは、Inspector を「VPCでのセキュリティ」の例に挙げています。セキュリティグループやネットワークACLが「通す・通さない」を決めるのに対し、Inspector は「弱いところがないか」を点検します。ファイアウォールの基本は<a href="../vol3/ch11.html">第3巻第11章</a>で学びました。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> セキュリティグループ security group</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：インスタンスごとにかける、許可ルールだけを書くステートフルな仮想のファイアウォール</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：部屋ごとの受付名簿。名簿に載っている人だけを入れる。入った人が帰るときは、名簿を見ずに通す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>security（守り）＋group（まとまり）。守りのルールをひとまとまりにしたもの</dd>
+<dt>② 仕組み</dt><dd>入ってくる通信は送信元・ポート範囲・プロトコル（通信の種類）を、出ていく通信は送信先・ポート範囲・プロトコルを、許可ルールで書く。行きを許可すれば戻りは自動で通る</dd>
+<dt>③ なぜ生まれたか</dt><dd>サーバーごとに、必要な通信だけを開けたいため。たとえばデータベースには、Webサーバーのアドレスからの通信だけを通す、といった絞り方をする</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-vpc-sec">公式ドキュメントは、セキュリティグループとネットワークACLの違いを、単位・戻りの通信・ルールの種類・評価の仕方で比べている</span></dd>
+<dt>⑤ 会社では</dt><dd>社内のファイアウォールで「このポートは開けている」と決めているのと同じ考え方。今どの通信を許しているかの一覧があるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ネットワークACLはサブネット単位・ステートレスで、拒否のルールも書ける。特定の相手をはっきり拒否したいときはネットワークACL</dd>
+<dt>⑦ よくある誤解</dt><dd>「セキュリティグループで特定のIPアドレスを拒否する」は誤解。書けるのは許可だけ。拒否はネットワークACLで書く</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> サーバーの入口で、通っていい通信だけを通す門番</li><li><strong>中学生</strong> サーバーごとに「この通信は通してよい」と決める許可のリスト</li><li><strong>高校生</strong> インスタンス単位でステートフルに働く、許可のみの仮想防火壁</li><li><strong>IT未経験の社会人</strong> 決めた相手と種類の通信だけを、そのサーバーに通す設定のこと</li><li><strong>専門家</strong> 戻り通信を自動許可する、インスタンスレベルの許可専用フィルタ</li></ol></div>
+<p class="drift">たとえのずれ：受付名簿は人の名前で決めるが、セキュリティグループは送信元のアドレスの範囲・ポート範囲・プロトコルで決める</p>
+</div>
+</div>
+
+<h3>Amazon Route 53 ― 名前とつながり先を結ぶ</h3>
+<p>DNS（Domain Name System）は、example.com のような名前を、つなぎ先のIPアドレスに結びつける仕組みです（<a href="../vol1/ch00.html">第1巻</a>）。<span data-src="aws-route53">Amazon Route 53 は、可用性と拡張性に優れたDNSのウェブサービスで、ドメイン名の登録、DNSのルーティング（名前を入れた人をウェブサイトなどへつなぐ）、ヘルスチェック（相手が動いているかを自動で確かめる）の3つの主な機能を、好きな組み合わせで使えます。ヘルスチェックで動いていないと分かった相手から、通信をそらすこともできます。</span></p>
+
+<h3>届けるサービス ― CloudFront・Global Accelerator・API Gateway</h3>
+<p><span data-src="aws-cloudfront">Amazon CloudFront は、静的・動的なウェブコンテンツ（.html、.css、.js、画像など）の配信を速くするサービスです。エッジロケーションと呼ばれる世界中のデータセンターのネットワークを通して配信し、利用者の要求は遅延が小さくなるエッジロケーションへ送られます。そこにコピー（キャッシュ）があればすぐ返し、なければ S3 のバケットやウェブサーバーなどの元（オリジン）から取ってきます。</span></p>
+<p><span data-src="aws-ga">AWS Global Accelerator は、AWSのグローバルネットワークを通して、通信を最適なエンドポイント（つなぎ先）へ送るネットワーク層のサービスです。既定で固定（静的）のIPアドレスを用意し、そのアドレスはAWSのエッジネットワークからエニーキャスト（同じアドレスを複数の場所から出す方式）で提供されます。アプリケーションの可用性と性能を上げるために使います。</span>CloudFront は「コンテンツのコピーを手前に置いて速くする」、Global Accelerator は「固定のアドレスで受けて、AWSの網で最適な先へ運ぶ」と分けて覚えます。</p>
+<p><span data-src="aws-apigw">Amazon API Gateway は、REST・HTTP・WebSocket の API（プログラムどうしが呼び出し合う窓口）を作成・公開・維持・監視・保護するサービスです。アプリケーションが、EC2やLambdaで動く裏側のサービスのデータや機能にアクセスするための「玄関（フロントドア）」として働きます。</span></p>
+
+<h2 id="s5-5">5-5 AWSへのつなぎ方</h2>
+<h3>インターネットを通すか、専用の線を引くか</h3>
+<p>オフィスや社内のネットワークとAWSをつなぐ方法は、大きく「インターネットの上に暗号化した通り道を作る」（VPN）と、「専用の線を引く」（Direct Connect）に分かれます。VPN（Virtual Private Network）は、インターネットの上に、暗号で守った仮想の専用線を作る技術です。</p>
+<p><span data-src="aws-vpn">AWS VPN は、拠点のネットワークとAWSを暗号化した接続で結ぶ AWS Site-to-Site VPN と、離れた場所で働く人がつなぐ AWS Client VPN からなります。</span></p>
+<ul>
+<li><span data-src="aws-s2svpn"><strong>AWS Site-to-Site VPN</strong>：VPCとお客様のオンプレミスのネットワークの間を、IPsec（通信を暗号化する決まり）のVPNでつなぎます。1つのVPN接続には、高可用性のために同時に使える2本のVPNトンネルがあります。お客様側にはカスタマーゲートウェイデバイス（ルーターなど）を置きます。</span></li>
+<li><span data-src="aws-clientvpn"><strong>AWS Client VPN</strong>：AWSのリソースとオンプレミスのネットワークのリソースに安全にアクセスできる、マネージドのクライアントベース（パソコンなど1台ずつつなぐ形）のVPNサービスです。OpenVPN ベースのVPNクライアントを使って、どこからでもつなげます。</span></li>
+<li><span data-src="aws-dx"><strong>AWS Direct Connect</strong>：標準のイーサネットの光ファイバーケーブルで、社内ネットワークを Direct Connect ロケーション（AWSとつなぐための接続拠点）に結びます。この接続を使うと、通り道にあるインターネットサービスプロバイダーを通らずに（バイパスして）、Amazon S3 などのAWSのサービスやVPCへ直接つなげます。</span></li>
+</ul>
+<p>このほか、ネットワークどうしをまとめる・プライベートにつなぐサービスもあります。<span data-src="aws-tgw">AWS Transit Gateway は、VPCとオンプレミスのネットワークを相互につなぐための中継のハブ（中心の集線点）です。</span><span data-src="aws-privatelink">AWS PrivateLink は、VPCを、まるでVPCの中にあるかのように、サービスやリソースへプライベートにつなぐ技術で、インターネットゲートウェイ・NATデバイス・パブリックIPアドレスを使う必要がありません。</span></p>
+<p class="tabcap">表5-3 AWSへのつなぎ方と、ネットワークをまとめるサービス</p>
+<div class="tablewrap"><table>
+<thead><tr><th>サービス</th><th>何と何をつなぐか</th><th>通り道</th></tr></thead>
+<tbody>
+<tr><td>AWS Site-to-Site VPN</td><td>拠点のネットワーク全体 ⇔ VPC</td><td>インターネット（IPsecで暗号化、トンネル2本）</td></tr>
+<tr><td>AWS Client VPN</td><td>1人ひとりのパソコンなど ⇔ AWS・オンプレミスのリソース</td><td>インターネット（OpenVPNベースのクライアント）</td></tr>
+<tr><td>AWS Direct Connect</td><td>社内ネットワーク ⇔ AWSのサービス・VPC</td><td>光ファイバーで接続拠点へ。インターネットサービスプロバイダーを通らない</td></tr>
+<tr><td>AWS Transit Gateway</td><td>たくさんのVPC・VPN・Direct Connect をまとめる</td><td>中心のハブを通す</td></tr>
+<tr><td>AWS PrivateLink</td><td>VPC ⇔ サービスやリソース</td><td>インターネットを使わず、VPCの中にあるかのように</td></tr>
+</tbody></table></div>
+<p class="memo"><strong>言葉メモ</strong> 「専用線でつなぐか、インターネットの上のVPNでつなぐか」は、社内の拠点どうしをつなぐときにも出てくる選び方です。今の会社がどちらを使っているかは職場で確認します。回線の基礎は<a href="../vol1/ch00.html">第1巻</a>で学びました。</p>
+
+<h2 id="s5-6">5-6 ストレージのサービス</h2>
+<h3>ストレージの3つの形</h3>
+<p>ストレージ（データを置いておく場所）は、データの持ち方で3つに分けると見分けやすくなります（ファイルシステムの基礎は<a href="../vol2/ch05.html">第2巻第5章</a>）。この3つの分け方は、この本の整理です。</p>
+<ul>
+<li><strong>オブジェクトストレージ</strong>：ファイルと説明（メタデータ）をひとまとまりにして、キー（名前）で出し入れする。→ Amazon S3</li>
+<li><strong>ブロックストレージ</strong>：サーバーにつなぐディスク。OSやアプリを入れられる。→ Amazon EBS、インスタンスストア</li>
+<li><strong>ファイルストレージ</strong>：フォルダとファイルの形で、複数のサーバーや人で共有する。→ Amazon EFS、Amazon FSx</li>
+</ul>
+
+<h3>オブジェクトストレージ ― Amazon S3</h3>
+<p><span data-src="aws-s3">Amazon S3（Amazon Simple Storage Service）は、拡張性・データの可用性・セキュリティ・性能を備えたオブジェクトストレージのサービスです。オブジェクトはファイルとそれを説明するメタデータのこと、バケットはオブジェクトの入れ物、キーはバケットの中でオブジェクトを1つに決める名前です。使い道として、データレイク、ウェブサイト、モバイルアプリ、バックアップと復元、アーカイブ（長期保管）、ビッグデータ分析などが挙げられています。</span></p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Amazon S3 Amazon Simple Storage Service</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：ファイルを「オブジェクト」として、バケットという入れ物にキー（名前）で出し入れするオブジェクトストレージ</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：荷物預かり所。荷物（ファイル）に引換番号（キー）を付けて棚（バケット）に預け、番号で取り出す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Simple Storage Service の3つの S から「S3」</dd>
+<dt>② 仕組み</dt><dd>バケットを作り、そこにオブジェクトを置く。オブジェクトはキーで1つに決まる。ストレージクラスを選んで、使う頻度に合わせた置き方にできる</dd>
+<dt>③ なぜ生まれたか</dt><dd>画像・録音・バックアップのように量の多いデータを、サーバーのディスクとは別の場所に、ネット越しに置いておきたいという必要から</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-s3">公式ドキュメントは、データレイク、ウェブサイト、バックアップと復元、アーカイブなどを使い道に挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>もし通話録音やバックアップをクラウドに置くなら、こうした置き場所が候補になる。今どこに置いているか、クラウドを使っているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>EBSはサーバーにつなぐディスク（ブロック）、EFSは複数のサーバーで共有するフォルダ（ファイル）。S3はネット越しにキーで出し入れする（オブジェクト）</dd>
+<dt>⑦ よくある誤解</dt><dd>「S3にOSを入れてサーバーのディスクにする」は誤解。サーバーのディスクにはブロックストレージ（EBSなど）を使う</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> ファイルを名前つきでしまっておける、クラウドの大きな倉庫</li><li><strong>中学生</strong> ファイルを「オブジェクト」として、バケットという箱にしまう場所</li><li><strong>高校生</strong> バケットにキーで識別するオブジェクトを保存するストレージ</li><li><strong>IT未経験の社会人</strong> 録音・画像・バックアップなどのファイルを、ネット経由で置く場所</li><li><strong>専門家</strong> ストレージクラスとライフサイクルで費用を最適化できるオブジェクト保存</li></ol></div>
+<p class="drift">たとえのずれ：荷物預かり所は預ける期間が短いが、S3は何年も置いておく使い方（アーカイブ）もでき、期間に合わせて安い置き方を選べる</p>
+</div>
+</div>
+
+<h3>S3のストレージクラス ― 使う頻度で置き方を変える</h3>
+<p>ストレージクラスは、S3の中の「置き方の種類」です。よく使うデータは速く取り出せる置き方に、めったに使わないデータは取り出しに時間がかかる代わりに安い置き方に、と使い分けます。<span data-src="aws-s3-classes">S3 Standard はアップロードのときに何も指定しなかった場合の既定のストレージクラスです。</span><span data-src="aws-s3-classes">S3 One Zone-IA と S3 Express One Zone 以外のストレージクラスは、災害でアベイラビリティーゾーンが物理的に失われても耐えられるように設計されています。</span></p>
+<p class="tabcap">表5-4 S3の主なストレージクラス（公式ページ、2026年12月確認）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>ストレージクラス</th><th>想定する使い方</th><th>AZの数</th><th>最低保存期間</th></tr></thead>
+<tbody>
+<tr><td>S3 Standard</td><td>よく使う（月2回以上）。ミリ秒で取り出す</td><td>3以上</td><td>なし</td></tr>
+<tr><td>S3 Intelligent-Tiering</td><td>使い方が分からない・変わる。自動で安い階層へ移す</td><td>3以上</td><td>なし</td></tr>
+<tr><td>S3 Express One Zone</td><td>遅延にとても敏感なアプリ。1桁ミリ秒で取り出す</td><td>1</td><td>なし</td></tr>
+<tr><td>S3 Standard-IA</td><td>あまり使わない（月1回）。ミリ秒で取り出す</td><td>3以上</td><td>30日</td></tr>
+<tr><td>S3 One Zone-IA</td><td>あまり使わず、作り直せるデータ（月1回）</td><td>1</td><td>30日</td></tr>
+<tr><td>S3 Glacier Instant Retrieval</td><td>長く置くアーカイブ。四半期に1回、ミリ秒で取り出す</td><td>3以上</td><td>90日</td></tr>
+<tr><td>S3 Glacier Flexible Retrieval</td><td>長く置くアーカイブ。年1回、取り出しは数分〜数時間</td><td>3以上</td><td>90日</td></tr>
+<tr><td>S3 Glacier Deep Archive</td><td>長く置くアーカイブ。年1回未満、取り出しは数時間</td><td>3以上</td><td>180日</td></tr>
+</tbody></table></div>
+<p><span data-src="aws-s3-classes">公式ページの比較表では、上の8つのストレージクラスは、どれも耐久性（データが失われにくさ）が「99.999999999%」になるよう設計されています（公式ページ、2026年12月確認）。</span>違いが出るのは、可用性（すぐ使えるか）・取り出しの速さ・費用・置くAZの数です。IA は Infrequent Access（まれなアクセス）の略です。Glacier の3つのクラスのうち、<span data-src="aws-s3-classes">Flexible Retrieval と Deep Archive のデータはアーカイブされ、使う前にまず復元（取り出しの手続き）が必要です。</span></p>
+<p class="memo"><strong>言葉メモ</strong> 試験ガイドの対象サービス一覧には「Amazon S3 Glacier」があります。<span data-src="aws-glacier">公式ドキュメントでは、アーカイブには S3 の Glacier ストレージクラス（Instant Retrieval・Flexible Retrieval・Deep Archive）を使うことを勧めています。ボールト（金庫）という単位でデータを置く元の単独サービス（Amazon Glacier）は、新しい顧客を受け付けなくなっています。</span></p>
+
+<h3>ライフサイクルポリシー ― 移動と削除を自動にする</h3>
+<p><span data-src="aws-s3-lifecycle">S3 ライフサイクルは、オブジェクトを低コストのストレージクラスへ移したり、期限が来たオブジェクトを代わりに削除したりして、オブジェクトの一生を通して費用を抑えるための仕組みです。バケットごとに、オブジェクトのグループにかけるルールの集まり（ライフサイクル設定）を作ります。アクションには、移行（Transition：たとえば作成から30日後に S3 Standard-IA へ、1年後に S3 Glacier Flexible Retrieval へ）と、有効期限切れ（Expiration：たとえば規制で決まった期間を過ぎたら削除）の2種類があります。</span></p>
+<figure id="fig5-4"><svg viewBox="0 0 380 380" role="img" aria-label="S3ライフサイクルの例。S3 Standard、Standard-IA、Glacier Flexible Retrievalへ移行し、最後に削除" style="max-width:100%;height:auto">
+<rect x="20" y="10" width="340" height="62" rx="8" fill="#1f4e9c"/>
+<text x="36" y="36" font-size="16" fill="#fff">作成したとき</text>
+<text x="36" y="60" font-size="15" fill="#fff">S3 Standard（よく使う）</text>
+<line x1="190" y1="72" x2="190" y2="96" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,94 197,94 190,102" fill="#1a1a1a"/>
+<text x="202" y="92" font-size="14" fill="#1a1a1a">30日後に移行</text>
+<rect x="20" y="102" width="340" height="62" rx="8" fill="#3d6bb3"/>
+<text x="36" y="128" font-size="16" fill="#fff">あまり使わなくなったら</text>
+<text x="36" y="152" font-size="15" fill="#fff">S3 Standard-IA</text>
+<line x1="190" y1="164" x2="190" y2="188" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,186 197,186 190,194" fill="#1a1a1a"/>
+<text x="202" y="184" font-size="14" fill="#1a1a1a">1年後にアーカイブ</text>
+<rect x="20" y="194" width="340" height="62" rx="8" fill="#6b8fc9"/>
+<text x="36" y="220" font-size="16" fill="#fff">ほとんど使わないが残す</text>
+<text x="36" y="244" font-size="15" fill="#fff">S3 Glacier Flexible Retrieval</text>
+<line x1="190" y1="256" x2="190" y2="280" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,278 197,278 190,286" fill="#1a1a1a"/>
+<text x="202" y="276" font-size="14" fill="#1a1a1a">保存期間が過ぎたら</text>
+<rect x="20" y="286" width="340" height="62" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="36" y="312" font-size="16" fill="#1f4e9c">有効期限切れ</text>
+<text x="36" y="336" font-size="15" fill="#1a1a1a">S3が代わりに削除する</text>
+<text x="20" y="372" font-size="14" fill="#555">上の3段は「移行」、最後は「有効期限切れ」のアクション</text>
+</svg><figcaption>図5-4 S3ライフサイクルの例（30日・1年の数字は公式ドキュメントの例。保存期間は会社が決めるもの）</figcaption></figure>
+
+<h3>ブロックストレージ ― Amazon EBS とインスタンスストア</h3>
+<p><span data-src="aws-ebs">Amazon EBS（Amazon Elastic Block Store）は、EC2インスタンスで使う、拡張できる高性能なブロックストレージです。EBSボリュームをインスタンスにアタッチ（つなぐこと）すると、パソコンにつないだハードディスクと同じように、ファイルの保存やアプリのインストールに使えます。ボリュームのデータは、1つのアベイラビリティーゾーンの中の複数のサーバーに自動で複製されます。スナップショット（ある時点の写し）を作ってバックアップし、そこからいつでも新しいボリュームを作り直せます。</span></p>
+<p><span data-src="aws-instance-store">インスタンスストアは、EC2インスタンス用の一時的なブロックストレージで、ホストコンピューター（インスタンスが動く実際の機械）に物理的につながったディスクで提供されます。バッファ・キャッシュ・作業用のデータなど、ひんぱんに変わる一時的なデータの置き場所に向きます。</span><span data-src="aws-instance-store-life">インスタンスストアのデータは、再起動では残りますが、インスタンスを停止・休止・終了すると消えます。下のディスクが故障したときも、そのディスクのデータは消えます。</span></p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Amazon EBS Amazon Elastic Block Store</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：EC2インスタンスにつないで、パソコンのハードディスクのように使うブロックストレージ</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：パソコンにつなぐ外付けのハードディスク。OSもアプリもデータも置ける。定期的に丸ごとコピー（スナップショット）を取っておける</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Elastic（伸び縮みする）＋Block（ブロック単位で読み書きする）＋Store（置き場）</dd>
+<dt>② 仕組み</dt><dd>ボリュームを作ってEC2にアタッチする。データは1つのAZの中の複数のサーバーに自動で複製される。スナップショットでバックアップし、そこから新しいボリュームを作れる</dd>
+<dt>③ なぜ生まれたか</dt><dd>仮想サーバーにも、OSやデータベースを置く「ディスク」が必要だったため。ふつうのハードディスクと同じように使える形で用意している</dd>
+<dt>④ 世の中では</dt><dd><span data-src="aws-ebs">公式ドキュメントは、つないだボリュームをローカルのハードドライブと同じように使えると説明している</span></dd>
+<dt>⑤ 会社では</dt><dd>社内サーバーのCドライブやデータ用ドライブにあたる。社内のサーバーのディスクを誰が、どの頻度でバックアップしているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>インスタンスストアもブロックストレージだが一時的で、停止・休止・終了で消える。EFSは複数のサーバーで共有するファイルストレージ</dd>
+<dt>⑦ よくある誤解</dt><dd>「EBSは複数のAZに複製されるから災害でも安心」は誤解。自動で複製されるのは1つのAZの中。別にバックアップ（スナップショットなど）を取っておく</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> クラウドのコンピューターにつなぐ、ハードディスクのようなもの</li><li><strong>中学生</strong> EC2につないで、パソコンの内蔵ディスクと同じように使える場所</li><li><strong>高校生</strong> EC2にアタッチするブロックストレージ。スナップショットで保護</li><li><strong>IT未経験の社会人</strong> サーバーのCドライブのように、OSやデータを置くためのディスク</li><li><strong>専門家</strong> 単一AZ内で自動複製され、スナップショットで保護できるボリューム</li></ol></div>
+<p class="drift">たとえのずれ：外付けディスクはどのパソコンにも持って行ってつなげるが、EBSはEC2インスタンスにアタッチして使うもので、手で持ち運ぶものではない</p>
+</div>
+</div>
+
+<h3>ファイルストレージ ― Amazon EFS と Amazon FSx</h3>
+<p><span data-src="aws-efs">Amazon EFS（Amazon Elastic File System）は、サーバーレスで伸び縮みするファイルストレージで、容量や性能を用意・管理せずにファイルを共有できます。ファイルの追加や削除に合わせて自動で伸び縮みし、NFS（ネットワーク越しにファイルを共有する決まり）に対応しています。EC2・ECS・EKS・Lambda・Fargate など、多くの種類のAWSのコンピューティングからアクセスできます。複数のAZに置く「リージョン」と、1つのAZに置く「1ゾーン」の形があります。</span></p>
+<p><span data-src="aws-fsx">Amazon FSx は、機能が豊富で高性能なファイルシステムを、クラウドで簡単に費用を抑えて動かせるサービスで、NetApp ONTAP・OpenZFS・Windows File Server・Lustre の4つの形があります。</span><span data-src="aws-fsx-windows">このうち Amazon FSx for Windows File Server は、フルマネージドの Microsoft Windows ファイルサーバーで、SMB（ネットワーク越しにファイルを使うための業界標準の決まり）に対応し、Microsoft Active Directory と連携してユーザーの認証とアクセスの制御をします。</span>社内の「共有フォルダ」に近いのはこちらです。</p>
+
+<h3>キャッシュつきのファイルシステム ― AWS Storage Gateway</h3>
+<p><span data-src="aws-sgw">AWS Storage Gateway は、オンプレミスに置くソフトウェアの機器（アプライアンス）をクラウドのストレージとつなぎ、オンプレミスのIT環境とAWSのストレージを安全に結びつけるサービスです。Amazon S3 File Gateway、Amazon FSx File Gateway、テープゲートウェイ、ボリュームゲートウェイの形があります。</span><span data-src="aws-s3-filegw">このうち Amazon S3 File Gateway は、NFS や SMB でファイルを置くと S3 にオブジェクトとして保存でき、透過的なローカルキャッシュ（利用者が意識しない手元の写し）によって、データへの遅延の小さいアクセスを提供します。</span>試験ガイドの「キャッシュ済みファイルシステム」は、この「手元にキャッシュ、本体はクラウド」の形のことです。</p>
+
+<h3>バックアップをまとめる ― AWS Backup</h3>
+<p><span data-src="aws-backup">AWS Backup は、サービスをまたいで、クラウドとオンプレミスのデータ保護を一元化・自動化するフルマネージドのサービスです。バックアッププランと呼ぶ方針（いつ・何を・どれだけの期間残すか）を作り、バックアップはバックアップボールト（保管庫）で元のリソースから切り離して守ります。対象には、EC2、S3、EBS、DynamoDB、RDS、Aurora、EFS、FSx、Storage Gateway のボリュームゲートウェイなどがあります。</span>サービスごとにばらばらにバックアップを設定するのではなく、1か所で方針を決めて守らせるのが使いどころです。</p>
+<div class="tip"><p><strong>今の会社では：社内のしくみとAWSの言葉を並べて確認すること</strong></p>
+<ul>
+<li>CRMのデータベースは何のソフトで、どこで動いているか（社内のサーバーか、クラウドのサービスか）。更新とバックアップは誰がしているか（5-1）。</li>
+<li>社内の共有フォルダ（Windowsのファイル共有など）はどこにあり、誰が容量とアクセス権を管理しているか（5-6）。</li>
+<li>拠点やほかの会社のネットワークとは、専用線でつないでいるか、インターネットVPNでつないでいるか。在宅勤務の人はどうつないでいるか（5-5）。</li>
+<li>社内LANはどう分かれているか（事務用・通話用・来客用など）。ファイアウォールで開けている通信の一覧はあるか（5-3、5-4）。</li>
+<li>会社のドメイン名のDNSは、どこで（どの会社のサービスで）管理しているか（5-4）。</li>
+<li>通話録音やバックアップの保存期間と、期限が来たときの消し方は決まっているか（5-6、<a href="../vol9/ch01.html">第9巻第1章</a>のデータライフサイクル）。</li>
+<li>会社がAWSを使っているかどうかも含めて、すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s5-q">5-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。本試験は択一選択と複数選択ですが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-clf.html">試験の地図：AWS CLF-C02</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　MySQL と PostgreSQL に互換性があり、Amazon RDS の一部として提供されるリレーショナルデータベースエンジンはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon DynamoDB</li><li data-k="イ">イ Amazon ElastiCache</li><li data-k="ウ">ウ Amazon Aurora</li><li data-k="エ">エ Amazon Neptune</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="イ">
+<p class="qz-stem"><strong>問2</strong>　社内の Oracle のデータベースを、AWS の PostgreSQL 互換のデータベースへ移すことになった。表の形や手続きなどのスキーマを、移行先のエンジンに合う形へ変換するのに使うツールはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS Backup</li><li data-k="イ">イ AWS Schema Conversion Tool（AWS SCT）</li><li data-k="ウ">ウ Amazon Route 53</li><li data-k="エ">エ AWS Storage Gateway</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　ネットワークACLの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア インスタンスごとにかけ、許可したルールの戻りの通信は自動で通す</li><li data-k="イ">イ インスタンスごとにかけ、許可のルールだけを書ける</li><li data-k="ウ">ウ ソフトウェアの脆弱性や意図しないネットワークの露出を、自動で継続的に調べる</li><li data-k="エ">エ サブネットごとにかけ、許可と拒否のルールを書け、戻りの通信も明示的に許可する必要がある</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　プライベートサブネットにあるデータベース用のインスタンスに、インターネットからソフトウェアの更新を取ってこさせたい。ただし、インターネット側からこのインスタンスへの接続は始めさせたくない。使う部品として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア インターネットゲートウェイへの直接の経路を、プライベートサブネットに追加する</li><li data-k="イ">イ パブリックサブネットに NAT ゲートウェイを置き、そこを通して外へ出す</li><li data-k="ウ">ウ Amazon Route 53 のヘルスチェックを設定する</li><li data-k="エ">エ Amazon CloudFront のエッジロケーションにキャッシュする</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="エ">
+<p class="qz-stem"><strong>問5</strong>　社内ネットワークと AWS を、インターネットサービスプロバイダーを通らない専用の光ファイバーの接続でつなぎたい。最も適切なサービスはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS Client VPN</li><li data-k="イ">イ AWS Global Accelerator</li><li data-k="ウ">ウ Amazon API Gateway</li><li data-k="エ">エ AWS Direct Connect</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="ア">
+<p class="qz-stem"><strong>問6</strong>　年に1回もアクセスしないかもしれないが、長く残しておく必要があるアーカイブのデータがある。取り出しに何時間かかってもかまわない。S3 のストレージクラスとして最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア S3 Glacier Deep Archive</li><li data-k="イ">イ S3 Express One Zone（高速アクセス用）</li><li data-k="ウ">ウ S3 One Zone-IA</li><li data-k="エ">エ S3 Standard</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="イ">
+<p class="qz-stem"><strong>問7</strong>　ホストコンピューターに物理的につながったディスクで提供され、キャッシュや作業用の一時的なデータに向くが、インスタンスを停止・終了するとデータが消えるストレージはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon EBS</li><li data-k="イ">イ インスタンスストア</li><li data-k="ウ">ウ Amazon EFS</li><li data-k="エ">エ Amazon S3</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="エ">
+<p class="qz-stem"><strong>まとめ問題</strong>　（架空の場面）コールセンターの通話録音を S3 のバケットに置くことになった。録音は、品質チェックのため最初の30日ほどはよく聞かれるが、その後はほとんど聞かれない。会社として決めた保存期間が過ぎたら消す必要がある。社内SEとして最も適切な対応はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 毎月、社内SEが手作業で古い録音を選び、自分の判断で消していく</li><li data-k="イ">イ どのくらい使われるか分からないので、すべての録音を S3 Express One Zone に置き、ずっと残す</li><li data-k="ウ">ウ 費用を下げるため、録音をインスタンスストアに移して保管する</li><li data-k="エ">エ 保存期間を決める責任者に期間を確かめたうえで、S3 ライフサイクルの設定で、一定日数後に安いストレージクラスへ移す「移行」と、期間が過ぎたら消す「有効期限切れ」のルールを作る</li></ol>
+</div>
+
+<h2 id="s5-c">5-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>EC2に自分でデータベースを入れる形と、Amazon RDS などのマネージドデータベースで、受け持つ作業がどう違うか。</li>
+<li>Amazon RDS・Amazon Aurora・Amazon DynamoDB・Amazon ElastiCache・Amazon DocumentDB・Amazon Neptune を、データの種類で見分けられる。</li>
+<li>AWS SCT（スキーマの変換）と AWS DMS（データの移行）の役目の違い。</li>
+<li>VPC・サブネット・ルートテーブル・インターネットゲートウェイ・NATゲートウェイの役目と、パブリック／プライベートサブネットの違い。</li>
+<li>セキュリティグループとネットワークACLの違い（単位・ステートフルかステートレスか・ルールの種類）と、Amazon Inspector の役目。</li>
+<li>Amazon Route 53 の3つの機能と、CloudFront・Global Accelerator・API Gateway の役目。</li>
+<li>Site-to-Site VPN・Client VPN・Direct Connect・Transit Gateway・PrivateLink のつなぎ方の違い。</li>
+<li>オブジェクト・ブロック・ファイルの3つの形と、S3・EBS・インスタンスストア・EFS・FSx・Storage Gateway の対応。</li>
+<li>S3のストレージクラスの使い分けと、ライフサイクル（移行・有効期限切れ）、AWS Backup の使いどころ。</li>
+<li>今の会社で、データベース・共有フォルダ・回線・DNS・バックアップについて、誰に何を確認すればよいか。</li>
+</ul>
+
+<h2 id="s5-r">出典</h2>
+<ul>
+<li>AWS「Content Domain 3: Cloud Technology and Services」AWS Certified Cloud Practitioner (CLF-C02) 試験ガイド（ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain3.html（2026年12月11日確認）</li>
+<li>AWS「コンテンツ分野 3: クラウドテクノロジーとサービス」AWS Certified Cloud Practitioner (CLF-C02) 試験ガイド 日本語版（ウェブページ）。https://docs.aws.amazon.com/ja_jp/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain3.html（2026年12月11日確認）</li>
+<li>AWS「In-scope AWS services and features」CLF-C02 試験ガイド（ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-in-scope-services.html（2026年12月11日確認）</li>
+<li>AWS「Revisions」CLF-C02 試験ガイド（ウェブページ）。版1.3 2026年10月29日。https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/clf-02-revisions.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Relational Database Service (Amazon RDS) とは」Amazon RDS ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AmazonRDS/latest/UserGuide/Welcome.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Aurora とは」Amazon Aurora ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AmazonRDS/latest/AuroraUserGuide/CHAP_AuroraOverview.html（2026年12月11日確認）</li>
+<li>AWS「Amazon DynamoDB とは」Amazon DynamoDB デベロッパーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/amazondynamodb/latest/developerguide/Introduction.html（2026年12月11日確認）</li>
+<li>AWS「Amazon ElastiCache とは」Amazon ElastiCache ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AmazonElastiCache/latest/dg/WhatIs.html（2026年12月11日確認）</li>
+<li>AWS「Amazon DocumentDB (MongoDB 互換) とは」Amazon DocumentDB デベロッパーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/documentdb/latest/developerguide/what-is.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Neptune とは」Amazon Neptune ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/neptune/latest/userguide/intro.html（2026年12月11日確認）</li>
+<li>AWS「AWS Database Migration Service とは」AWS DMS ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/dms/latest/userguide/Welcome.html（2026年12月11日確認）</li>
+<li>AWS「AWS Schema Conversion Tool とは」AWS SCT ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/SchemaConversionTool/latest/userguide/CHAP_Welcome.html（2026年12月11日確認）</li>
+<li>AWS「Amazon VPC とは」Amazon VPC ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/what-is-amazon-vpc.html（2026年12月11日確認）</li>
+<li>AWS「VPC のサブネット」Amazon VPC ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/configure-subnets.html（2026年12月11日確認）</li>
+<li>AWS「インターネットゲートウェイを使用して VPC のインターネットアクセスを有効にする」Amazon VPC ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/VPC_Internet_Gateway.html（2026年12月11日確認）</li>
+<li>AWS「NAT ゲートウェイ」Amazon VPC ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/vpc-nat-gateway.html（2026年12月11日確認）</li>
+<li>AWS「Amazon VPC のインフラストラクチャセキュリティ」Amazon VPC ユーザーガイド（ウェブページ。セキュリティグループとネットワーク ACL の比較）。https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/infrastructure-security.html（2026年12月11日確認）</li>
+<li>AWS「セキュリティグループを使用して AWS リソースへのトラフィックを制御する」Amazon VPC ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/vpc-security-groups.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Inspector とは」Amazon Inspector ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/inspector/latest/user/what-is-inspector.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Route 53 とは」Amazon Route 53 デベロッパーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/Route53/latest/DeveloperGuide/Welcome.html（2026年12月11日確認）</li>
+<li>AWS「Amazon CloudFront とは」Amazon CloudFront デベロッパーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AmazonCloudFront/latest/DeveloperGuide/Introduction.html（2026年12月11日確認）</li>
+<li>AWS「AWS Global Accelerator とは」AWS Global Accelerator デベロッパーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/global-accelerator/latest/dg/what-is-global-accelerator.html（2026年12月11日確認）</li>
+<li>AWS「Amazon API Gateway とは」Amazon API Gateway デベロッパーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/apigateway/latest/developerguide/welcome.html（2026年12月11日確認）</li>
+<li>AWS「AWS VPN」（製品ページ）。https://aws.amazon.com/jp/vpn/（2026年12月11日確認）</li>
+<li>AWS「AWS Site-to-Site VPN とは」AWS Site-to-Site VPN ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/vpn/latest/s2svpn/VPC_VPN.html（2026年12月11日確認）</li>
+<li>AWS「AWS Client VPN とは」AWS Client VPN 管理者ガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/vpn/latest/clientvpn-admin/what-is.html（2026年12月11日確認）</li>
+<li>AWS「AWS Direct Connect とは」AWS Direct Connect ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/directconnect/latest/UserGuide/Welcome.html（2026年12月11日確認）</li>
+<li>AWS「AWS Transit Gateway とは」Amazon VPC Transit Gateways（ウェブページ）。https://docs.aws.amazon.com/ja_jp/vpc/latest/tgw/what-is-transit-gateway.html（2026年12月11日確認）</li>
+<li>AWS「AWS PrivateLink とは」AWS PrivateLink ガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/vpc/latest/privatelink/what-is-privatelink.html（2026年12月11日確認）</li>
+<li>AWS「Amazon S3 とは」Amazon S3 ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AmazonS3/latest/userguide/Welcome.html（2026年12月11日確認）</li>
+<li>AWS「Amazon S3 ストレージクラスについて」Amazon S3 ユーザーガイド（ウェブページ。耐久性・AZの数・最低保存期間の比較表）。https://docs.aws.amazon.com/ja_jp/AmazonS3/latest/userguide/storage-class-intro.html（2026年12月11日確認）</li>
+<li>AWS「オブジェクトのライフサイクルの管理」Amazon S3 ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AmazonS3/latest/userguide/object-lifecycle-mgmt.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Glacier とは」Amazon Glacier デベロッパーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/amazonglacier/latest/dev/introduction.html（2026年12月11日確認）</li>
+<li>AWS「Amazon EBS とは」Amazon EBS ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/ebs/latest/userguide/what-is-ebs.html（2026年12月11日確認）</li>
+<li>AWS「Amazon EC2 のインスタンスストア」Amazon EC2 ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AWSEC2/latest/UserGuide/InstanceStorage.html（2026年12月11日確認）</li>
+<li>AWS「Amazon EC2 インスタンスストアボリュームのデータの永続性」Amazon EC2 ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/AWSEC2/latest/UserGuide/instance-store-lifetime.html（2026年12月11日確認）</li>
+<li>AWS「Amazon Elastic File System とは」Amazon EFS ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/efs/latest/ug/whatisefs.html（2026年12月11日確認）</li>
+<li>AWS「Amazon FSx」（製品ページ）。https://aws.amazon.com/jp/fsx/（2026年12月11日確認）。あわせて Amazon FSx ドキュメントの入口 https://docs.aws.amazon.com/ja_jp/fsx/（2026年12月11日確認）</li>
+<li>AWS「Amazon FSx for Windows File Server とは」FSx for Windows File Server ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/fsx/latest/WindowsGuide/what-is.html（2026年12月11日確認）</li>
+<li>AWS「AWS Storage Gateway とは」AWS Storage Gateway ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/storagegateway/latest/userguide/WhatIsStorageGateway.html（2026年12月11日確認）</li>
+<li>AWS「Amazon S3 File Gateway とは」Amazon S3 File Gateway ユーザーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/filegateway/latest/files3/what-is-file-s3.html（2026年12月11日確認）</li>
+<li>AWS「AWS Backup とは」AWS Backup デベロッパーガイド（ウェブページ）。https://docs.aws.amazon.com/ja_jp/aws-backup/latest/devguide/whatisbackup.html（2026年12月11日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch05" data-qid="問1"><p>問1 正解 <strong>ウ</strong>　Amazon Aurora は MySQL・PostgreSQL互換のフルマネージドのリレーショナルデータベースエンジンで、Amazon RDS の一部（5-1、表5-1）。アの DynamoDB は NoSQL（キーと値・ドキュメント）で、JOIN を使えない。イの ElastiCache はメモリ上のキャッシュのサービス。エの Neptune はつながりを扱うグラフデータベース。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch05" data-qid="問2"><p>問2 正解 <strong>イ</strong>　違うエンジンの間でスキーマを変換するのは AWS SCT（または DMS Schema Conversion）。変換したあと、データは AWS DMS で運ぶ（5-2、図5-2）。アの AWS Backup はバックアップを一元化・自動化するサービス（5-6）。ウの Route 53 は DNS のサービス（5-4）。エの Storage Gateway はオンプレミスとクラウドのストレージをつなぐサービス（5-6）。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch05" data-qid="問3"><p>問3 正解 <strong>エ</strong>　ネットワークACLはサブネット単位で、許可と拒否のルールを書け、ステートレスなので戻りの通信も明示的に許可する（5-4、表5-2）。アとイはインスタンス単位のセキュリティグループの説明（アはステートフルであること、イは許可だけを書けること）。ウは Amazon Inspector の説明。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch05" data-qid="問4"><p>問4 正解 <strong>イ</strong>　NATゲートウェイ（パブリック）はパブリックサブネットに作り、プライベートサブネットのインスタンスは外へつなげるが、外から頼んでいない接続は受けない（5-3、図5-3）。アはそのサブネットをパブリックサブネットにすることになり、インターネット側から接続を始められる形になりうる。ウのヘルスチェックは相手が動いているかを確かめる機能で、外へ出る道は作らない。エの CloudFront はコンテンツの配信を速くするサービスで、更新の取得の道にはならない。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch05" data-qid="問5"><p>問5 正解 <strong>エ</strong>　Direct Connect は、標準のイーサネットの光ファイバーで社内ネットワークを Direct Connect ロケーションに結び、インターネットサービスプロバイダーを通らずにつなぐ（5-5、表5-3）。アの Client VPN は、1台ずつのパソコンなどがインターネットの上の暗号化した通り道でつなぐ形。イの Global Accelerator は、固定のIPアドレスで受けて AWS のネットワークで最適なつなぎ先へ運ぶサービスで、社内とつなぐ専用線ではない。ウの API Gateway は API の玄関になるサービス。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch05" data-qid="問6"><p>問6 正解 <strong>ア</strong>　S3 Glacier Deep Archive は、年1回未満しかアクセスせず、取り出しに数時間かかってよい長期のアーカイブ向け（5-6、表5-4）。エの S3 Standard はよく使う（月2回以上）データ向け。イの S3 Express One Zone は、遅延にとても敏感なアプリ向けで、1つのAZに置く。ウの S3 One Zone-IA は、月1回ほど使う作り直せるデータ向けで、1つのAZに置くため AZ を失うと回復できない。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch05" data-qid="問7"><p>問7 正解 <strong>イ</strong>　インスタンスストアはホストコンピューターに物理的につながったディスクの一時的なブロックストレージで、停止・休止・終了でデータが消える（5-6）。アの EBS は EC2 にアタッチして使うブロックストレージで、1つのAZの中で自動で複製され、スナップショットでバックアップできる。ウの EFS は複数のコンピューティングから共有するファイルストレージ。エの S3 はネット越しに出し入れするオブジェクトストレージ。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch05" data-qid="ボス"><p>まとめ問題 正解 <strong>エ</strong>　使う頻度が時間とともに下がり、決まった期間で消すデータには、S3 ライフサイクルの「移行」と「有効期限切れ」のアクションが向く（5-6、図5-4）。保存期間そのものは、会社として決める責任者に確かめる（第9巻第1章のデータガバナンス）。アは手作業で漏れや誤りが起きやすく、決める権限のない人が消す期間を決めている。ウのインスタンスストアは停止・終了でデータが消える一時的な置き場所で、録音の保管には向かない。イの S3 Express One Zone は遅延にとても敏感なアプリ向けで、1つのAZに置くため AZ を失うと回復できず、ずっと残すことも保存期間のルールに反する。</p></div></template>
+
+<div class="pager"><span><a href="ch04.html">← 第4章 AWSの使い方・世界の拠点・コンピューティング</a></span><span><a href="ch06.html">第6章 AI・分析とその他のサービス →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

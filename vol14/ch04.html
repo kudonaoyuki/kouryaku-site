@@ -1,0 +1,489 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第14巻 第4章 スケールする疎結合の設計 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第14巻 第4章 スケールする疎結合の設計。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol14/ch04.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第14巻 AWSで設計する（SAA-C03）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 安全なアクセスを設計する</a><a class="" href="ch02.html">第2章 安全なネットワークとアプリを設計する</a><a class="" href="ch03.html">第3章 データを守る設計</a><a class="cur" href="ch04.html">第4章 スケールする疎結合の設計</a><a class="" href="ch05.html">第5章 止まらない設計と災害対策</a><a class="" href="ch06.html">第6章 ストレージとコンピューティングの性能</a><a class="" href="ch07.html">第7章 データベースとネットワークの性能</a><a class="" href="ch08.html">第8章 データの取り込みと変換</a><a class="" href="ch09.html">第9章 コストを最適化する設計</a></nav><main>
+<h1>第4章 スケールする疎結合の設計</h1>
+<p class="subtitle">― キュー・イベント・コンテナ・サーバーレス</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 4</p>
+<p>利用者が急に増えても止まらず、1つの部品が止まってもほかの部品が困らないシステムは、部品どうしのつながりを「ゆるく」して作ります。この章では、キュー（順番待ちの列）、イベント（出来事の知らせ）、ワークフロー、コンテナ、サーバーレスを、「要件を読んで、どれをどう組み合わせるか」という設計の目線で学びます。コールセンターの受付や通話の後処理を例にします。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>5日　1日目 4-1、2日目 4-2、3日目 4-3、4日目 4-4、5日目 4-5〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★（この本の目安） 分野2「レジリエントなアーキテクチャの設計」（採点される問題の26%）のタスク2.1。タスクごとの割合は試験ガイドに書かれていない。「ためる（SQS）・配る（SNS）・出来事でつなぐ（EventBridge）・手順を管理する（Step Functions）」の使い分け、標準キューとFIFOキュー、ステートレスと水平スケーリング、Lambda・Fargate・ECS・EKSを選ぶ条件、キャッシュとリードレプリカの使いどころを結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>疎結合：部品の間にキューやイベントを置き、片方が止まったり遅れたりしても、もう片方が困らないようにする。部品ごとに増やせる（スケールできる）ようにもなる。</li>
+<li>ステートレス：サーバーが利用者ごとの状態（セッション）を自分の中に持たない。状態は外（キャッシュやデータベース）に置く。これで台数を増やす水平スケーリングがしやすくなる。</li>
+<li>Amazon SQS は「ためて、受け取る側が取りに行く」、Amazon SNS は「1通を多くの宛先へ配る」。SNS から複数の SQS キューへ配るのがファンアウト。</li>
+<li>順番を守り重複を避けたいなら FIFO キュー。処理に失敗し続けるメッセージはデッドレターキューへ分ける。</li>
+<li>Amazon EventBridge は「出来事が起きたら次を動かす」、AWS Step Functions は「何段階もの手順の順番・分かれ道・再試行を管理する」。</li>
+<li>短く出来事に反応する処理は AWS Lambda、長く動き続けるコンテナは AWS Fargate、Kubernetes を使うなら Amazon EKS、AWSのやり方で手軽にまとめるなら Amazon ECS。</li>
+<li>読み取りが多いならキャッシュやリードレプリカで、データベースの前の負荷を減らす。</li>
+</ul>
+</div>
+<p>範囲は、AWS『AWS Certified Solutions Architect - Associate (SAA-C03) 試験ガイド』版1.1（2026年10月29日）の、コンテンツ分野2「レジリエントなアーキテクチャの設計」のタスク2.1「スケーラブルな疎結合アーキテクチャを設計する。」です。<span data-src="aws-saa-c03-guide">試験ガイドは、試験に出る内容をすべて並べた一覧ではない、と書いています。</span>各サービスが何をするかの基本は、<a href="../vol12/ch04.html">第12巻 第4章（AWSの使い方・世界の拠点・コンピューティング）</a>と<a href="../vol12/ch06.html">第12巻 第6章（AI・分析とその他のサービス）</a>で、コンテナの仕組みは<a href="../vol6/ch11.html">第6巻 第11章（コンテナ）</a>で学びました。この章はその上に、「なぜその組み合わせにするのか」「似たサービスのどれを選ぶか」を積みます。</p>
+
+<h2 id="s4-1">4-1 疎結合・多層・マイクロサービス ― なぜ分けて、なぜゆるくつなぐのか</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（タスク2.1をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d2">要件をもとに、イベント駆動・マイクロサービス・多層のどの形で組むかを設計する。部品ごとに、どう増やす（スケールする）かの方針を決める。</span>この節では、そのための土台になる考え方（疎結合、ステートレス、水平と垂直のスケーリング、多層）を整理します。</p></div>
+<h3>密結合と疎結合 ― 1つ止まると全部止まるか</h3>
+<p>密結合（みつけつごう：部品どうしが直接つながり、相手の都合に強くしばられている状態）のシステムでは、受付の部品が後ろの部品を直接呼び出し、返事が来るまで待ちます。後ろが遅れれば受付も遅れ、後ろが止まれば受付も止まります。</p>
+<p>疎結合（そけつごう：部品どうしのつながりをゆるくして、片方が止まっても、もう片方が困らないようにすること）では、間に「伝言を預かる場所」（キューやイベントの受け渡し役）を置きます。<span data-src="wa-rel04bp02">AWS Well-Architected フレームワーク（AWSが示す設計のよい習慣集）の信頼性の柱は、ベストプラクティス REL04-BP02「疎結合の依存関係を実装する」で、キューイングシステム、ストリーミングシステム、ワークフロー、ロードバランサーなどの依存関係を疎結合にすると、部品の動きをそれに頼る部品から切り離せて、弾力性と俊敏性が高まる、と説明しています。密結合では、ある部品を変えると、頼っている部品も変えなければならなくなる、とも書いています。</span></p>
+<p><span data-src="wa-rel04bp02">同じページは、疎結合にすると障害の範囲を部品の中に抑えられ、部品ごとにスケールアウトできる、という成果を挙げ、間にはさむものの例として Amazon SQS、Amazon Kinesis、AWS Step Functions、Amazon EventBridge、Amazon SNS を挙げています。</span>4-2〜4-3は、この「間にはさむもの」の選び方です。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 疎結合 loose coupling</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：部品どうしを直接しばりつけず、間に受け渡し役を置いて、片方が止まっても、もう片方が困らないようにすること</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：お店の「注文票を置く箱」。受付係は票を箱に入れれば次の客に向かえる。調理係は自分のペースで箱から取る。どちらかが休んでも、もう片方は続けられる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>loose（ゆるい）＋coupling（結合・つなぎ目）。反対は tight coupling（密結合）</dd>
+<dt>② 仕組み</dt><dd>送る側は受け渡し役（キュー、トピック、イベントバスなど）に渡して終わる。受け取る側は受け渡し役から受け取る。お互いの居場所や状態を直接知らなくてよい</dd>
+<dt>③ なぜ生まれたか</dt><dd>部品が直接つながると、1か所の遅れや故障が全体に広がり、1か所の変更が全体の作り直しになるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="wa-rel04bp02">AWS Well-Architected の信頼性の柱に、REL04-BP02「疎結合の依存関係を実装する」というベストプラクティスがある</span></dd>
+<dt>⑤ 会社では</dt><dd>CRMと電話システム（CTI）、通話録音の保存、日報の集計が、どのくらい直接つながっているか。1つが止まると何が止まるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>疎結合は「つながり方」の話。マイクロサービスは「どう分けるか」の話。分けても直接呼び合えば密結合のまま</dd>
+<dt>⑦ よくある誤解</dt><dd>「疎結合にすれば何でも速くなる」は誤解。間に受け渡しが入るので、返事が来るまでの時間はむしろ読みにくくなる（4-3）</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 手紙を箱に入れておけば、相手がいなくても先に進めるしくみ</li><li><strong>中学生</strong> 部品の間に伝言の置き場を作り、片方が止まっても困らなくする</li><li><strong>高校生</strong> 部品間の依存を受け渡し役で切り離し、障害と変更の影響を小さくする</li><li><strong>IT未経験の社会人</strong> 受付と後処理の間に列をはさみ、後処理が遅れても受付を止めない設計</li><li><strong>専門家</strong> 非同期の中間層で依存を断ち、障害範囲と独立スケールを部品単位にする</li></ol></div>
+<p class="drift">たとえのずれ：注文票の箱はあふれたら困るだけだが、クラウドのキューには「何日まで預かるか」などの決まりがあり、期限を過ぎた伝言は消える（4-2）</p>
+</div>
+</div>
+
+<h3>多層とマイクロサービス ― 横に切るか、縦に切るか</h3>
+<p>多層アーキテクチャ（たそう：役割ごとに段を分けた構成）は、画面を出す段（プレゼンテーション層）、処理をする段（アプリケーション層、ロジック層とも言う）、データを持つ段（データ層）に分けます。<span data-src="microservices-wp">AWSのホワイトペーパー「Implementing Microservices on AWS」は、典型的なモノリシック（1つのかたまりの）アプリケーションはプレゼンテーション層・アプリケーション層・データ層から成るのに対し、マイクロサービスのアーキテクチャは、技術の層ではなく業務の領域ごとに、まとまりのある「縦の切れ目」で機能を分ける、と説明しています。同じ文書は、マイクロサービスを、明確に決めたAPIでやりとりし、自律したチームが管理する、小さく疎結合なサービス、と説明しています。</span></p>
+<p>つまり、多層は「横に切る」、マイクロサービスは「業務ごとに縦に切る」と覚えます。マイクロサービスの1つ1つの中が多層になっていることもよくあります。<span data-src="alb-intro">入口の Application Load Balancer（ALB）は、OSI参照モデルの第7層で働き、URLのパスやHTTPヘッダーのホスト名を条件に、リクエストを別々のターゲットグループへ振り分けられます。ECSのタスクやLambda関数もターゲットにできます。</span>1つのALBで「/orders は注文のサービス、/calls は通話のサービス」のように分けられるので、マイクロサービスの入口としても使えます。</p>
+<figure id="fig4-1"><svg viewBox="0 0 380 540" role="img" aria-label="多層の構成例。VPCの中に2つのアベイラビリティーゾーン。上の段にALB、真ん中の段に2つのAZに分かれたアプリのサーバーがAuto Scalingグループで増減し、セッションはElastiCacheに置く。下の段にRDSのプライマリとリードレプリカ" style="max-width:100%;height:auto">
+<text x="190" y="20" font-size="15" fill="#1a1a1a" text-anchor="middle">利用者（ブラウザ・社内の端末）</text>
+<line x1="190" y1="28" x2="190" y2="58" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,56 197,56 190,64" fill="#1a1a1a"/>
+<rect x="5" y="66" width="370" height="468" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="16" y="86" font-size="14" fill="#1f4e9c" font-weight="bold">VPC（自分専用の仮想ネットワーク）</text>
+<rect x="14" y="94" width="172" height="430" rx="6" fill="none" stroke="#6b8fc9" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="194" y="94" width="172" height="430" rx="6" fill="none" stroke="#6b8fc9" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="100" y="112" font-size="14" fill="#3d6bb3" text-anchor="middle">AZ-a</text>
+<text x="280" y="112" font-size="14" fill="#3d6bb3" text-anchor="middle">AZ-c</text>
+<rect x="24" y="120" width="332" height="54" rx="8" fill="#1f4e9c"/>
+<text x="190" y="143" font-size="16" fill="#fff" text-anchor="middle">ALB（ロードバランサー）</text>
+<text x="190" y="164" font-size="14" fill="#fff" text-anchor="middle">パブリックサブネット：入口と振り分け</text>
+<line x1="100" y1="174" x2="100" y2="204" stroke="#1a1a1a" stroke-width="2"/><polygon points="93,202 107,202 100,210" fill="#1a1a1a"/>
+<line x1="280" y1="174" x2="280" y2="204" stroke="#1a1a1a" stroke-width="2"/><polygon points="273,202 287,202 280,210" fill="#1a1a1a"/>
+<rect x="20" y="212" width="340" height="104" rx="8" fill="none" stroke="#3d6bb3" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="30" y="220" width="140" height="60" rx="8" fill="#3d6bb3"/>
+<text x="100" y="246" font-size="15" fill="#fff" text-anchor="middle">アプリ</text>
+<text x="100" y="268" font-size="14" fill="#fff" text-anchor="middle">（ステートレス）</text>
+<rect x="210" y="220" width="140" height="60" rx="8" fill="#3d6bb3"/>
+<text x="280" y="246" font-size="15" fill="#fff" text-anchor="middle">アプリ</text>
+<text x="280" y="268" font-size="14" fill="#fff" text-anchor="middle">（ステートレス）</text>
+<text x="190" y="306" font-size="14" fill="#1a1a1a" text-anchor="middle">Auto Scaling グループ：台数を増減（プライベート）</text>
+<rect x="60" y="330" width="260" height="50" rx="8" fill="#6b8fc9"/>
+<text x="190" y="352" font-size="15" fill="#fff" text-anchor="middle">ElastiCache</text>
+<text x="190" y="372" font-size="14" fill="#fff" text-anchor="middle">セッション・よく読むデータを置く</text>
+<line x1="100" y1="316" x2="100" y2="404" stroke="#1a1a1a" stroke-width="2"/><polygon points="93,402 107,402 100,410" fill="#1a1a1a"/>
+<line x1="280" y1="316" x2="280" y2="330" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="280" y1="380" x2="280" y2="404" stroke="#1a1a1a" stroke-width="2"/><polygon points="273,402 287,402 280,410" fill="#1a1a1a"/>
+<rect x="24" y="412" width="152" height="70" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="100" y="440" font-size="15" fill="#1f4e9c" text-anchor="middle">RDS プライマリ</text>
+<text x="100" y="464" font-size="14" fill="#1a1a1a" text-anchor="middle">書き込み・読み取り</text>
+<rect x="204" y="412" width="152" height="70" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="280" y="440" font-size="15" fill="#1f4e9c" text-anchor="middle">リードレプリカ</text>
+<text x="280" y="464" font-size="14" fill="#1a1a1a" text-anchor="middle">読み取り専用</text>
+<line x1="176" y1="447" x2="198" y2="447" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="4 3"/><polygon points="196,441 196,453 204,447" fill="#1a1a1a"/>
+<text x="190" y="508" font-size="14" fill="#555" text-anchor="middle">点線の矢印：非同期のコピー（データ層・プライベート）</text>
+</svg><figcaption>図4-1 多層の構成例（ALB → ステートレスなアプリ → キャッシュとデータベース）。サーバーの台数や置き方は例で、架空のもの。ALBは<a href="../vol12/ch04.html#s4-5">第12巻 第4章 4-5</a>、リードレプリカは4-5で扱う</figcaption></figure>
+
+<h3>ステートレスとステートフル ― 状態をどこに置くか</h3>
+<p>ステート（state）は「状態」です。ログインしているか、カートに何が入っているか、のように、利用者ごとに覚えておく情報を指します。ステートフル（stateful）は、サーバーが自分のメモリやディスクにその状態を持つ作り、ステートレス（stateless）は、サーバーが状態を持たず、外に置く作りです。</p>
+<p><span data-src="wa-rel05bp06">Well-Architected の信頼性の柱は、REL05-BP06「可能な限りシステムをステートレスにする」で、異なるリクエストの間で、ディスクやメモリに置いたデータに頼らないようにすると、可用性に影響を与えずに、サーバーをいつでも置き換えられる、と説明しています。どの計算資源（EC2インスタンスやLambda関数など）もどのリクエストにも対応できるので、水平方向にスケールできる、とも書いています。セッションのデータを外へ出す先として、Amazon ElastiCache、Amazon DynamoDB、Amazon EFS、Amazon MemoryDB などを挙げています。</span></p>
+<p>ログイン状態をアプリのサーバーに持たせると、その台が止まったり外されたりしたとき、利用者はログインし直しになります。図4-1でアプリを「ステートレス」にし、ElastiCacheを置いたのはこのためです。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ステートレス stateless</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：サーバーが利用者ごとの状態を自分の中に持たず、外の保存先に置く作り。どのサーバーでも同じ続きができる</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：コールセンターで、応対の記録をオペレーターの頭の中ではなくCRMに残す。だから次の電話は、どのオペレーターが受けても続きから話せる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>state（状態）＋less（〜がない）。反対はステートフル（stateful：状態を持つ）</dd>
+<dt>② 仕組み</dt><dd>セッションやカートなどの状態を、ElastiCache・DynamoDBなど、サーバーの外の共有の保存先に置く。サーバーは毎回そこから読む</dd>
+<dt>③ なぜ生まれたか</dt><dd>台数を増やしたり、壊れた台を入れ替えたりするたびに、利用者の状態が消える問題をなくすため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="wa-rel05bp06">Well-Architected の REL05-BP06「可能な限りシステムをステートレスにする」として示されている</span></dd>
+<dt>⑤ 会社では</dt><dd>内製のCRMで、ログイン状態や入力途中のデータをどこに持っているか。サーバーを増やせる作りかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ステートレスは「サーバーが状態を持たない」こと。データが無いのではなく、データベースなどに置き場所を移している</dd>
+<dt>⑦ よくある誤解</dt><dd>「ステートレス＝データを保存しない」は誤解。状態は外に保存する。外の保存先そのものは止まらない作りにする必要がある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 大事なことを自分の頭でなく、みんなのノートに書いておくこと</li><li><strong>中学生</strong> サーバーが利用者の情報を持たず、どのサーバーでも続きができる</li><li><strong>高校生</strong> 要求の間の状態を外部の保存先に置き、どの台でも同じ処理にする設計</li><li><strong>IT未経験の社会人</strong> 応対記録をCRMに残すように、ログイン状態をサーバーの外に置く作り</li><li><strong>専門家</strong> セッション状態を外部化し、任意のノードで処理と置換を可能にする設計</li></ol></div>
+<p class="drift">たとえのずれ：CRMは人が読むが、セッションの保存先はプログラムが1回の操作ごとに何度も読む。だから速く読める保存先（キャッシュ）を選ぶことが多い</p>
+</div>
+</div>
+
+<h3>水平スケーリングと垂直スケーリング</h3>
+<p>スケーリング（増減）には2つの方向があります。</p>
+<ul>
+<li><strong>垂直スケーリング（スケールアップ・スケールダウン）</strong>：1台を大きく（小さく）する。<span data-src="ec2-resize">EC2なら、インスタンスがワークロードに対して小さすぎるとき、インスタンスタイプを大きいものに変えてサイズを変えられます。</span>作りを変えなくてよいのが利点ですが、1台の大きさには上限があり、その1台が止まれば全部止まります。</li>
+<li><strong>水平スケーリング（スケールアウト・スケールイン）</strong>：台数を増やす（減らす）。<span data-src="wa-rel-design">Well-Architected の信頼性の柱の設計原則「水平方向にスケールしてワークロード全体の可用性を高める」は、1つの大きなリソースを複数の小さなリソースに置き換えると、1つの障害がシステム全体に及ぼす影響を減らせる、と説明しています。</span>ステートレスであることが前提です。</li>
+</ul>
+<p>試験の要件では、「急な増減に自動で合わせたい」「1台の故障で止めたくない」と書かれていれば水平スケーリング（Auto Scaling で台数を増減）を先に考えます。どの指標で台数を決めるかは4-5で扱います。Auto Scaling のポリシーの種類は第6章で扱います。</p>
+
+<h2 id="s4-2">4-2 キューとメッセージ ― SQS・SNS・ファンアウト</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（タスク2.1をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d2">要件をもとに、疎結合にするために必要なAWSのサービスを決める。</span>そのためには、<span data-src="aws-saa-c03-d2">キューイングとメッセージングの考え方（パブリッシュ/サブスクライブなど）</span>を、似たサービスの違いとして説明できる必要があります。</p></div>
+<p>SQS と SNS が何をするかは、<a href="../vol12/ch06.html#s6-3">第12巻 第6章 6-3</a>で「SNSは配る、SQSはためる」と学びました。ここでは、設計で決める細かい点（キューの種類、失敗したときの逃がし先、受け取り方）と、組み合わせ方を見ます。</p>
+<h3>Amazon SQS ― ためて、取りに行ってもらう</h3>
+<p>Amazon SQS（Simple Queue Service：メッセージを順番待ちさせる「待合室」のサービス）は、送る側（プロデューサー）がメッセージをキューに入れ、受け取る側（コンシューマー）が自分の都合で取りに行きます。受け取る側が止まっていても、メッセージはキューに残ります。これが「受付を止めない」理由です。</p>
+<p>設計で決めることは、主に次の4つです。</p>
+<p><strong>① キューの種類：標準かFIFOか。</strong><span data-src="sqs-types">標準キューは「少なくとも1回」の配信で、再試行やネットワークの遅れが原因で2回以上届くことがあります。順番は「できるだけ送った順」で、保証されません。その代わり、1秒あたりの呼び出し数はほぼ無制限です。FIFOキュー（First In, First Out：先入れ先出し）は、メッセージグループの中で送った順に取り出し、処理して削除するまで1回だけ届けます。バッチ処理を使わない場合、APIの操作ごとに1秒あたり最大300件です。</span>（2026年12月12日にAWS公式「Amazon SQS キューのタイプ」で確認。高スループットモードなどで変わる）</p>
+<p><strong>② 可視性タイムアウト。</strong><span data-src="sqs-visibility">受け取られたメッセージはキューに残りますが、ほかのコンシューマーからは一時的に見えなくなります。この見えない時間が可視性タイムアウトで、デフォルトは30秒、上限は最初に受け取ってから12時間です。この間に処理して削除しないと、メッセージはまたキューに現れ、別のコンシューマーが受け取れるようになります。</span>処理に60秒かかるのに30秒のままだと、同じメッセージを2人が処理してしまいます。処理時間に合わせて決めます。</p>
+<p><strong>③ デッドレターキュー（DLQ）。</strong><span data-src="sqs-dlq">デッドレターキューは、うまく処理できなかったメッセージを移す先のキューです。maxReceiveCount（最大受信数）は、DLQに移るまでに受け取られてよい回数で、十分に再試行できる値にすることがすすめられています。DLQは元のキューと同じアカウント・同じリージョンに置きます。</span>壊れたメッセージ1通が何度も失敗して列を詰まらせるのを防ぎ、あとで原因を調べられます。</p>
+<p><strong>④ 受け取り方と保存期間。</strong><span data-src="sqs-polling">ロングポーリングは、メッセージが届くまで待ってから返事をするので、空の返事が減り、SQSの費用を下げられます（待てるのは最大20秒。デフォルトはすぐ返すショートポーリング）。</span><span data-src="sqs-quotas">メッセージの保持期間はデフォルト4日で、60秒から14日まで設定できます。1通の大きさは最大1 MiB（1,048,576バイト）です。</span>（2026年12月12日にAWS公式「Amazon SQS メッセージのクォータ」で確認）</p>
+
+<h3>Amazon SNS とファンアウト ― 1通を多くの宛先へ</h3>
+<p>Amazon SNS（Simple Notification Service：1つのメッセージを登録した相手全員に配るサービス）は、パブリッシュ/サブスクライブ（publish/subscribe、略して pub/sub：送る側は「トピック」に出すだけで、受け取りたい側が登録しておく形）の仕組みです。<span data-src="sns-what">送る側（パブリッシャー）はトピックにメッセージを送り、トピックが登録している相手（サブスクライバー）に届けます。受け取り方には、Amazon SQS、Lambda、HTTP(S)、Eメール、モバイルのプッシュ通知、SMS、Amazon Data Firehose などがあります。</span></p>
+<p><span data-src="sns-what">SNSのトピックに出したメッセージが複製され、SQSのキューやLambda関数など複数の宛先へ押し出されることを「ファンアウト」と呼び、並行して非同期に処理できるようになります。</span>扇（fan）が外へ広がるように配る、というイメージです。</p>
+<figure id="fig4-2"><svg viewBox="0 0 380 470" role="img" aria-label="ファンアウトの例。受付の部品がSNSトピックに1通出すと、3つのSQSキューに複製されて届き、それぞれの処理が自分のペースで取り出す。1つのキューには失敗したメッセージの逃がし先としてデッドレターキューが付いている" style="max-width:100%;height:auto">
+<rect x="110" y="10" width="160" height="50" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="32" font-size="15" fill="#1f4e9c" text-anchor="middle">受付の部品</text>
+<text x="190" y="52" font-size="14" fill="#1a1a1a" text-anchor="middle">「問い合わせ受付」</text>
+<line x1="190" y1="60" x2="190" y2="82" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,80 197,80 190,88" fill="#1a1a1a"/>
+<rect x="90" y="88" width="200" height="54" rx="8" fill="#1f4e9c"/>
+<text x="190" y="112" font-size="16" fill="#fff" text-anchor="middle">SNS トピック</text>
+<text x="190" y="132" font-size="14" fill="#fff" text-anchor="middle">1通を複製して押し出す</text>
+<line x1="190" y1="142" x2="64" y2="190" stroke="#1a1a1a" stroke-width="2"/><polygon points="62,182 70,194 58,194" fill="#1a1a1a"/>
+<line x1="190" y1="142" x2="190" y2="186" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,184 197,184 190,192" fill="#1a1a1a"/>
+<line x1="190" y1="142" x2="316" y2="190" stroke="#1a1a1a" stroke-width="2"/><polygon points="318,182 322,194 310,194" fill="#1a1a1a"/>
+<rect x="8" y="194" width="112" height="56" rx="8" fill="#3d6bb3"/>
+<text x="64" y="218" font-size="15" fill="#fff" text-anchor="middle">SQS キュー1</text>
+<text x="64" y="238" font-size="14" fill="#fff" text-anchor="middle">ためる</text>
+<rect x="134" y="194" width="112" height="56" rx="8" fill="#3d6bb3"/>
+<text x="190" y="218" font-size="15" fill="#fff" text-anchor="middle">SQS キュー2</text>
+<text x="190" y="238" font-size="14" fill="#fff" text-anchor="middle">ためる</text>
+<rect x="260" y="194" width="112" height="56" rx="8" fill="#3d6bb3"/>
+<text x="316" y="218" font-size="15" fill="#fff" text-anchor="middle">SQS キュー3</text>
+<text x="316" y="238" font-size="14" fill="#fff" text-anchor="middle">ためる</text>
+<line x1="64" y1="250" x2="64" y2="276" stroke="#1a1a1a" stroke-width="2"/><polygon points="57,274 71,274 64,282" fill="#1a1a1a"/>
+<line x1="190" y1="250" x2="190" y2="276" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,274 197,274 190,282" fill="#1a1a1a"/>
+<line x1="316" y1="250" x2="316" y2="276" stroke="#1a1a1a" stroke-width="2"/><polygon points="309,274 323,274 316,282" fill="#1a1a1a"/>
+<rect x="8" y="282" width="112" height="70" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="64" y="308" font-size="15" fill="#1a1a1a" text-anchor="middle">CRMに</text>
+<text x="64" y="330" font-size="15" fill="#1a1a1a" text-anchor="middle">登録する</text>
+<rect x="134" y="282" width="112" height="70" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="190" y="308" font-size="15" fill="#1a1a1a" text-anchor="middle">担当者へ</text>
+<text x="190" y="330" font-size="15" fill="#1a1a1a" text-anchor="middle">知らせる</text>
+<rect x="260" y="282" width="112" height="70" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="316" y="308" font-size="15" fill="#1a1a1a" text-anchor="middle">件数を</text>
+<text x="316" y="330" font-size="15" fill="#1a1a1a" text-anchor="middle">集計する</text>
+<path d="M120,222 H128 V400 H120" fill="none" stroke="#999" stroke-width="2" stroke-dasharray="5 4"/>
+<polygon points="122,394 122,406 114,400" fill="#999"/>
+<rect x="8" y="376" width="106" height="48" rx="8" fill="#a9c0e4"/>
+<text x="61" y="398" font-size="14" fill="#1a1a1a" text-anchor="middle">デッドレター</text>
+<text x="61" y="416" font-size="14" fill="#1a1a1a" text-anchor="middle">キュー（DLQ）</text>
+<text x="140" y="390" font-size="14" fill="#555">何度も失敗した</text>
+<text x="140" y="410" font-size="14" fill="#555">メッセージを分けて、</text>
+<text x="140" y="430" font-size="14" fill="#555">あとで原因を調べる</text>
+<text x="8" y="460" font-size="14" fill="#555">各処理は自分のペースで取り出す。1つ止まっても他は続く</text>
+</svg><figcaption>図4-2 SNS から複数の SQS キューへのファンアウト（処理の中身は架空の例）。DLQ はどのキューにも付けられる。図では1つだけ描いた</figcaption></figure>
+<p>SNSだけで処理の部品に直接届けず、間にSQSを入れる理由は、受け取る側が遅れたり止まったりしても、メッセージがキューにたまって待ってくれるからです。「配る」SNSと「ためる」SQSを組み合わせると、1通を複数の処理に配りつつ、それぞれを独立したペースで動かせます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ファンアウト fan-out</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：1つのメッセージを複製して、複数の宛先（SQSキュー、Lambda関数など）へ同時に届け、並行して処理させる形</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：社内の一斉連絡を、部署ごとの受け箱へ1部ずつコピーして入れる。各部署は自分の受け箱から、自分の都合で読む</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>fan（扇）＋out（外へ）。扇の骨のように、1点から外へ広がる形</dd>
+<dt>② 仕組み</dt><dd><span data-src="sns-what">SNSトピックに出したメッセージが複製され、登録した複数の宛先へ押し出される</span>。宛先にSQSを使うと、各処理が独立したペースで取り出せる</dd>
+<dt>③ なぜ生まれたか</dt><dd>1つの出来事に、いくつもの処理が反応したいことが多い。送る側が宛先を1つずつ呼ぶと、宛先が増えるたびに送る側を直す必要がある</dd>
+<dt>④ 世の中では</dt><dd><span data-src="wa-rel04bp02">Well-Architected の REL04-BP02 も、SNSトピックで多数の宛先へファンアウトし、並列で処理する例を挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>もしAWSで作るなら、1件の受付を「CRM登録・担当への通知・集計」に配る、という形が考えられる。実際の流れは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>1つのSQSキューを複数の受け手で読むと、1通は誰か1人が処理する（仕事の分担）。ファンアウトは全員に1部ずつ届ける</dd>
+<dt>⑦ よくある誤解</dt><dd>「SNSがあればSQSは要らない」は誤解。受け手が止まっていても待たせておきたいなら、間にSQSを入れる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 1まいのお知らせを、コピーしてみんなの箱に1まいずつ入れること</li><li><strong>中学生</strong> 1つの知らせを複製し、いくつもの受け取り先に同時に配るやり方</li><li><strong>高校生</strong> 1件のメッセージを複数の購読先へ複製配信し、並列に処理させる形</li><li><strong>IT未経験の社会人</strong> 受付1件を、登録・通知・集計の各係の箱へ同時にコピーして配る形</li><li><strong>専門家</strong> pub/subで1件を複数の購読先へ複製し、非同期に並列処理させる構成</li></ol></div>
+<p class="drift">たとえのずれ：紙のコピーは配る人の手間が増えるが、ファンアウトでは送る側は1回出すだけで、複製はトピックが行う</p>
+</div>
+</div>
+
+<h3>似たサービスの選び分け ― 要件の言葉から</h3>
+<p>メッセージを受け渡すサービスは、似たものがいくつもあります。<span data-src="mq-what">たとえば Amazon MQ は、Apache ActiveMQ Classic と RabbitMQ 向けのマネージド（運用をAWSに任せる）メッセージブローカーのサービスで、既存のメッセージブローカーから、メッセージを扱うコードを書き直さずに移行できます。</span>新しく作るならSQS・SNS、今あるブローカーを使うアプリをそのまま移すならAmazon MQ、と考えます。</p>
+<p class="tabcap">表4-1 キュー・メッセージ・イベントのサービスの選び分け（要件の言葉 → 選ぶもの → 選ばない理由）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>ほかを選ばない理由</th></tr></thead>
+<tbody>
+<tr><td>後ろの処理が遅れても受付を止めたくない。急な量の増加をためておきたい</td><td>SQS 標準キュー</td><td>SNSは配るだけで、受け手が取りに行く「列」としては使わない。直接呼び出すと受付も止まる</td></tr>
+<tr><td>同じ顧客・同じ注文の中で順番を守る。二重に処理したくない</td><td>SQS FIFO キュー</td><td>標準キューは順番が保証されず、2回以上届くことがある</td></tr>
+<tr><td>1件の出来事を、複数の別々の処理に同時に配りたい</td><td>SNS トピック＋複数の SQS キュー（ファンアウト）</td><td>1つのSQSキューを共有すると、1通は誰か1つの処理にしか渡らない</td></tr>
+<tr><td>「何かが起きたら」を条件で振り分け、AWSのサービスや外部のソフトウェアの出来事でもつなぎたい。決まった時刻にも動かしたい</td><td>EventBridge（4-3）</td><td>SNSは出された通知を配る道具で、AWSのサービスや外部のソフトウェアの出来事をルールで振り分ける役目は EventBridge が担う</td></tr>
+<tr><td>何段階もの手順の順番・分かれ道・再試行・承認待ちを管理したい</td><td>Step Functions（4-3）</td><td>キューやイベントだけでは、手順全体の進み具合を1か所で見られない</td></tr>
+<tr><td>ActiveMQ・RabbitMQを使う既存アプリを、コードを書き直さずに移したい</td><td>Amazon MQ</td><td>SQS・SNSに移すと、メッセージを扱うコードの書き直しが要る</td></tr>
+</tbody></table></div>
+
+<h2 id="s4-3">4-3 イベント駆動とワークフロー ― EventBridge と Step Functions</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（タスク2.1をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d2">要件をもとにイベント駆動型のアーキテクチャを設計する。ワークフローのオーケストレーション（AWS Step Functions など）を、どんなときに使うかを判断する。</span>「出来事でつなぐ」と「手順を指揮する」の違いを、要件の言葉から選べるようにします。</p></div>
+<h3>イベント駆動型アーキテクチャ ― 出来事が起きたら動く</h3>
+<p>イベント（event）は「起きた出来事」です（例：ファイルが置かれた、注文が入った、通話が終わった）。<span data-src="eb-what">EventBridge のユーザーガイドは、イベント駆動型アーキテクチャを、イベントを出したり受けたりして連携する、ゆるやかに結合されたソフトウェアシステムを作るスタイルで、俊敏性を高め、信頼性が高くスケーラブルなアプリケーションを作るのに役立つ、と説明しています。</span></p>
+<p>よい点と注意点を、AWSの文書で確かめておきます。</p>
+<ul>
+<li><span data-src="lambda-eda">よい点：一定の間隔で「何か変わった？」と聞きに行くポーリング（polling）は、気づくまでに遅れが出て効率がよくない。イベントに置き換えると、帯域・CPU・費用が下がる可能性がある。出す側は受け取る側を知らないので、ほかのチームが既存の部品に影響を与えずに機能を足せる。</span></li>
+<li><span data-src="lambda-eda">注意点：待ち時間（レイテンシー）がばらつくので、いつも一定の短い待ち時間が要る処理には向かない。データは「結果整合性」（しばらくすると全体がそろう性質）になることが多く、重複の扱いや全体の正確な状態を知ることが複雑になる。呼び出した側へ結果を返すのも難しくなる。</span></li>
+</ul>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> イベント駆動型アーキテクチャ event-driven architecture</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：「〇〇が起きた」という知らせ（イベント）を出し、それに反応して次の部品が動く、ゆるくつながった作り</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：駅の発車ベル。ベル（出来事）が鳴れば、車掌も売店も案内係も、それぞれ自分の仕事を始める。ベルを鳴らす人は、誰が何をするか知らなくてよい</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>event（出来事）＋driven（〜に動かされる）。出来事をきっかけに動く設計</dd>
+<dt>② 仕組み</dt><dd>イベントを出す側（プロデューサー）、振り分ける役（EventBridge のイベントバスなど）、受けて動く側（コンシューマー）の3者で組む</dd>
+<dt>③ なぜ生まれたか</dt><dd>定期的に聞きに行くポーリングは遅れと無駄が出る。出来事が起きたときだけ動けば、速く、無駄が少なくなるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="eb-what">EventBridge は、イベントを使ってアプリケーションの部品どうしをつなぐサーバーレスのサービスとして説明されている</span></dd>
+<dt>⑤ 会社では</dt><dd>「通話が終わったら録音を保存し、応対記録の入力を促す」のような流れ。CTIがどんな出来事を外へ出せるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>イベント駆動は「出来事が起きたら」。ワークフロー（Step Functions）は「この順番で、この条件なら次へ」と全体の手順を指揮する</dd>
+<dt>⑦ よくある誤解</dt><dd>「何でもイベント駆動にすれば速い」は誤解。いつも一定の短い返事が要る処理には向かないことがある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 「〇〇がおきたよ」の合図で、みんながそれぞれ動き出すしくみ</li><li><strong>中学生</strong> 出来事の知らせをきっかけに、次の部品が自動で動く作り方</li><li><strong>高校生</strong> 出来事の発行と購読で部品を連携させ、ゆるく結合する設計の様式</li><li><strong>IT未経験の社会人</strong> 「通話が終わった」を合図に、保存や通知が自動で始まる仕組み</li><li><strong>専門家</strong> イベントの発行・ルーティング・消費で非同期に連携する疎結合の設計</li></ol></div>
+<p class="drift">たとえのずれ：発車ベルは毎回同じ時刻に鳴るが、イベントはいつ・何件来るか分からない。だから受け手の増減（スケール）も考えておく</p>
+</div>
+</div>
+<h3>Amazon EventBridge ― 出来事を振り分ける</h3>
+<p><span data-src="eb-what">EventBridge のイベントバスは、自社のアプリ、AWSのサービス、外部のソフトウェアなどからのイベントを受け取り、決めたルールに従って0個以上の宛先（ターゲット）へ送るルーター（振り分け役）です。EventBridge スケジューラは、cron（決まった時刻のくり返しの書き方）や一定間隔、または1回だけ処理を動かせます。</span></p>
+<p>SNSとの選び分けは表4-1のとおりです。<span data-src="s3-events">なお、S3のイベント通知（オブジェクトの作成などの知らせ）は、SNSトピック、SQSキュー、Lambda関数、EventBridge へ送れます。SQSのFIFOキューへは直接送れず、EventBridge を使う、と公式ドキュメントに書かれています。</span></p>
+
+<h3>AWS Step Functions ― 手順の順番と分かれ道を指揮する</h3>
+<p>オーケストレーション（orchestration：オーケストラの指揮者のように、全体の順番を1か所で指揮すること）を担うのが Step Functions です。<span data-src="sfn-what">Step Functions では、ワークフロー（ステートマシンとも呼ぶ）の各ステップを「ステート」と呼びます。失敗したタスクの再試行（Retry）や、失敗をつかまえて代わりの手順へ進める処理（Catch）を書けます。コールバックとタスクトークンを使うと、人の承認が来るまでワークフローを待たせることもできます。</span></p>
+<p>ワークフローには2つの種類があり、要件で選び分けます。</p>
+<p class="tabcap">表4-2 Step Functions の標準ワークフローと Express ワークフロー（2026年12月12日にAWS公式「Step Functions でのワークフロータイプの選択」で確認）</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>標準（Standard）</th><th>Express</th></tr></thead>
+<tbody>
+<tr><td>最大の実行時間</td><td><span data-src="sfn-types">最長1年</span></td><td><span data-src="sfn-types">最大5分</span></td></tr>
+<tr><td>実行の保証</td><td><span data-src="sfn-types">exactly-once（Retryを書かない限り、タスクやステートが複数回実行されない）</span></td><td><span data-src="sfn-types">非同期は at-least-once（複数回実行されることがある）、同期は at-most-once</span></td></tr>
+<tr><td>向いている処理</td><td><span data-src="sfn-types">長く続き、耐久性があり、あとで確かめられる（監査できる）流れ。冪等でない操作（支払処理など）のとりまとめ</span></td><td><span data-src="sfn-types">IoTのデータ取り込み、ストリーミングデータの処理と変換など、量の多いイベント処理。冪等な操作</span></td></tr>
+<tr><td>料金の考え方</td><td><span data-src="sfn-types">状態遷移（ステップが1つ終わるごとに数える）の回数</span></td><td><span data-src="sfn-types">実行の回数、実行時間、メモリの使用量</span></td></tr>
+</tbody></table></div>
+<p>冪等（べきとう）は、同じ操作を何回くり返しても、結果が1回だけ行ったときと同じになる性質です。くわしくは4-4の用語カードで扱います。「承認待ちで数日かかる」「二重に実行されると困る」なら標準、「1回が数秒で、とても数が多い」ならExpress、と覚えます。</p>
+<p>EventBridge と Step Functions は、競う関係ではなく組み合わせることが多いサービスです。たとえば「EventBridge が出来事を受けて、Step Functions のワークフローを始める」という形です。</p>
+
+<h2 id="s4-4">4-4 サーバーレスとコンテナ ― Lambda・API Gateway・ECS・EKS・Fargate</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（タスク2.1をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d2">コンテナを使う場面、サーバーレスの技術とパターンを使う場面を判断する。要件に合わせて適切なコンピューティングの技術を推薦する。</span>あわせて、<span data-src="aws-saa-c03-d2">APIの作成と管理（Amazon API Gateway、REST API）、アプリケーションをコンテナに移す方法、コンテナのオーケストレーション（ECS、EKS）</span>を、設計の判断として説明できるようにします。</p></div>
+<p>各サービスが何をするかは<a href="../vol12/ch04.html#s4-6">第12巻 第4章 4-6</a>で学びました。ここでは選ぶときの分かれ目を見ます。</p>
+<h3>AWS Lambda ― 出来事に反応する短い処理</h3>
+<p><span data-src="lambda-welcome">AWS Lambda は、サーバーを用意したり管理したりせずにコードを動かせるサーバーレスのサービスで、サーバーの保守、容量の準備、スケーリング、パッチ適用をAWSが自動で行います。前払いはなく、使った資源の分だけ請求されます。</span></p>
+<p>設計の判断に効く数字があります。<span data-src="lambda-quotas">関数のタイムアウトは最大900秒（15分）、メモリは128 MBから10,240 MBまで1 MB単位で割り当てます。同時実行数のクォータ（上限）はデフォルトで1,000です。</span>（2026年12月12日にAWS公式「Lambda クォータ」で確認。変わることがある）15分を超えて動き続ける処理はLambdaに向きません。</p>
+<p><strong>LambdaとSQSの組み合わせ。</strong><span data-src="lambda-sqs">SQSのイベントソースマッピング（キューからの取り出しをLambdaに任せる設定）では、Lambdaがキューをポーリングし、複数のメッセージをまとめたバッチで関数を呼び出します。うまく処理するとメッセージを消し、エラーになると可視性タイムアウトの後にまたキューに現れます。各イベントを少なくとも1回処理するので重複が起こりえ、関数のコードを冪等にすることが強くすすめられています。</span></p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 冪等性 idempotency</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：同じ操作を何回くり返しても、1回だけ行ったときと同じ結果になる性質。「少なくとも1回」届く仕組みと組み合わせるときの前提</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：エレベーターの呼び出しボタン。何回押しても、来るエレベーターは1台。押した回数だけ来るわけではない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>数学の言葉。「冪（べき）」はくり返し掛けること。くり返しても値が変わらない性質を指す。英語は idempotent（同じ力の）</dd>
+<dt>② 仕組み</dt><dd>メッセージに受付番号などの一意な目印を持たせ、処理済みの番号なら何もしない、のように作る</dd>
+<dt>③ なぜ生まれたか</dt><dd><span data-src="sqs-types">標準キューは2回以上届くことがあり</span>、<span data-src="lambda-sqs">LambdaのSQS連携も各イベントを少なくとも1回処理する</span>。重複が来ても困らないようにするため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="sfn-types">Step Functions の公式ドキュメントも、標準は冪等でない操作に、Expressは冪等な操作に向く、と分けている</span></dd>
+<dt>⑤ 会社では</dt><dd>「同じ受付をCRMに2回登録しても、顧客の記録が2件にならないか」。CRMにそうした仕組みがあるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>FIFOキューは「届け方」で重複を防ぐ。冪等性は「受け取る側の作り」で、重複が来ても結果を変えない</dd>
+<dt>⑦ よくある誤解</dt><dd>「FIFOキューを使えば冪等性は要らない」は誤解。処理の途中で失敗して再試行されることはある。受け手の作りでも備える</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 何回やっても、1回やったときと同じになること</li><li><strong>中学生</strong> 同じ命令が2回来ても、結果が2回分にならないようにすること</li><li><strong>高校生</strong> 同一の操作を反復しても状態が1回実行時と変わらない性質</li><li><strong>IT未経験の社会人</strong> 同じ受付が2回届いても、CRMの記録を1件のままにする作り</li><li><strong>専門家</strong> 重複配信下でも副作用が1回分に収まる操作の性質。再試行の前提</li></ol></div>
+<p class="drift">たとえのずれ：エレベーターは機械が勝手にそうなるが、システムの冪等性は、作る人が一意な目印と確認の手順を用意して作り込む</p>
+</div>
+</div>
+<h3>Amazon API Gateway ― 入口を作って守る</h3>
+<p>API（Application Programming Interface：プログラムどうしが決まった形でやりとりするための窓口）を外へ出すとき、入口になるのが Amazon API Gateway です。REST API（Webの決まりに沿って、URLとHTTPの操作でやりとりするAPI）を作れます。<span data-src="apigw-choose">API Gatewayには「REST API」と「HTTP API」があります。HTTP APIは低い価格で提供できるよう機能を最小限にしたもので、APIキー、クライアントごとのスロットリング、リクエストの検証、AWS WAFとの統合、プライベートAPIなどが必要ならREST APIを選ぶ、と公式ドキュメントは書いています。キャッシュもREST APIの機能です。</span></p>
+<p><span data-src="apigw-throttle">API Gatewayは、トークンバケットという方式でリクエストを数え、決めた速さ（レート）と一時的な上乗せ（バースト）を超えると、リクエストを制限（スロットリング）し始めます。そのときクライアントは「429 Too Many Requests」を受け取ることがあります。</span>入口で流量を抑えると、後ろのLambdaやデータベースがあふれるのを防げます。</p>
+<p><span data-src="serverless-wp-presentation">AWSのホワイトペーパー「AWS Serverless Multi-Tier Architectures」は、プレゼンテーション層が、API Gateway のRESTのエンドポイントを通じてロジック層とやりとりする形を説明しています。</span>サーバーレスの多層は「画面 → API Gateway → Lambda → データベース」が基本の形です。</p>
+
+<h3>コンテナ ― ECS・EKS と Fargate</h3>
+<p>コンテナ（アプリと動くのに必要なものを1つの箱にまとめ、どこでも同じように動かす技術）を動かすときは、2つを決めます。①誰が指揮するか（オーケストレーター：ECSかEKSか）、②どこで動かすか（キャパシティ：FargateかEC2か）です。</p>
+<p><span data-src="dg-container">AWSの選び方ガイド「Choosing an AWS container service」は、Kubernetes のコントロールプレーン（司令塔）を管理したくない、より単純な運用を望むなら、運用の負担が少ないAWSネイティブの Amazon ECS を、Kubernetes のAPIと道具、ほかのクラウドやオンプレミスへの持ち運びやすさ、すでにある Kubernetes の技術への投資を生かしたいなら Amazon EKS を、としています。Fargate はオーケストレーターではなく計算の選択肢で、EC2インスタンスを用意・管理せずにコンテナを動かせるサーバーレスの計算エンジンだと説明しています。</span></p>
+<p><span data-src="ecs-services">ECSの「サービス」を使うと、指定した数のタスク（動いているコンテナのまとまり）を保ち、1つが失敗したり止まったりすると、別のタスクを起動して置き換えます。ロードバランサーの後ろで動かして、タスクの間で通信を分けることもできます。</span><span data-src="fargate-ecs">Fargateでは、各タスクが独自の分離の境界を持ち、カーネル・CPU・メモリ・ネットワークの接続口をほかのタスクと共有しません。</span></p>
+<h3>Lambda か Fargate か ― 分かれ目</h3>
+<p><span data-src="dg-fargate-lambda">AWSの選び方ガイド「AWS Fargate or AWS Lambda?」は、Lambdaの1回の実行は最大15分であるのに対し、Fargateには実行時間の決まった上限がなく、長く動き続けるアプリ、マイクロサービス、バッチ処理に向く、としています。費用は、量が少ないうちはLambdaのほうが安くなることが多く、高い量が続く処理ではFargateの秒単位の課金のほうが経済的になりやすい、と説明しています。</span></p>
+<figure id="fig4-3"><svg viewBox="0 0 380 520" role="img" aria-label="計算のサービスを選ぶ流れ。出来事に反応する短い処理で15分以内ならLambda。そうでなければコンテナにする。KubernetesのAPIや道具が必要ならEKS、そうでなければECS。どちらもサーバーの管理を減らしたいならFargate、インスタンスを細かく選びたいならEC2で動かす" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="360" height="70" rx="8" fill="#1f4e9c"/>
+<text x="190" y="38" font-size="15" fill="#fff" text-anchor="middle">出来事に反応する処理で、</text>
+<text x="190" y="62" font-size="15" fill="#fff" text-anchor="middle">1回が15分以内に終わる？</text>
+<line x1="280" y1="80" x2="280" y2="106" stroke="#1a1a1a" stroke-width="2"/><polygon points="273,104 287,104 280,112" fill="#1a1a1a"/>
+<text x="290" y="98" font-size="14" fill="#1a1a1a">はい</text>
+<rect x="210" y="112" width="160" height="56" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="290" y="136" font-size="16" fill="#1f4e9c" text-anchor="middle">AWS Lambda</text>
+<text x="290" y="157" font-size="14" fill="#1a1a1a" text-anchor="middle">使った分だけ</text>
+<line x1="100" y1="80" x2="100" y2="186" stroke="#1a1a1a" stroke-width="2"/><polygon points="93,184 107,184 100,192" fill="#1a1a1a"/>
+<text x="110" y="110" font-size="14" fill="#1a1a1a">いいえ</text>
+<text x="110" y="130" font-size="14" fill="#1a1a1a">（長く動き続ける）</text>
+<rect x="10" y="192" width="360" height="70" rx="8" fill="#3d6bb3"/>
+<text x="190" y="220" font-size="15" fill="#fff" text-anchor="middle">コンテナにする。Kubernetes の</text>
+<text x="190" y="244" font-size="15" fill="#fff" text-anchor="middle">APIや道具・知識を使いたい？</text>
+<line x1="280" y1="262" x2="280" y2="288" stroke="#1a1a1a" stroke-width="2"/><polygon points="273,286 287,286 280,294" fill="#1a1a1a"/>
+<text x="290" y="280" font-size="14" fill="#1a1a1a">はい</text>
+<line x1="100" y1="262" x2="100" y2="288" stroke="#1a1a1a" stroke-width="2"/><polygon points="93,286 107,286 100,294" fill="#1a1a1a"/>
+<text x="110" y="280" font-size="14" fill="#1a1a1a">いいえ</text>
+<rect x="10" y="294" width="170" height="56" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="95" y="318" font-size="16" fill="#1f4e9c" text-anchor="middle">Amazon ECS</text>
+<text x="95" y="339" font-size="14" fill="#1a1a1a" text-anchor="middle">AWSのやり方で手軽</text>
+<rect x="200" y="294" width="170" height="56" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="285" y="318" font-size="16" fill="#1f4e9c" text-anchor="middle">Amazon EKS</text>
+<text x="285" y="339" font-size="14" fill="#1a1a1a" text-anchor="middle">Kubernetes 互換</text>
+<line x1="95" y1="350" x2="170" y2="378" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="285" y1="350" x2="210" y2="378" stroke="#1a1a1a" stroke-width="2"/>
+<rect x="10" y="378" width="360" height="56" rx="8" fill="#6b8fc9"/>
+<text x="190" y="402" font-size="15" fill="#fff" text-anchor="middle">どこで動かす？（キャパシティ）</text>
+<text x="190" y="424" font-size="14" fill="#fff" text-anchor="middle">サーバーの管理を減らしたいか</text>
+<line x1="100" y1="434" x2="100" y2="452" stroke="#1a1a1a" stroke-width="2"/><polygon points="93,450 107,450 100,458" fill="#1a1a1a"/>
+<line x1="280" y1="434" x2="280" y2="452" stroke="#1a1a1a" stroke-width="2"/><polygon points="273,450 287,450 280,458" fill="#1a1a1a"/>
+<rect x="10" y="458" width="170" height="54" rx="8" fill="#a9c0e4"/>
+<text x="95" y="481" font-size="15" fill="#1a1a1a" text-anchor="middle">AWS Fargate</text>
+<text x="95" y="501" font-size="14" fill="#1a1a1a" text-anchor="middle">減らしたい</text>
+<rect x="200" y="458" width="170" height="54" rx="8" fill="#a9c0e4"/>
+<text x="285" y="481" font-size="15" fill="#1a1a1a" text-anchor="middle">EC2 インスタンス</text>
+<text x="285" y="501" font-size="14" fill="#1a1a1a" text-anchor="middle">種類を細かく選びたい</text>
+</svg><figcaption>図4-3 計算のサービスを選ぶ流れ（AWSの選び方ガイドの説明をもとにした、この本の整理。実際の選択は費用や既存の仕組みも含めて考える）</figcaption></figure>
+<p class="tabcap">表4-3 計算の選び分け（要件の言葉 → 選ぶもの → 選ばない理由）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>ほかを選ばない理由</th></tr></thead>
+<tbody>
+<tr><td>ファイルが置かれたら・メッセージが来たら短く処理。量の波が大きく、ふだんはほぼ0。運用の手間を最小に</td><td>Lambda</td><td>EC2やコンテナを常時動かすと、量が0のときも動かし続ける管理と費用がかかる</td></tr>
+<tr><td>Webアプリをコンテナにした。常に待ち受けて動き続ける。サーバー管理はしたくない。Kubernetesは使っていない</td><td>ECS ＋ Fargate</td><td>Lambdaは1回15分まで。EKSはKubernetesの知識と運用が要る。EC2で動かすとインスタンスの管理が要る</td></tr>
+<tr><td>すでにKubernetesで動かしている。同じ道具と書き方を使い続けたい</td><td>EKS</td><td>ECSに移すと、Kubernetes用の定義や道具を作り直すことになる</td></tr>
+<tr><td>特定のインスタンスタイプ（GPUなど）を選びたい。台数や置き方を細かく決めたい</td><td>ECS・EKS ＋ EC2（または EC2 だけ）</td><td>Fargateはサーバーの種類を選ばない作り</td></tr>
+<tr><td>APIを出す。APIキーで相手ごとに流量を決めたい。WAFで守りたい（要らなければ安いHTTP API）</td><td>API Gateway の REST API</td><td>HTTP APIは機能を絞った分、APIキー・クライアントごとのスロットリング・WAF統合がない</td></tr>
+</tbody></table></div>
+<h3>アプリケーションをコンテナに移す</h3>
+<p>今あるアプリをコンテナに移す流れは、おおまかに「①動いているアプリと、それが頼っているもの（設定・ファイル・ほかのサービス）を洗い出す → ②コンテナのイメージ（Dockerfile などで作る箱のひな形）を作る → ③イメージを Amazon ECR（コンテナイメージの置き場）に置く → ④ECS や EKS で動かす」です。このとき、4-1のステートレスの考え方が効きます。ローカルのディスクに保存していたファイルやセッションは、コンテナが入れ替わると消えるので、外に出します。<span data-src="efs-what">複数のコンテナで同じファイルを共有したいなら、Amazon EFS は Amazon EC2、Amazon ECS、Amazon EKS、AWS Lambda、AWS Fargate などからアクセスでき、ファイルの増減に合わせて自動で伸び縮みします。</span></p>
+
+<h2 id="s4-5">4-5 スケーリングの方針・キャッシュ・目的別のサービス</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（タスク2.1をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-c03-d2">設計の部品ごとに、スケーリングの方針を決める。要件に合わせて、コンピューティング・ストレージ・ネットワーク・データベースの技術を推薦する。ワークロードに特化したAWSのサービスを使う。</span>あわせて、<span data-src="aws-saa-c03-d2">キャッシュ戦略、エッジアクセラレーター（CDNなど）、リードレプリカを使うタイミング、ストレージの種類（オブジェクト・ファイル・ブロック）</span>を扱います。</p></div>
+<h3>キューの長さで台数を決める</h3>
+<p>キューの後ろで動くサーバーの台数は、CPUの使用率より「列にどれだけたまっているか」で決めたほうが、仕事の量に合います。<span data-src="as-sqs">EC2 Auto Scaling の公式ドキュメントは、キューで待っている仕事に比例して増減させるには「インスタンスあたりのバックログ」（キューに残っているメッセージ数を、動いているインスタンスの数で割った値）を指標にし、ターゲット値を「インスタンスあたりの許容バックログ」にする方法を説明しています。キューのメッセージ数だけをターゲットにすると、使えるインスタンスの数を考えないので、必要以上にインスタンスを足してしまうことがある、と注意しています。</span></p>
+<p><span data-src="as-sqs">許容バックログは、アプリが許せる待ち時間を、1件の平均処理時間で割って求めます。公式ドキュメントの例では、1件0.1秒、許せる待ち時間が10秒なら、許容バックログは100件です。10台で1,500件たまっていれば1台あたり150件なので、比率を保つために5台増やします。</span></p>
+<p>Lambda で取り出すなら台数の計算は不要で、代わりに同時実行数の上限（4-4）を気にします。</p>
+<h3>キャッシュ ― 同じものを何度も取りに行かない</h3>
+<p>キャッシュ（cache：よく使うデータを近くの速い場所に置いておくこと）は、データベースや元のサーバーへの読み取りを減らし、後ろの部品を守る役目も持ちます。置く場所で2つに分けて考えます。</p>
+<ul>
+<li><strong>利用者の近く（エッジ）</strong>：<span data-src="cf-intro">Amazon CloudFront は、エッジロケーションと呼ぶ世界のデータセンターの網を通じてWebのコンテンツを届けます。エッジロケーションにコンテンツがあればすぐに届け、無ければ、元の置き場（オリジン：S3バケットやHTTPサーバーなど）から取ってきます。コピーが複数のエッジロケーションに置かれるので、信頼性と可用性も上がります。</span>画像・資料・静的なWebページなど、多くの人が同じものを読むときに効きます。</li>
+<li><strong>アプリとデータベースの間</strong>：Amazon ElastiCache（メモリの上にデータを置く、速い読み書きのサービス）に、よく読むデータやセッションを置きます。書き方の戦略は表4-4のとおりです。</li>
+</ul>
+<p class="tabcap">表4-4 キャッシュの書き方の戦略（2026年12月12日にAWS公式「ElastiCache のキャッシュ戦略」で確認）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>戦略</th><th>やり方</th><th>よい点</th><th>弱い点</th></tr></thead>
+<tbody>
+<tr><td>遅延読み込み（レイジーローディング）</td><td><span data-src="ec-strategies">必要になったときだけキャッシュに入れる</span></td><td><span data-src="ec-strategies">頼まれたデータだけ入るので、キャッシュがあふれにくい。キャッシュの台が壊れても、遅くはなるが動き続ける</span></td><td><span data-src="ec-strategies">キャッシュに無いと3往復かかる。データが古くなることがある</span></td></tr>
+<tr><td>書き込みスルー</td><td><span data-src="ec-strategies">データベースに書くたびに、キャッシュも追加・更新する</span></td><td><span data-src="ec-strategies">キャッシュのデータが古くならない</span></td><td><span data-src="ec-strategies">新しい台を足すと、そこにはデータが無い。読まれないデータまで入り、資源のむだになる</span></td></tr>
+<tr><td>TTL（有効期限）を付ける</td><td><span data-src="ec-strategies">キーが消えるまでの秒数を決めて書く</span></td><td><span data-src="ec-strategies">両方の戦略のよさを取りつつ、データでキャッシュがあふれるのを避けられる</span></td><td><span data-src="ec-strategies">値が古くないことを保証するものではない</span></td></tr>
+</tbody></table></div>
+<p>CloudFront と ElastiCache の性能の細かい話は第7章で扱います。この章では「後ろの部品の負荷を減らして、スケールしやすくする部品」として押さえます。</p>
+<h3>リードレプリカ ― 読み取りを分ける</h3>
+<p><span data-src="rds-replica">Amazon RDS のリードレプリカは、DBインスタンスの読み取り専用のコピーです。読み取りの問い合わせをリードレプリカに向けると、元の（プライマリの）DBインスタンスの負荷を減らせ、読み取りの多いワークロードに合わせてスケールアウトできます。プライマリへの更新は、リードレプリカへ非同期でコピーされます。公式ドキュメントは使いどころとして、読み取りの多いデータベースの処理能力を広げる、業務レポートやデータウェアハウスの問い合わせを本番のDBではなくリードレプリカに流す、などを挙げています。RDSはリードレプリカの自動スケーリングに対応していない、とも書いています。</span></p>
+<p>非同期のコピーなので、書いた直後の値がまだ届いていないことがあります。「書いてすぐ、その値を読まないと困る」処理はプライマリから読みます。リードレプリカを止まらない設計（災害対策）に使う話は第5章、性能の詳しい話は第7章で扱います。</p>
+<h3>目的別のサービス ― 自分で作らず、特化したものを使う</h3>
+<p>試験ガイドは、<span data-src="aws-saa-c03-d2">AWSのマネージドサービスの適切な使いどころ（AWS Transfer Family、Amazon SQS、AWS Secrets Manager など）</span>と、<span data-src="aws-saa-c03-d2">ワークロードに特化したAWSのサービスを使うこと</span>を挙げています。自分でサーバーを立てて作る代わりに、目的に合ったマネージドサービスを使うと、運用の手間が減り、スケールもAWSに任せられます。</p>
+<ul>
+<li><span data-src="transfer-what">AWS Transfer Family は、AWSのストレージとの間でファイルをやりとりする安全な転送サービスで、SFTP・FTPS・FTP・AS2 などに対応し、保存先は Amazon S3 や Amazon EFS です。認証・アクセス・ファイアウォールなどの、クライアント側の今の設定を保ったまま、ファイル転送の流れを移せるので、取引先やチームのやり方を変えずに済む、と説明されています。</span>「取引先がSFTPでファイルを送ってくる。受け口のサーバーを運用したくない」がこのサービスの場面です。</li>
+<li><span data-src="sm-intro">AWS Secrets Manager は、データベースの認証情報、APIキーなどのシークレット（秘密の情報）を管理・取得・ローテーション（定期的な入れ替え）するサービスです。コードに認証情報を書き込む代わりに、実行時に Secrets Manager から取り出せます。</span>台数を増やしても、全部のサーバーやコンテナが同じ場所から最新の認証情報を取れるので、スケールする設計と相性がよい部品です。守りの面は第2章で扱います。</li>
+<li>ストレージの種類：オブジェクト（S3）・ファイル（EFS・FSx）・ブロック（EBS）の基本は<a href="../vol12/ch05.html#s5-6">第12巻 第5章 5-6</a>で学びました。スケールする設計では、複数の台から共有したいファイルを、1台に付いたブロックストレージに置かないことが大事です。性能の選び方は第6章で扱います。</li>
+</ul>
+<div class="tip"><p><strong>要件の言葉から答えを選ぶコツ（この章の範囲）</strong></p>
+<ul>
+<li>「後ろの処理が遅れても受付を止めない」「急な増加をためておく」→ 間に SQS を置く。疎結合の中間層の例として Well-Architected（REL04-BP02）が挙げている。</li>
+<li>「順番どおり」「二重処理しない」→ SQS FIFO キュー。標準キューは順番が保証されず、2回以上届くことがあるため。</li>
+<li>「1件を複数の処理に配る」→ SNS ＋ 複数の SQS（ファンアウト）。「担当者にメール・SMS」→ SNS。</li>
+<li>「承認待ち」「何段階もの手順」「再試行と失敗時の別の道」→ Step Functions（数日かかるなら標準ワークフロー。Expressは最大5分）。</li>
+<li>「運用の手間を最小に」「サーバーを管理したくない」→ マネージドサービスとサーバーレス（Lambda、Fargate、Transfer Family など）を先に考える。AWSがパッチや容量の準備を行うため。</li>
+<li>「15分を超える」「常に待ち受ける」→ Lambda ではなくコンテナ（Fargate など）。Lambda の1回の実行は最大15分のため。</li>
+<li>「Kubernetes を使い続けたい」→ EKS。そうでなければ ECS のほうが運用の負担が少ない。</li>
+<li>「読み取りが多い」「レポートが本番を重くする」→ キャッシュやリードレプリカ。「台数を増やすとログインが切れる」→ セッションを外に出してステートレスに。</li>
+</ul>
+</div>
+<div class="tip"><p><strong>会社の場面：もしAWSで「通話の後処理」を作るなら</strong></p>
+<ul>
+<li>場面（架空）：通話が終わると録音ファイルができ、文字起こし、CRMへの応対記録の登録、SVへの通知、件数の集計が必要になる。繁忙期は件数がふだんの何倍にもなる。</li>
+<li>疎結合にするなら：録音の置き場に「ファイルができた」という出来事を出させ、SNSやEventBridgeで各処理のSQSキューへ配る。文字起こしやCRM登録は、それぞれのキューから自分のペースで取り出す。失敗し続けるものはDLQへ分けて、担当が調べる。</li>
+<li>CRMへの登録は、同じ通話が2回届いても記録が2件にならない作り（冪等）にしておく。</li>
+<li>確認すること：電話システム（CTI）や録音の仕組みが、どんな出来事やファイルを外へ出せるか。CRMにAPIがあり、どのくらいの速さまで受けられるか。個人情報を含む録音や記録を、どこに置いてよいか（委託元との契約も含む）。会社がAWSを使っているかも含めて、すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s4-q">4-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。本試験は択一選択と複数選択（5つ以上から正解2つ以上）ですが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-saa.html">試験の地図：AWS SAA-C03</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　社内向けのWebアプリを、ALBの後ろで2台のEC2インスタンスで動かしている。利用が増えたので Auto Scaling で台数を増減させたところ、台数が減るたびに一部の利用者のログインが切れるようになった。台数を増減させながら、この問題をなくす設計として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Auto Scaling をやめ、インスタンスタイプを大きくした1台にまとめる</li><li data-k="イ">イ ログイン状態を各インスタンスのローカルディスクに保存し、EBSのスナップショットを毎時取る</li><li data-k="ウ">ウ ログイン状態を Amazon ElastiCache などのインスタンスの外の保存先に置き、どのインスタンスでも同じ続きができるようにする</li><li data-k="エ">エ Auto Scaling グループの最小・最大・希望の台数をすべて同じ数にして、台数が変わらないようにする</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　問い合わせフォームの受付を処理するアプリが、受け付けるたびに後ろの集計処理を直接呼び出し、返事を待っている。集計処理が遅れると、受付の画面も止まってしまう。受付を止めずに、集計処理が自分のペースで進められるようにする設計として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 受付と集計の間に Amazon SQS のキューを置き、受付はメッセージを入れたら次へ進み、集計はキューから取り出して処理する</li><li data-k="イ">イ 集計処理を呼び出すときのタイムアウトを長くして、返事が来るまで受付が確実に待つようにする</li><li data-k="ウ">ウ 集計処理を動かしているインスタンスのタイプを大きくして、処理を速くする</li><li data-k="エ">エ 受付と集計を同じEC2インスタンスの中で動かし、ネットワークを通さずに呼び出す</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　1件の受付ごとに、「CRMへの登録」「担当者への通知」「件数の集計」の3つの処理を行いたい。3つの処理はそれぞれ別のチームが作り、1つが止まっても、ほかの2つは続けたい。最も適切な構成はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 1つの Amazon SQS 標準キューに受付を入れ、3つの処理がそのキューから取り出す</li><li data-k="イ">イ 1つの Amazon SQS FIFO キューに受付を入れ、3つの処理が順番に取り出す</li><li data-k="ウ">ウ 受付の部品が、3つの処理のAPIを順番に直接呼び出し、すべての返事を待つ</li><li data-k="エ">エ 受付を Amazon SNS のトピックに出し、3つの処理それぞれの Amazon SQS キューを登録して、各処理は自分のキューから取り出す</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　顧客情報の変更（住所の変更、電話番号の変更、退会など）をキューで受け渡す。同じ顧客の変更は、受け付けた順番どおりに1回だけ反映しなければならない。キューの選び方として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Amazon SQS 標準キューを使う</li><li data-k="イ">イ Amazon SQS FIFO キューを使い、顧客ごとにメッセージグループを分ける</li><li data-k="ウ">ウ Amazon SQS 標準キューにデッドレターキューを付ける</li><li data-k="エ">エ Amazon SQS 標準キューの可視性タイムアウトを上限の12時間にするようにする</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ア">
+<p class="qz-stem"><strong>問5</strong>　機器の貸し出し申請の処理を自動にしたい。手順は「申請の受付 → 在庫の確認 → 上長の承認 → 発送の手配 → 申請者への通知」で、承認には数日かかることがある。在庫の確認が失敗したら再試行し、それでも失敗したら担当者に知らせる別の手順へ進めたい。どこまで進んだかを1か所で見たい。最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS Step Functions の標準ワークフローで手順を組み、承認はコールバックで待ち、在庫の確認には再試行と失敗時の分岐を設定する</li><li data-k="イ">イ AWS Step Functions の Express ワークフローで手順を組み、承認が来るまでワークフローの中で待つようにし、担当者の返事を受け取る</li><li data-k="ウ">ウ 1つの AWS Lambda 関数に全部の手順を書き、承認が来るまで関数の中で待ち続ける</li><li data-k="エ">エ Amazon EventBridge のルールを1つ作り、申請が来たら5つの処理を同時に動かす</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　社内で使っている問い合わせ管理のWebアプリを、コンテナにまとめた。アプリは常に待ち受けて動き続ける。チームには Kubernetes の経験がなく、サーバーのパッチ当てや台数の管理はできるだけしたくない。最も運用の手間が少ない動かし方はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア コンテナのイメージを AWS Lambda の関数として動かし、要求が来るたびに起動する</li><li data-k="イ">イ Amazon EKS のクラスターを作り、自分で用意したEC2インスタンスのノードで動かす</li><li data-k="ウ">ウ Amazon ECS のクラスターを作り、自分で選んで管理するEC2インスタンスの上で動かすようにして、台数も自分たちで決める</li><li data-k="エ">エ Amazon ECS のサービスとして AWS Fargate の上で動かし、ALBの後ろでタスクの数を保たせる</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ウ">
+<p class="qz-stem"><strong>問7</strong>　Amazon RDS のデータベースは、書き込みは少なく、読み取りがとても多い。とくに毎朝の業務レポートの重い問い合わせが、ふだんの画面の動きを遅くしている。レポートの結果は数分前のデータでかまわない。最も適切な設計はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 読み取りも書き込みもすべてプライマリで受けたまま、DBインスタンスのタイプを1段大きくするだけにする</li><li data-k="イ">イ アプリとデータベースの間に Amazon SQS のキューを置き、読み取りの問い合わせをキューに入れる</li><li data-k="ウ">ウ リードレプリカを作り、業務レポートの問い合わせをリードレプリカに向ける</li><li data-k="エ">エ 業務レポートの前に毎朝データベースを止めて、ストレージを増やしてから再開する</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　コールセンターで、通話が終わるたびに録音ファイルが Amazon S3 のバケットに置かれる。置かれたファイルごとに文字起こしを行い、結果をCRMに登録したい。件数は日によって10倍近く変わり、夜はほぼ0になる。処理に失敗したファイルを取りこぼさず、あとで調べられるようにしたい。1件の処理は数分で終わる。最も運用の手間が少ない設計はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア EC2インスタンスを繁忙期に合わせた台数で常に動かし、1分ごとにS3のバケットを調べて、新しいファイルを処理するスクリプトを動かす</li><li data-k="イ">イ S3のイベント通知で、ファイルの作成を Amazon SQS のキューへ送り、AWS Lambda がキューから取り出して処理する。失敗し続けるメッセージはデッドレターキューへ移す</li><li data-k="ウ">ウ 録音を置く仕組みから、CRMの登録用のAPIを直接呼び出し、失敗したら録音を置く処理をやり直す</li><li data-k="エ">エ Amazon EKS のクラスターを作り、自分で管理するEC2のノードで、ファイルを処理する Kubernetes のジョブを1分ごとに動かす</li></ol>
+</div>
+
+<h2 id="s4-c">4-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>密結合と疎結合の違いと、疎結合にすると何がよくなるか（障害の範囲、部品ごとのスケール）。</li>
+<li>多層（横に切る）とマイクロサービス（業務ごとに縦に切る）の違い。</li>
+<li>ステートレスにする理由と、セッションをどこに置くか。水平スケーリングと垂直スケーリングの違い。</li>
+<li>SQSの標準キューとFIFOキュー、可視性タイムアウト、デッドレターキュー、ロングポーリングの意味と決め方。</li>
+<li>SNSのファンアウトと、間にSQSを入れる理由。Amazon MQを選ぶ場面。</li>
+<li>イベント駆動型アーキテクチャのよい点と注意点。EventBridge と Step Functions の使い分け、標準と Express の違い。</li>
+<li>Lambda・Fargate・ECS・EKS を選ぶ条件と、API Gateway の REST API と HTTP API の選び方。冪等性が必要な理由。</li>
+<li>キューの長さで台数を決める考え方、キャッシュの戦略、リードレプリカの使いどころ、Transfer Family と Secrets Manager の場面。</li>
+<li>もしAWSで通話の後処理を作るなら、何を職場で確認すればよいか。</li>
+</ul>
+
+<h2 id="s4-r">出典</h2>
+<ul>
+<li>Amazon Web Services「AWS Certified Solutions Architect - Associate (SAA-C03)」（ウェブページ、試験ガイド。日本語版と、英語版の改訂履歴のページ）。https://docs.aws.amazon.com/ja_jp/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html 、https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/saa-03-revisions.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「コンテンツ分野 2: レジリエントなアーキテクチャの設計」（ウェブページ、試験ガイド。日本語版・英語版）。https://docs.aws.amazon.com/ja_jp/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain2.html 、https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain2.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「REL04-BP02 疎結合の依存関係を実装する」（ウェブページ、AWS Well-Architected フレームワーク 信頼性の柱）。https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_loosely_coupled_system.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「REL05-BP06 可能な限りシステムをステートレスにする」（ウェブページ、同）。https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/reliability-pillar/rel_mitigate_interaction_failure_stateless.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「設計原則」（ウェブページ、同 信頼性の柱）。https://docs.aws.amazon.com/ja_jp/wellarchitected/latest/reliability-pillar/design-principles.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Implementing Microservices on AWS」（ウェブページ、ホワイトペーパー。Simple microservices architecture on AWS）。https://docs.aws.amazon.com/whitepapers/latest/microservices-on-aws/simple-microservices-architecture-on-aws.html 、https://docs.aws.amazon.com/whitepapers/latest/microservices-on-aws/introduction.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Serverless Multi-Tier Architectures with Amazon API Gateway and AWS Lambda ― Presentation tier」（ウェブページ、ホワイトペーパー）。https://docs.aws.amazon.com/whitepapers/latest/serverless-multi-tier-architectures-api-gateway-lambda/presentation-tier.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「インスタンスタイプを変更する」（ウェブページ、Amazon EC2 ユーザーガイド）。https://docs.aws.amazon.com/ja_jp/AWSEC2/latest/UserGuide/ec2-instance-resize.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon SQS キューのタイプ」「Amazon SQS 可視性タイムアウト」「Amazon SQS でのデッドレターキューの使用」「Amazon SQS メッセージのクォータ」「Amazon SQS ショートポーリングとロングポーリング」（ウェブページ、Amazon SQS デベロッパーガイド）。https://docs.aws.amazon.com/ja_jp/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-queue-types.html 、https://docs.aws.amazon.com/ja_jp/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html 、https://docs.aws.amazon.com/ja_jp/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html 、https://docs.aws.amazon.com/ja_jp/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html 、https://docs.aws.amazon.com/ja_jp/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-short-and-long-polling.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「What is Amazon SNS?」（ウェブページ、Amazon SNS デベロッパーガイド）。https://docs.aws.amazon.com/sns/latest/dg/welcome.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon MQ とは」（ウェブページ、Amazon MQ デベロッパーガイド）。https://docs.aws.amazon.com/ja_jp/amazon-mq/latest/developer-guide/welcome.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EventBridge とは」（ウェブページ、EventBridge ユーザーガイド）。https://docs.aws.amazon.com/ja_jp/eventbridge/latest/userguide/eb-what-is.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon S3 イベント通知」（ウェブページ、Amazon S3 ユーザーガイド）。https://docs.aws.amazon.com/ja_jp/AmazonS3/latest/userguide/EventNotifications.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Step Functions とは」「Step Functions でのワークフロータイプの選択」（ウェブページ、Step Functions デベロッパーガイド）。https://docs.aws.amazon.com/ja_jp/step-functions/latest/dg/welcome.html 、https://docs.aws.amazon.com/ja_jp/step-functions/latest/dg/choosing-workflow-type.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Lambda とは」「Lambda クォータ」「Amazon SQS での Lambda の使用」「イベント駆動型アーキテクチャ」（ウェブページ、AWS Lambda デベロッパーガイド）。https://docs.aws.amazon.com/ja_jp/lambda/latest/dg/welcome.html 、https://docs.aws.amazon.com/ja_jp/lambda/latest/dg/gettingstarted-limits.html 、https://docs.aws.amazon.com/ja_jp/lambda/latest/dg/with-sqs.html 、https://docs.aws.amazon.com/ja_jp/lambda/latest/dg/concepts-event-driven-architectures.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「REST API と HTTP API のどちらかを選択する」「API Gateway でスループットを向上させるために API リクエストを調整する」（ウェブページ、API Gateway デベロッパーガイド）。https://docs.aws.amazon.com/ja_jp/apigateway/latest/developerguide/http-api-vs-rest.html 、https://docs.aws.amazon.com/ja_jp/apigateway/latest/developerguide/api-gateway-request-throttling.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon Elastic Container Service とは」「Amazon ECS サービス」「Amazon ECS の AWS Fargate」（ウェブページ、Amazon ECS デベロッパーガイド）。https://docs.aws.amazon.com/ja_jp/AmazonECS/latest/developerguide/Welcome.html 、https://docs.aws.amazon.com/ja_jp/AmazonECS/latest/developerguide/ecs_services.html 、https://docs.aws.amazon.com/ja_jp/AmazonECS/latest/developerguide/AWS_Fargate.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EKS とは」（ウェブページ、Amazon EKS ユーザーガイド）。https://docs.aws.amazon.com/ja_jp/eks/latest/userguide/what-is-eks.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Choosing an AWS container service」「AWS Fargate or AWS Lambda?」（ウェブページ、AWS Decision Guides）。https://docs.aws.amazon.com/decision-guides/latest/decision-guides/choosing-aws-container-service.html 、https://docs.aws.amazon.com/decision-guides/latest/decision-guides/fargate-or-lambda.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon EFS とは」（ウェブページ、Amazon EFS ユーザーガイド）。https://docs.aws.amazon.com/ja_jp/efs/latest/ug/whatisefs.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Application Load Balancer とは」（ウェブページ、Elastic Load Balancing ドキュメント）。https://docs.aws.amazon.com/ja_jp/elasticloadbalancing/latest/application/introduction.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon SQS に基づくスケーリングポリシー」（ウェブページ、Amazon EC2 Auto Scaling ユーザーガイド）。https://docs.aws.amazon.com/ja_jp/autoscaling/ec2/userguide/as-using-sqs-queue.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「キャッシュ戦略」（ウェブページ、Amazon ElastiCache ユーザーガイド）。https://docs.aws.amazon.com/ja_jp/AmazonElastiCache/latest/dg/Strategies.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon CloudFront とは」（ウェブページ、CloudFront デベロッパーガイド）。https://docs.aws.amazon.com/ja_jp/AmazonCloudFront/latest/DeveloperGuide/Introduction.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「DB インスタンスのリードレプリカの操作」（ウェブページ、Amazon RDS ユーザーガイド）。https://docs.aws.amazon.com/ja_jp/AmazonRDS/latest/UserGuide/USER_ReadRepl.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Transfer Family とは」（ウェブページ、AWS Transfer Family ユーザーガイド）。https://docs.aws.amazon.com/ja_jp/transfer/latest/userguide/what-is-aws-transfer-family.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「AWS Secrets Manager とは」（ウェブページ、AWS Secrets Manager ユーザーガイド）。https://docs.aws.amazon.com/ja_jp/secretsmanager/latest/userguide/intro.html（2026年12月12日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch04" data-qid="問1"><p>問1 正解 <strong>ウ</strong>　ログイン状態（セッション）をインスタンスの外に置いてステートレスにすれば、台数が減って外されたインスタンスがあっても、残りのどのインスタンスでも同じ続きができる（4-1、Well-Architected REL05-BP06）。アはその1台が止まれば全部止まり、急な増加にも合わせられない。イは状態がまだ各インスタンスの中にあり、外された台のセッションはほかの台から使えない。エは台数を増減させるという要件を満たさない。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch04" data-qid="問2"><p>問2 正解 <strong>ア</strong>　間に SQS を置けば、受付はメッセージを入れたら次へ進め、集計が遅れたり止まったりしてもメッセージはキューで待つ（4-1、4-2、表4-1）。イは直接呼び出して待つ密結合のまま。ウは速くなっても直接つながったままで、集計が止まれば受付も止まる。エは直接の呼び出しが変わらず、1台の故障で両方が止まる。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch04" data-qid="問3"><p>問3 正解 <strong>エ</strong>　SNS のトピックから3つの SQS キューへファンアウトすれば、1件の受付が3つの処理に1部ずつ届き、各処理は自分のキューから自分のペースで取り出せる（4-2、図4-2）。アは1つのキューを共有するので、1通は3つのうちどれか1つの処理にしか渡らない。イも同じで、FIFOにしても1通が全員に届くわけではない。ウは直接呼び出す密結合で、1つの処理が止まると受付も止まる。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch04" data-qid="問4"><p>問4 正解 <strong>イ</strong>　FIFO キューは、メッセージグループの中で送った順に取り出し、1回だけ届ける。顧客ごとにグループを分ければ、同じ顧客の変更の順番が守られる（4-2、表4-1）。アの標準キューは順番が保証されず、2回以上届くことがある。ウのデッドレターキューは失敗したメッセージの逃がし先で、順番や重複の問題は解決しない。エの可視性タイムアウトは処理中に隠す時間で、順番を守る仕組みではない。長すぎると失敗時のやり直しも遅れる。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch04" data-qid="問5"><p>問5 正解 <strong>ア</strong>　Step Functions は、手順の順番、再試行（Retry）と失敗時の別の道（Catch）、コールバックによる承認待ちを1か所で管理でき、標準ワークフローは最長1年動ける（4-3、表4-2）。イの Express ワークフローは最大5分なので、数日の承認待ちに使えない。ウの Lambda は1回の実行が最大15分で、数日待ち続けられない。手順の進み具合も1か所で見られない。エは5つを同時に動かすので、承認の前に発送が動いてしまい、順番と分かれ道を管理できない。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch04" data-qid="問6"><p>問6 正解 <strong>エ</strong>　ECS は運用の負担が少ないAWSネイティブのオーケストレーターで、Fargate を使えばEC2インスタンスの用意や管理が要らない。ECSのサービスは指定した数のタスクを保ち、止まれば置き換える（4-4、図4-3、表4-3）。アの Lambda は1回の実行が最大15分で、常に待ち受けて動き続けるアプリに向かない。イの EKS は Kubernetes の知識と運用が要り、自分のEC2ノードの管理も残る。ウは EC2 インスタンスのパッチ当てや台数の管理が残る。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch04" data-qid="問7"><p>問7 正解 <strong>ウ</strong>　リードレプリカは読み取り専用のコピーで、業務レポートの問い合わせを向けると、プライマリの負荷を減らせる。コピーは非同期だが、数分前のデータでよいという要件に合う（4-5）。アはレポートとふだんの処理が同じDBで競うことが変わらず、読み取りが増えればまた詰まる。イの SQS はためておく仕組みで、すぐ答えが要る読み取りを速くするものではない。エは止めている間ふだんの処理も止まり、負荷を分けることにもならない。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch04" data-qid="ボス"><p>まとめ問題 正解 <strong>イ</strong>　S3のイベント通知は SQS キューへ送れる。SQS が件数の波をためておき、Lambda がキューから取り出して処理するので、夜の件数0のときに動かし続けるサーバーがなく、サーバーの管理も要らない。1件数分の処理は Lambda の上限（15分）に収まる。失敗し続けるものはデッドレターキューに分けて、あとで調べられる（4-2、4-3、4-4、4-5）。アは夜も繁忙期の台数を動かし続けるので費用と管理がかかり、1分ごとのポーリングは遅れと無駄が出る。ウは直接呼び出す密結合で、CRMが止まると録音を置く仕組みまで影響を受け、急な増加をためる場所もない。エは Kubernetes とノードの管理が要り、「最も運用の手間が少ない」に合わない。</p></div></template>
+
+<div class="pager"><span><a href="ch03.html">← 第3章 データを守る設計</a></span><span><a href="ch05.html">第5章 止まらない設計と災害対策 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

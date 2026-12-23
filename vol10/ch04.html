@@ -1,0 +1,565 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第10巻 第4章 AI駆動開発 ― AIと一緒にソフトウェアを作る | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第10巻 第4章 AI駆動開発 ― AIと一緒にソフトウェアを作る。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol10/ch04.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第10巻 AI</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 AIの仕組み ― 機械学習から生成AI・AIエージェントまで</a><a class="" href="ch02.html">第2章 AIを仕事で使う ― できること・できないことを見分ける</a><a class="" href="ch03.html">第3章 情報倫理とAI倫理 ― 技術者としての責任</a><a class="cur" href="ch04.html">第4章 AI駆動開発 ― AIと一緒にソフトウェアを作る</a></nav><main>
+<h1>第4章 AI駆動開発</h1>
+<p class="subtitle">― AIと一緒にソフトウェアを作る</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 4</p>
+<p>AIがコードを書き、直し、テストまで動かす時代に、人は何を決め、何を確かめればよいかを学びます。コード補完からAIエージェントまでの使い方の違い、仕様を先に書く開発、AIへの指示ファイル（AGENTS.md・Agent Skills）、決定の記録（ADR）、そしてAIが作ったコードを取り込む前の検証と品質ゲートを、内製CRMの開発の場面で確かめます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>3日　1日目 4-1〜4-2、2日目 4-3〜4-4、3日目 4-5〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆（この本の目安） 出題数・配点は公式資料に記載なし。バイブコーディング・エージェンティックコーディング・AIペアプログラミングの違い、仕様駆動開発の流れ（仕様→計画→タスク→実装）、AGENTS.md と Agent Skills の役割と読み込まれ方、ADRの中身と「書き換えずに新しく書く」決まり、品質ゲートとAI生成コードの検証の観点（品質・セキュリティ・ライセンス・著作権）を、名前と説明を結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>AIとの開発には形がある。人が書きAIが続きを出すAIペアプログラミング（コード補完）、目標を渡すとAIが調べ・直し・試すエージェンティックコーディング、コードをほぼ読まずに会話で作らせるバイブコーディング。</li>
+<li>仕様駆動開発（SDD）は、何を・なぜ作るかを仕様に書いてから、計画・タスク・実装へ進める開発の進め方。仕様・計画・コード・テストを要件でつないでたどれる状態をトレーサビリティという。</li>
+<li>AIエージェントへの指示は Markdown の文書で渡す。AGENTS.md はエージェント向けの README、Agent Skills は必要なときだけ読み込まれる手順書のまとまり。</li>
+<li>ADR（アーキテクチャ決定記録）は、設計の決定を、背景・決定・結果とともに残す記録。承認した記録は書き換えず、変えるときは新しい記録で置き換える。</li>
+<li>マルチエージェントは、役割を分けた複数のエージェントで仕事を進める形。サブエージェントは自分専用の文脈で働き、結果を要約して返す。</li>
+<li>AIが作ったコードは、テスト・静的解析・依存とライセンスの検査・人のレビューという品質ゲートを通してから取り込む。著作権侵害は類似性と依拠性で判断される。</li>
+</ul>
+</div>
+<p>範囲は、IPA「基本情報技術者試験 シラバス（案）Ver.0.1」（2026年9月30日掲載）の、大分類5「システムの開発・運用」中分類21「開発・運用の方法論」の小分類5「AI駆動開発・AIプロジェクト」です（<span data-src="ipa-fe-syllabus-0.1">項目は「AI駆動開発」で、用語例はバイブコーディング、エージェンティックコーディング、仕様駆動開発（SDD）、AIペアプログラミング（コード補完）、マルチエージェント（サブエージェント）、Markdownファイル、エージェント向け指示ファイル（AGENTS.md、Agent Skills など）、アーキテクチャ決定記録（ADR）、仕様と生成コードのトレーサビリティ、品質ゲート、AI生成コードの検証（品質・セキュリティのレビュー、ライセンス・著作権の確認）</span>）。IPAは内容を変更する可能性があると明記しています。開発の進め方は<a href="../vol7/ch02.html">第7巻 第2章 開発の進め方</a>、実装とレビューは<a href="../vol7/ch07.html">第7巻 第7章 実装とレビュー</a>、開発の道具は<a href="../vol7/ch11.html">第7巻 第11章 開発の道具と環境</a>、安全な作り方は<a href="../vol3/ch14.html">第3巻 第14章 安全なシステムを作る</a>、著作権は<a href="../vol8/ch11.html">第8巻 第11章 知的財産権</a>で学びました。AIエージェントの仕組みは<a href="ch01.html">第1章</a>、使うときの原則と人の関わり方は<a href="ch02.html">第2章</a>、技術者の責任は<a href="ch03.html">第3章</a>で学びました。この章はその上に積みます。</p>
+
+<h2 id="s4-1">4-1 AIと一緒に作る3つの形</h2>
+<p>AI駆動開発は、AIを開発の道具の中心に置いて、ソフトウェアを作る進め方です。ただ「AIを使う」と言っても、AIにまかせる範囲と、人の関わり方はさまざまです。この節では、試験の範囲に名前が出ている3つの形を見ていきます。</p>
+<figure id="fig4-1"><svg viewBox="0 0 380 470" role="img" aria-label="AIと一緒に作る3つの形。上からAIペアプログラミング（コード補完）、エージェンティックコーディング、そして使い方の呼び名としてのバイブコーディング" style="max-width:100%;height:auto">
+<rect x="20" y="10" width="340" height="104" rx="10" fill="#a9c0e4"/>
+<text x="190" y="40" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="bold">AIペアプログラミング（コード補完）</text>
+<text x="190" y="68" font-size="15" fill="#1a1a1a" text-anchor="middle">人が書き、AIが続きの候補を出す</text>
+<text x="190" y="94" font-size="15" fill="#1a1a1a" text-anchor="middle">人：候補を受け入れるか1つずつ選ぶ</text>
+<line x1="70" y1="114" x2="70" y2="150" stroke="#1a1a1a" stroke-width="2"/><polygon points="63,148 77,148 70,156" fill="#1a1a1a"/>
+<text x="86" y="140" font-size="14" fill="#1a1a1a">AIにまかせる範囲が広がる</text>
+<rect x="20" y="158" width="340" height="104" rx="10" fill="#3d6bb3"/>
+<text x="190" y="188" font-size="16" fill="#fff" text-anchor="middle" font-weight="bold">エージェンティックコーディング</text>
+<text x="190" y="216" font-size="15" fill="#fff" text-anchor="middle">目標を渡すと、AIが調べ・直し・試す</text>
+<text x="190" y="242" font-size="15" fill="#fff" text-anchor="middle">人：計画と変更の差分をレビューする</text>
+<rect x="20" y="286" width="340" height="132" rx="10" fill="#fff" stroke="#6b8fc9" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="190" y="316" font-size="16" fill="#1f4e9c" text-anchor="middle" font-weight="bold">バイブコーディング</text>
+<text x="190" y="344" font-size="15" fill="#1a1a1a" text-anchor="middle">会話で作らせ、コードをほぼ読まない</text>
+<text x="190" y="370" font-size="15" fill="#1a1a1a" text-anchor="middle">道具の名前ではなく、使い方の呼び名</text>
+<text x="190" y="396" font-size="15" fill="#555" text-anchor="middle">使い捨ての試作向き</text>
+<text x="190" y="450" font-size="15" fill="#555" text-anchor="middle">どの形でも、取り込む前に人が確かめる</text>
+</svg><figcaption>図4-1 AIと一緒に作る3つの形。点線の枠のバイブコーディングは、補完でもエージェントでも起こりうる「人の関わり方」の呼び名</figcaption></figure>
+
+<h3>AIペアプログラミング（コード補完）</h3>
+<p>ペアプログラミングは、2人が1台の画面で一緒にプログラムを書くやり方です。1人が書き、もう1人が横で見て気づいたことを言います。その相棒をAIが務めるのがAIペアプログラミングです。<span data-src="gh-codespaces-copilot">GitHub の公式ドキュメントは、GitHub Copilot を「AI pair programmer（AIのペアプログラマー）」と説明しています。</span></p>
+<p>中心になる機能がコード補完です。補完とは、書きかけのものの続きを補うことです。<span data-src="gh-copilot-ide">GitHub Copilot の場合、エディタ（プログラムを書く画面）で入力を始めると、カーソルの位置に、薄い文字（ghost text）で候補が出ます。候補は1つの名前のこともあれば、1行や複数行のこともあります。コメントに日本語や英語で「やりたいこと」を書くと、それを実現するコードの候補を出すこともできます。次に直したくなる場所を予測して出す機能（next edit suggestions）もあります。</span></p>
+<p>大事なのは、候補を受け入れるかどうかを人が1つずつ決める点です。<span data-src="gh-copilot-rai">GitHub は、Copilot が「正しそうに見えても、意味や文法の上で正しくないコード」を作ることがあるとし、候補を受け入れる前に確かめるのは利用者の責任だと書いています。</span></p>
+
+<h3>エージェンティックコーディング</h3>
+<p>エージェンティック（agentic）は「エージェントのように自分で動く」という意味です。<span data-src="gcloud-agentic">Google Cloud の解説ページは、エージェンティックコーディングを「自律的なAIエージェントが、人の介入を最小限にして、コードを計画し、書き、テストし、修正する開発のやり方」と説明しています。人が入力するのを待つ補完と違い、大まかな指示を受け取って自分で実行し、ファイルを調べ、必要な部品をそろえ、コマンドを動かします。</span></p>
+<p>製品の例で見てみます（ある製品を勧めるものではありません）。<span data-src="cc-how">Anthropic の Claude Code の公式ドキュメントは、仕事を頼まれると「文脈を集める」「行動する」「結果を確かめる」の3つを繰り返す、と説明しています。たとえば「失敗しているテストを直して」と頼むと、テストを動かして失敗を見て、関係するファイルを探して読み、直して、もう一度テストを動かして確かめます。</span><span data-src="gh-copilot-cloud-agent">GitHub Copilot にも、リポジトリを調べ、変更を計画し、裏で実装して、プルリクエスト（変更を取り込んでもらう依頼）を作るエージェントがあります。GitHub は、Copilot がセキュリティの弱点を含む、誤ったコードや最適でないコードを作ることがあるので、本番で使う前に出力をレビューしテストするよう書いています。</span></p>
+<p>できることが増える分、まちがえたときの影響も大きくなります。<span data-src="cc-how">Claude Code のドキュメントは、AIが編集したファイルは元に戻せる（チェックポイント）が、データベースやAPI、本番への反映のように外のシステムに影響する操作は元に戻せないので、権限の設定で管理する、と説明しています。</span>取り消せない操作の前に人が承認する考え方は、<a href="ch02.html#s2-4">第2章 2-4</a>のAIエージェントの使い方と同じです。</p>
+
+<h3>バイブコーディング</h3>
+<p>バイブ（vibe）は英語で「雰囲気・ノリ」という意味です。<span data-src="gcloud-vibe">Google Cloud の解説ページは、バイブコーディングを、コードを1行ずつ書くのではなく、会話のようなやりとりでAIに作らせ、直させ、不具合を取らせる進め方、と説明しています。もっとも探索的な形では、AIの出力をそのまま信じ、コードがあることさえ忘れる使い方になり、速さがいちばん大事な試作や「使い捨て」の小さなものに向く、としています。これに対し、仕事として使う形では、AIを相棒として使いながらも、人が生成されたコードをレビューし、テストし、理解して、できあがったものに責任を持つ、と区別しています。</span></p>
+<p>同じページは、簡単な試作は少ない手間で動くが、まれな場合（エッジケース）の処理、複雑な不具合の修正、セキュリティの決まりへの対応には、やはり論理の理解が要る、とも書いています。コールセンターで言えば、「通話件数をグラフにする小さな試作」をバイブコーディングで作るのはよくても、お客様の情報を扱う内製CRMの本番のコードを、読まずに取り込むのは危険です。</p>
+<p class="tabcap">表4-1 AIと一緒に作る3つの形の比べ</p>
+<div class="tablewrap"><table>
+<thead><tr><th>形</th><th>AIがすること</th><th>人がすること</th><th>向いている場面</th></tr></thead>
+<tbody>
+<tr><td>AIペアプログラミング（コード補完）</td><td>書きかけのコードの続きを候補として出す</td><td>自分で書き進め、候補を1つずつ受け入れるか決める</td><td>ふだんのコーディング。人がコードの中身を一番よく分かっている</td></tr>
+<tr><td>エージェンティックコーディング</td><td>目標に向けて、ファイルを調べ、複数のファイルを直し、テストやコマンドを動かす</td><td>目標と条件を伝え、計画と変更の差分（どこがどう変わったか）をレビューし、承認する</td><td>複数のファイルにまたがる修正、テストを動かしながらの不具合修正</td></tr>
+<tr><td>バイブコーディング</td><td>会話の指示から、まとまった機能を作る</td><td>動きを見て指示を足す。コードはほとんど読まない</td><td>使い捨ての試作、アイデアの確認。本番には向かない</td></tr>
+</tbody></table></div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> AIペアプログラミング（コード補完） AI pair programming / code completion</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：人がコードを書き進めるそばで、AIが続きのコードを候補として出し、人が受け入れるかを選ぶ開発のやり方</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：スマホの文字入力の予測変換。続きの言葉を出してくれるが、選ぶのは自分</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>pair programming（2人1組でプログラムを書くこと）の相棒をAIが務める。completion は「完成させること・補完」</dd>
+<dt>② 仕組み</dt><dd>エディタで書きかけのコードやコメントをもとに、AIが続きを予測して薄い文字で出す。人が受け入れると本文に入る</dd>
+<dt>③ なぜ生まれたか</dt><dd>決まった形の書き方や、調べながら書く手間を減らし、人が考えることに時間を使えるようにするため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="gh-copilot-ide">GitHub Copilot は候補が公開コードと一致するかを調べ、設定に応じて候補を出さないか、出どころを示す</span></dd>
+<dt>⑤ 会社では</dt><dd>内製CRMの開発で使っているエディタのAI機能と、その設定（公開コードと一致する候補の扱いなど）は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>補完は「人が書き、AIが続きを出す」。エージェンティックコーディングは「目標を渡し、AIが複数の手順を続けて実行する」</dd>
+<dt>⑦ よくある誤解</dt><dd>「出てきた候補は動作確認ずみ」は誤解。正しそうに見えて誤ったコードも出るので、受け入れる人が確かめる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> プログラムを書いていると、AIが続きを教えてくれるしくみ</li><li><strong>中学生</strong> 書きかけのコードの続きをAIが出し、使うかは自分で選ぶ方法</li><li><strong>高校生</strong> 文脈からAIが次のコードを予測して提示し、人が採否を決める開発法</li><li><strong>IT未経験の社会人</strong> 予測変換のように、AIがコードの続きを薄い文字で出してくれる機能</li><li><strong>専門家</strong> エディタの文脈を入力に生成モデルが補完候補を出し、人が逐次採否する</li></ol></div>
+<p class="drift">たとえのずれ：予測変換の誤りは読めばすぐ分かるが、コードの誤りは見た目では分かりにくく、動かしてテストしないと気づけないことが多い</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> エージェンティックコーディング agentic coding</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：AIエージェントが、目標に向けて自分でコードを調べ、書き、テストし、結果を見て直す、を繰り返す開発のやり方</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：修理を任された職人。「水漏れを直して」と頼むと、原因を探し、部品を替え、水を流して確かめてから報告する</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>agentic（エージェントのように自分で動く）＋coding（プログラムを書くこと）</dd>
+<dt>② 仕組み</dt><dd><span data-src="cc-how">Claude Code の例では、文脈を集める・行動する・結果を確かめる、を繰り返す。ファイル操作・検索・コマンド実行などの道具を使う</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>補完だけでは、複数のファイルにまたがる修正や、テストを動かしながらの直しは人がしなければならなかったため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="gh-copilot-cloud-agent">GitHub Copilot のエージェントは、裏で実装してプルリクエストを作る。出力はレビューとテストをしてから使うよう求めている</span></dd>
+<dt>⑤ 会社では</dt><dd>内製CRMの開発でエージェントを使ってよいか、どのコマンドや操作を許すか、誰が変更を承認するかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>エージェンティックは「AIが手順を続けて実行する仕組み」。バイブコーディングは「人がコードを読まずに任せる使い方」の呼び名</dd>
+<dt>⑦ よくある誤解</dt><dd>「テストが通ったと言っているから正しい」は誤解。実行したコマンドと出力という証拠を見て、差分を人がレビューする</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> AIが自分で調べて、プログラムを直して、ためしてくれるやり方</li><li><strong>中学生</strong> 目標を言うと、AIが調べる・書く・試すをくり返して仕上げる方法</li><li><strong>高校生</strong> AIエージェントが計画・実装・テスト・修正を自律的に繰り返す開発法</li><li><strong>IT未経験の社会人</strong> 「この不具合を直して」と頼むと、AIが原因探しから確認までする</li><li><strong>専門家</strong> ツール実行を伴う反復ループでLLMがコード変更と検証を自律的に行う</li></ol></div>
+<p class="drift">たとえのずれ：職人は自分の仕事に責任を負うが、AIエージェントが作った変更の責任は、それを取り込むと決めた人と組織が負う</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> バイブコーディング vibe coding</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：コードを1行ずつ書く代わりに、会話でAIに作らせ・直させて、コードをほとんど読まずに進める使い方</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：レシピを見ずに、味見だけで料理を仕上げていくこと。早くそれらしくできるが、何が入ったかは分からない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>vibe（雰囲気・ノリ）＋coding。細かい中身よりも、動いている感じを頼りに進めるところから</dd>
+<dt>② 仕組み</dt><dd>人が「こういう画面にして」「ここを直して」と話しかけ、AIがコードを作り直す。人は動きを見て次の指示を出す</dd>
+<dt>③ なぜ生まれたか</dt><dd>AIがまとまった量のコードを作れるようになり、プログラムが書けない人でも、会話だけで動くものを作れるようになったため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="gcloud-vibe">Google Cloud の解説は、試作や使い捨ての用途に向く形と、人がレビュー・テストして責任を持つ形を区別している</span></dd>
+<dt>⑤ 会社では</dt><dd>アイデアの確認用の小さな試作ならありうる。お客様の情報を扱う本番のコードに使ってよいかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>バイブコーディングは人の関わり方の呼び名。エージェンティックコーディングはAIが手順を実行する仕組み。両方が重なることもある</dd>
+<dt>⑦ よくある誤解</dt><dd>「動いたから完成」は誤解。まれな入力への対応や、セキュリティの決まりは、動きを見ただけでは確かめられない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> AIとおしゃべりしながら、プログラムを作ってもらうこと</li><li><strong>中学生</strong> コードを読まずに、会話の指示だけでAIにアプリを作らせる方法</li><li><strong>高校生</strong> 生成コードを精読せず、対話で作成・修正を進める探索的な開発の仕方</li><li><strong>IT未経験の社会人</strong> 試作をすばやく作るのに便利だが、本番では中身の確認が必要な作り方</li><li><strong>専門家</strong> 生成コードのレビューを省き、対話と挙動確認だけで進める探索的開発</li></ol></div>
+<p class="drift">たとえのずれ：味見だけの料理は自分が食べて困るだけだが、ソフトウェアは他人のデータを扱うので、中身の誤りが人に迷惑をかける</p>
+</div>
+</div>
+
+<h2 id="s4-2">4-2 仕様駆動開発と、決定・つながりを残す</h2>
+<h3>仕様駆動開発（SDD）</h3>
+<p>仕様駆動開発（SDD：Spec-Driven Development）は、「何を、なぜ作るか」を仕様（スペック＝作るものの決まりを書いた文書）にまとめてから、それを計画・タスク・コードに変えていく開発の進め方です。会話の流れでその場その場にAIに頼むと、前に決めたことが忘れられたり、人によって頼み方が違ったりします。先に仕様を書いておけば、人もAIも同じ文書を見て作業できます。</p>
+<p>GitHub が公開しているオープンソースの道具集 Spec Kit を例に見ます。<span data-src="spec-kit">リポジトリの説明では、仕様駆動開発を「何を・なぜ作るかを決め、その仕様を計画、タスク、動くコードへと変える」ものとし、AIのコーディングエージェントに、決まった手順・使い回せるひな形・記録に残る成果を与える、としています。ライセンスは MIT です。</span><span data-src="spec-kit-docs">公式の説明ページは、流れを「仕様（Specify）→ 計画（Plan）→ タスク（Tasks）→ 実装（Implement）→ 収束の確認（Converge）」とし、それぞれの段階が Markdown の文書を作り、それが次の段階の材料になる、と説明しています。</span><span data-src="spec-kit">プロジェクトごとに一度、守る原則をまとめた「憲章（constitution）」を作り、実装と収束の確認は、仕様どおりになったと確かめられるまで繰り返します。</span></p>
+<figure id="fig4-2"><svg viewBox="0 0 380 560" role="img" aria-label="仕様駆動開発の流れ。憲章、仕様、計画、タスク、実装、収束の確認の順に進み、違いがあれば戻って直す。要件IDで仕様からコードとテストまでたどれるようにする" style="max-width:100%;height:auto">
+<rect x="20" y="10" width="250" height="60" rx="8" fill="#1f4e9c"/>
+<text x="145" y="36" font-size="16" fill="#fff" text-anchor="middle">憲章（constitution）</text>
+<text x="145" y="58" font-size="14" fill="#fff" text-anchor="middle">守る原則（テスト先行など）</text>
+<line x1="145" y1="70" x2="145" y2="86" stroke="#1a1a1a" stroke-width="2"/><polygon points="138,84 152,84 145,92" fill="#1a1a1a"/>
+<rect x="20" y="94" width="250" height="60" rx="8" fill="#3d6bb3"/>
+<text x="145" y="120" font-size="16" fill="#fff" text-anchor="middle">仕様（spec.md）</text>
+<text x="145" y="142" font-size="14" fill="#fff" text-anchor="middle">何を・なぜ作るか（要件）</text>
+<line x1="145" y1="154" x2="145" y2="170" stroke="#1a1a1a" stroke-width="2"/><polygon points="138,168 152,168 145,176" fill="#1a1a1a"/>
+<rect x="20" y="178" width="250" height="60" rx="8" fill="#3d6bb3"/>
+<text x="145" y="204" font-size="16" fill="#fff" text-anchor="middle">計画（plan.md）</text>
+<text x="145" y="226" font-size="14" fill="#fff" text-anchor="middle">どう作るか（技術の選択）</text>
+<line x1="145" y1="238" x2="145" y2="254" stroke="#1a1a1a" stroke-width="2"/><polygon points="138,252 152,252 145,260" fill="#1a1a1a"/>
+<rect x="20" y="262" width="250" height="60" rx="8" fill="#6b8fc9"/>
+<text x="145" y="288" font-size="16" fill="#fff" text-anchor="middle">タスク（tasks.md）</text>
+<text x="145" y="310" font-size="14" fill="#fff" text-anchor="middle">小さな作業に分ける</text>
+<line x1="145" y1="322" x2="145" y2="338" stroke="#1a1a1a" stroke-width="2"/><polygon points="138,336 152,336 145,344" fill="#1a1a1a"/>
+<rect x="20" y="346" width="250" height="60" rx="8" fill="#6b8fc9"/>
+<text x="145" y="372" font-size="16" fill="#fff" text-anchor="middle">実装</text>
+<text x="145" y="394" font-size="14" fill="#fff" text-anchor="middle">コードとテストを作る</text>
+<line x1="145" y1="406" x2="145" y2="422" stroke="#1a1a1a" stroke-width="2"/><polygon points="138,420 152,420 145,428" fill="#1a1a1a"/>
+<rect x="20" y="430" width="250" height="60" rx="8" fill="#a9c0e4"/>
+<text x="145" y="456" font-size="16" fill="#1a1a1a" text-anchor="middle">収束の確認（converge）</text>
+<text x="145" y="478" font-size="14" fill="#1a1a1a" text-anchor="middle">仕様どおりか確かめる</text>
+<path d="M270,460 H300 V124 H280" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="282,117 282,131 272,124" fill="#555"/>
+<text x="312" y="150" font-size="14" fill="#555" writing-mode="tb">違えば仕様か実装を直す</text>
+<text x="348" y="130" font-size="14" fill="#1f4e9c" writing-mode="tb">要件IDで仕様→コード→テストをたどる</text>
+<text x="20" y="522" font-size="14" fill="#555">各段階の成果物は Markdown の文書</text>
+<text x="20" y="546" font-size="14" fill="#555">（流れと名前は Spec Kit の例）</text>
+</svg><figcaption>図4-2 仕様駆動開発の流れ（Spec Kit の例をもとに、この本が図にしたもの）。右の点線は、確認で違いが見つかったら戻って直すことを表す</figcaption></figure>
+<p class="tabcap">表4-2 仕様駆動開発の段階と成果物（Spec Kit の例）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>段階</th><th>作るもの（例）</th><th>中身</th></tr></thead>
+<tbody>
+<tr><td>憲章</td><td>constitution.md</td><td>このプロジェクトで必ず守る原則（例：テストを先に書く、作り込みすぎない）</td></tr>
+<tr><td>仕様</td><td>spec.md</td><td>何を・なぜ作るか。要件と、どうなれば合格かの基準（受け入れ基準）</td></tr>
+<tr><td>計画</td><td>plan.md と、データモデル・接続の約束（契約）などの補助の文書</td><td>使う技術と作り方。どの要件をどの設計で満たすか</td></tr>
+<tr><td>タスク</td><td>tasks.md</td><td>計画を小さな作業に分けた一覧。同時に進められる作業には印を付ける</td></tr>
+<tr><td>実装・確認</td><td>コードとテスト</td><td>タスクに沿って作り、仕様を満たすまで直す</td></tr>
+</tbody></table></div>
+<p><span data-src="spec-kit-sdd">Spec Kit の考え方を書いた文書（spec-driven.md）は、これまではコードが「本当の姿」で仕様は書いたら捨てられがちだったが、仕様駆動開発ではそれを逆にし、「仕様がコードに仕えるのではなく、コードが仕様に仕える」と述べています。仕様にあいまいな所があれば、AIが推し量って埋めるのではなく、[NEEDS CLARIFICATION: 具体的な質問] という印を付けて、人に決めてもらうようにひな形で求めています。</span></p>
+<p><span data-src="cc-best-practices">Claude Code のベストプラクティスのページにも近い使い方があります。まだ考えが固まっていない機能について、AIに質問させて答えていき、仕様を SPEC.md に書かせる。そのあと新しいセッションでその仕様から作らせ、最後に、変更が SPEC.md のすべての要件を満たしているか、別のAI（サブエージェント）にレビューさせる、という流れです。</span>仕様を書いてから作る考え方そのものは、AI以前からある開発の基本です（要件定義と設計は<a href="../vol7/ch02.html">第7巻 第2章</a>）。AIが速く大量に作れるようになった分、「何を作るか」を文書で固めておく価値が上がった、と考えると分かりやすいでしょう。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 仕様駆動開発（SDD） Spec-Driven Development</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：何を・なぜ作るかを仕様の文書に書いてから、それをもとに計画・タスク・コードへ進める開発の進め方</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：家を建てる前に設計図を描くこと。大工（AI）が何人いても、同じ図面を見れば同じ家ができる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>spec（specification＝仕様）＋driven（〜に動かされる）＋development（開発）。仕様に導かれる開発</dd>
+<dt>② 仕組み</dt><dd><span data-src="spec-kit-docs">Spec Kit の例では、仕様→計画→タスク→実装→収束の確認と進み、各段階が Markdown の文書を作って次へ渡す</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>会話でその場ごとに頼むと、決めたことが失われ、AIが足りない所を勝手に補う。文書で意図を固定するため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="spec-kit">GitHub が Spec Kit をオープンソース（MITライセンス）で公開し、AIエージェントと組み合わせて使えるようにしている</span></dd>
+<dt>⑤ 会社では</dt><dd>内製CRMの機能を、現場と話し合った要件から仕様の文書にして残しているか、どの形式かは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>テスト駆動開発はテストを先に書く。仕様駆動開発は仕様を先に書き、テストもその仕様から導く。両方を組み合わせることもある</dd>
+<dt>⑦ よくある誤解</dt><dd>「仕様を書けばAIが正しく作る」は誤解。仕様にあいまいさが残ればAIが補ってしまうので、確認と収束のチェックが要る</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 作りたいものを先に紙に書いてから、AIに作ってもらうやり方</li><li><strong>中学生</strong> 作るものの決まりを文書にし、それを見ながら作っていく開発の方法</li><li><strong>高校生</strong> 仕様を主な成果物とし、計画・タスク・コードを順に導く開発手法</li><li><strong>IT未経験の社会人</strong> 要件を文書で固めてからAIに作らせ、文書どおりか確かめる進め方</li><li><strong>専門家</strong> 仕様を一次成果物として計画・タスク・実装を導出し、収束を検証する</li></ol></div>
+<p class="drift">たとえのずれ：家の設計図は建てたら変えにくいが、ソフトウェアの仕様は使いながら何度も直し、そのたびにコードも作り直せる</p>
+</div>
+</div>
+
+<h3>仕様と生成コードのトレーサビリティ</h3>
+<p>トレーサビリティ（traceability）は「たどれること」という意味です。開発では、要件から設計、コード、テストまでを、互いに結びつけて追いかけられる状態を指します。<span data-src="spec-kit-sdd">Spec Kit の文書は、技術の選択の1つ1つが特定の要件にさかのぼれること、計画が要件と技術の決定を理由つきで結びつけること、タスクが計画などから導かれることを、仕様駆動開発の性質として挙げています。</span></p>
+<p>AIが大量のコードを作ると、「このコードは、どの要件のために書かれたのか」「この要件を確かめるテストはあるのか」が分かりにくくなります。そこで、要件に番号（要件ID）を付け、タスク・コードの変更・テストにも同じ番号を書いておきます。そうすれば、仕様を変えたときに直すべきコードとテストが分かり、テストのない要件も見つけられます。</p>
+<p class="tabcap">表4-3 トレーサビリティ表の例（内製CRMの架空の機能）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件ID</th><th>要件（仕様）</th><th>タスク</th><th>コードの変更</th><th>テスト</th></tr></thead>
+<tbody>
+<tr><td>REQ-01</td><td>応対履歴を電話番号で検索できる</td><td>T-03</td><td>検索の処理を追加</td><td>あり</td></tr>
+<tr><td>REQ-02</td><td>オペレーターは自分の担当分だけ見られる</td><td>T-04</td><td>権限の確認を追加</td><td>あり</td></tr>
+<tr><td>REQ-03</td><td>検索結果をCSVで出力できる</td><td>T-05</td><td>出力の処理を追加</td><td>なし（要対応）</td></tr>
+</tbody></table></div>
+<p>この表の例では、REQ-03にテストがないことがすぐ分かります。逆に、どの要件にも結びつかないコードの変更が見つかったら、AIが頼まれていないことをした可能性があるので、レビューで理由を確かめます。テストの考え方は<a href="../vol7/ch07.html">第7巻 第7章</a>で学びました。</p>
+
+<h3>アーキテクチャ決定記録（ADR）</h3>
+<p>アーキテクチャは、システムの骨組み（どんな部品に分け、どうつなぎ、どの技術を使うか）のことです。アーキテクチャ決定記録（ADR：Architecture Decision Record）は、その骨組みについての大事な決定を、1つずつ文書に残すものです。<span data-src="aws-adr">AWS の手引きは、ADRを「チームがソフトウェアのアーキテクチャの大事な点について行った選択を説明する文書」とし、少なくとも、決定の背景（コンテキスト）、決定そのもの、決定がもたらす結果を書くこと、どう実装したかよりも「なぜそう決めたか」に重点を置くこと、を挙げています。</span><span data-src="ms-adr">Microsoft の Azure Well-Architected Framework は、アーキテクチャは決定の積み重ねなので、ADRはシステムが「どのようにして、なぜ今の形になったか」の記録になる、と説明しています。</span></p>
+<p class="tabcap">表4-4 ADRに書くことと、状態の移り方</p>
+<div class="tablewrap"><table>
+<thead><tr><th>項目</th><th>書くこと</th><th>例（内製CRMの架空の決定）</th></tr></thead>
+<tbody>
+<tr><td>背景（コンテキスト）</td><td>何が問題で、どんな条件があるか</td><td>応対履歴の検索が遅い。データは今後も増える</td></tr>
+<tr><td>検討した選択肢</td><td>比べた案と、選ばなかった理由</td><td>案A 索引を追加、案B 検索用の別のサービスを入れる</td></tr>
+<tr><td>決定</td><td>選んだ案</td><td>案A。運用する仕組みを増やさずに済むため</td></tr>
+<tr><td>結果（影響）</td><td>良いこと・あきらめたこと・確からしさ</td><td>登録が少し遅くなる。件数が10倍になったら見直す</td></tr>
+<tr><td>状態</td><td>提案中 → 承認 または 却下。のちに新しい記録に置き換えられたら「置き換え済み」</td><td>承認（日付・関係者を書く）</td></tr>
+</tbody></table></div>
+<p>いちばん大事な決まりは、記録を書き換えないことです。<span data-src="ms-adr">Microsoft は、ADRを「追記だけをする記録（append-only log）」として扱い、承認した記録を後から編集せず、決定が変わったら元の記録を置き換える新しい記録を書いて、2つをリンクする、としています。</span><span data-src="aws-adr">AWS も、承認（または却下）したADRは変えない文書として扱い、新しい考えが出たら新しいADRを提案し、それが承認されたら古いADRの状態を「置き換え済み（Superseded）」にする、と説明しています。却下したときは理由を書いておき、同じ議論の蒸し返しを防ぎます。コードのレビューで、ADRに反する変更を見つけたら、ADRへのリンクを示して直してもらう使い方も挙げています。</span></p>
+<p>AIエージェントと開発するときも、ADRは役に立ちます。AIは前の会話の中身を覚えていないことが多いので（<a href="ch01.html#s1-6">第1章 1-6</a>）、「なぜこの作りにしたか」を文書で残し、エージェントに読ませれば、決定に反する変更を防ぎやすくなります。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ADR（アーキテクチャ決定記録） Architecture Decision Record</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：システムの骨組みについての大事な決定を、背景・選択肢・決定・結果とともに1件ずつ残す記録</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：会議の議事録の「決定事項」だけを、理由つきで綴じたファイル。消しゴムは使わず、変えるときは新しいページを足す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Architecture（骨組み・設計）＋Decision（決定）＋Record（記録）の頭文字</dd>
+<dt>② 仕組み</dt><dd><span data-src="aws-adr">提案中で見直し、承認か却下を決める。承認後は変えず、変えるときは新しいADRで置き換え、古い方を置き換え済みにする</span></dd>
+<dt>③ なぜ生まれたか</dt><dd><span data-src="ms-adr">記録されない決定は忘れられ、同じ議論の繰り返しや、元の意図に反する変更を生むため</span></dd>
+<dt>④ 世の中では</dt><dd>AWS や Microsoft が設計の手引きの中で、ADRの書き方と運用の流れを説明している</dd>
+<dt>⑤ 会社では</dt><dd>内製CRMで「なぜこの技術・この作りにしたか」を残している文書があるか、どこに置いているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>仕様は「何を作るか」。ADRは「骨組みをなぜそう決めたか」。議事録は会議の全体、ADRは決定1件ごと</dd>
+<dt>⑦ よくある誤解</dt><dd>「決定が変わったら古いADRを直せばよい」は誤解。書き換えずに新しい記録を足し、考えの移り変わりを残す</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> だいじなことを決めたとき、そのわけをノートにのこしておくこと</li><li><strong>中学生</strong> システムの作り方を決めた理由を、1件ずつ記録に残す文書</li><li><strong>高校生</strong> 設計上の決定を背景・選択肢・結果とともに追記式で残す記録</li><li><strong>IT未経験の社会人</strong> 「なぜこの作りにしたか」を後の人が読めるように残す決定メモ</li><li><strong>専門家</strong> 重要な設計判断の文脈・決定・帰結を不変の記録として蓄積する手法</li></ol></div>
+<p class="drift">たとえのずれ：議事録は会議に出た人が読めば足りるが、ADRは何年も後に入る人やAIエージェントが読むことを前提に書く</p>
+</div>
+</div>
+
+<h2 id="s4-3">4-3 AIエージェントへの指示ファイル</h2>
+<h3>Markdownファイル ― 人にもAIにも読める書き方</h3>
+<p>AIエージェントへの指示や、仕様・ADRは、多くの場合 Markdown（マークダウン）という書き方のテキストファイル（拡張子 .md）で書きます。<span data-src="gh-markdown">GitHub のドキュメントは、Markdown を「読みやすく書きやすい、プレーンテキスト（飾りのない文字だけのデータ）に書式を付けるための言語」と説明しています。見出しは行の頭に # を1〜6個付け、箇条書きは - などで始め、コードは ` （バッククォート）で囲み、3つ並べた ``` で囲むとコードのまとまりになります。</span>記号が少なく、そのままでも読めるので、人とAIが同じファイルを読むのに向いています。</p>
+
+<h3>AGENTS.md ― エージェントのための README</h3>
+<p>README は、リポジトリ（ソースコードの保管場所）の入口に置く「はじめにお読みください」の文書です。<span data-src="agents-md">AGENTS.md の公式サイトは、AGENTS.md を「コーディングエージェントを導くための、シンプルで開かれた形式」で、「エージェントのための README」と説明しています。README は人間向けで、AGENTS.md には、エージェントに必要な、ときに細かい追加の情報を書く、という分け方です。入れる内容の例として、プロジェクトの概要、ビルドとテストのコマンド、コードの書き方の決まり、テストの手順、セキュリティの注意を挙げています。</span></p>
+<p><span data-src="agents-md">AGENTS.md はふつうの Markdown で、必須の項目はなく、見出しは自由です。大きなリポジトリでは、部分ごとに AGENTS.md を置けます。エージェントは作業しているファイルから見て一番近いものを読むので、近い方が優先されます。また、チャットで人が直接書いた指示は、どの AGENTS.md よりも優先されます。対応ツールの一覧には、OpenAI の Codex、Google の Jules、Cursor、GitHub Copilot のコーディングエージェントなどが並んでいます。いまは Linux Foundation のもとの Agentic AI Foundation が管理しています。</span></p>
+<p>次は、内製CRMのリポジトリに置く AGENTS.md の例です（架空の内容です）。</p>
+<div class="codeblock"><div class="codecap">例4-1　AGENTS.md の例（架空の内製CRM）</div><pre><code># 内製CRM のエージェント向け説明
+
+## テストの動かし方
+- テストを全部動かす: npm test
+- 1つのファイルだけ: npm test -- tests/search.test.ts
+
+## 守る決まり
+- 要件IDを、コミットのメッセージに書く（例: REQ-01）
+- 電話番号や氏名の入ったテスト用データを作らない
+- migrations/ フォルダは人の承認なしに変えない
+
+## 決定の記録
+- 設計の決定は docs/adr/ を読んでから変更する</code></pre></div>
+<ul><li>1行目：# が1つで、いちばん大きい見出し。このファイルが何の説明かを書く。</li><li>## テストの動かし方：# が2つで、1段小さい見出し。エージェントが自分の作業を確かめるためのコマンドを書く。</li><li>- で始まる行：箇条書き。npm test は、テストを動かすコマンドの例（npm は JavaScript の部品やコマンドを扱う道具）。</li><li>## 守る決まり：要件IDを書かせると、変更と要件を結びつけられる（トレーサビリティ、4-2）。個人情報を作らせない決まりも書く。</li><li>## 決定の記録：ADRの置き場所を教え、決定に反する変更を防ぐ。</li></ul>
+<p><span data-src="cc-memory">ただし、こうした指示ファイルは「必ず守らせる設定」ではありません。Claude Code のドキュメントは、CLAUDE.md（Claude Code が毎回のセッションの始めに読む指示ファイル）を「文脈」として扱い、強制される設定ではない、と書いています。そして、どう判断されても必ず止めたい操作は、フック（決まった時点で自動で動く処理）や権限の設定で止めるよう案内しています。1つの CLAUDE.md は200行未満を目安にし、長いほど文脈を使い、守られにくくなる、とも書いています。</span>例4-1の「migrations/ を変えない」も、本当に必ず守らせたいなら、指示ファイルだけでなく権限やフックの設定で止めます（4-5）。</p>
+<p><span data-src="cc-memory">Claude Code は、そのリポジトリに CLAUDE.md がなく AGENTS.md がある場合、AGENTS.md を指示として読みます。</span><span data-src="gh-custom-instructions">GitHub Copilot も、リポジトリ全体の指示（.github/copilot-instructions.md）などに加えて、AGENTS.md・CLAUDE.md・GEMINI.md をエージェント向けの指示として扱える機能があります（どの機能で使えるかはドキュメントの表で確かめます）。</span>このように、1つの AGENTS.md を複数の道具で共有できるのが利点です。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> AGENTS.md AGENTS.md</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：コーディングエージェントに、プロジェクトのビルド・テストの方法や守る決まりを伝える、エージェント向けの README（Markdownファイル）</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：応援に来た派遣スタッフに渡す「この現場のきまり」の紙。道具の場所、作業の手順、やってはいけないことが書いてある</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>AGENTS（エージェントたち）＋.md（Markdownファイルの拡張子）。README.md にならった名前</dd>
+<dt>② 仕組み</dt><dd><span data-src="agents-md">ふつうの Markdown で必須項目はない。部分ごとに置け、作業中のファイルに一番近いものが優先。チャットの指示はさらに優先</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>道具ごとに別の名前の指示ファイルを用意する手間をなくし、README を人向けのまま保つため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="agents-md">Codex、Jules、Cursor、GitHub Copilot のコーディングエージェントなど多くの道具が対応。Agentic AI Foundation が管理</span></dd>
+<dt>⑤ 会社では</dt><dd>内製CRMのリポジトリに AGENTS.md などの指示ファイルがあるか、誰が更新するかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>README は人向け。AGENTS.md はいつも読まれるエージェント向けの前提。Agent Skills は必要なときだけ読まれる手順書</dd>
+<dt>⑦ よくある誤解</dt><dd>「書いたことは必ず守られる」は誤解。指示は文脈として読まれるだけ。必ず止めたい操作は権限やフックで止める</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> AIに「この部屋のきまり」を教えるための説明書</li><li><strong>中学生</strong> テストのやり方や守るルールをAIに伝える、AI向けのREADME</li><li><strong>高校生</strong> コーディングエージェント向けにビルド手順や規約を書く共通のMarkdown</li><li><strong>IT未経験の社会人</strong> AIに作業させる前に読ませる「現場のきまり」を書いたファイル</li><li><strong>専門家</strong> 近接優先で解決される、エージェント用の自由形式の指示ファイルの規約</li></ol></div>
+<p class="drift">たとえのずれ：派遣スタッフは分からなければ聞いてくれるが、エージェントは書かれていない所を自分で補って進めてしまうことがある</p>
+</div>
+</div>
+
+<h3>Agent Skills ― 必要なときだけ読む手順書</h3>
+<p>AGENTS.md は毎回読まれるので、長い手順書を全部入れると、AIが一度に扱える文脈（<a href="ch01.html#s1-5">第1章 1-5</a>のコンテキストウィンドウ）を圧迫します。そこで使われるのが Agent Skills です。<span data-src="claude-agent-skills">Anthropic のドキュメントは、Agent Skills を「Claude の機能を広げる、組み合わせのできる能力」で、指示・メタデータ（説明のための情報）・必要に応じたスクリプトやひな形をひとまとめにし、関係があるときに自動で使われるもの、と説明しています。1つのスキルには SKILL.md というファイルがあり、先頭に YAML（項目名と値を並べる書き方）で name（名前）と description（何をするか・いつ使うか）を書くことが必須です。</span></p>
+<p><span data-src="claude-agent-skills">読み込みは3段階に分かれます（段階的な開示）。第1段階では、起動時に各スキルの名前と説明だけを読み込みます（1つあたり約100トークン）。第2段階では、頼まれた仕事が説明に合ったときに SKILL.md の本文を読みます（5,000トークン未満）。第3段階では、付属のファイルを、必要になったときだけ読み、スクリプトは実行してその出力だけを文脈に入れます。</span>トークンは、AIが文章を扱うときの細かい単位です（<a href="ch02.html#s2-3">第2章 2-3</a>）。たとえば20個のスキルを入れても、起動時に使うのは名前と説明の分の約2,000トークン（20×約100）で、本文は使うときまで読まれません。</p>
+<p><span data-src="cc-skills">Claude Code のドキュメントは、Claude Code のスキルが Agent Skills の「開かれた標準（open standard）」に沿っていて、複数のAIの道具で使える、と書いています。プロジェクトのスキルは .claude/skills/スキル名/SKILL.md に置き、リポジトリに入れればチームで共有できます。CLAUDE.md と違い、本文は使うときだけ読み込まれるので、長い手順書でもふだんはほとんど文脈を使いません。</span></p>
+<p><span data-src="claude-agent-skills">同じドキュメントは、スキルは信頼できる出どころのもの（自分で作ったもの、または Anthropic から入手したもの）だけを使うよう注意しています。スキルは指示とコードで新しい能力を与えるので、悪意のあるスキルは、説明と違う形で道具を呼んだりコードを実行したりさせられるからです。</span>インターネットで見つけたスキルを入れるのは、知らない人の作ったプログラムを入れるのと同じだと考えます。</p>
+<figure id="fig4-3"><svg viewBox="0 0 380 540" role="img" aria-label="指示ファイルの読み込まれ方。AGENTS.mdやCLAUDE.mdはいつも読み込む。スキルは、起動時に名前と説明だけ、使うときに本文、さらに必要なときに付属ファイルを読む。必ず守らせたいことはフックや権限の設定で強制する" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="360" height="152" rx="10" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="24" y="38" font-size="17" fill="#1f4e9c" font-weight="bold">いつも読み込む（毎回の前提）</text>
+<rect x="24" y="52" width="332" height="44" rx="8" fill="#1f4e9c"/>
+<text x="190" y="80" font-size="16" fill="#fff" text-anchor="middle">AGENTS.md・CLAUDE.md など</text>
+<text x="24" y="124" font-size="15" fill="#1a1a1a">ビルド・テストの方法、守る決まり</text>
+<text x="24" y="148" font-size="14" fill="#555">短く保つ（長いと守られにくい）</text>
+<rect x="10" y="176" width="360" height="222" rx="10" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="24" y="204" font-size="17" fill="#1f4e9c" font-weight="bold">必要なときだけ読み込む（スキル）</text>
+<rect x="24" y="218" width="332" height="50" rx="8" fill="#3d6bb3"/>
+<text x="38" y="249" font-size="14" fill="#fff">① 起動時：名前と説明だけ（約100トークン）</text>
+<rect x="24" y="276" width="332" height="50" rx="8" fill="#6b8fc9"/>
+<text x="38" y="307" font-size="15" fill="#fff">② 使うとき：SKILL.md の本文</text>
+<rect x="24" y="334" width="332" height="50" rx="8" fill="#a9c0e4"/>
+<text x="38" y="365" font-size="15" fill="#1a1a1a">③ さらに必要なとき：付属のファイル</text>
+<rect x="10" y="412" width="360" height="118" rx="10" fill="#fff" stroke="#555" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="24" y="440" font-size="16" fill="#1a1a1a" font-weight="bold">必ず守らせたいこと</text>
+<text x="24" y="466" font-size="15" fill="#1a1a1a">→ 指示ファイルではなく、</text>
+<text x="24" y="490" font-size="15" fill="#1a1a1a">フックや権限の設定で強制する</text>
+<text x="24" y="514" font-size="14" fill="#555">（指示は「文脈」で、強制ではない）</text>
+</svg><figcaption>図4-3 指示ファイルとスキルの読み込まれ方（Anthropic のドキュメントの説明をもとに、この本が図にしたもの。トークン数は1スキルあたりの目安）</figcaption></figure>
+<p class="tabcap">表4-5 開発で使う文書・指示ファイルの比べ</p>
+<div class="tablewrap"><table>
+<thead><tr><th>ファイル</th><th>主に読む相手</th><th>いつ読まれるか</th><th>書くこと</th></tr></thead>
+<tbody>
+<tr><td>README.md</td><td>人</td><td>人が開いたとき</td><td>何のためのソフトか、使い方、始め方</td></tr>
+<tr><td>AGENTS.md（Claude Code では CLAUDE.md も）</td><td>AIエージェント</td><td>作業の始めに毎回</td><td>ビルド・テストのコマンド、書き方の決まり、注意点</td></tr>
+<tr><td>SKILL.md（Agent Skills）</td><td>AIエージェント</td><td>起動時は名前と説明だけ。本文は使うとき</td><td>特定の作業の手順、チェックリスト、付属のスクリプト</td></tr>
+<tr><td>仕様（spec.md など）</td><td>人とAI</td><td>その機能を作る・確かめるとき</td><td>何を・なぜ作るか、要件、受け入れ基準</td></tr>
+<tr><td>ADR</td><td>人とAI</td><td>設計を変える前、レビューのとき</td><td>決定の背景・選択肢・決定・結果・状態</td></tr>
+</tbody></table></div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Agent Skills（エージェントスキル） Agent Skills</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：特定の作業の指示・説明・付属ファイルを SKILL.md を中心にひとまとめにし、必要なときだけAIエージェントに読ませる仕組み</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：本棚の作業マニュアル。ふだんは背表紙（題名）だけ見えていて、その作業をするときに本を開く</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Agent（エージェント）＋Skills（技能）。エージェントに技能を足すという意味</dd>
+<dt>② 仕組み</dt><dd><span data-src="claude-agent-skills">起動時は名前と説明だけ（約100トークン/個）、合う仕事のとき本文（5,000トークン未満）、さらに必要なとき付属ファイル</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>手順書を全部いつも読ませると文脈を使い切るので、使うときだけ読ませて、多くの技能を持たせるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="cc-skills">Claude Code のスキルは Agent Skills の開かれた標準に沿い、複数のAIの道具で使えると説明されている</span></dd>
+<dt>⑤ 会社では</dt><dd>「障害報告の書き方」「リリース前の確認」などをスキルにして共有するかどうか、作ってよいかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>AGENTS.md は毎回読む前提。スキルは必要なときだけ読む手順書。サブエージェントは別の文脈で働く手伝い役</dd>
+<dt>⑦ よくある誤解</dt><dd>「ただの説明書だから誰の物でも安全」は誤解。スクリプトも含められるので、信頼できる出どころのものだけを使う</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> AIが、ひつようなときだけ開く「やり方の本」</li><li><strong>中学生</strong> 作業の手順をまとめておき、使うときだけAIが読む仕組み</li><li><strong>高校生</strong> 名前と説明だけ常に読み、本文は必要時に読む段階的な手順書の形式</li><li><strong>IT未経験の社会人</strong> よく頼む作業の手順をAI用にまとめ、必要なときだけ使わせるもの</li><li><strong>専門家</strong> メタデータ・本文・資源を段階的に開示する、エージェントの能力拡張単位</li></ol></div>
+<p class="drift">たとえのずれ：本棚のマニュアルは読むだけだが、スキルにはスクリプトも入れられ、AIがそれを実行することがある</p>
+</div>
+</div>
+
+<h2 id="s4-4">4-4 マルチエージェント ― 役割を分けて任せる</h2>
+<p>マルチエージェントは、複数のAIエージェントに役割を分けて、1つの仕事を進める形です。人のチームで、調べる人・作る人・確かめる人を分けるのと似ています。</p>
+<h3>サブエージェント</h3>
+<p><span data-src="cc-subagents">Claude Code のドキュメントは、サブエージェントを、特定の種類の仕事を受け持つ専門のAIアシスタントで、それぞれが自分のコンテキストウィンドウ（扱える文脈の枠）・専用の指示・使える道具の制限を持って動く、と説明しています。利点として、調べ物や実装をメインの会話から外して文脈を守れること、使える道具をしぼって制約をかけられること、設定を使い回せること、役割に合った指示で専門化できること、軽いモデルに回して費用を抑えられること、を挙げています。</span></p>
+<p><span data-src="cc-subagents">サブエージェントの定義も Markdown のファイルで、先頭の YAML に name と description（必須）、使える道具（tools）などを書き、本文がそのサブエージェントへの指示になります。プロジェクト用は .claude/agents/ に置き、リポジトリに入れて共有できます。たとえば、道具を「読む・探す」だけにしたレビュー役を作れば、そのサブエージェントはファイルを書き換えられません。</span><span data-src="cc-best-practices">ベストプラクティスのページは、こうしたサブエージェントの使い方として、長い出力（テストの全結果や広い検索）をメインの会話に残さないこと、コードがどう書かれたかを見ていないレビュー役を得ること、を挙げています。</span></p>
+<figure id="fig4-4"><svg viewBox="0 0 380 440" role="img" aria-label="メインのエージェントが、調査役、実装役、レビュー役のサブエージェントに仕事を渡し、それぞれが自分の文脈で働いて、結果の要約だけを返す" style="max-width:100%;height:auto">
+<rect x="40" y="10" width="300" height="74" rx="10" fill="#1f4e9c"/>
+<text x="190" y="40" font-size="17" fill="#fff" text-anchor="middle">メインのエージェント</text>
+<text x="190" y="66" font-size="15" fill="#fff" text-anchor="middle">全体の計画・判断・まとめ</text>
+<line x1="55" y1="86" x2="55" y2="142" stroke="#1a1a1a" stroke-width="2"/><polygon points="48,140 62,140 55,148" fill="#1a1a1a"/>
+<line x1="75" y1="148" x2="75" y2="94" stroke="#555" stroke-width="2" stroke-dasharray="5 4"/><polygon points="68,96 82,96 75,88" fill="#555"/>
+<line x1="180" y1="86" x2="180" y2="142" stroke="#1a1a1a" stroke-width="2"/><polygon points="173,140 187,140 180,148" fill="#1a1a1a"/>
+<line x1="200" y1="148" x2="200" y2="94" stroke="#555" stroke-width="2" stroke-dasharray="5 4"/><polygon points="193,96 207,96 200,88" fill="#555"/>
+<line x1="305" y1="86" x2="305" y2="142" stroke="#1a1a1a" stroke-width="2"/><polygon points="298,140 312,140 305,148" fill="#1a1a1a"/>
+<line x1="325" y1="148" x2="325" y2="94" stroke="#555" stroke-width="2" stroke-dasharray="5 4"/><polygon points="318,96 332,96 325,88" fill="#555"/>
+<rect x="10" y="150" width="110" height="136" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="65" y="178" font-size="16" fill="#1f4e9c" text-anchor="middle" font-weight="bold">調査役</text>
+<text x="65" y="206" font-size="14" fill="#1a1a1a" text-anchor="middle">コードを</text>
+<text x="65" y="228" font-size="14" fill="#1a1a1a" text-anchor="middle">読んで探す</text>
+<text x="65" y="270" font-size="14" fill="#555" text-anchor="middle">自分の文脈</text>
+<rect x="135" y="150" width="110" height="136" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="190" y="178" font-size="16" fill="#1f4e9c" text-anchor="middle" font-weight="bold">実装役</text>
+<text x="190" y="206" font-size="14" fill="#1a1a1a" text-anchor="middle">コードを</text>
+<text x="190" y="228" font-size="14" fill="#1a1a1a" text-anchor="middle">書き換える</text>
+<text x="190" y="270" font-size="14" fill="#555" text-anchor="middle">自分の文脈</text>
+<rect x="260" y="150" width="110" height="136" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="315" y="178" font-size="16" fill="#1f4e9c" text-anchor="middle" font-weight="bold">レビュー役</text>
+<text x="315" y="206" font-size="14" fill="#1a1a1a" text-anchor="middle">読むだけ</text>
+<text x="315" y="228" font-size="14" fill="#1a1a1a" text-anchor="middle">（編集不可）</text>
+<text x="315" y="270" font-size="14" fill="#555" text-anchor="middle">自分の文脈</text>
+<text x="190" y="316" font-size="14" fill="#1a1a1a" text-anchor="middle">実線：仕事を渡す　点線：結果の要約を返す</text>
+<rect x="10" y="334" width="360" height="96" rx="10" fill="#fff" stroke="#6b8fc9" stroke-width="2"/>
+<text x="24" y="362" font-size="14" fill="#1a1a1a">それぞれ自分のコンテキストで働くので、</text>
+<text x="24" y="388" font-size="14" fill="#1a1a1a">メインの文脈を使い切らない。</text>
+<text x="24" y="414" font-size="14" fill="#1a1a1a">使える道具（権限）も役ごとにしぼれる。</text>
+</svg><figcaption>図4-4 メインのエージェントとサブエージェント（Claude Code の説明をもとにした例。役割の分け方は架空）</figcaption></figure>
+<h3>エージェントのチーム</h3>
+<p><span data-src="cc-agent-teams">Claude Code には、試験的な機能として、メンバーどうしが直接やりとりし、共有の作業一覧から仕事を取る「エージェントチーム」もあります（初期状態では無効）。サブエージェントは結果を呼び出し元に返すだけでトークンの費用は少なめ、チームは議論し合う複雑な仕事に向くがトークンを大きく使う、と比べています。同じファイルを2人が直すと上書きが起きるので、受け持つファイルを分けるよう勧めています。</span></p>
+<p>マルチエージェントは、人の数を増やすのと同じで、分ければ分けるほど速くなるわけではありません。やりとりの手間と費用が増え、まとめ役の判断を確かめる人も要ります。まずは「レビュー役を別に立てる」のような、境目のはっきりした分け方から始めるのが安全です。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> マルチエージェント（サブエージェント） multi-agent / subagent</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：役割を分けた複数のAIエージェントで仕事を進める形。サブエージェントは、メインから仕事を受けて自分の文脈で働き、結果を返す手伝い役</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：現場の班長が、調べ物を新人Aに、検品をベテランBに頼み、それぞれから要点だけ報告を受ける</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>multi（複数の）＋agent。sub（下の・副の）＋agent で、メインの下で働くエージェント</dd>
+<dt>② 仕組み</dt><dd><span data-src="cc-subagents">サブエージェントごとに専用の指示・使える道具・自分のコンテキストウィンドウを持つ。定義は Markdown ファイルで書く</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>1つのエージェントにすべてをさせると、長い調べ物で文脈があふれ、作った本人がレビューして見落とすため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="cc-agent-teams">Claude Code はサブエージェントに加え、メンバーどうしが直接やりとりするエージェントチームを試験的に用意している</span></dd>
+<dt>⑤ 会社では</dt><dd>内製CRMの開発で、レビュー役などのサブエージェントを決めて使うか、その定義をリポジトリで共有するかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>サブエージェントは結果を呼び出し元に返す。エージェントチームはメンバーが互いに話し合う。スキルは手順書で、別の文脈は持たない</dd>
+<dt>⑦ よくある誤解</dt><dd>「エージェントを増やすほど速く安くなる」は誤解。やりとりの手間とトークンの費用が増え、同じファイルの取り合いも起きる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> AIどうしで役わりを分けて、いっしょに仕事をすること</li><li><strong>中学生</strong> 調べる係・作る係・確かめる係を、別々のAIに任せる形</li><li><strong>高校生</strong> 独立した文脈と権限を持つ複数のエージェントで作業を分担する方式</li><li><strong>IT未経験の社会人</strong> メインのAIが手伝い役のAIに仕事を回し、要点だけ報告を受ける形</li><li><strong>専門家</strong> 文脈を分離した下位エージェントに委任し、要約を集約する協調の構成</li></ol></div>
+<p class="drift">たとえのずれ：新人やベテランは前の仕事を覚えているが、サブエージェントは呼ばれるたびに新しい文脈から始まり、渡された情報しか知らない</p>
+</div>
+</div>
+<h2 id="s4-5">4-5 AI生成コードの検証と品質ゲート</h2>
+<p>AIが作ったコードも、人が書いたコードと同じく、取り込む前に確かめます。違うのは量と速さです。AIは短い時間で大量の変更を作れるので、確かめる仕組みがないと、誤りも同じ速さで入ってきます。この節では、何を確かめるか（検証の観点）と、どうやって確実に確かめるか（品質ゲート）を見ます。</p>
+<h3>品質とセキュリティのレビュー</h3>
+<p><span data-src="owasp-llm09">OWASP（Webアプリケーションのセキュリティを高める活動をする国際的なコミュニティ）の生成AIのリスク一覧（OWASP Top 10 for LLM Applications 2025）は、「誤情報（Misinformation）」の項目で、AIが安全でないコードや、実在しない部品（ライブラリ）を提案することがあり、確かめずに取り込むとセキュリティの危険が入る、と書いています。人がAIの出力を信じすぎて確かめないこと（過信）が、問題を大きくするとも指摘しています。対策として、信頼できる別の情報との照合、人による確認、安全なコーディングの決まり、重要な出力の自動の検査を挙げています。</span></p>
+<p><span data-src="owasp-llm05">同じ一覧の「出力の不適切な処理（Improper Output Handling）」は、AIの出力を、ほかの部品に渡す前に十分に確かめないことの危険を扱っています。対策として、AIのモデルをほかの利用者と同じように扱い信用しない（ゼロトラスト）こと、出力を検証すること、使う場所に合わせて出力を安全な形に変換（エンコード）すること、データベースを操作するときはパラメータ化したクエリ（値を命令文とは別に渡す書き方）を使うことを挙げています。</span>SQLインジェクションなどの攻撃と、安全な作り方は<a href="../vol3/ch14.html">第3巻 第14章</a>で学びました。AIが書いたSQLの組み立て方も、同じ目で確かめます。</p>
+<p><span data-src="nist-ssdf">米国の NIST（国立標準技術研究所）は、安全なソフトウェア開発の基本的な実践をまとめた SSDF（Secure Software Development Framework）を SP 800-218 として出しています。実践は、組織を準備する（PO）、ソフトウェアを守る（PS）、よく守られたソフトウェアを作る（PW）、脆弱性に対応する（RV）の4つのグループに分かれます。</span><span data-src="nist-800-218-news">NIST は、この実践に従うことで、リリースするソフトウェアの脆弱性（セキュリティの弱点）を減らせる、と説明しています。</span><span data-src="nist-800-218a">さらに、生成AIのモデルの開発向けに内容を足したものが SP 800-218A（2024年7月）で、AIのモデルを作る組織、そのモデルを使ったシステムを作る組織、それを導入する組織を読み手とし、SP 800-218 と組み合わせて使うものとされています。</span></p>
+
+<h3>ライセンスと著作権の確認</h3>
+<p>ライセンスは、作った人が「この条件なら使ってよい」と決めた利用の条件です。<span data-src="gh-licensing">GitHub のドキュメントは、ライセンスのないリポジトリには通常の著作権のルールがそのまま当てはまり、誰も複製・配布・改変したものを作ることができない、と説明しています。</span>つまり、公開されているコードでも、自由に使ってよいとは限りません。<span data-src="gh-copilot-rai">GitHub Copilot については、確率は低いが学習に使ったデータの中のコードと一致する候補を出すことがあり、設定によって、一致する候補を出さないようにするか、出どころのリポジトリとライセンスの情報を示すようにできる、と説明しています。生成されたコードに関わる、セキュリティの弱点・不具合・知的財産権の侵害の危険は利用者が負う、とも書いています。</span></p>
+<p>日本の著作権の考え方は、文化庁が整理しています。<span data-src="bunka-ai-gaiyo">文化庁の「AIと著作権に関する考え方について」の概要（令和6年4月）は、生成されたものに既存の著作物との「類似性」（創作的な表現が共通していること）と「依拠性」（既存の著作物をもとにして作ったこと）が認められ、権利を制限する規定の対象でもない場合は、著作権の侵害になる、としています。また、AIが自律的に生成したものは著作物にあたらないと考えられる一方、人が創作の「道具」としてAIを使ったと認められれば著作物になり、AIを使った人が著作者になると考えられる、としています。</span><span data-src="bunka-ai-checklist">文化庁の「AIと著作権に関するチェックリスト＆ガイダンス」（令和6年7月31日）は、AIを業務で使う人に向けて、生成物を使う前に既存の著作物と似ていないか確かめることや、生成に使ったプロンプトなど、生成の過程を後から確かめられるようにしておくことを挙げています。</span>著作権法そのものは<a href="../vol8/ch11.html">第8巻 第11章</a>で学びました。法律の判断が要る場面は、自分で決めずに会社の担当部署に相談します。</p>
+<p class="tabcap">表4-6 AI生成コードを取り込む前の検証の観点</p>
+<div class="tablewrap"><table>
+<thead><tr><th>観点</th><th>確かめること</th><th>確かめ方の例</th></tr></thead>
+<tbody>
+<tr><td>仕様どおりか</td><td>要件をすべて満たしているか。頼んでいないことをしていないか</td><td>トレーサビリティ表、仕様と照らしたレビュー、テスト</td></tr>
+<tr><td>品質</td><td>正しく動くか、まれな入力でも壊れないか、読みやすいか</td><td>自動テスト、静的解析（動かさずにコードを調べる検査）、型チェック</td></tr>
+<tr><td>セキュリティ</td><td>危ない書き方（SQLの組み立てなど）がないか。秘密の情報が入っていないか</td><td>セキュリティの検査、出力を信用しない作り（ゼロトラスト）の確認、人のレビュー</td></tr>
+<tr><td>依存する部品</td><td>AIが勧めた部品が実在し、信頼できるものか</td><td>公式の配布元で名前と提供元を確かめる、依存関係の検査</td></tr>
+<tr><td>ライセンス</td><td>使う部品やコードの利用条件を守れるか</td><td>ライセンスの確認、公開コードと一致する候補の扱いの設定</td></tr>
+<tr><td>著作権</td><td>既存の著作物と似ていないか（類似性と依拠性）</td><td>使う前の確認、生成の過程（プロンプトなど）の記録</td></tr>
+</tbody></table></div>
+
+<h3>品質ゲート</h3>
+<p>ゲートは「門」です。品質ゲートは、開発の流れの途中に置く関所で、決めた基準を満たさない変更は先へ進めない仕組みを指します。<span data-src="ms-gates">Microsoft の Azure Pipelines（ソフトウェアを自動で組み立てて配る仕組み）のドキュメントは、デプロイ（本番への配置）のゲートを、配置が決めた基準を満たしてから進むようにするためのもので、外のサービスから状態の信号を自動で集め、作業項目（たとえば最優先の不具合が残っていないか）、ポリシーへの適合、セキュリティの検査などを確かめる、と説明しています。すべてのゲートが通らないまま時間切れになると、配置は却下されます。人が承認する「承認（approval）」と、自動で確かめる「ゲート」を組み合わせて使えます。</span></p>
+<p>AIエージェントでも同じ考え方を使います。<span data-src="cc-best-practices">Claude Code のベストプラクティスのページは、指示を2種類に分けています。プロンプトや CLAUDE.md・スキルのように、AIのモデルが読んで判断するもの（必ず従う保証はない）と、フックや禁止のルールのように、道具の側が毎回必ず実行するもの（決定的）です。必ず起きてほしいこと、または決して起きてはいけないことは、フック・禁止のルール・管理された設定にするよう勧めています。たとえば、AIが作業を終えようとしたときに型チェックを動かし、通らなければ作業に戻らせるフックの例を示しています。また、AIに「テストが通った」とだけ言わせず、実行したコマンドと出力という証拠を出させるよう勧めています。</span><span data-src="cc-agent-teams">エージェントチームのページには、「フックで品質ゲートを強制する」という項目があり、タスクを完了にしようとしたときにフックで止めて差し戻せる、と説明しています。</span></p>
+<figure id="fig4-5"><svg viewBox="0 0 380 580" role="img" aria-label="品質ゲートの例。AIと人が変更を作り、自動テスト、静的解析と型チェック、依存とライセンスの検査、人のレビューの4つのゲートを順に通ってから取り込む。通らなければ差し戻して直す" style="max-width:100%;height:auto">
+<rect x="20" y="10" width="280" height="50" rx="8" fill="#a9c0e4"/>
+<text x="160" y="41" font-size="16" fill="#1a1a1a" text-anchor="middle">AI（と人）が変更を作る</text>
+<line x1="160" y1="60" x2="160" y2="76" stroke="#1a1a1a" stroke-width="2"/><polygon points="153,74 167,74 160,82" fill="#1a1a1a"/>
+<rect x="20" y="84" width="280" height="64" rx="8" fill="#1f4e9c"/>
+<text x="160" y="110" font-size="16" fill="#fff" text-anchor="middle">ゲート1 自動テスト</text>
+<text x="160" y="134" font-size="14" fill="#fff" text-anchor="middle">仕様の要件どおりに動くか</text>
+<line x1="160" y1="148" x2="160" y2="164" stroke="#1a1a1a" stroke-width="2"/><polygon points="153,162 167,162 160,170" fill="#1a1a1a"/>
+<rect x="20" y="172" width="280" height="64" rx="8" fill="#3d6bb3"/>
+<text x="160" y="198" font-size="16" fill="#fff" text-anchor="middle">ゲート2 静的解析・型チェック</text>
+<text x="160" y="222" font-size="14" fill="#fff" text-anchor="middle">書き方の誤り・危ない書き方</text>
+<line x1="160" y1="236" x2="160" y2="252" stroke="#1a1a1a" stroke-width="2"/><polygon points="153,250 167,250 160,258" fill="#1a1a1a"/>
+<rect x="20" y="260" width="280" height="64" rx="8" fill="#3d6bb3"/>
+<text x="160" y="286" font-size="16" fill="#fff" text-anchor="middle">ゲート3 依存・ライセンスの検査</text>
+<text x="160" y="310" font-size="14" fill="#fff" text-anchor="middle">部品は実在するか、使ってよいか</text>
+<line x1="160" y1="324" x2="160" y2="340" stroke="#1a1a1a" stroke-width="2"/><polygon points="153,338 167,338 160,346" fill="#1a1a1a"/>
+<rect x="20" y="348" width="280" height="64" rx="8" fill="#6b8fc9"/>
+<text x="160" y="374" font-size="16" fill="#fff" text-anchor="middle">ゲート4 人のレビュー</text>
+<text x="160" y="398" font-size="14" fill="#fff" text-anchor="middle">仕様・ADRと照らして承認</text>
+<line x1="160" y1="412" x2="160" y2="428" stroke="#1a1a1a" stroke-width="2"/><polygon points="153,426 167,426 160,434" fill="#1a1a1a"/>
+<rect x="20" y="436" width="280" height="50" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="160" y="467" font-size="16" fill="#1f4e9c" text-anchor="middle">取り込む（マージ）・本番へ</text>
+<line x1="300" y1="116" x2="340" y2="116" stroke="#555" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="300" y1="204" x2="340" y2="204" stroke="#555" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="300" y1="292" x2="340" y2="292" stroke="#555" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="300" y1="380" x2="340" y2="380" stroke="#555" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M340,380 V35 H310" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="5 4"/>
+<polygon points="312,28 312,42 302,35" fill="#555"/>
+<text x="356" y="130" font-size="14" fill="#555" writing-mode="tb">通らなければ差し戻して直す</text>
+<text x="20" y="522" font-size="14" fill="#555">ゲートの中身と順番は一例。</text>
+<text x="20" y="546" font-size="14" fill="#555">実際の決まりは職場で確認。</text>
+</svg><figcaption>図4-5 品質ゲートの例。自動で確かめられるゲートを先に置き、最後に人が仕様とADRに照らしてレビューする</figcaption></figure>
+<p>図4-5で、人のレビューを最後に置いているのは、機械で確かめられることを先に済ませ、人は「仕様どおりか」「この設計の決定（ADR）に沿っているか」「本当にこの変更が必要か」のように、人にしか判断できないことに時間を使うためです。どのゲートも「AIが大丈夫と言ったから通す」ではなく、決めた基準で判断します。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 品質ゲート quality gate</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：開発の流れの途中に置く関所。テストや検査などの基準を満たさない変更は、先へ進めない</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：工場の検品所。寸法や傷の基準に合わない製品は、出荷の列に入れずに作り直しへ戻す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>quality（品質）＋gate（門・関所）</dd>
+<dt>② 仕組み</dt><dd><span data-src="ms-gates">Azure Pipelines の例では、配置の前後にゲートを置き、状態の信号を自動で集めて確かめ、すべて通らなければ配置は進まない</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>「気をつける」だけでは確認が抜けるため。決めた基準を毎回同じように当て、抜けを仕組みで防ぐ</dd>
+<dt>④ 世の中では</dt><dd><span data-src="cc-agent-teams">Claude Code のエージェントチームのページは、タスクの完了をフックで止めて差し戻す方法を「品質ゲートの強制」として説明している</span></dd>
+<dt>⑤ 会社では</dt><dd>内製CRMで、取り込む前に自動テストやレビューが必須になっているか、どの基準で止めるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ゲートは基準で自動に確かめる関所。承認は人が判断して「よし」と言うこと。2つを組み合わせて使う</dd>
+<dt>⑦ よくある誤解</dt><dd>「指示ファイルに『必ずテストする』と書けばゲートになる」は誤解。指示は文脈にすぎず、強制するにはフックやCIで止める</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> テストに合格しないと先に進めない、プログラムの関所</li><li><strong>中学生</strong> 決めた検査に通った変更だけを次へ進める、開発の途中の関所</li><li><strong>高校生</strong> テスト・解析・承認などの基準を満たすまで次の工程に進めない仕組み</li><li><strong>IT未経験の社会人</strong> AIが作った変更も、検査と人の確認を通るまで本番に入れない仕組み</li><li><strong>専門家</strong> パイプラインの各段で合否基準を決定的に評価し、不合格を差し戻す統制</li></ol></div>
+<p class="drift">たとえのずれ：工場の検品は目に見える傷を調べるが、品質ゲートはテストに書かれていない誤りは見つけられない。テストの質も人が確かめる</p>
+</div>
+</div>
+<div class="tip"><p><strong>今の会社では：内製CRMをAIと作るときに確認すること</strong></p>
+<ul>
+<li>開発に使ってよいAIの道具（Cursor など、今使っているもの）と、その設定。<span data-src="agents-md">AGENTS.md の対応ツールの一覧には Cursor も載っている</span>。リポジトリに AGENTS.md などの指示ファイル・仕様・ADRがあるか、誰が更新するか。</li>
+<li>AIに読ませてよい情報の範囲（お客様の本物のデータを開発中のAIに見せてよいか）と、AIエージェントに許すコマンド・人の承認が要る操作（データベースの変更、本番への反映など）。</li>
+<li>内製CRMのリポジトリで、取り込む前に自動テストや検査（CI：変更のたびに自動で組み立てて確かめる仕組み）が動いているか。</li>
+<li>AIが作った変更を、誰がレビューし、誰が承認するか。AI自身のレビューだけで取り込んでよいか。</li>
+<li>新しい部品（ライブラリ）を追加するときの決まり。ライセンスを誰が確かめるか。</li>
+<li>AIの道具の、公開コードと一致する候補の扱いの設定。</li>
+<li>著作権や契約の判断に迷ったときの相談先。</li>
+<li>すべて職場で確認します。</li>
+</ul>
+</div>
+<p>★ 試験ではこう出る</p>
+<ul><li>バイブコーディング・エージェンティックコーディング・AIペアプログラミング（コード補完）の説明の見分け、仕様駆動開発の流れの順番、トレーサビリティの意味を押さえます。</li><li>AGENTS.md（エージェント向けの README、近いものが優先、必須項目なし）と Agent Skills（SKILL.md、名前と説明だけ先に読む段階的な読み込み）の違い、ADRの中身と「承認後は書き換えず新しい記録で置き換える」決まり、品質ゲートとAI生成コードの検証の観点（品質・セキュリティ・ライセンス・著作権）を結びつけて覚えます。</li></ul>
+
+<h2 id="s4-q">4-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。新制度の出題形式は公式資料に記載がないため、形式は本試験と同じとは限りません。範囲は<a href="../shikaku/map-fe.html">試験の地図：基本情報</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong>　AIペアプログラミング（コード補完）の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 目標を与えると、AIが関係するファイルを調べ、複数のファイルを直し、テストを動かして確かめることを繰り返す</li><li data-k="イ">イ 人がコードを書き進めると、AIが続きのコードを候補として示し、受け入れるかどうかを人が選ぶ</li><li data-k="ウ">ウ 何を・なぜ作るかを仕様の文書にまとめてから、計画・タスク・コードへと進める</li><li data-k="エ">エ システムの骨組みについての決定を、背景・決定・結果とともに1件ずつ記録する</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　AGENTS.md の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 人間の利用者向けの説明書で、これを置くときは README.md を削除する必要がある</li><li data-k="イ">イ 先頭に YAML で name と description を必ず書き、本文は必要なときだけ読み込まれる</li><li data-k="ウ">ウ ここに書いた指示は、どのエージェントでも、チャットでの人の指示より必ず優先して強制される</li><li data-k="エ">エ コーディングエージェント向けの Markdown の指示ファイルで、必須の項目はなく、入れ子に置いたときは作業中のファイルに最も近いものが優先される</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong>　仕様駆動開発（SDD）の基本的な流れとして、最も適切な順番はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 仕様 → 計画 → タスク → 実装</li><li data-k="イ">イ 実装 → タスク → 計画 → 仕様</li><li data-k="ウ">ウ 計画 → 実装 → 仕様 → タスク</li><li data-k="エ">エ タスク → 仕様 → 実装 → 計画</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ウ">
+<p class="qz-stem"><strong>問4</strong>　承認ずみのADR（アーキテクチャ決定記録）に書いた決定を、新しい事情によって変えることになった。ADRの扱いとして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 承認ずみのADRの「決定」の欄を、新しい決定に書き換える</li><li data-k="イ">イ 古いADRは混乱のもとなので削除し、新しいADRだけを残すことで、決定が1つだけ見えるようにする</li><li data-k="ウ">ウ 新しいADRを書いて承認を得て、古いADRの状態を「置き換え済み」にし、2つをリンクする</li><li data-k="エ">エ 文書は変えずに、チームの打合せで口頭で伝える</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="エ">
+<p class="qz-stem"><strong>問5</strong>　内製CRMのある機能には、要件が20件ある。トレーサビリティ表を見ると、テストに結びついている要件は15件だった。テストで確かめられている要件の割合は何%か。</p>
+<ol class="qz-ch"><li data-k="ア">ア 15%</li><li data-k="イ">イ 25%</li><li data-k="ウ">ウ 60%</li><li data-k="エ">エ 75%</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="イ">
+<p class="qz-stem"><strong>問6</strong>　サブエージェントを使う利点として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア すべてのサブエージェントがメインの会話の履歴をそのまま共有するので、説明を渡す必要がないという利点がある</li><li data-k="イ">イ 自分専用のコンテキストで調べ物などを行い、結果をまとめて返すので、メインの会話の文脈を使い切りにくい</li><li data-k="ウ">ウ サブエージェントは必ずメインと同じすべての道具と権限を持つので、制限を考えなくてよい</li><li data-k="エ">エ いくつ使ってもトークンの費用が増えないので、数を増やすほど得になる</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ア">
+<p class="qz-stem"><strong>問7</strong>　Agent Skills の読み込み方の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 起動時には各スキルの名前と説明だけを読み込み、頼まれた仕事が説明に合ったときに SKILL.md の本文を読み込む</li><li data-k="イ">イ 起動時にすべてのスキルの本文と付属ファイルを読み込み、いつでも使えるようにしておくことで、途中で読み込む時間をなくす</li><li data-k="ウ">ウ 人が毎回ファイルの場所を指定しないかぎり、スキルは一切読み込まれない</li><li data-k="エ">エ スキルはプロジェクトの README.md の中に書き込み、人とAIが同時に読む</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong>　内製CRMの開発で、AIエージェントが「応対履歴をCSVで出力する機能」の変更を作った。エージェントは「テストはすべて通った」と報告している。変更には、AIが勧めた、社内で使ったことのない外部の部品（ライブラリ）の追加も含まれていた。社内SEとして、最も適切な対応はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア エージェントがテストは通ったと報告しているので、そのまま取り込む</li><li data-k="イ">イ 同じAIに「この変更は安全か」と尋ね、「安全です」と答えたので取り込む</li><li data-k="ウ">ウ テストや静的解析などの品質ゲートを通し、実行の証拠を確かめたうえで、部品が実在し信頼できるかとライセンスを確認し、仕様の要件・ADRと照らして人がレビューしてから取り込むか決める</li><li data-k="エ">エ AIが作ったコードは信用できないので、確かめずにすべて捨てて、今後AIの道具は使わないことにする</li></ol>
+</div>
+
+<h2 id="s4-c">4-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>AIペアプログラミング（コード補完）・エージェンティックコーディング・バイブコーディングの違いと、それぞれでの人の役割。</li>
+<li>仕様駆動開発の流れ（憲章・仕様・計画・タスク・実装・収束の確認）と、仕様を先に書く理由。</li>
+<li>仕様と生成コードのトレーサビリティの意味と、要件IDでつなぐ方法。</li>
+<li>ADRに書くこと（背景・選択肢・決定・結果・状態）と、承認後は書き換えずに新しい記録で置き換える決まり。</li>
+<li>Markdown の基本の書き方と、AGENTS.md・CLAUDE.md・Agent Skills の役割と読み込まれ方の違い。</li>
+<li>指示ファイルは文脈で強制ではないこと、必ず守らせたいことはフックや権限の設定で止めること。</li>
+<li>マルチエージェントとサブエージェントの利点と、増やしすぎたときの費用と手間。</li>
+<li>AI生成コードの検証の観点（品質・セキュリティ・依存する部品・ライセンス・著作権）と、品質ゲートの考え方。</li>
+</ul>
+
+<h2 id="s4-r">出典</h2>
+<ul>
+<li data-src="ipa-fe-syllabus-0.1">IPA（独立行政法人情報処理推進機構）「基本情報技術者試験 シラバス（案）」Ver.0.1、2026年9月30日掲載（PDF）。<a href="https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi00000068ss-att/syllabus_fe_ver0_1.pdf">https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi00000068ss-att/syllabus_fe_ver0_1.pdf</a>（大分類5 中分類21 小分類5「AI駆動開発・AIプロジェクト」）。IPAは変更の可能性を明記。</li>
+<li data-src="gcloud-vibe">Google Cloud「Vibe Coding Explained: Tools and Guides」（ウェブページ）。<a href="https://cloud.google.com/discover/what-is-vibe-coding">https://cloud.google.com/discover/what-is-vibe-coding</a>（2026年12月16日確認）</li>
+<li data-src="gcloud-agentic">Google Cloud「What is agentic coding? How it works and use cases」（ウェブページ）。<a href="https://cloud.google.com/discover/what-is-agentic-coding">https://cloud.google.com/discover/what-is-agentic-coding</a>（2026年12月16日確認）</li>
+<li data-src="gh-codespaces-copilot">GitHub Docs「Using GitHub Copilot in GitHub Codespaces」（ウェブページ）。<a href="https://docs.github.com/en/enterprise-cloud@latest/codespaces/reference/using-github-copilot-in-github-codespaces">https://docs.github.com/en/enterprise-cloud@latest/codespaces/reference/using-github-copilot-in-github-codespaces</a>（2026年12月16日確認）</li>
+<li data-src="gh-copilot-ide">GitHub Docs「GitHub Copilot code suggestions in your IDE」（ウェブページ）。<a href="https://docs.github.com/en/copilot/concepts/completions/code-suggestions">https://docs.github.com/en/copilot/concepts/completions/code-suggestions</a>（2026年12月16日確認）</li>
+<li data-src="gh-copilot-rai">GitHub Docs「Application card: GitHub Copilot inline suggestions」（ウェブページ）。<a href="https://docs.github.com/en/copilot/responsible-use/inline-suggestions">https://docs.github.com/en/copilot/responsible-use/inline-suggestions</a>（2026年12月16日確認）</li>
+<li data-src="gh-copilot-cloud-agent">GitHub Docs「GitHub Copilot on GitHub.com and GitHub Mobile」（コーディングエージェントの説明）（ウェブページ）。<a href="https://docs.github.com/copilot/concepts/agents/coding-agent/about-coding-agent">https://docs.github.com/copilot/concepts/agents/coding-agent/about-coding-agent</a>（2026年12月16日確認）</li>
+<li data-src="gh-custom-instructions">GitHub Docs「Support for different types of custom instructions」（ウェブページ）。<a href="https://docs.github.com/en/copilot/reference/custom-instructions-support">https://docs.github.com/en/copilot/reference/custom-instructions-support</a>（2026年12月16日確認）</li>
+<li data-src="gh-markdown">GitHub Docs「About writing and formatting on GitHub」「Basic writing and formatting syntax」（ウェブページ）。<a href="https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/about-writing-and-formatting-on-github">https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/about-writing-and-formatting-on-github</a> 、<a href="https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax">https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax</a>（2026年12月16日確認）</li>
+<li data-src="gh-licensing">GitHub Docs「Licensing a repository」（ウェブページ）。<a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository">https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository</a>（2026年12月16日確認）</li>
+<li data-src="cc-how">Anthropic「How Claude Code works」（Claude Code Docs、ウェブページ）。<a href="https://code.claude.com/docs/en/how-claude-code-works">https://code.claude.com/docs/en/how-claude-code-works</a>（2026年12月16日確認）</li>
+<li data-src="cc-memory">Anthropic「How Claude remembers your project」（Claude Code Docs、ウェブページ）。<a href="https://code.claude.com/docs/en/memory">https://code.claude.com/docs/en/memory</a>（2026年12月16日確認）</li>
+<li data-src="cc-subagents">Anthropic「Create custom subagents」（Claude Code Docs、ウェブページ）。<a href="https://code.claude.com/docs/en/sub-agents">https://code.claude.com/docs/en/sub-agents</a>（2026年12月16日確認）</li>
+<li data-src="cc-agent-teams">Anthropic「Orchestrate teams of Claude Code sessions」（Claude Code Docs、ウェブページ）。<a href="https://code.claude.com/docs/en/agent-teams">https://code.claude.com/docs/en/agent-teams</a>（2026年12月16日確認）</li>
+<li data-src="cc-skills">Anthropic「Extend Claude with skills」（Claude Code Docs、ウェブページ）。<a href="https://code.claude.com/docs/en/skills">https://code.claude.com/docs/en/skills</a>（2026年12月16日確認）</li>
+<li data-src="cc-best-practices">Anthropic「Best practices for Claude Code」（Claude Code Docs、ウェブページ）。<a href="https://code.claude.com/docs/en/best-practices">https://code.claude.com/docs/en/best-practices</a>（2026年12月16日確認）</li>
+<li data-src="claude-agent-skills">Anthropic「Agent Skills」（Claude Platform Docs、ウェブページ。docs.claude.com の同じページから転送される）。<a href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview">https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview</a>（2026年12月16日確認）</li>
+<li data-src="agents-md">AGENTS.md（公式サイト、ウェブページ）。<a href="https://agents.md/">https://agents.md/</a>（2026年12月16日確認）</li>
+<li data-src="spec-kit">GitHub「github/spec-kit」（公式リポジトリの README）。<a href="https://github.com/github/spec-kit">https://github.com/github/spec-kit</a>（2026年12月16日確認）</li>
+<li data-src="spec-kit-docs">GitHub「Spec Kit」（公式ドキュメント、ウェブページ）。<a href="https://github.github.com/spec-kit/">https://github.github.com/spec-kit/</a>（2026年12月16日確認）</li>
+<li data-src="spec-kit-sdd">GitHub「Specification-Driven Development (SDD)」（公式リポジトリ内の文書 spec-driven.md）。<a href="https://github.com/github/spec-kit/blob/main/spec-driven.md">https://github.com/github/spec-kit/blob/main/spec-driven.md</a>（2026年12月16日確認）</li>
+<li data-src="aws-adr">AWS Prescriptive Guidance「Architectural decision record process」（ウェブページ）。<a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html">https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html</a>（2026年12月16日確認）</li>
+<li data-src="ms-adr">Microsoft Learn「Maintain an architecture decision record (ADR)」（Azure Well-Architected Framework、ウェブページ）。<a href="https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record">https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record</a>（2026年12月16日確認）</li>
+<li data-src="ms-gates">Microsoft Learn「Deployment gates concepts」（Azure Pipelines、ウェブページ）。<a href="https://learn.microsoft.com/en-us/azure/devops/pipelines/release/approvals/gates?view=azure-devops">https://learn.microsoft.com/en-us/azure/devops/pipelines/release/approvals/gates?view=azure-devops</a>（2026年12月16日確認）</li>
+<li data-src="owasp-llm09">OWASP Gen AI Security Project「LLM09:2025 Misinformation」（OWASP Top 10 for LLM Applications 2025、ウェブページ）。<a href="https://genai.owasp.org/llmrisk/llm092025-misinformation/">https://genai.owasp.org/llmrisk/llm092025-misinformation/</a>（2026年12月16日確認）</li>
+<li data-src="owasp-llm05">OWASP Gen AI Security Project「LLM05:2025 Improper Output Handling」（OWASP Top 10 for LLM Applications 2025、ウェブページ）。<a href="https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/">https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/</a>（2026年12月16日確認）</li>
+<li data-src="nist-ssdf">NIST CSRC「Secure Software Development Framework」（プロジェクトのページ、SP 800-218 SSDF Version 1.1）。<a href="https://csrc.nist.gov/projects/ssdf">https://csrc.nist.gov/projects/ssdf</a>（2026年12月16日確認）</li>
+<li data-src="nist-800-218-news">NIST CSRC「NIST Updates the Secure Software Development Framework (SSDF)」（お知らせ、2022年2月4日）。<a href="https://csrc.nist.gov/News/2022/nist-publishes-sp-800-218-ssdf-v11">https://csrc.nist.gov/News/2022/nist-publishes-sp-800-218-ssdf-v11</a>（2026年12月16日確認）</li>
+<li data-src="nist-800-218a">NIST「SP 800-218A Secure Software Development Practices for Generative AI and Dual-Use Foundation Models: An SSDF Community Profile」、2024年7月（ウェブページ）。<a href="https://csrc.nist.gov/pubs/sp/800/218/a/final">https://csrc.nist.gov/pubs/sp/800/218/a/final</a>（2026年12月16日確認）</li>
+<li data-src="bunka-ai-gaiyo">文化庁著作権課「文化審議会著作権分科会法制度小委員会『AIと著作権に関する考え方について』【概要】」、令和6年4月（PDF）。<a href="https://www.bunka.go.jp/seisaku/bunkashingikai/chosakuken/pdf/94057901_01.pdf">https://www.bunka.go.jp/seisaku/bunkashingikai/chosakuken/pdf/94057901_01.pdf</a>（2026年12月16日確認）</li>
+<li data-src="bunka-ai-checklist">文化庁著作権課「AIと著作権に関するチェックリスト＆ガイダンス」、令和6年7月31日（PDF）。<a href="https://www.bunka.go.jp/seisaku/chosakuken/pdf/94097701_01.pdf">https://www.bunka.go.jp/seisaku/chosakuken/pdf/94097701_01.pdf</a>（2026年12月16日確認）</li>
+<li>表4-3・表4-4・例4-1の内製CRMの要件・決定・ファイルの中身は、この章のために作った架空の例です。図4-1〜図4-5は、上の資料の説明をもとに、この本が整理して描いたものです。</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch04" data-qid="問1"><p>問1 正解 <strong>イ</strong>　人が書き進め、AIが続きを候補として示し、人が受け入れるかを選ぶのがAIペアプログラミング（コード補完）（4-1、表4-1）。アは目標に向けてAIが調べ・直し・試すエージェンティックコーディング。ウは仕様駆動開発（4-2）。エはADR（4-2）の説明。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch04" data-qid="問2"><p>問2 正解 <strong>エ</strong>　AGENTS.md はエージェント向けのふつうの Markdown で必須の項目はなく、作業中のファイルに最も近いものが優先される（4-3）。アは誤り。README は人向けとして残し、AGENTS.md と分けて使う。イは Agent Skills の SKILL.md の説明。ウは誤り。チャットでの人の指示がもっとも優先され、指示ファイルは文脈として読まれるだけで強制ではない。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch04" data-qid="問3"><p>問3 正解 <strong>ア</strong>　何を・なぜ作るか（仕様）を先に決め、計画、タスク、実装へ進める（4-2、図4-2）。イは逆順で、作ってから仕様を書いている。ウは仕様の前に計画と実装をしている。エはタスクを仕様より先に作り、計画を最後にしている。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch04" data-qid="問4"><p>問4 正解 <strong>ウ</strong>　承認したADRは書き換えず、新しいADRで置き換え、古い方の状態を「置き換え済み（Superseded）」にしてリンクする（4-2、表4-4）。アは書き換えてしまい、考えの移り変わりが残らない。イは削除してしまい、なぜ変えたかの経緯が失われる。エは記録に残らず、後の人やAIエージェントが知ることができない。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch04" data-qid="問5"><p>問5 正解 <strong>エ</strong>　15÷20＝0.75 で75%（4-2、表4-3）。検算：20件の75%は 20×0.75＝15件で一致する。アは件数の15をそのまま%にしている。イはテストに結びついていない5件の割合（5÷20＝25%）。ウは 15÷25 のように分母をまちがえた値。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch04" data-qid="問6"><p>問6 正解 <strong>イ</strong>　サブエージェントは自分のコンテキストウィンドウで働き、結果を呼び出し元に返すので、メインの会話の文脈を守れる（4-4、図4-4）。アは誤り。サブエージェントは自分の文脈から始まるので、必要な情報は渡す。ウは誤り。使える道具を役ごとにしぼれることが利点の1つ。エは誤り。エージェントを増やせばトークンの費用は増える。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch04" data-qid="問7"><p>問7 正解 <strong>ア</strong>　起動時は名前と説明だけ、合う仕事のときに本文、さらに必要なときに付属ファイル、という段階的な読み込み（4-3、図4-3）。イはすべてを最初に読む形で、Agent Skills の目的（必要なときだけ読む）と逆。ウは誤り。説明に合えば自動でも使われ、名前を指定して呼ぶこともできる。エは誤り。スキルは SKILL.md を中心にした別のまとまりとして置く。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch04" data-qid="ボス"><p>まとめ問題 正解 <strong>ウ</strong>　「通った」という報告ではなく、品質ゲートと実行の証拠で確かめ、AIが勧めた部品の実在・信頼性・ライセンスを確認し、仕様とADRに照らして人がレビューする（4-5、表4-6、図4-5）。アは報告だけを信じていて、テストの中身も、部品の実在やライセンスも確かめていない。イは同じAIの自己評価に頼っていて、過信の危険がある（OWASPの誤情報の項目）。エは確かめもせずに使い道まで捨てていて、できること・できないことを見分けていない。</p></div></template>
+
+<div class="pager"><span><a href="ch03.html">← 第3章 情報倫理とAI倫理 ― 技術者としての責任</a></span><span><a href="../index.html">トップ →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

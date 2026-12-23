@@ -1,0 +1,281 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第5巻 第2章 データモデル | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第5巻 第2章 データモデル。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol5/ch02.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第5巻 データベースとCRM</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 データベースとは何か</a><a class="cur" href="ch02.html">第2章 データモデル</a><a class="" href="ch03.html">第3章 表の基本</a><a class="" href="ch04.html">第4章 データベース設計</a><a class="" href="ch05.html">第5章 正規化</a><a class="" href="ch06.html">第6章 表を計算する</a><a class="" href="ch07.html">第7章 SQL（1）取り出す</a><a class="" href="ch08.html">第8章 SQL（2）まとめる</a><a class="" href="ch09.html">第9章 SQL（3）つなぐ</a><a class="" href="ch10.html">第10章 SQL（4）変える</a><a class="" href="ch11.html">第11章 表を作る・守る</a><a class="" href="ch12.html">第12章 誰が何をできるか</a><a class="" href="ch13.html">第13章 プログラムからSQLを使う</a><a class="" href="ch14.html">第14章 トランザクション</a><a class="" href="ch15.html">第15章 同時実行制御</a><a class="" href="ch16.html">第16章 速く探す</a><a class="" href="ch17.html">第17章 壊れても戻す</a><a class="" href="ch18.html">第18章 大きなデータを扱う</a><a class="" href="ch19.html">第19章 データを活かす入口</a><a class="" href="ch20.html">第20章 社内CRMのデータを読む入口</a><a class="" href="ch21.html">第21章 職場で確認すること</a><a class="" href="ch22.html">巻末 解答・解説編</a><a class="" href="wsheet.html">巻末 ワークシート</a><a class="" href="appendix.html">巻末 シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第2章 データモデル -->
+<h1>第2章 データモデル</h1>
+<p class="subtitle">― データの形の選び方</p>
+<div class="stagehead">
+<p>同じ「顧客と応対」でも、木・網・表・グラフと、データの形の選び方はいくつもある。なぜ今の主流が「表」なのかをつかむ。</p>
+</div>
+<div class="box skills"><h3>この章でできるようになること</h3>
+<ol><li>階層・ネットワーク・関係・グラフ型のデータモデルを、図で区別できる</li><li>関係・タプル・属性・実現値・関係スキーマを、表の言葉に言い換えられる</li><li>NoSQLの4つの型と、向いている仕事を言える</li></ol></div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>3日 1日目 2-1〜2-2、2日目 2-3、3日目 2-4〜確認問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆ 出題数・配点は公式資料に記載なし。関係モデルの用語（タプル・属性）は他の章の問題文にも出てくる</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul><li>データモデルは、現実の世界のものごとを、コンピューターで扱えるデータの形に写すための「型」。</li><li>古くは階層モデル（木の形。親は1つ）とネットワークモデル（網の形。親を複数持てる）。どちらもデータどうしを線（ポインタ）でつなぐ。</li><li>今の主流は関係モデル。データを表だけで表し、表どうしは値（番号など）でつなぐ。表を関係（リレーション）、行をタプル、列を属性と呼ぶ。</li><li>表の名前と列の名前の並びを関係スキーマ、ある時点で表に入っている中身を実現値という。</li><li>つながりが主役のデータにはグラフ型（プロパティグラフ・トリプルストア）が向く。関係モデル以外のデータベースをまとめてNoSQLと呼ぶ。</li></ul>
+</div>
+<h2 id="s2-1">2-1 データモデルとは</h2>
+<p>モデル（model）は「模型・ひな形」のことです。プラモデルが本物の飛行機を小さく写したものであるように、データモデルは、現実の世界（顧客がいて、電話をかけてきて、オペレーターが応対する）を、コンピューターが扱える形に写したものです。</p>
+<p>写し方には、2つの段階があります。</p>
+<ul><li>何を写すか：顧客・オペレーター・応対という「もの」と、そのつながり。これは第4章（データベース設計）の概念データモデルで扱います。</li><li>どんな形で写すか：木の形か、網の形か、表の形か、グラフの形か。この章で扱うのはこちらです。</li></ul>
+<p>形の選び方で、得意な仕事と苦手な仕事が変わります。人の体を、骨格で見るか、筋膜のつながりで見るかで、見えるものが変わるのに似ています。</p>
+<p class="memo"><strong>言葉メモ</strong> 概念データモデル：DBMSの種類に関係なく、扱う「もの」とつながりを描いたモデル（第4章）</p>
+<h2 id="s2-2">2-2 階層モデルとネットワークモデル</h2>
+<figure id="fig2-1"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 925 309" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図2-1" style="--mw:758px"><defs><marker id="v5f2_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><text x="152" y="22" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">階層モデル（木）</text><text x="481" y="22" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">ネットワークモデル（網）</text><text x="810" y="22" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">関係モデル（表）</text><rect x="88" y="40" width="134" height="42" rx="5" fill="#1c2f5e"/><text x="155.0" y="67.7716" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">石川拠点</text><rect x="13" y="127" width="134" height="41" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="80.0" y="153.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">青木</text><rect x="163" y="127" width="134" height="41" rx="4" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><text x="230.0" y="153.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">井上</text><rect x="13" y="211" width="134" height="41" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="80.0" y="237.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">応対1・2…</text><rect x="163" y="211" width="134" height="41" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="230.0" y="237.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">応対3・7…</text><path d="M130,82 L85,124" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f2_1a1c2f5e)"/><path d="M180,82 L228,124" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f2_1a1c2f5e)"/><path d="M80,168 L80,208" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f2_1a1c2f5e)"/><path d="M230,168 L230,208" fill="none" stroke="#1c2f5e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f2_1a1c2f5e)"/><rect x="346" y="40" width="120" height="42" rx="5" fill="#1c2f5e"/><text x="406.0" y="67.7716" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">佐藤</text><rect x="496" y="40" width="119" height="42" rx="5" fill="#1c2f5e"/><text x="555.5" y="67.7716" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">青木</text><rect x="496" y="127" width="119" height="41" rx="5" fill="#1c2f5e"/><text x="555.5" y="154.2716" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">井上</text><rect x="346" y="211" width="120" height="41" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="406.0" y="237.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">応対1</text><rect x="496" y="211" width="119" height="41" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="555.5" y="237.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">応対7</text><path d="M406,82 L406,208" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f2_1a1c2f5e)"/><path d="M428,82 L552,208" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f2_1a1c2f5e)"/><path d="M530,82 L418,208" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f2_1a1c2f5e)"/><path d="M556,168 L556,208" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f2_1a1c2f5e)"/><rect x="666" y="40" width="246" height="164" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="666" y="40" width="246" height="33" rx="0" fill="#1c2f5e"/><text x="678" y="62" font-size="19.2" fill="#fff" font-weight="700" text-anchor="start">calls</text><rect x="666" y="73" width="246" height="31" rx="0" fill="#e9eef7"/><text x="676" y="95" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">id</text><text x="750" y="95" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">cust</text><text x="846" y="95" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">op</text><line x1="666" y1="104" x2="912" y2="104" stroke="#c9d0dc" stroke-width="1.2"/><line x1="666" y1="140" x2="912" y2="140" stroke="#c9d0dc" stroke-width="1.2"/><line x1="666" y1="172" x2="912" y2="172" stroke="#c9d0dc" stroke-width="1.2"/><text x="676" y="128" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">1</text><text x="750" y="128" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">101</text><text x="846" y="128" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">1</text><text x="676" y="160" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">7</text><text x="750" y="160" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">101</text><text x="846" y="160" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2</text><text x="676" y="192" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">3</text><text x="750" y="192" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">103</text><text x="846" y="192" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2</text><rect x="666" y="40" width="246" height="164" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><text x="805" y="226" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="middle">値（番号）でつながる。</text><text x="812" y="252" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="middle">線（ポインタ）はない</text><text x="155" y="294" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="middle">親は必ず1つ</text><text x="481" y="294" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="middle">親を複数持てる</text><text x="810" y="294" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="middle">表と値だけで表す</text></svg></div><figcaption>図2-1　同じデータを3つのデータモデルで表した例。階層・ネットワークは線でつなぎ、関係モデルは値でつなぐ</figcaption></figure>
+<h3>階層モデル ― 木の形</h3>
+<p>階層モデルは、データを木（第4巻（プログラミング）第9章）の形で表します。上の「親」の下に「子」がぶら下がり、子から見た親は必ず1つです。会社の組織図やフォルダの入れ子と同じ形です。1960年代に、IBMのIMSという製品で広く使われました。</p>
+<p>木の形は、「石川拠点 → オペレーター → 応対」のように、決まった道筋で上から下へたどるのは速いのですが、「応対」は「オペレーター」と「顧客」の両方の子になりたいのに、親を1つしか持てません。無理に表すと、同じ応対を2か所に置く（重複）ことになります。</p>
+<h3>ネットワークモデル ― 網の形</h3>
+<p>ネットワークモデル（網モデル）は、子が親を複数持てるようにしたモデルです。「応対1」は「佐藤（顧客）」と「青木（オペレーター）」の両方から線でつながれます。1970年前後に、CODASYLという団体が標準を決めました。</p>
+<p>どちらのモデルも、データどうしをポインタ（データの置き場所を指す印）でつなぎます。プログラムは、この線を1本ずつたどって目的のデータに行きます。そのため、データの置き方を変えると、たどる手順を書いたプログラムも直す必要がありました（第1章のデータ独立性がない状態）。</p>
+<p class="memo"><strong>言葉メモ</strong> ポインタ（pointer）：データの置き場所（アドレス）を指し示す値（第2巻（コンピューターとOS））／CODASYL：Conference on Data Systems Languages＝データシステム言語協議会。COBOLという言語も作った団体</p>
+<h2 id="s2-3">2-3 関係モデル ― 表で表す</h2>
+<p>関係モデル（relational model）は、1970年にIBMの研究者エドガー・F・コッドが発表した考え方です。データを表だけで表し、表どうしは線ではなく値でつなぎます。図2-1の右では、応対記録の表の cust 列に「101」という顧客番号が入っているだけで、線はありません。「101番の顧客」は、顧客の表で customer_id が 101 の行を探せば見つかります。</p>
+<p>この「値でつなぐ」が大きな変化でした。プログラムは「どの線をたどるか」ではなく、「customer_id が 101 の行がほしい」と何がほしいかだけを書けばよくなりました（第1章の非手続き型）。関係モデルを使うデータベースを関係データベース（RDB）、そのDBMSをRDBMSと呼びます。第1章の表1-3の製品は、どれもRDBMSです。</p>
+<h3>関係モデルの言葉</h3>
+<p>関係モデルには、数学（集合論）から来た独特の言葉があります。試験ではこの言葉で出るので、表の言葉と結びつけておきます。</p>
+<figure id="fig2-2"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 863 266" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図2-2" style="--mw:708px"><defs><marker id="v5f2_2ac0651a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0651a"/></marker></defs><text x="158" y="21" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">関係スキーマ：operators(operator_id, name, site, hired_on)</text><path d="M322,29 L322,52" fill="none" stroke="#c0651a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f2_2ac0651a)"/><rect x="158" y="60" width="540" height="165" rx="0" fill="#fff" stroke="#1c2f5e" stroke-width="1.6"/><rect x="158" y="60" width="540" height="32" rx="0" fill="#1c2f5e"/><text x="170" y="83" font-size="19.2" fill="#fff" font-weight="700" text-anchor="start">operators</text><rect x="158" y="92" width="540" height="31" rx="0" fill="#e9eef7"/><text x="167" y="114" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">operator_id</text><text x="317" y="114" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">name</text><text x="467" y="114" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">site</text><text x="557" y="114" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">hired_on</text><line x1="167" y1="119" x2="276" y2="119" stroke="#1c2f5e" stroke-width="1.8"/><line x1="158" y1="123" x2="698" y2="123" stroke="#c9d0dc" stroke-width="1.2"/><line x1="158" y1="157" x2="698" y2="157" stroke="#c9d0dc" stroke-width="1.2"/><line x1="158" y1="191" x2="698" y2="191" stroke="#c9d0dc" stroke-width="1.2"/><text x="167" y="147" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">1</text><text x="317" y="147" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">青木 さくら</text><text x="467" y="147" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">石川</text><text x="557" y="147" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2023-04-01</text><text x="167" y="181" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2</text><text x="317" y="181" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">井上 大輔</text><text x="467" y="181" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">石川</text><text x="557" y="181" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2024-10-01</text><text x="167" y="215" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">3</text><text x="317" y="215" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">上田 美咲</text><text x="467" y="215" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">栃木</text><text x="557" y="215" font-size="18.7" fill="#222" font-weight="400" text-anchor="start">2022-07-01</text><rect x="158" y="60" width="540" height="165" rx="0" fill="none" stroke="#1c2f5e" stroke-width="1.6"/><rect x="159" y="126" width="537" height="31" rx="0" fill="none" stroke="#c0651a" stroke-width="3"/><rect x="458" y="93" width="88" height="130" rx="0" fill="none" stroke="#c0651a" stroke-width="2.4" stroke-dasharray="6 4"/><text x="141" y="116" font-size="18.7" fill="#c0651a" font-weight="700" text-anchor="end">属性（列）→</text><text x="141" y="147" font-size="18.7" fill="#c0651a" font-weight="700" text-anchor="end">タプル（行）→</text><text x="718" y="149" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="start">←3つのタプル</text><text x="718" y="176" font-size="18.7" fill="#5f6b7e" font-weight="700" text-anchor="start">＝ 関係の実現値</text><text x="728" y="202" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="start">（今の中身）</text><text x="502" y="252" font-size="18.7" fill="#c0651a" font-weight="400" text-anchor="middle">定義域：拠点名の集合</text></svg></div><figcaption>図2-2　関係モデルの言葉。表＝関係、行＝タプル、列＝属性</figcaption></figure>
+<p class="tabcap">表2-1　同じものの3つの呼び方</p>
+<div class="tablewrap"><table>
+<thead><tr><th>関係モデル</th><th>SQL・RDBMS</th><th>ファイル管理</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td>関係（リレーション）</td><td>表（テーブル）</td><td>ファイル</td><td>同じ形のデータの集まり</td></tr>
+<tr><td>タプル（組）</td><td>行</td><td>レコード</td><td>1件分のデータ（1人の顧客など）</td></tr>
+</tbody></table>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>関係モデル</th><th>SQL・RDBMS</th><th>ファイル管理</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td>属性</td><td>列</td><td>フィールド（項目）</td><td>データの1つの性質（氏名など）</td></tr>
+<tr><td>定義域（ドメイン）</td><td>データ型＋制約</td><td>―</td><td>その属性が取りうる値の集まり</td></tr>
+<tr><td>関係スキーマ</td><td>表の定義</td><td>レコードの形式</td><td>表の名前と列の名前の並び</td></tr>
+<tr><td>実現値（インスタンス）</td><td>表に入っている行</td><td>ファイルの中身</td><td>ある時点で実際に入っている値の集まり</td></tr>
+</tbody></table>
+</div>
+<p>関係（relation）は、日常の「人間関係」の関係ではなく、数学の言葉で「いくつかの値の組の集まり」を意味します。たとえば (1, 青木 さくら, 石川, 2023-04-01) という4つの値の組がタプル（tuple＝組）で、タプルの集まりが関係です。「関係データベース＝表どうしに関係（つながり）があるデータベース」という説明を見かけますが、もとの意味は「関係（＝表）でできたデータベース」です。</p>
+<p>関係スキーマは、表の形を operators(operator_id, name, site, hired_on) のように、表の名前と属性の名前の並びで書いたものです。試験の問題文でもこの形がよく出ます。主キー（第3章）には下線を引きます。</p>
+<p>実現値（インスタンス）は、ある時点で表に入っている中身そのものです。関係スキーマは家の間取り図、実現値は今の家具の配置にあたります。行を追加すれば実現値は変わりますが、関係スキーマは変わりません。</p>
+<p class="memo"><strong>言葉メモ</strong> RDB：Relational DataBase＝関係データベース ／ RDBMS：Relational DataBase Management System＝関係データベース管理システム ／ 集合論：ものの集まり（集合）を扱う数学（第4巻 第14章）</p>
+<h3>関係の性質と、SQLの表の違い</h3>
+<p>関係は数学の集合なので、次の性質を持ちます。</p>
+<ul><li>同じタプルが2つ存在しない（集合に同じ要素は1つだけ）。</li><li>タプルの順番に意味がない（1行目・2行目という順番はない）。</li><li>属性の順番に意味がない（列は名前で区別する）。</li></ul>
+<p>ところが、実際のSQLの表は、この性質を完全には守りません。特に、SQLの結果の表には、同じ行が何度も出てくることがあります。</p>
+<div class="codeblock"><div class="codecap">SQL 2-1　拠点だけを取り出すと、同じ行が出てくる</div><pre><code>SELECT site
+FROM operators;</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table class="result">
+<thead><tr><th>site</th></tr></thead>
+<tbody>
+<tr><td>石川</td></tr>
+<tr><td>石川</td></tr>
+<tr><td>栃木</td></tr>
+<tr><td>千葉</td></tr>
+<tr><td>東京</td></tr>
+</tbody></table></div>
+<p class="rowcount">（5行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>site（拠点）の列だけを取り出す</td><td>列を1つに絞ると、違うオペレーターでも同じ値になることがある</td></tr>
+<tr><td>2</td><td>operators の表から</td><td>5人分の行がある</td></tr>
+</tbody></table>
+</div>
+<p>青木さんと井上さんはどちらも「石川」なので、結果には「石川」が2回出ます。数学の関係（集合）では同じ組を1つとして数えるので、1回にまとまります。SQLで重複をまとめるには DISTINCT（第7章）を書きます。この違いは、第6章の関係演算とSQLを比べるときにも出てきます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 関係モデル relational model</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データをすべて表（関係）で表し、表どうしを値でつなぐデータモデル</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：名簿と出席表。出席表には「名簿の番号」だけを書き、名前は名簿を見れば分かる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>relation（関係＝数学で、値の組の集まり）＋model（模型・型）。1970年にコッドが発表</dd>
+<dt>② 仕組み</dt><dd>データを属性の値の組（タプル）の集合として表す。つながりは同じ値（番号など）を持つことで表し、ポインタは使わない</dd>
+<dt>③ なぜ生まれたか</dt><dd>階層・網モデルでは、置き方を変えると、たどる手順を書いたプログラムも直す必要があった。値でつなげば、何がほしいかだけを書けばよい</dd>
+<dt>④ 世の中では</dt><dd>銀行・役所・通販など、ほとんどの業務システムの土台。SQLは関係モデルを扱う言葉として広まった</dd>
+<dt>⑤ 会社では</dt><dd>内製CRMも関係データベースを使っている可能性が高いが、製品と表の構成は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>関係モデルは考え方。関係データベースはそれで作ったデータベース。SQLはそれを操作する言葉</dd>
+<dt>⑦ よくある誤解</dt><dd>「関係データベース＝表どうしに線が引いてある」は誤解。線はなく、同じ値を持つことでつながる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> データを全部、表にして、番号でつなぐやり方</li><li><strong>中学生</strong> データを表で表し、同じ番号を持つことで表をつなぐ方法</li><li><strong>高校生</strong> データを属性の組の集合（表）で表し、値で結びつけるモデル</li><li><strong>IT未経験の社会人</strong> すべてを表で持ち、顧客番号のような値で表と表をつなぐ型</li><li><strong>専門家</strong> 関係（タプルの集合）と関係演算でデータを表すモデル</li></ol></div>
+<p class="drift">たとえのずれ：名簿は紙の順番に意味があるが、関係では行の順番に意味はなく、並べ方は取り出すときに決める</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> タプル tuple</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：関係（表）の1行。1件分のデータを表す、属性の値の組</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：名簿の1人分の欄。番号・氏名・拠点・入社日が1セットになっている</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>英語の tuple（組）。double（2つ組）、triple（3つ組）…の一般形の n-tuple から。日本語では「組」とも呼ぶ</dd>
+<dt>② 仕組み</dt><dd>属性の数だけ値を並べた組。関係の中で、同じタプルは2つ存在しない</dd>
+<dt>③ なぜ生まれたか</dt><dd>「1件のデータ」を数学的に正確に扱うために、集合論の言葉を持ち込んだ</dd>
+<dt>④ 世の中では</dt><dd>SQLやRDBMSでは行（row）、ファイル管理ではレコードと呼ぶ。Pythonのタプル（第4巻）も同じ語源</dd>
+<dt>⑤ 会社では</dt><dd>「応対記録が1件増えた」＝ calls の表にタプル（行）が1つ増えた、ということ</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>タプルは1行。属性は1列。関係は表全体。実現値はある時点のタプルの集まり</dd>
+<dt>⑦ よくある誤解</dt><dd>「タプルには番号がある」は誤解。関係ではタプルに順番はなく、区別は値（主キー）で行う</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 表の横1行。1人分のデータのこと</li><li><strong>中学生</strong> 表の1行で、1件分のデータの値の組</li><li><strong>高校生</strong> 関係を構成する、属性値の組（並び順に意味はない）<ins class="fix" title="修正 5-002: 「順序つきの組」は、列の順番に意味がないとする本文（2-3）と食い違うため"></ins></li><li><strong>IT未経験の社会人</strong> 表の1行＝顧客1人や応対1件のこと</li><li><strong>専門家</strong> 関係の要素で、各属性の定義域から値を1つずつ取った組</li></ol></div>
+<p class="drift">たとえのずれ：名簿の欄には上からの順番があるが、タプルには順番がなく、主キーの値だけで区別する</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 関係スキーマ relation schema</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：表の形を、表の名前と属性（列）の名前の並びで書いたもの</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：書類の様式。「氏名・電話・住所」の欄の並びだけが決まっていて、まだ何も書いていない紙</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>relation（関係＝表）＋schema（形・設計図。第1章）。「表の設計図」</dd>
+<dt>② 仕組み</dt><dd>表名(属性1, 属性2, …) と書き、主キーに下線を引く。各属性には定義域（取りうる値）がある</dd>
+<dt>③ なぜ生まれたか</dt><dd>中身（実現値）は毎日変わるが、形は変わらない。変わらない「形」だけを取り出して議論するため</dd>
+<dt>④ 世の中では</dt><dd>設計書やER図の下に「顧客(顧客番号, 氏名, 電話番号)」のような形で書かれる</dd>
+<dt>⑤ 会社では</dt><dd>内製CRMの表の一覧があれば、まず表名と列名の並び（関係スキーマ）を書き写すと全体が見える（第20章）</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>関係スキーマは形、実現値は中身。スキーマ（第1章）はデータベース全体の設計図で、関係スキーマはその中の1つの表の形</dd>
+<dt>⑦ よくある誤解</dt><dd>「関係スキーマ＝表と表の関係を描いた図」は誤解。1つの表の形のことで、つながりを描いた図はE-R図（第4章）</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 表の名前と、項目の名前を並べて書いたもの</li><li><strong>中学生</strong> 表名(列名, 列名, …)と書いた、表の形の決まり</li><li><strong>高校生</strong> 関係名と属性名の並びで書いた、関係の構造の定義</li><li><strong>IT未経験の社会人</strong> 「顧客(顧客番号, 氏名, 電話)」のように書いた表の型</li><li><strong>専門家</strong> 関係名と属性集合（各属性の定義域を含む）による関係の型</li></ol></div>
+<p class="drift">たとえのずれ：書類の様式は印刷したら変えられないが、関係スキーマは列の追加などで運用中にも変わる★ 試験ではこう出る</p>
+</div>
+</div>
+<ul><li>「関係データベースの用語で、表の行にあたるものはどれか（タプル）」「属性が取りうる値の集合を何というか（定義域）」のように、言葉の対応を問う問題が出ます。表2-1を言えれば解けます。</li></ul>
+<h2 id="s2-4">2-4 グラフ型のデータモデル</h2>
+<p>グラフ（graph）は、第4巻（プログラミング）第13章で学んだ「点（ノード）と線（エッジ）でできた図」のことで、棒グラフのグラフではありません。グラフ型のデータモデルは、ものを点、つながりを線で表すモデルです。「この顧客を紹介した人を紹介した人は？」のように、つながりを何段もたどる仕事が得意です。</p>
+<p>関係モデルでも、表を何度もつなげば（第9章の結合）同じことはできます。しかし、たどる段数が増えるほどSQLが長く、処理も重くなります。グラフ型では、線をたどるだけです。</p>
+<h3>プロパティグラフ</h3>
+<p>プロパティグラフは、ノードとエッジの両方にプロパティ（property＝性質。「名前=値」の組）をつけられるグラフです。</p>
+<figure id="fig2-3"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 957 309" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図2-3" style="--mw:785px"><defs><marker id="v5f2_3a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><ellipse cx="133" cy="73" rx="120" ry="54" fill="#e9eef7" stroke="#1c2f5e" stroke-width="2"/><text x="133" y="52.4" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">:顧客</text><text x="133" y="78.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">氏名=佐藤 一郎</text><text x="133" y="105.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">ランク=A</text><ellipse cx="790" cy="73" rx="117" ry="54" fill="#e9eef7" stroke="#1c2f5e" stroke-width="2"/><text x="790" y="52.4" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">:オペレーター</text><text x="790" y="78.8" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">氏名=青木 さくら</text><text x="790" y="105.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">拠点=石川</text><rect x="343" y="15" width="240" height="40" rx="5" fill="#1c2f5e"/><text x="463.0" y="41.7716" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">:応対された</text><path d="M253,67 L668,67" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f2_3a1c2f5e)"/><text x="463" y="100" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="middle">日時=2026-10-05 09:12</text><text x="463" y="126" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="middle">秒数=180</text><ellipse cx="133" cy="252" rx="120" ry="54" fill="#e9eef7" stroke="#1c2f5e" stroke-width="2"/><text x="133" y="240.4" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="middle">:顧客</text><text x="133" y="267.3" font-size="18.7" fill="#222" font-weight="400" text-anchor="middle">氏名=鈴木 花子</text><path d="M133,197 L133,130" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f2_3a1c2f5e)"/><rect x="148" y="145" width="150" height="36" rx="5" fill="#1c2f5e"/><text x="223.0" y="169.7716" font-size="19.2" fill="#fff" font-weight="700" text-anchor="middle">:紹介した</text><text x="494" y="216" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="start">楕円＝ノード（もの） 矢印＝エッジ（関係）</text><text x="494" y="245" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="start">「名前=値」＝プロパティ（性質）</text><text x="494" y="274" font-size="18.7" fill="#c0651a" font-weight="700" text-anchor="start">ノードにもエッジにもプロパティがつく</text></svg></div><figcaption>図2-3　プロパティグラフの例。顧客とオペレーターがノード、「応対された」「紹介した」がエッジ。どちらにもプロパティがつく</figcaption></figure>
+<p>Neo4jという製品がよく知られています。SNSの「友達の友達」、ネット通販の「この商品を買った人はこれも買っています」、不正な送金のつながりの発見などに使われます。</p>
+<h3>トリプルストア</h3>
+<p>トリプルストア（triple store）は、すべての事実を主語・述語・目的語の3つ組（トリプル）で保存するデータベースです。「佐藤一郎は住所が石川県」「佐藤一郎は応対者が青木さくら」のように書きます。</p>
+<figure id="fig2-4"><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 866 249" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図2-4" style="--mw:710px"><defs><marker id="v5f2_4a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><rect x="13" y="8" width="210" height="45" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="118.0" y="36.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">佐藤 一郎</text><rect x="433" y="8" width="210" height="45" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="538.0" y="36.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">石川県</text><path d="M223,31 L262,31" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="262" y="13" width="136" height="32" rx="5" fill="#1c2f5e"/><text x="330.0" y="35.5664" font-size="18.7" fill="#fff" font-weight="700" text-anchor="middle">住所</text><path d="M398,31 L430,31" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f2_4a1c2f5e)"/><rect x="13" y="78" width="210" height="45" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="118.0" y="106.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">佐藤 一郎</text><rect x="433" y="78" width="210" height="45" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="538.0" y="106.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">青木 さくら</text><path d="M223,101 L262,101" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="262" y="83" width="136" height="32" rx="5" fill="#1c2f5e"/><text x="330.0" y="105.5664" font-size="18.7" fill="#fff" font-weight="700" text-anchor="middle">応対者</text><path d="M398,101 L430,101" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f2_4a1c2f5e)"/><rect x="13" y="148" width="210" height="45" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="118.0" y="176.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">青木 さくら</text><rect x="433" y="148" width="210" height="45" rx="4" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.6"/><text x="538.0" y="176.4" font-size="19.2" fill="#222" font-weight="400" text-anchor="middle">石川</text><path d="M223,171 L262,171" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><rect x="262" y="153" width="136" height="32" rx="5" fill="#1c2f5e"/><text x="330.0" y="175.5664" font-size="18.7" fill="#fff" font-weight="700" text-anchor="middle">拠点</text><path d="M398,171 L430,171" fill="none" stroke="#1c2f5e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v5f2_4a1c2f5e)"/><text x="676" y="56" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="start">1つの事実を</text><text x="676" y="84" font-size="19.2" fill="#1c2f5e" font-weight="700" text-anchor="start">「3つ組」で書く</text><text x="676" y="125" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="start">目的語が次の主語に</text><text x="676" y="151" font-size="18.7" fill="#5f6b7e" font-weight="400" text-anchor="start">なり、つながっていく</text><text x="118" y="234" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="middle">主語</text><text x="330" y="234" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="middle">述語</text><text x="538" y="234" font-size="19.2" fill="#c0651a" font-weight="700" text-anchor="middle">目的語</text></svg></div><figcaption>図2-4　トリプル（3つ組）の例。目的語（青木 さくら）が、次のトリプルの主語になってつながる</figcaption></figure>
+<p>トリプルの書き方には、RDF（Resource Description Framework）という標準があり、問合せにはSPARQL（スパークル）という言葉を使います。図書館や官公庁の公開データ（オープンデータ）を、組織をまたいでつなぐ用途で使われています。</p>
+<p>トリプルは、関係データベースの1つの表（主語・述語・目的語の3列）にも入れられます。次のSQLは、トリプルを3列の表 triples に入れて、SQLで問い合わせたものです。</p>
+<p class="tabcap">表 triples（トリプルを3列の表に入れたもの。この章だけで使う）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>subject</th><th>predicate</th><th>object</th></tr></thead>
+<tbody>
+<tr><td>佐藤 一郎</td><td>住所</td><td>石川県</td></tr>
+<tr><td>佐藤 一郎</td><td>応対者</td><td>青木 さくら</td></tr>
+<tr><td>佐藤 一郎</td><td>応対者</td><td>井上 大輔</td></tr>
+<tr><td>鈴木 花子</td><td>住所</td><td>福岡県</td></tr>
+<tr><td>鈴木 花子</td><td>応対者</td><td>青木 さくら</td></tr>
+<tr><td>鈴木 花子</td><td>応対者</td><td>上田 美咲</td></tr>
+<tr><td>青木 さくら</td><td>拠点</td><td>石川</td></tr>
+<tr><td>上田 美咲</td><td>拠点</td><td>栃木</td></tr>
+</tbody></table>
+</div>
+<p class="rowcount">（8行）</p>
+<div class="codeblock"><div class="codecap">SQL 2-2　佐藤 一郎さんの応対者を探す</div><pre><code>SELECT object
+FROM triples
+WHERE subject = '佐藤 一郎'
+AND predicate = '応対者';</code></pre></div>
+<p class="runnote">▶ 結果の表（SQLite 3.53.1（Python 3.13の標準ライブラリsqlite3）で動作確認済み）</p>
+<div class="tablewrap"><table class="result">
+<thead><tr><th>object</th></tr></thead>
+<tbody>
+<tr><td>青木 さくら</td></tr>
+<tr><td>井上 大輔</td></tr>
+</tbody></table></div>
+<p class="rowcount">（2行）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>object（目的語）の列を取り出す</td><td>ほしいのは「誰が応対したか」＝目的語</td></tr>
+<tr><td>2</td><td>triples の表から</td><td>トリプルはすべてこの1つの表に入っている</td></tr>
+<tr><td>3</td><td>主語が「佐藤 一郎」の行に絞る</td><td>まず「誰について」の事実かを決める</td></tr>
+<tr><td>4</td><td>さらに、述語が「応対者」の行に絞る</td><td>AND（かつ）で条件を足す（第7章）。住所の事実を除くため</td></tr>
+</tbody></table>
+</div>
+<p>1つの表に何でも入るのは便利ですが、「住所」も「応対者」も同じ object 列に入るので、型（第3章）で守ることができません。用途に合ったモデルを選ぶことが大切です。</p>
+<p class="memo"><strong>言葉メモ</strong> プロパティ（property）：性質・属性 ／ RDF：Resource Description Framework＝資源を記述する枠組み。Webの標準化団体W3Cが決めた形式 ／ SPARQL：SPARQL Protocol and RDF Query Language＝RDFを問い合わせる言葉</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> グラフ型のデータモデル graph data model</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：ものをノード（点）、つながりをエッジ（線）で表すデータモデル。プロパティグラフとトリプルストアがある</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：人間関係の相関図。人を丸、関係を矢印で描き、矢印をたどって「知り合いの知り合い」を探す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>graph（点と線の図。グラフ理論から）＋data model。棒グラフ・折れ線グラフのグラフとは別の意味</dd>
+<dt>② 仕組み</dt><dd>プロパティグラフは、ノードとエッジに「名前=値」を持たせる。トリプルストアは、事実を主語・述語・目的語の3つ組で持つ</dd>
+<dt>③ なぜ生まれたか</dt><dd>関係モデルでは、つながりを何段もたどると、表を何度も結合して重くなる。つながりそのものを主役にするために生まれた</dd>
+<dt>④ 世の中では</dt><dd>SNSの友達のつながり、商品のおすすめ、不正送金の発見、組織をまたぐ公開データのつなぎ合わせ</dd>
+<dt>⑤ 会社では</dt><dd>「誰が誰を紹介したか」「同じ電話番号を使う顧客のつながり」のような分析で候補になる。使うかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>プロパティグラフは線にも性質を持てる。トリプルストアは3つ組だけで書く。ネットワークモデル（2-2）は、決まった形のレコードをポインタでつなぐ古いモデル</dd>
+<dt>⑦ よくある誤解</dt><dd>「グラフ型＝新しいから関係モデルより上」は誤解。集計や大量の更新は関係モデルのほうが得意なことが多い</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> ものを丸、つながりを線で描いて、データにしたもの</li><li><strong>中学生</strong> 点と線で、ものとそのつながりを表すデータの形</li><li><strong>高校生</strong> ノードとエッジでデータを表し、つながりの探索が得意なモデル</li><li><strong>IT未経験の社会人</strong> 人や物の「つながり」を線のまま保存し、たどりやすくした形</li><li><strong>専門家</strong> 頂点と辺（と属性）でデータを表し、経路探索を主とするモデル</li></ol></div>
+<p class="drift">たとえのずれ：相関図は人が見て描くが、グラフ型データベースは何百万のノードを、決まった問合せ言葉で機械がたどる</p>
+</div>
+</div>
+<h2 id="s2-5">2-5 関係データベース以外 ― NoSQLの入口</h2>
+<p>関係モデル以外のデータベースをまとめてNoSQL（ノーエスキューエル）と呼びます。「Not only SQL（SQLだけではない）」の略と説明されることが多い言葉です。2000年代後半、巨大なWebサービスが、関係データベース1台では処理しきれない量のデータを扱うようになって広まりました。</p>
+<p class="tabcap">表2-2　NoSQLの主な型</p>
+<div class="tablewrap"><table>
+<thead><tr><th>型</th><th>データの形</th><th>向いている仕事</th><th>製品の例</th></tr></thead>
+<tbody>
+<tr><td>キーバリュー型</td><td>「キー（鍵）→値」の組だけ。辞書（第4巻第9章のハッシュ表）と同じ形</td><td>ログイン中の状態、一時的な保存（キャッシュ）</td><td>Redis</td></tr>
+<tr><td>ドキュメント型</td><td>JSON（第4巻 第18章）のような入れ子の文書を、そのまま1件として保存</td><td>項目が人によって違うデータ、Webアプリの設定</td><td>MongoDB</td></tr>
+<tr><td><ins class="fix" title="修正 5-003: ワイドカラム型と、分析用の列指向（カラムナ）型は別物のため">ワイドカラム型（列ファミリー型）</ins></td><td>行ごとに違う列を持てる、巨大な表<ins class="fix" title="修正 5-003: 分析用の「列指向（カラムナ）型」データベースとは別の仕組みであることの注記">（データを列ごとにまとめて持つ、分析用の列指向（カラムナ）型とは別のもの）</ins></td><td>大量の書き込み、時系列の記録</td><td>Cassandra</td></tr>
+<tr><td>グラフ型</td><td>ノードとエッジ（2-4）</td><td>つながりの探索</td><td>Neo4j</td></tr>
+</tbody></table>
+</div>
+<p>NoSQLは、たくさんのサーバーに分けて置く（第18章のシャーディング）のが得意な代わりに、関係データベースが持つ強い約束ごと（表の形のきまり、第14章のトランザクションの厳しい性質）の一部をゆるめているものが多くあります。逆に、最近は関係データベースもJSONを保存できるなど、境目はあいまいになっています。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> NoSQL Not only SQL</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：関係モデル（表とSQL）以外のデータモデルを使うデータベースの総称</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：書類のしまい方の多様化。全部を同じ様式の帳簿に書くのをやめ、メモ帳・封筒・相関図も使い分ける</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>「SQLではない（No SQL）」ではなく「SQLだけではない（Not only SQL）」と説明されることが多い</dd>
+<dt>② 仕組み</dt><dd>キーバリュー・ドキュメント・列指向・グラフの各型がある。多くはデータを複数のサーバーに分けて置くのが得意</dd>
+<dt>③ なぜ生まれたか</dt><dd>巨大なWebサービスで、データの量と速さが関係データベース1台の限界を超え、形の自由さと分散のしやすさが求められた</dd>
+<dt>④ 世の中では</dt><dd>SNSのタイムライン、スマホゲームのデータ、Webの一時保存（キャッシュ）など</dd>
+<dt>⑤ 会社では</dt><dd>コールセンターの基幹データは関係データベースが多いが、ログや一時保存にNoSQLを使う場合もある。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>NoSQLはモデルの種類の総称。SQLは関係データベースの言葉。SQLiteは関係データベースの製品でNoSQLではない</dd>
+<dt>⑦ よくある誤解</dt><dd>「NoSQLはSQLを一切使わない」は誤解。SQLに似た問合せ言葉を持つ製品もある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 表を使わない、いろいろな形のデータのしまい方</li><li><strong>中学生</strong> 表の形にしばられない、表以外の形のデータベースのこと</li><li><strong>高校生</strong> キーバリュー・文書・列・グラフ型など、関係モデル以外のDB</li><li><strong>IT未経験の社会人</strong> 大量・自由な形のデータ向けに、表の約束をゆるめたDB</li><li><strong>専門家</strong> 非関係型データモデルを採るDBの総称。分散性・柔軟性を重視</li></ol></div>
+<p class="drift">たとえのずれ：メモ帳は自分だけで使うが、NoSQLは何百台ものサーバーで大勢が同時に使う前提で作られている</p>
+</div>
+</div>
+<h2 id="s2-6">2-6 SQLを読む練習</h2>
+<div class="codeblock"><div class="codecap">SQL 2-3　トリプルの表を逆向きに読む</div><pre><code>SELECT subject
+FROM triples
+WHERE predicate = '応対者'
+AND object = '青木 さくら';</code></pre></div>
+<p class="runnote">▶ 結果の表：自分で予想して書き込む（答えは巻末の解答・解説編。制作時にSQLiteで実行して確かめた結果を載せています）</p>
+<div class="tablewrap"><table class="explain">
+<thead><tr><th>行</th><th>何をしているか</th><th>なぜそう書くか</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>subject（主語）の列を取り出す</td><td>ほしいのは「誰が」＝主語</td></tr>
+<tr><td>2</td><td>triples の表から</td><td>2-4の表を見ながら読む</td></tr>
+<tr><td>3</td><td>述語が「応対者」の行に絞る</td><td>住所や拠点の事実を除く</td></tr>
+<tr><td>4</td><td>さらに、目的語が「青木 さくら」の行に絞る</td><td>「青木さんが応対した人」を逆向きに探している</td></tr>
+</tbody></table>
+</div>
+<p>結果の表は何行になるでしょうか。2-4の triples の表を上から見て、条件に合う行に印をつけてから書いてみてください。</p>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong>　関係データベースの用語の組合せとして、適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア タプル＝行、属性＝列</li><li data-k="イ">イ タプル＝列、属性＝行</li><li data-k="ウ">ウ タプル＝表、属性＝行</li><li data-k="エ">エ タプル＝列、属性＝表</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　階層モデルの特徴として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア データを表で表し、表どうしを値でつなぐ</li><li data-k="イ">イ 1つの子が、複数の親を持つことができる</li><li data-k="ウ">ウ データを主語・述語・目的語の3つ組で表すので検索が速い</li><li data-k="エ">エ データを木の形で表し、子から見た親は1つだけである</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ウ">
+<p class="qz-stem"><strong>問3</strong>　関係スキーマの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア ある時点で表に入っている行の集まりで、更新のたびに変わる</li><li data-k="イ">イ 2つの表のつながりを線で描いた図</li><li data-k="ウ">ウ 表の名前と、属性（列）の名前の並びで表した表の形</li><li data-k="エ">エ 属性が取りうる値の集まり</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　プロパティグラフの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア キーと値の組だけを保存する</li><li data-k="イ">イ ノードとエッジの両方に、「名前=値」の性質を持たせることができる</li><li data-k="ウ">ウ 必ず主語・述語・目的語の3つの列だけの表で保存する決まりになっている</li><li data-k="エ">エ 子は親を1つしか持てない</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ア">
+<p class="qz-stem"><strong>まとめ問題</strong>　先輩から「顧客が別の顧客を紹介する制度を始めたい。紹介の紹介の紹介…と何段もたどって、誰が一番多くの人につながっているかを調べたいんだけど、今の表の形で大丈夫かな」と聞かれた。最も適切な返事はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア つながりを何段もたどる処理が中心なら、グラフ型のデータモデルが向いています。今の関係データベースでも表せますが、段数が増えると重くなりやすいので、件数と頻度を確かめてから決めましょう</li><li data-k="イ">イ 関係データベースでは、つながりを表すことは一切できません</li><li data-k="ウ">ウ 階層モデルなら、1人の顧客が何人を紹介しても、親を1つにしなくてよいので最適です</li><li data-k="エ">エ NoSQLにすれば、必ず関係データベースより速く正確になります</li></ol>
+</div>
+<div class="pager"><span><a href="ch01.html">← 第1章 データベースとは何か</a></span><span><a href="ch03.html">第3章 表の基本 →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch02" data-qid="問1">
+<p>問1 答え ア　タプル＝行、属性＝列、関係＝表（2-3、表2-1）。イ・エは行と列を逆にしている。ウはタプルを表と取り違えている。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch02" data-qid="問2">
+<p>問2 答え エ　階層モデルは木の形で、子から見た親は1つ（2-2）。アは関係モデル、イはネットワークモデル、ウはトリプルストアの説明。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch02" data-qid="問3">
+<p>問3 答え ウ　関係スキーマは 表名(属性, …) の形（2-3）。アは実現値、イはE-R図（第4章）、エは定義域。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch02" data-qid="問4">
+<p>問4 答え イ　プロパティグラフは、ノードにもエッジにもプロパティを持てる（2-4）。アはキーバリュー型、ウはトリプルの説明だが、トリプルストアは「表で保存しなければならない」わけではない。エは階層モデル。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch02" data-qid="ボス">
+<p>まとめ問題 答え ア　つながりを何段もたどる処理はグラフ型が得意（2-4）。関係データベースでも、紹介した人と紹介された人の番号を持つ表を作れば表せ、SQLで何段もたどる書き方（再帰的な問合せ）もあるが、段数が増えると重くなりやすい。イは誤りで、関係データベースは値でつながりを表せる。ウの階層モデルは逆で、親は1つに限られ、つながりの網には向かない。エの「必ず速く正確」は言い過ぎ。NoSQLにも苦手な仕事がある。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol5.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

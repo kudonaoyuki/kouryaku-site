@@ -1,0 +1,118 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第1巻 第1章 ネットワークとは何か ― 全体像 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第1巻 第1章 ネットワークとは何か ― 全体像。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol1/ch01.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第1巻 ネットワークの基礎</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="cur" href="ch01.html">第1章 ネットワークとは何か ― 全体像</a><a class="" href="ch02.html">第2章 数の準備 ― ビット・2進数・通信速度</a><a class="" href="ch03.html">第3章 LANの中身 ― ケーブル・スイッチ・無線LAN</a><a class="" href="ch04.html">第4章 通信の「階層」 ― OSI参照モデルとTCP/IP</a><a class="" href="ch05.html">第5章 IPアドレス ― ネットワークの住所</a><a class="" href="ch06.html">第6章 ルーターと住所の変換 ― 外へ出る道</a><a class="" href="ch07.html">第7章 TCP・UDP・ポート番号 ― 届け方と部屋番号</a><a class="" href="ch08.html">第8章 DHCP ― 設定を自動で配る係</a><a class="" href="ch09.html">第9章 DNS ― 名前を住所に変える</a><a class="" href="ch10.html">第10章 Webの仕組み ― ブラウザで何が起きているか</a><a class="" href="ch11.html">第11章 メールの仕組み ― 先輩が聞かれた質問に答える</a><a class="" href="ch12.html">第12章 回線と拠点をつなぐ ― WAN・インターネット回線・VPN・モバイル</a><a class="" href="ch13.html">第13章 ネットワークの入口を守る ― セキュリティへの橋渡し</a><a class="" href="ch14.html">第14章 「ネットが見られない」を切り分ける ― 実践とネットワーク管理</a><a class="" href="ch15.html">第15章 職場で確認すること ― 自分の会社のネットワーク図を描く</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録（シラバス対応表・用語集・出典一覧）</a></nav><main><!-- title: 第1章 ネットワークとは何か ― 全体像 -->
+<h1>第1章　ネットワークとは何か ― 全体像</h1>
+<p>家の中の道、町の道、世界の道。データは道を乗り継いで旅をする。</p>
+<div class="point">
+<p><strong>この章のポイント</strong></p>
+<p>ネットワーク＝機器どうしを線や電波でつないで、データをやり取りできるようにしたもの。</p>
+<p>範囲の大きさで呼び名が変わる：建物の中はLAN、離れた場所をつなぐのがWAN、世界中のネットワークをつないだものがインターネット。</p>
+<p>データはパケットという小包に小分けして送り、プロトコル（決まりごと）に従ってやり取りする。</p>
+</div>
+
+<h2>1-1 ネットワーク・LAN・WAN・インターネットの違い</h2>
+<p>ネットワーク（network）は、もともと「網（net）の目のようにつながったもの」という意味です。ITでは、PCやスマホ、プリンターなどの機器を、ケーブルや電波でつないで、データをやり取りできるようにしたものを指します。</p>
+<p>ネットワークは、範囲の大きさで呼び名が変わります。</p>
+<table>
+<tr><th>呼び名</th><th>元の英語</th><th>範囲</th><th>たとえ</th><th>誰が用意する？</th></tr>
+<tr><td>LAN（ラン）</td><td>Local Area Network（局所的な範囲の網）</td><td>1つの建物・フロアの中</td><td>家の中の廊下</td><td>自分たち（会社）</td></tr>
+<tr><td>WAN（ワン）</td><td>Wide Area Network（広い範囲の網）</td><td>離れた拠点どうし（石川⇔東京など）</td><td>町と町を結ぶ道路</td><td>通信事業者の回線を借りる</td></tr>
+<tr><td>インターネット</td><td>Internet（inter＝間、net＝網。網と網の間をつなぐもの）</td><td>世界中</td><td>世界中の道路網</td><td>世界中の組織が少しずつ持ち寄る</td></tr>
+</table>
+<figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 1012 517" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図1-1 家（LAN）→町（WAN）→世界（インターネット）の三段の地図" style="--mw:830px"><defs><marker id="v1f1_1a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><rect x="8" y="8" width="996" height="502" rx="18" fill="#fff" stroke="#1c2f5e" stroke-width="2.5" stroke-dasharray="10 7"/><text x="35" y="46" font-size="21.6" fill="#1c2f5e" font-weight="700" text-anchor="start">③ 世界（インターネット）</text><text x="35" y="76" font-size="15.1" fill="#555" font-weight="400" text-anchor="start">世界中のネットワークを、通信事業者どうしがつないだもの</text><rect x="34" y="97" width="670" height="395" rx="14" fill="#f3f6fa" stroke="#1c2f5e" stroke-width="2" stroke-dasharray="4 4"/><text x="58" y="134" font-size="20.5" fill="#1c2f5e" font-weight="700" text-anchor="start">② 町（WAN）</text><text x="58" y="162" font-size="15.1" fill="#555" font-weight="400" text-anchor="start">離れた拠点どうしを、借りた回線でつなぐ</text><rect x="60" y="183" width="295" height="282" rx="12" fill="#e6f4f1" stroke="#1e8a7a" stroke-width="2.5"/><text x="208" y="220" font-size="18.4" fill="#1e8a7a" font-weight="700" text-anchor="middle">① 家（LAN）：石川</text><rect x="88" y="248" width="80" height="52" rx="3" fill="#fff" stroke="#222" stroke-width="1.3"/><text x="128" y="280" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">PC</text><rect x="223" y="248" width="80" height="52" rx="3" fill="#fff" stroke="#222" stroke-width="1.3"/><text x="263" y="280" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">PC</text><path d="M128,300 L128,318 L183,318 L183,335" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M263,300 L263,318 L233,318 L233,335" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="156" y="335" width="104" height="38" rx="4" fill="#5f6b7e"/><text x="208.0" y="359.4" font-size="16.2" fill="#fff" font-weight="400" text-anchor="middle">スイッチ</text><path d="M208,373 L208,405" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="156" y="405" width="104" height="38" rx="19" fill="#1c2f5e"/><text x="208.0" y="429.4" font-size="16.2" fill="#fff" font-weight="400" text-anchor="middle">ルーター</text><rect x="407" y="183" width="295" height="282" rx="12" fill="#e6f4f1" stroke="#1e8a7a" stroke-width="2.5"/><text x="555" y="220" font-size="18.4" fill="#1e8a7a" font-weight="700" text-anchor="middle">① 家（LAN）：東京</text><rect x="435" y="248" width="80" height="52" rx="3" fill="#fff" stroke="#222" stroke-width="1.3"/><text x="475" y="280" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">PC</text><rect x="570" y="248" width="80" height="52" rx="3" fill="#fff" stroke="#222" stroke-width="1.3"/><text x="610" y="280" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">PC</text><path d="M475,300 L475,318 L530,318 L530,335" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M610,300 L610,318 L580,318 L580,335" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="503" y="335" width="104" height="38" rx="4" fill="#5f6b7e"/><text x="555.0" y="359.4" font-size="16.2" fill="#fff" font-weight="400" text-anchor="middle">スイッチ</text><path d="M555,373 L555,405" fill="none" stroke="#222" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="503" y="405" width="104" height="38" rx="19" fill="#1c2f5e"/><text x="555.0" y="429.4" font-size="16.2" fill="#fff" font-weight="400" text-anchor="middle">ルーター</text><path d="M260,428 Q370,500 503,428" fill="none" stroke="#1c2f5e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="10 7"/><text x="368" y="484" font-size="15.1" fill="#1c2f5e" font-weight="700" text-anchor="middle">借りた回線</text><ellipse cx="845" cy="300" rx="112" ry="76" fill="#e9eef7" stroke="#1c2f5e" stroke-width="3"/><text x="845" y="293.8" font-size="18.4" fill="#1c2f5e" font-weight="700" text-anchor="middle">他の会社や</text><text x="845" y="318.4" font-size="18.4" fill="#1c2f5e" font-weight="700" text-anchor="middle">世界中のサーバー</text><path d="M607,424 Q690,410 735,333" fill="none" stroke="#1c2f5e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v1f1_1a1c2f5e)"/><text x="745" y="425" font-size="15.1" fill="#222" font-weight="400" text-anchor="start">プロバイダ経由</text></svg></div><figcaption>図1-1　家（LAN）→町（WAN）→世界（インターネット）の三段の地図。線の種類：実線＝LAN、点線＝WAN、太い破線の枠＝インターネット（図の中身：③世界（インターネット）＝世界中のネットワークを、通信事業者どうしがつないだもの／②町（WAN）＝離れた拠点どうしを、借りた回線でつなぐ／①家（LAN）石川・①家（LAN）東京：それぞれPC・スイッチ・ルーター／プロバイダ経由で他の会社や世界中のサーバーへ）［注記：図の中の「プロバイダ経由」の太い矢印はインターネットへの接続を表し、LANではありません。凡例の「実線＝LAN」は、各拠点の四角の中の細い実線のことです。］</figcaption></figure>
+<div class="box">
+<h3>「インターネット」と「WAN」は何が違う？</h3>
+<p>WANは自分の会社の拠点どうしをつなぐ道（関係者だけが通る）、インターネットは誰でも通れる世界中の道です。ただし、インターネットの上に「自分たち専用の通り道」を作ってWANの代わりにする方法（VPN）もあり、境目はあいまいになっています（第12章）。</p>
+</div>
+<h3>この節で出た言葉</h3>
+<table>
+<tr><td>データ</td><td>コンピューターが扱う情報。文字・画像・音声など、すべて最後は0と1の並び（第2章）</td></tr>
+<tr><td>サーバー</td><td>サービスを提供する側のコンピューター。Webページやメールを「出す側」</td></tr>
+<tr><td>スイッチ</td><td>LANの中で、ケーブルを束ねて機器どうしをつなぐ箱（第3章）</td></tr>
+<tr><td>ルーター</td><td>ネットワークとネットワークの境目にいて、外への道案内をする機器（第6章）</td></tr>
+<tr><td>回線</td><td>建物の外と通信するための道（光ファイバーなど）。通信事業者から借りる</td></tr>
+<tr><td>プロバイダ（ISP）</td><td>Internet Service Provider。インターネットへの接続を提供する会社（第12章）</td></tr>
+</table>
+
+<h2>1-2 データは小分けにして送る（パケット）</h2>
+<p>大きなファイル（たとえば100MBの資料）を、そのまま1つの塊で送ると、その間ずっと回線を独り占めしてしまい、他の人の通信が止まります。途中で1か所でも壊れたら、全部送り直しです。</p>
+<p>そこでネットワークでは、データをパケット（packet＝小包）という小さな単位に小分けして送ります。1つ1つのパケットには、荷札のように宛先と差出人、それが何番目かという情報がつきます。受け取った側は、番号を見て元のデータに組み立て直します。</p>
+<div class="anim" data-anim="packet"></div>
+<details class="mo-alt"><summary>図1-2（同じ内容の、動かない図）を見る</summary><figure><div class="figbox"><svg class="figsvg figwide" viewBox="0 0 1006 301" xmlns="http://www.w3.org/2000/svg" font-size="14" role="img" aria-label="図1-2 データをパケットに小分けして送る図" style="--mw:825px"><defs><marker id="v1f1_2a1c2f5e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2f5e"/></marker></defs><rect x="8" y="55" width="177" height="140" rx="10" fill="#e9eef7" stroke="#1c2f5e" stroke-width="1.8"/><text x="96" y="109.8" font-size="20.5" fill="#1c2f5e" font-weight="700" text-anchor="middle">元のデータ</text><text x="96" y="130.0" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle"></text><text x="96" y="152.4" font-size="16.2" fill="#555" font-weight="400" text-anchor="middle">（例：資料1つ）</text><path d="M190,127 L240,127" fill="none" stroke="#1c2f5e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v1f1_2a1c2f5e)"/><text x="215" y="108" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">小分け</text><path d="M470,40 L598,40" fill="none" stroke="#9aa3b2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M470,212 L598,212" fill="none" stroke="#9aa3b2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M470,40 L470,212" fill="none" stroke="#9aa3b2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M598,40 L598,212" fill="none" stroke="#9aa3b2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M470,127 L598,127" fill="none" stroke="#9aa3b2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M392,127 L470,40" fill="none" stroke="#9aa3b2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M392,127 L470,212" fill="none" stroke="#9aa3b2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M678,127 L598,40" fill="none" stroke="#9aa3b2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M678,127 L598,212" fill="none" stroke="#9aa3b2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="470" cy="40" rx="14" ry="14" fill="#fff" stroke="#9aa3b2" stroke-width="2"/><ellipse cx="598" cy="40" rx="14" ry="14" fill="#fff" stroke="#9aa3b2" stroke-width="2"/><ellipse cx="533" cy="127" rx="14" ry="14" fill="#fff" stroke="#9aa3b2" stroke-width="2"/><ellipse cx="470" cy="212" rx="14" ry="14" fill="#fff" stroke="#9aa3b2" stroke-width="2"/><ellipse cx="598" cy="212" rx="14" ry="14" fill="#fff" stroke="#9aa3b2" stroke-width="2"/><rect x="256" y="8" width="30" height="52" rx="3" fill="#c0651a"/><text x="271" y="40" font-size="14.0" fill="#fff" font-weight="400" text-anchor="middle">札</text><rect x="286" y="8" width="70" height="52" rx="3" fill="#fff" stroke="#222" stroke-width="1.4"/><text x="321" y="40" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">本体1</text><rect x="256" y="100" width="30" height="52" rx="3" fill="#c0651a"/><text x="271" y="132" font-size="14.0" fill="#fff" font-weight="400" text-anchor="middle">札</text><rect x="286" y="100" width="70" height="52" rx="3" fill="#fff" stroke="#222" stroke-width="1.4"/><text x="321" y="132" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">本体2</text><rect x="256" y="190" width="30" height="52" rx="3" fill="#c0651a"/><text x="271" y="222" font-size="14.0" fill="#fff" font-weight="400" text-anchor="middle">札</text><rect x="286" y="190" width="70" height="52" rx="3" fill="#fff" stroke="#222" stroke-width="1.4"/><text x="321" y="222" font-size="16.2" fill="#222" font-weight="400" text-anchor="middle">本体3</text><path d="M362,33 Q420,22 455,38" fill="none" stroke="#1c2f5e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v1f1_2a1c2f5e)"/><path d="M362,127 L388,127" fill="none" stroke="#1c2f5e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v1f1_2a1c2f5e)"/><path d="M362,217 Q420,228 455,214" fill="none" stroke="#1c2f5e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v1f1_2a1c2f5e)"/><path d="M684,127 L748,127" fill="none" stroke="#1c2f5e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#v1f1_2a1c2f5e)"/><text x="716" y="108" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle">組み立て</text><rect x="758" y="55" width="240" height="140" rx="10" fill="#e6f4f1" stroke="#1e8a7a" stroke-width="1.8"/><text x="878" y="109.8" font-size="20.5" fill="#1e8a7a" font-weight="700" text-anchor="middle">届いたデータ</text><text x="878" y="130.0" font-size="15.1" fill="#222" font-weight="400" text-anchor="middle"></text><text x="878" y="152.4" font-size="16.2" fill="#333" font-weight="400" text-anchor="middle">札の番号順に並べ直す</text><text x="533" y="272" font-size="16.2" fill="#333" font-weight="400" text-anchor="middle">パケットごとに、空いている道を通ることもある</text><rect x="256" y="272" width="30" height="22" rx="0" fill="#c0651a"/><text x="298" y="290" font-size="16.2" fill="#333" font-weight="400" text-anchor="start">＝荷札（ヘッダ）：宛先・差出人・番号など</text></svg></div><figcaption>図1-2　データはパケットに小分けして送り、受け取った側で組み立て直す（図の中身：元のデータ（例：資料1つ）→小分け→［札＋本体1］［札＋本体2］［札＋本体3］→札の番号順に並べ直す→組み立て→届いたデータ。札＝荷札（ヘッダ）：宛先・差出人・番号などが書いてある。空いている道を通ることもある）</figcaption></figure></details>
+<p>小分けにする利点は3つです。①回線を多くの人で分け合える（順番に少しずつ流せる）、②壊れたら、その小包だけ送り直せばよい、③道が混んでいたり切れていたりしても、別の道を通れる。このように回線を分け合う方式をパケット交換と呼びます。昔の電話のように、話している間ずっと1本の線を確保する方式は回線交換といいます。</p>
+<h3>この節で出た言葉</h3>
+<table>
+<tr><td>MB（メガバイト）</td><td>データの量の単位。約100万バイト（第2章）</td></tr>
+<tr><td>ヘッダ</td><td>header＝頭につけるもの。パケットの先頭につく荷札の部分</td></tr>
+<tr><td>パケット交換</td><td>データを小包に分け、回線を多くの通信で分け合う方式</td></tr>
+<tr><td>回線交換</td><td>通信の間ずっと、1本の通り道を独り占めする方式（昔の電話）</td></tr>
+</table>
+
+<h2>1-3 通信の「決まりごと」＝プロトコル</h2>
+<p>日本人どうしなら日本語で話せますが、言葉が違うと会話できません。コンピューターも同じで、メーカーやOSが違っても通信できるのは、「どういう順番で、どんな形のデータを送るか」という共通の決まりごとを、みんなが守っているからです。この決まりごとをプロトコルといいます。</p>
+<p>プロトコルは1つではなく、役割ごとにたくさんあります。この巻で出てくる主なものを先に並べておきます。</p>
+<table>
+<tr><th>プロトコル</th><th>何の決まりごと？</th><th>章</th></tr>
+<tr><td>IP</td><td>住所（IPアドレス）をつけて、ネットワークをまたいで届ける</td><td>第5・6章</td></tr>
+<tr><td>TCP／UDP</td><td>確実に届けるか（TCP）、速さ優先で送るか（UDP）</td><td>第7章</td></tr>
+<tr><td>DHCP</td><td>PCに住所などの設定を自動で配る</td><td>第8章</td></tr>
+<tr><td>DNS</td><td>名前（例：example.jp）を住所（IPアドレス）に変える</td><td>第9章</td></tr>
+<tr><td>HTTP／HTTPS</td><td>Webページをやり取りする</td><td>第10章</td></tr>
+<tr><td>SMTP／POP3／IMAP</td><td>メールを送る・受け取る</td><td>第11章</td></tr>
+</table>
+<p>そして、これらのプロトコルは「階層」（役割の段）に分けて重ねて使います。どの段に何があるかは第4章で整理します。</p>
+<figure>
+<table>
+<tr><td>Windows の PC<br><small>メーカーA</small></td><td>共通の決まりごと＝プロトコル（HTTP、TCP、IP…）</td><td>Linux のサーバー<br><small>メーカーB</small></td></tr>
+</table>
+<figcaption>図1-3　プロトコルは、機器どうしの「共通語」（作った会社が違っても、同じ決まりを守れば話が通じる）</figcaption></figure>
+<h3>この節で出た言葉</h3>
+<table>
+<tr><td>OS</td><td>Operating System。PCを動かす土台のソフト（Windows、macOS、Linuxなど）。第2巻（コンピューターとOS）で詳しく</td></tr>
+<tr><td>Linux</td><td>サーバーでよく使われるOS。無料で公開されている</td></tr>
+<tr><td>階層</td><td>役割ごとに段に分けて重ねた構造（第4章）</td></tr>
+</table>
+
+<div class="tc">
+<h3 class="tc-name">重要用語　プロトコル　protocol（もとは外交の「儀礼・手順書」）</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>① 一言で</strong>機器どうしが通信するときの共通の決まりごと</p>
+<p class="tc-ana"><strong>② たとえ</strong>手紙の書き方（宛名は表の中央、差出人は裏、切手は左上…）。決まった書き方を守るから、全国どこの郵便局でも届く</p>
+<dl class="tc-seven"><dt>③ 仕組み</dt><dd>「最初に何を送るか」「データの何バイト目に何を書くか」「エラーのときどう返すか」などを細かく定めた文書がある。インターネットの主なプロトコルはRFCという公開文書で決められている</dd><dt>④ なぜ必要か</dt><dd>メーカーやOSが違う機器どうしでも通信できるようにするため</dd><dt>⑤ 現場では</dt><dd>「ポートを開けて」「HTTPSで」「IMAPで設定」などの会話は、すべてプロトコルの名前が入っている</dd><dt>⑥ 関連用語</dt><dd>OSI参照モデル、TCP/IP、RFC、ポート番号</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong>コンピューターどうしがおしゃべりするときの「ルール」。ルールが同じだから、違う会社のコンピューターでもお話できるよ。</li><li><strong>中学生</strong>手紙の書き方が決まっているから全国に届くのと同じ。ネットでも「送る順番」と「書き方」が決まっている。</li><li><strong>高校生</strong>通信の手順とデータの形式を定めた規格。Webを見るならHTTP、メールを送るならSMTP、というように用途ごとにある。</li><li><strong>IT未経験の社会人</strong>業務ソフトの設定画面で「IMAP」「SMTP」などを選ぶのは、どの決まりごとで通信するかを選んでいる。合っていないとつながらない。</li><li><strong>専門家</strong>通信主体間のメッセージの構文・意味・手順（シーケンス）の取り決め。TCP/IPスイートの各プロトコルはIETFがRFCとして標準化している。</li></ol></div>
+<h4>たとえの「ずれ」</h4>
+<p>手紙の書き方は少し間違えても配達員が気を利かせて届けてくれますが、プロトコルは1文字違うだけで通じないことが多いです。機械は「察して」くれません。</p>
+</div>
+</div>
+
+<h3>■ 今の会社ではどこで出てくるか</h3>
+<p>石川の自席PCから、東京拠点のPCにファイルを送るとき、データが通る順番は、たとえば次のようになります。実際の機器と回線の構成は職場で確認。</p>
+<ol>
+<li>自席PC → LANケーブル → フロアのスイッチ（ここまでLAN）</li>
+<li>石川拠点のルーター（LANの出口）</li>
+<li>拠点間の回線（WAN）。専用の回線か、インターネット＋VPNか、クラウド経由かは職場で確認</li>
+<li>東京拠点のルーター → スイッチ → 相手のPC</li>
+</ol>
+<p>「ファイルを直接PCに送る」のではなく、クラウドのファイル共有サービスに置く形もあります。その場合、データは石川→インターネット→サービスのサーバー→インターネット→東京、と旅をします。どちらなのかも職場で確認してください。</p>
+
+<h2>確認問題　第1章</h2>
+<p>答えと解説は次の欄</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　LANの説明として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　世界中のネットワークを相互につないだもの</li><li data-k="イ">イ　離れた拠点どうしを、通信事業者の回線でつないだネットワーク</li><li data-k="ウ">ウ　1つの建物やフロアなど、限られた範囲の機器をつないだネットワーク</li><li data-k="エ">エ　スマートフォン専用の通信網</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ウ">
+<p class="qz-stem"><strong>問2</strong>　データをパケットに分けて送る利点として、適切でないものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　1本の回線を多くの通信で分け合える</li><li data-k="イ">イ　一部が壊れても、その部分だけ送り直せばよい</li><li data-k="ウ">ウ　通信の間、1本の線を確実に独り占めできる</li><li data-k="エ">エ　道が混んでいれば、別の経路を通れる</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　プロトコルの説明として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　通信に使うケーブルの種類</li><li data-k="イ">イ　データを暗号化するための鍵</li><li data-k="ウ">ウ　ネットワークにつながっている機器の一覧</li><li data-k="エ">エ　通信するときの手順やデータの形式についての取り決め</li></ol>
+</div>
+<div class="box ans">
+<h3>答えと解説（第1章）</h3>
+<div class="ans-item" data-qid="問1"><p><strong>問1　ウ</strong>　LANは建物の中など限られた範囲。アはインターネット、イはWAN、エはモバイル通信網（第12章）の説明です。</p></div>
+<div class="ans-item" data-qid="問2"><p><strong>問2　ウ</strong>　1本の線を独り占めするのは回線交換の性質で、パケット交換の利点ではありません。ア・イ・エはパケット交換の利点です。</p></div>
+<div class="ans-item" data-qid="問3"><p><strong>問3　エ</strong>　アは物理的な媒体（第3章）、ウは構成管理の台帳（第14章）、イは暗号の鍵（第3巻 セキュリティ）の話で、プロトコルそのものではありません。</p></div>
+</div>
+<div class="pager"><span><a href="ch00.html">← はじめに この巻の使い方</a></span><span><a href="ch02.html">第2章 数の準備 ― ビット・2進数・通信速度 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol1.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../motion.js"></script><script src="../app.js" defer></script></body></html>

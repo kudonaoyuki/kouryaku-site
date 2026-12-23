@@ -1,0 +1,475 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第14巻 第5章 止まらない設計と災害対策 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第14巻 第5章 止まらない設計と災害対策。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol14/ch05.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第14巻 AWSで設計する（SAA-C03）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 安全なアクセスを設計する</a><a class="" href="ch02.html">第2章 安全なネットワークとアプリを設計する</a><a class="" href="ch03.html">第3章 データを守る設計</a><a class="" href="ch04.html">第4章 スケールする疎結合の設計</a><a class="cur" href="ch05.html">第5章 止まらない設計と災害対策</a><a class="" href="ch06.html">第6章 ストレージとコンピューティングの性能</a><a class="" href="ch07.html">第7章 データベースとネットワークの性能</a><a class="" href="ch08.html">第8章 データの取り込みと変換</a><a class="" href="ch09.html">第9章 コストを最適化する設計</a></nav><main>
+<h1>第5章 止まらない設計と災害対策</h1>
+<p class="subtitle">― マルチAZ・フェイルオーバー・DR戦略</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 5</p>
+<p>「止まらないシステムにしてください」と言われたとき、まず決めるのは「どれだけ止まってよいか」「どれだけデータを失ってよいか」という物差しです。この章では、その物差し（可用性・RTO・RPO）から出発して、アベイラビリティーゾーン（AZ）をまたぐ形、データを失わない形、リージョンをまたぐ災害対策（DR）の4つの戦略、そして止まらない状態を保ち続ける仕組みを、「なぜその設計にするのか」「似た選択肢のどれを選ぶか」の目線で学びます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>5日　1日目 5-1、2日目 5-2、3日目 5-3、4日目 5-4、5日目 5-5〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★（この本の目安） <span data-src="aws-saa-c03-guide">分野2「レジリエントなアーキテクチャの設計」（採点される問題の26%）</span>のタスク2.2。タスクごとの割合は試験ガイドに書かれていない。RTO・RPOと4つのDR戦略（何がDRリージョンで動いているか）、RDSのマルチAZ配置とリードレプリカの違い、Route 53のフェイルオーバーの2つの形（アクティブ/パッシブとアクティブ/アクティブ）、ストレージがどこまで壊れても残るか（AZの中か、AZをまたぐか）を結びつけて覚える。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>「止まらない」は物差しから決める。可用性（使える時間の割合）、RTO（止まってよい時間の上限）、RPO（失ってよいデータの幅の上限）を、業務の影響と費用のつり合いで決める。</li>
+<li>単一障害点（そこが1つ壊れると全体が止まる部分）をなくす基本は、複数のAZに分けて置くこと。ALB は少なくとも2つのAZが必要で、Auto Scaling は壊れたインスタンスを入れ替える。</li>
+<li>データベースは、止まらないための「マルチAZ配置」と、読み取りを分ける「リードレプリカ」を分けて考える。マルチAZ配置のスタンバイは読み取りに使えない。RDS Proxy は接続をまとめ、フェイルオーバーを短くする。</li>
+<li>耐久性（データが失われないこと）と可用性（使えること）は別。どのストレージが「AZの中だけ」で、どれが「AZをまたいで」複製されるかを押さえる。複製だけでは、誤った削除やデータの破損からは戻せない。</li>
+<li>DR戦略は4つ：バックアップと復元、パイロットライト、ウォームスタンバイ、マルチサイトアクティブ/アクティブ。下へ行くほど早く戻せるが、費用と複雑さが増える。</li>
+<li>止まらない状態を保つには、IaCとイミュータブルインフラストラクチャで環境のずれを防ぎ、DRリージョンのサービスクォータを確かめ、X-Rayなどで中を見えるようにし、切り替えを定期的に試す。</li>
+</ul>
+</div>
+<p>範囲は、AWS『AWS Certified Solutions Architect - Associate (SAA-C03) 試験ガイド』版1.1（2026年10月29日）の、<span data-src="aws-saa-c03-guide">コンテンツ分野2「レジリエントなアーキテクチャの設計」のタスク2.2「高可用性および/または耐障害性のあるアーキテクチャを設計する。」</span>です。<span data-src="aws-saa-c03-guide">試験ガイドは、試験に出る内容をすべて並べた一覧ではない、と書いています。</span>リージョン・AZ・エッジロケーションの関係と、複数のAZに置く基本の形は<a href="../vol12/ch04.html">第12巻 第4章（AWSの使い方・世界の拠点・コンピューティング）</a>、システムの構成と信頼性の考え方は<a href="../vol2/ch13.html">第2巻 第13章（システム構成と信頼性・仮想化）</a>、運用の目線での止めない工夫と監視は<a href="../vol6/ch15.html">第6巻 第15章（止めない・見張る）</a>、止まらない仕組みの全体像は<a href="../vol7/ch16.html">第7巻 第16章（止まらない仕組み）</a>で学びました。この章はその上に、「要件を読んで、どの組み合わせを選ぶか」を積みます。</p>
+
+<h2 id="s5-1">5-1 「止まらない」の物差し ― 可用性・RTO・RPO・単一障害点</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（このタスクの技能をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-task22">①ビジネスの要件から、「どれだけ止まらなければよいか」を測る指標（メトリクス）を決める。②そこが壊れると全体が止まる部分（単一障害点）を減らす設計にする</span>。どのサービスを使うかより前に、物差しを決める力です。</p></div>
+<h3>高可用性と耐障害性 ― 似ているが目標が違う</h3>
+<p>タスク2.2の名前には「高可用性」と「耐障害性」が並んでいます。この本では、<strong>高可用性</strong>を「止まることはあっても、すぐ戻り、使える時間の割合が高いこと」（データベースの切り替え中の短い中断は起こりうる）、<strong>耐障害性</strong>を「部品が壊れても、利用者から見て止まらずに動き続けること」（予備が同時に動いている形が多い）と分けて使います。どちらをどこまで求めるかで設計も費用も変わるので、最初に物差しを決めます。</p>
+<h3>可用性を数字で決める</h3>
+<p><span data-src="wa-availability">AWS Well-Architected フレームワーク（AWSが示す、良い設計の考え方と点検項目の集まり）の信頼性の柱は、可用性を「ワークロード（業務のために動かすシステムのまとまり）が使える状態にある時間の割合」とし、「使える」とは、求められたときに約束した働きを正しくこなせること、と説明しています。</span>同じ資料は、可用性の目標と、1年のうち止まってよい時間の上限を表5-1のように並べています。</p>
+<p class="tabcap">表5-1 可用性の目標と、1年に止まってよい時間の上限（AWS Well-Architected フレームワーク 信頼性の柱「Availability」の表から。2026年12月12日確認）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>可用性</th><th>1年に止まってよい時間の上限</th><th>資料が挙げる用途の例</th></tr></thead>
+<tbody>
+<tr><td>99%</td><td>3日15時間</td><td>バッチ処理、データの抽出・転送・取り込み</td></tr>
+<tr><td>99.9%</td><td>8時間45分</td><td>ナレッジ管理やプロジェクト管理などの社内ツール</td></tr>
+<tr><td>99.95%</td><td>4時間22分</td><td>ネット通販、店頭のレジ（POS）</td></tr>
+<tr><td>99.99%</td><td>52分</td><td>動画配信、放送</td></tr>
+<tr><td>99.999%</td><td>5分</td><td>ATMの取引、通信</td></tr>
+</tbody></table></div>
+<p>9が1つ増えるごとに、止まってよい時間はおよそ10分の1になります。<span data-src="wa-availability">同じ資料は、高い可用性を目指すほど費用が増えるのがふつうなので、設計を始める前に本当に必要な可用性を見きわめるよう勧めています。</span></p>
+<p>部品のつなぎ方でも数字は変わります。<span data-src="wa-availability">ある部品が止まると全体も止まる「固い依存」（直列のつながり）では、全体の可用性はそれぞれの可用性のかけ算になり、99.99%の部品が3つ直列だと理論上99.97%に下がります。反対に、別々のAZに置いた独立した予備（並列のつながり）では、100%から「それぞれが止まる割合のかけ算」を引くので、99.9%の部品2つで99.9999%になります。</span>設計では「直列の部品を減らし、大事な部品を並列にする」ことが、そのまま可用性を上げる方法になります。</p>
+
+<h3>RTOとRPO ― 「何分止まってよいか」と「どこまで戻ればよいか」</h3>
+<p>災害や大きな障害に備えるときの物差しが、RTOとRPOです。AWSのホワイトペーパー「Disaster Recovery of Workloads on AWS」（AWSでのワークロードのディザスタリカバリ）は、次のように定義しています。</p>
+<ul>
+<li><span data-src="dr-bcp"><strong>RTO</strong>（Recovery Time Objective：目標復旧時間）：サービスが止まってから再開するまでに許される、いちばん長い遅れ。止まっていてよい時間の幅で、組織が決める。</span></li>
+<li><span data-src="dr-bcp"><strong>RPO</strong>（Recovery Point Objective：目標復旧時点）：最後にデータを戻せる時点から、どれだけの時間がたっていてよいかの上限。最後の復旧ポイントから障害までの間に、失ってよいデータの幅で、組織が決める。</span></li>
+</ul>
+<p>2つの数字はどう決めるのでしょうか。<span data-src="dr-bcp">ホワイトペーパーは、業務への影響の分析（ビジネスインパクト分析）で、止まったときの影響を数字にして、どれだけ早く戻すか、どれだけのデータ損失を許せるかを決めるよう勧めています。障害が起こる確率と復旧の費用も合わせて考え、復旧の仕組みの費用が損失より大きいなら、規制などの理由がないかぎり入れるべきではない、とも書いています。</span></p>
+<p><span data-src="dr-bcp">影響は時期によって変わることもあります。ホワイトペーパーは、給与のシステムは支払い日の直前に止まると影響がとても大きいが、支払いが終わった直後なら小さい、という例を挙げています。</span>コールセンターなら、受付が集中する時期に止まるのか、閑散期に止まるのかで、同じ1時間でも重みが違います。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> RTO（目標復旧時間） Recovery Time Objective</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：止まってから使えるようになるまでに、許される時間の上限。組織が業務の影響から決める</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：お店の停電で「30分以内に営業を再開する」と決めておくこと。それより長く閉めると、お客さんが離れてしまう</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Recovery（復旧）＋Time（時間）＋Objective（目標）。「復旧までの時間の目標」</dd>
+<dt>② 仕組み</dt><dd>予備を前もって動かしておくほど、切り替えの手順を自動にするほど、RTOは短くできる（5-4）</dd>
+<dt>③ なぜ生まれたか</dt><dd>「できるだけ早く」では、どこまで準備すればよいか決まらない。数字にすれば、設計と費用を比べられる</dd>
+<dt>④ 世の中では</dt><dd><span data-src="dr-bcp">AWSのDRのホワイトペーパーは、サービスが止まってから再開するまでに許される最大の遅れと定義している</span></dd>
+<dt>⑤ 会社では</dt><dd>電話の受付、CRM、通話録音のそれぞれで、何分止まると業務が回らなくなるか。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>RPOは「データをどの時点まで戻せればよいか」。RTOは「時間」、RPOは「データ」の物差し</dd>
+<dt>⑦ よくある誤解</dt><dd>「RTOは短いほどよい」は誤解。短くするほど費用と複雑さが増えるので、業務の影響とつり合う所で決める</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> こわれたとき、何分で直せばよいかの約束</li><li><strong>中学生</strong> 止まってから元に戻るまで、待ってよい時間のいちばん長い所</li><li><strong>高校生</strong> 障害発生から再開までに許される最大の時間の目標</li><li><strong>IT未経験の社会人</strong> 「止まっても何分で戻すか」を業務の影響から決めた数字</li><li><strong>専門家</strong> 中断から復旧までの許容最大遅延。DR戦略と費用の選定基準</li></ol></div>
+<p class="drift">たとえのずれ：お店は店長が判断して開けられるが、システムの切り替えは手順と予備が用意されていないと、決めた時間では戻せない</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> RPO（目標復旧時点） Recovery Point Objective</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：障害のとき、どの時点のデータまで戻せればよいか。失ってよいデータの幅の上限</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：ゲームのセーブ。10分ごとにセーブしていれば、電源が落ちても失うのは最大10分ぶん</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Recovery（復旧）＋Point（時点）＋Objective（目標）。「戻る時点の目標」</dd>
+<dt>② 仕組み</dt><dd><span data-src="dr-options">バックアップの頻度が、達成できる復旧ポイントを決める。別の場所へ続けて複製すれば、RPOをもっと小さくできる</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>データの失い方を業務の言葉で決めないと、バックアップの頻度や複製の方式を選べないため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="dr-bcp">AWSのDRのホワイトペーパーは、最後の復旧ポイントからの経過時間の許容上限と定義している</span></dd>
+<dt>⑤ 会社では</dt><dd>通話録音や応対記録が、障害の直前の何分ぶんまでなら失ってよいか。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>RTOは止まっている「時間」。RPOは失う「データの幅」。片方だけ小さくても、もう片方は満たせないことがある</dd>
+<dt>⑦ よくある誤解</dt><dd>「複製していればRPOはゼロ」は誤解。誤って消した・壊したデータは複製先でも消える。その時はバックアップの時点まで戻る</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> こわれたとき、どこまで前のデータに戻ってよいかの約束</li><li><strong>中学生</strong> 最後に保存した時から、失ってよいデータの長さの上限</li><li><strong>高校生</strong> 障害時に許されるデータ損失の幅を時間で表した目標</li><li><strong>IT未経験の社会人</strong> 「何分前のデータまで戻れればよいか」を決めた数字</li><li><strong>専門家</strong> 最終復旧点からの許容経過時間。バックアップ頻度と複製方式を決める</li></ol></div>
+<p class="drift">たとえのずれ：ゲームのセーブは自分で押すが、システムでは複製やバックアップを自動にし、戻せるかを定期的に試す必要がある</p>
+</div>
+</div>
+
+<h3>単一障害点を見つけて、なくす</h3>
+<p>単一障害点（SPOF：single point of failure）は、そこが1つ壊れるだけで全体が止まる部分です（<a href="../vol12/ch04.html">第12巻 第4章</a>）。<span data-src="wa-multiloc">Well-Architected の信頼性の柱は、本番のワークロードは1つのリージョンの中の少なくとも2つのAZで動かし、コンピューティングはすべて複数のAZに分けるよう勧めています。各AZは電源・予備の電源・機械設備・ネットワークを別々に持つので、故障は起きたAZの中にとどまります。</span></p>
+<p>設計図を見るときは、次のような「1つしかないもの」を探します。</p>
+<ul>
+<li>1台しかないサーバー、1つのAZにしかないサブネットやデータベース。</li>
+<li>1つのAZにしか置かれていないストレージ（5-3）。</li>
+<li>1本しかない社外との回線や、人が手で作業しないと戻せない手順（5-5）。</li>
+</ul>
+<p><span data-src="wa-multiloc">同じ柱は、避けたい形として「本番が1つのAZにしかない」ことと並べて、「マルチAZで業務の要件を満たせるのに、マルチリージョンにしてしまう」ことも挙げています。複数のリージョンは可用性を上げられる一方で、複雑さと費用が増えるからです。</span>試験でも、要件が「AZの障害に耐える」なら、リージョンをまたぐ大がかりな設計は「やりすぎ」の選択肢として出てきます。</p>
+
+<h2 id="s5-2">5-2 AZをまたいで止まらない形 ― ロードバランサー・Auto Scaling・データベース</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（このタスクの技能をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-task22">①AZをまたいで止まらない構成にするために、どのAWSサービスが必要かを決める。②単一障害点を減らす設計にする。③アプリを書き換えられない古いアプリでも、AWSのサービスで信頼性を上げる</span>。ロードバランサーの概念（ALBなど）とプロキシの概念（RDS Proxyなど）も知識として挙がっています。</p></div>
+<h3>前の段：ALB と Auto Scaling の設計の勘所</h3>
+<p>同じ役目のサーバーを2つ以上のAZに置き、前にロードバランサーを立てる、という基本の形は<a href="../vol12/ch04.html">第12巻 第4章</a>で学びました。ここでは、設計で迷う点を押さえます。</p>
+<ul>
+<li><span data-src="elb-how">ALB（Application Load Balancer：通信の中身を見て振り分けるロードバランサー）は、少なくとも2つ以上のAZを有効にすることが必須です。1つのAZが使えなくなったり、そのAZに正常なターゲットがなくなったりしても、別のAZの正常なターゲットへ通信を送り続けられるようにするためです。</span></li>
+<li><span data-src="elb-how">ALBでは、AZをまたいで振り分けるクロスゾーン負荷分散が、ロードバランサーの単位ではいつも有効です（ターゲットグループの単位では無効にできる）。</span></li>
+<li><span data-src="asg-health">EC2 Auto Scaling のヘルスチェックの既定は、EC2の状態チェック（インスタンスが動いているか、下のハードウェアやソフトに問題がないか）です。ロードバランサーのヘルスチェックの結果は、既定では無視されます。オンにすると、ロードバランサーが異常と判断したインスタンスを、Auto Scaling が異常として入れ替えます。</span>つまり「アプリは応答しないが、サーバーは動いている」状態を直すには、ELBのヘルスチェックをオンにする必要があります。</li>
+</ul>
+<p>この形を図にすると図5-1のようになります。</p>
+<figure id="fig5-1"><svg viewBox="0 0 380 540" role="img" aria-label="マルチAZの構成図。リージョンの中のVPCに、AZ-aとAZ-cの2つのAZ。利用者からALBへ、ALBから両方のAZのEC2へ。EC2はAuto Scalingグループにまとまる。その下にRDS Proxy、RDSのプライマリがAZ-a、スタンバイがAZ-cにあり、同期レプリケーションでつながる" style="max-width:100%;height:auto">
+<text x="190" y="22" font-size="15" fill="#1a1a1a" text-anchor="middle">利用者（オペレーターの画面など）</text>
+<line x1="190" y1="30" x2="190" y2="56" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,54 197,54 190,62" fill="#1a1a1a"/>
+<rect x="8" y="66" width="364" height="466" rx="10" fill="none" stroke="#1f4e9c" stroke-width="2"/>
+<text x="20" y="86" font-size="14" fill="#1f4e9c" font-weight="bold">リージョン ＞ VPC</text>
+<rect x="20" y="96" width="166" height="424" rx="8" fill="none" stroke="#6b8fc9" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="194" y="96" width="166" height="424" rx="8" fill="none" stroke="#6b8fc9" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="103" y="116" font-size="14" fill="#3d6bb3" text-anchor="middle">AZ-a</text>
+<text x="277" y="116" font-size="14" fill="#3d6bb3" text-anchor="middle">AZ-c</text>
+<rect x="40" y="126" width="300" height="44" rx="8" fill="#1f4e9c"/>
+<text x="190" y="154" font-size="16" fill="#fff" text-anchor="middle">ALB（2つ以上のAZが必須）</text>
+<line x1="110" y1="170" x2="103" y2="198" stroke="#1a1a1a" stroke-width="2"/><polygon points="96,195 110,197 102,205" fill="#1a1a1a"/>
+<line x1="270" y1="170" x2="277" y2="198" stroke="#1a1a1a" stroke-width="2"/><polygon points="270,197 284,195 278,205" fill="#1a1a1a"/>
+<rect x="32" y="200" width="316" height="96" rx="8" fill="none" stroke="#3d6bb3" stroke-width="2"/>
+<rect x="44" y="210" width="118" height="46" rx="6" fill="#a9c0e4"/>
+<text x="103" y="238" font-size="15" fill="#1a1a1a" text-anchor="middle">EC2</text>
+<rect x="218" y="210" width="118" height="46" rx="6" fill="#a9c0e4"/>
+<text x="277" y="238" font-size="15" fill="#1a1a1a" text-anchor="middle">EC2</text>
+<text x="190" y="284" font-size="14" fill="#1f4e9c" text-anchor="middle">Auto Scaling グループ（入れ替え）</text>
+<line x1="190" y1="296" x2="190" y2="318" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,316 197,316 190,324" fill="#1a1a1a"/>
+<rect x="40" y="326" width="300" height="44" rx="8" fill="#3d6bb3"/>
+<text x="190" y="354" font-size="16" fill="#fff" text-anchor="middle">RDS Proxy（接続をまとめる）</text>
+<line x1="120" y1="370" x2="103" y2="398" stroke="#1a1a1a" stroke-width="2"/><polygon points="96,395 110,397 102,405" fill="#1a1a1a"/>
+<rect x="36" y="404" width="134" height="64" rx="8" fill="#1f4e9c"/>
+<text x="103" y="430" font-size="15" fill="#fff" text-anchor="middle">RDS</text>
+<text x="103" y="452" font-size="14" fill="#fff" text-anchor="middle">プライマリ</text>
+<rect x="210" y="404" width="134" height="64" rx="8" fill="#6b8fc9"/>
+<text x="277" y="430" font-size="15" fill="#fff" text-anchor="middle">RDS</text>
+<text x="277" y="452" font-size="14" fill="#fff" text-anchor="middle">スタンバイ</text>
+<line x1="170" y1="436" x2="204" y2="436" stroke="#1a1a1a" stroke-width="2"/><polygon points="202,429 212,436 202,443" fill="#1a1a1a"/>
+<text x="190" y="492" font-size="14" fill="#1a1a1a" text-anchor="middle">同期レプリケーション</text>
+<text x="190" y="512" font-size="14" fill="#555" text-anchor="middle">スタンバイは読み取りには使えない</text>
+</svg><figcaption>図5-1 AZをまたいで止まらない基本の形（AZの名前と台数は説明のための例）</figcaption></figure>
+
+<h3>データベース：マルチAZ配置 ― 止まらないための予備</h3>
+<p>データベースは、書き込んだデータを予備にも持たせる必要があります。Amazon RDS（Relational Database Service：表の形のデータベースをAWSが管理するサービス）の基本は<a href="../vol12/ch05.html">第12巻 第5章</a>で学びました。</p>
+<p><span data-src="rds-multiaz">RDSのマルチAZ DBインスタンス配置（公式の日本語表記は「マルチ AZ DB インスタンスデプロイ」）では、RDSが別のAZに同期スタンバイレプリカを自動で用意して保ちます。プライマリ（主のデータベース）は、AZをまたいでスタンバイに同期で複製されます。同期とは、予備への書き込みも確かめてから「書き込み完了」とする方式です。</span><span data-src="rds-multiaz">このため、1つのAZだけの配置より、書き込みと確定（コミット）の待ち時間が長くなることがあります。</span></p>
+<p><span data-src="rds-multiaz">大事な注意点は、この高可用性の選択肢は読み取りを増やすためのものではない、ということです。スタンバイは読み取りの通信を処理できません。読み取り専用の通信を受けるには、マルチAZ DBクラスターかリードレプリカを使います。</span></p>
+<p><span data-src="rds-failover">切り替え（フェイルオーバー）は、DBインスタンスのDNSの記録（名前とIPアドレスの対応）を自動でスタンバイに向け直して行います。そのため、アプリはつなぎ直す必要があります。かかる時間はふつう60〜120秒で、大きなトランザクションや長い復旧処理があると延びます（2026年12月12日確認）。</span></p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> マルチAZ配置（RDS） Multi-AZ deployment</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：データベースの予備（スタンバイ）を別のAZに置き、同期で複製して、障害のときに自動で切り替える設定</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：大事な帳簿を、別の建物にいる人がその場で同じように書き写している。片方の建物が使えなくなっても、もう片方で続きを書ける</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Multi（複数の）＋AZ（アベイラビリティーゾーン）＋deployment（配置）。複数のAZにまたがって置くこと</dd>
+<dt>② 仕組み</dt><dd><span data-src="rds-multiaz">別のAZの同期スタンバイに複製し</span>、<span data-src="rds-failover">障害のときはDNSの記録をスタンバイに向け直す</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>データベースは1台だと単一障害点になる。予備にデータを持たせておかないと、AZの障害でデータも止まる</dd>
+<dt>④ 世の中では</dt><dd><span data-src="rds-multiaz">AWSは、計画メンテナンスの間の可用性を上げ、DBインスタンスの故障やAZの障害から守るものと説明している</span></dd>
+<dt>⑤ 会社では</dt><dd>もしCRMのデータベースをRDSで動かすなら、本番は複数AZにする。開発用まで必要かは費用と相談。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>リードレプリカは非同期の複製で、読み取りを増やすもの。マルチAZ配置（DBインスタンス）のスタンバイは読めない</dd>
+<dt>⑦ よくある誤解</dt><dd>「切り替えは一瞬で、アプリは何もしなくてよい」は誤解。<span data-src="rds-failover">ふつう60〜120秒かかり、つなぎ直しが要る</span></dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> となりの建物にも同じデータを置き、こわれたら交代すること</li><li><strong>中学生</strong> 別の場所の予備に同時に書き写し、こわれたら予備に切り替える</li><li><strong>高校生</strong> 別AZの同期スタンバイを持ち、障害時に自動で切り替える構成</li><li><strong>IT未経験の社会人</strong> データベースの予備を別の場所に置き、自動で交代させる設定</li><li><strong>専門家</strong> 別AZへの同期レプリケーションとDNS切替による自動フェイルオーバー</li></ol></div>
+<p class="drift">たとえのずれ：人の書き写しは読み返せるが、マルチAZ配置（DBインスタンス）のスタンバイは、ふだんは読み取りにも使えない</p>
+</div>
+</div>
+<h3>Aurora とリードレプリカ ― 似ているが目的が違う</h3>
+<p><span data-src="aurora-ha">Amazon Aurora（RDSの仲間の、表の形のデータベース。基本は<a href="../vol12/ch05.html">第12巻 第5章</a>）は、DBクラスターのデータのコピーを、1つのリージョンの複数のAZに置きます。インスタンスが複数のAZにまたがっていなくても、この保存は行われます。プライマリに書き込むと、AZをまたいで6つのストレージノードに同期で複製されます。</span><span data-src="aurora-ha">障害のときは、Auroraレプリカがあれば、優先度の高いものがプライマリに昇格します。中断は短く、ふつう60秒未満、多くは30秒未満で戻ります。Auroraレプリカがない場合は、同じAZでプライマリのホストを自動で復旧させ、ふつう10分未満かかります（いずれも2026年12月12日確認）。</span>つまり、Auroraで速く切り替えたいなら、別のAZにAuroraレプリカを1つ以上置きます。</p>
+<p><span data-src="rds-readrepl">RDSのリードレプリカは、プライマリの変更を非同期で（予備への書き込みを待たずに）受け取る、読み取り専用のDBインスタンスです。プライマリが故障したとき、ディザスタリカバリの手段として独立したDBインスタンスに昇格させることができます。ただし、元が止まっている間にレプリカから読む場合、データが古いことがあります。</span>読み取りを増やす話は<a href="ch07.html">第7章</a>で詳しく扱います。</p>
+<h3>RDS Proxy ― 接続をまとめ、切り替えを短く</h3>
+<p>Amazon RDS Proxy は、アプリとデータベースの間に入る「プロキシ（代わりに取り次ぐ係）」です。<span data-src="rds-proxy">RDS Proxy は、データベースへの接続をためておく場所（接続プール）を作って使い回すので、接続のたびに新しく開くメモリとCPUの負担を避けられます。作る接続の数を抑えて、データベースが受けきれない数の接続から守れます。</span><span data-src="rds-proxy">また、アプリの接続を保ったまま、スタンバイのDBインスタンスへ自動でつなぐので、データベースの障害にアプリが強くなります。対応するエンジンのバージョンと完全に互換で、多くのアプリではコードを変えずに使えます。</span></p>
+<p><span data-src="rds-proxy-plan">AWSは使いどころの例として、「接続が多すぎる」エラーが出るDBインスタンス、短い接続をくり返す AWS Lambda の関数、接続をまとめる仕組みを持たないアプリを挙げています。また、DNSのキャッシュ（一時的に覚えた答え）を通らないことで、RDSのマルチAZ DBインスタンスのフェイルオーバーの時間を最大66%短くできる、としています（2026年12月12日確認）。</span></p>
+<p class="tabcap">表5-2 データベースを止めない・速く戻す：似た選択肢の選び分け（第7章で性能の面を補う）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>選ばない理由（よくある誤答）</th></tr></thead>
+<tbody>
+<tr><td>AZの障害でもデータベースを自動で切り替えたい</td><td>RDSのマルチAZ配置（Auroraなら別AZにAuroraレプリカ）</td><td>リードレプリカは非同期の複製で、切り替えるには昇格の操作が要る</td></tr>
+<tr><td>読み取りの負荷を分けたい</td><td>リードレプリカ（またはマルチAZ DBクラスター）</td><td>マルチAZ DBインスタンス配置のスタンバイは読み取りを処理できない</td></tr>
+<tr><td>アプリを書き換えずに、切り替えの時間を短く・接続を減らしたい</td><td>RDS Proxy</td><td>インスタンスを大きくしても、接続のつなぎ直しやDNSのキャッシュの問題は残る</td></tr>
+<tr><td>リージョン全体の障害にも備えたい</td><td>リージョンをまたぐ複製（5-4のAurora グローバルデータベースなど）</td><td>マルチAZ配置は1つのリージョンの中の障害までしか守れない</td></tr>
+</tbody></table></div>
+
+<h2 id="s5-3">5-3 データを失わない ― 耐久性・レプリケーション・バックアップ</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（このタスクの技能をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-task22">データが失われず（耐久性）、使える（可用性）状態を保つための戦略を、バックアップなどで実行する</span>。<span data-src="aws-saa-task22">知識として、ストレージの選択肢と特性（耐久性、レプリケーションなど）が挙がっています。</span>どのストレージが、どこまで壊れてもデータが残るかを知っておく必要があります。</p></div>
+<h3>耐久性と可用性は別の物差し</h3>
+<p>耐久性（durability）は「データが失われないこと」、可用性（availability）は「必要なときに使えること」です。データが消えていなくても、取り出せない時間があれば可用性は下がります。<span data-src="s3-durability">Amazon S3（Simple Storage Service：ファイルを「オブジェクト」として置くストレージ）は、1年あたり 99.999999999%（9が11個）の耐久性と 99.99% の可用性を目標に設計されています。S3 標準、S3 Intelligent-Tiering、S3 標準-IA、S3 Glacier の各クラスは、1つのリージョンの少なくとも3つのAZにまたがる複数の機器にオブジェクトを重ねて保存し、1つのAZがまるごと失われてもデータを保つよう設計されています。一方、S3 1ゾーン-IA は、1つのAZの中の複数の機器に保存します（2026年12月12日確認）。</span>ストレージクラスの選び方は<a href="../vol12/ch05.html">第12巻 第5章</a>で、費用の面は<a href="ch09.html">第9章</a>で扱います。</p>
+<p><span data-src="ebs-what">Amazon EBS（Elastic Block Store：EC2につなぐディスク）は、1つの部品の故障でデータを失わないよう、ボリュームのデータを1つのAZの中の複数のサーバーに自動で複製します。スナップショット（ある時点の写し）を使えば、ボリュームを戻したり、AWSアカウント・リージョン・AZをまたいでデータを移したりできます。</span><span data-src="ebs-what">また、マルチAZボリュームでは、2つめのAZのスタンバイに同期で複製すると説明されています（2026年12月12日確認）。</span></p>
+<p><span data-src="efs-features">Amazon EFS（Elastic File System：複数のサーバーから同時に使える共有のファイル置き場）には2つの型があります。リージョン型（推奨）は、同じリージョンの、地理的に離れた複数のAZにデータを重ねて保存するので、AZが使えなくなってもデータを使い続けられます。1ゾーン型は1つのAZの中に保存し、そのAZの全部または一部が失われるとデータを失うことがあります。表ではリージョン型を3つ以上のAZ、1ゾーン型を1つのAZとしています（2026年12月12日確認）。</span></p>
+<p class="tabcap">表5-3 ストレージは「どこまで壊れても残るか」（AWS公式ドキュメントから。2026年12月12日確認）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>ストレージ</th><th>データの置き方</th><th>AZがまるごと失われたら</th></tr></thead>
+<tbody>
+<tr><td>S3 標準など（1ゾーン-IA以外）</td><td>少なくとも3つのAZの複数の機器</td><td>データを保つよう設計されている</td></tr>
+<tr><td>S3 1ゾーン-IA</td><td>1つのAZの中の複数の機器</td><td>守られない。作り直せるデータや写しに向く</td></tr>
+<tr><td>EBS ボリューム</td><td>1つのAZの中の複数のサーバー</td><td>守られない。スナップショットで別AZ・別リージョンへ戻す</td></tr>
+<tr><td>EFS リージョン型</td><td>複数の（3つ以上の）AZ</td><td>使い続けられる</td></tr>
+<tr><td>EFS 1ゾーン型</td><td>1つのAZ</td><td>失うことがある</td></tr>
+</tbody></table></div>
+<p>「複数のAZから同じファイルを使い、AZの障害でも使い続けたい」なら、AZの中だけのEBSではなくEFSのリージョン型、と結びつけて覚えます。性能の面は<a href="ch06.html">第6章</a>で扱います。</p>
+
+<h3>レプリケーションだけでは戻せないもの</h3>
+<p>レプリケーション（複製）は、別の場所にデータの写しを作り続けることです。場所の障害には強い一方で、弱点もあります。<span data-src="dr-options">AWSのDRのホワイトペーパーは、S3のリージョン間レプリケーションについて、データの破損や悪意のある攻撃のような災害からは、ある時点のバックアップほどには守れないことがある、と書いています。誤って消したり壊したりした操作も、そのまま複製されるからです。</span><span data-src="dr-options">複数のリージョンで同時に動かす形でも、データの破損・削除などの「データの災害」では復旧時間はゼロより大きく、復旧ポイントは災害に気づく前のどこかになる、としています。</span></p>
+<p>だから、止まらない設計には「複製（今の状態をすぐ別の場所に）」と「バックアップ（過去のある時点に戻れる）」の両方が要ります。<span data-src="s3-durability">S3 のバージョニングは、バケットのすべてのオブジェクトのすべての版を残して、取り出し、戻せるようにするので、利用者の意図しない操作やアプリの故障から戻すのに役立ちます。</span></p>
+<h3>AWS Backup で「戻せる」をそろえる</h3>
+<p><span data-src="backup-what">AWS Backup は、AWSのサービス・クラウド・オンプレミスにまたがるデータの保護を、まとめて自動にするフルマネージドのサービスです。「バックアップ計画」に取る頻度や残す期間を決めて、守りたいリソースに当てはめます。</span><span data-src="backup-what">バックアップを、その場で、または計画に沿って自動で、複数のリージョンへコピーできます。AWS Organizations（複数のアカウントをまとめて管理するサービス）の中の別のアカウントへもコピーでき、そのためには Organizations の構成が先に要ります。</span><span data-src="dr-options">ホワイトペーパーは、アカウントをまたいでコピーすると、内部の不正やアカウントの乗っ取りを含む災害から守る助けになる、としています。</span>削除や保存期間の変更を誰にもさせない AWS Backup Vault Lock などの「守る」面は<a href="ch03.html">第3章</a>で扱います。</p>
+<p>大事なのは「戻せるか」です。<span data-src="dr-options">ホワイトペーパーは、バックアップの戦略にはバックアップのテストを含めること、災害のときに復元の操作が使えない場合にも備えて定期的に復元しておくことを勧めています。AWS Backup は今のところ予定を組んだ自動の復元はできないので、AWS SDK（プログラムからAWSを操作する道具）で実装する例を示しています。</span></p>
+
+<h2 id="s5-4">5-4 リージョンをまたぐ ― 4つのDR戦略とフェイルオーバー</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（このタスクの技能をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-task22">①ビジネスの要件を満たすDR（ディザスタリカバリ：災害からの復旧）戦略を選ぶ。②リージョンをまたいで止まらない構成にするために必要なAWSサービスを決める</span>。<span data-src="aws-saa-task22">知識として、バックアップと復元・パイロットライト・ウォームスタンバイ・アクティブ/アクティブフェイルオーバー・RPO・RTO、フェイルオーバー戦略、Route 53 が挙がっています。</span></p></div>
+<h3>マルチAZで足りるか、リージョンをまたぐか</h3>
+<p><span data-src="dr-options">AWSのDRのホワイトペーパーは、よく設計された高可用性のワークロードで、1つのデータセンターの停止や喪失を「災害」と考えるなら、バックアップと復元の方式だけで足りることがある、としています。災害の範囲をリージョンまで広げるとき、または規制で求められるときに、パイロットライト・ウォームスタンバイ・マルチサイトアクティブ/アクティブを考えます。</span><span data-src="wa-multiloc">Well-Architected も、極めて高い回復力が要るワークロードでは、データの置き場所の決まりが許すなら少なくとも2つのリージョンで動かすよう勧めています。</span></p>
+<h3>4つのDR戦略 ― 何がDRリージョンで動いているか</h3>
+<p>4つの戦略の違いは、「ふだん、DRリージョン（予備のリージョン）で何が動いているか」で見分けると覚えやすくなります（図5-2）。<span data-src="dr-options">ホワイトペーパーは、費用と複雑さの低いバックアップから、複数のリージョンを同時に動かすものまでの4つに分け、マルチサイトアクティブ/アクティブがいちばん複雑で費用がかかる、としています。</span></p>
+<figure id="fig5-2"><svg viewBox="0 0 380 480" role="img" aria-label="4つのDR戦略。上から、バックアップと復元、パイロットライト、ウォームスタンバイ、マルチサイトアクティブ/アクティブ。下へ行くほど早く戻せるが、費用と複雑さが増える" style="max-width:100%;height:auto">
+<text x="20" y="24" font-size="15" fill="#1f4e9c" font-weight="bold">DRリージョンで、ふだん動いているもの</text>
+<rect x="20" y="40" width="300" height="86" rx="8" fill="#a9c0e4"/>
+<text x="34" y="66" font-size="16" fill="#1a1a1a" font-weight="bold">① バックアップと復元</text>
+<text x="34" y="90" font-size="14" fill="#1a1a1a">バックアップの写しだけ</text>
+<text x="34" y="112" font-size="14" fill="#1a1a1a">基盤もアプリも切り替え時に作る</text>
+<rect x="20" y="136" width="300" height="86" rx="8" fill="#6b8fc9"/>
+<text x="34" y="162" font-size="16" fill="#fff" font-weight="bold">② パイロットライト</text>
+<text x="34" y="186" font-size="14" fill="#fff">データの複製は常に動く</text>
+<text x="34" y="208" font-size="14" fill="#fff">アプリのサーバーは「消灯」</text>
+<rect x="20" y="232" width="300" height="86" rx="8" fill="#3d6bb3"/>
+<text x="34" y="258" font-size="16" fill="#fff" font-weight="bold">③ ウォームスタンバイ</text>
+<text x="34" y="282" font-size="14" fill="#fff">縮小版が常に動いている</text>
+<text x="34" y="304" font-size="14" fill="#fff">すぐ（少ない容量で）受けられる</text>
+<rect x="20" y="328" width="300" height="86" rx="8" fill="#1f4e9c"/>
+<text x="34" y="354" font-size="16" fill="#fff" font-weight="bold">④ マルチサイト</text>
+<text x="34" y="376" font-size="16" fill="#fff" font-weight="bold">　 アクティブ/アクティブ</text>
+<text x="34" y="400" font-size="14" fill="#fff">両方で本番の通信を受けている</text>
+<line x1="350" y1="44" x2="350" y2="400" stroke="#1a1a1a" stroke-width="3"/><polygon points="342,398 358,398 350,414" fill="#1a1a1a"/>
+<text x="190" y="442" font-size="15" fill="#1a1a1a" text-anchor="middle">下へ行くほど：早く戻せる（RTOが短い）</text>
+<text x="190" y="466" font-size="15" fill="#1a1a1a" text-anchor="middle">そのかわり：費用と複雑さが増える</text>
+</svg><figcaption>図5-2 4つのDR戦略（AWSのホワイトペーパー「Disaster Recovery of Workloads on AWS」の4区分を、この本で図にしたもの）</figcaption></figure>
+<p><strong>① バックアップと復元</strong>：<span data-src="dr-options">DRリージョンには前もって何も用意せず、データに加えて基盤・設定・アプリのコードも、切り替えのときに作り直します。バックアップの頻度が達成できる復旧ポイント（RPO）を決めます。IaC（Infrastructure as Code：基盤をコードで書いて自動で作る方法）がないと復元が複雑になり、RTOを超えるおそれがあります。</span></p>
+<p><strong>② パイロットライト</strong>：<span data-src="dr-options">データを別のリージョンへ複製し、データベースなど複製とバックアップを支えるものは常に動かします。アプリのサーバーは「消灯」しておき、テストや切り替えのときだけ使います。「消灯」のよいやり方は、リソースを作らずにおき、必要なときに作れる仕組みを用意しておくこと、とされています。</span></p>
+<p><strong>③ ウォームスタンバイ</strong>：<span data-src="dr-options">本番を縮めた、しかし完全に動く写しを別のリージョンで常に動かします。いつも動いているぶん復旧が速く、テストもしやすくなります。</span></p>
+<p><strong>④ マルチサイトアクティブ/アクティブ</strong>：<span data-src="dr-options">複数のリージョンで同時に動かし、すべてで通信を受けます。多くの災害で復旧時間をほぼゼロにできますが、データの破損はバックアップに頼るので、復旧ポイントはふつうゼロにはなりません。</span></p>
+<p><span data-src="dr-options">パイロットライトとウォームスタンバイの違いについて、ホワイトペーパーは「パイロットライトは追加のアクションを最初に実行しない限りリクエストを処理できないのに対し、ウォームスタンバイはトラフィックを（キャパシティーレベルを減らして）すぐに処理できる」と書いています。</span></p>
+<p class="tabcap">表5-4 4つのDR戦略の選び分け（要件の言葉 → 選ぶもの → 選ばない理由）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>要件の言葉</th><th>選ぶもの</th><th>選ばない理由（隣の戦略）</th></tr></thead>
+<tbody>
+<tr><td>費用をいちばん抑えたい。復旧に時間がかかってもよい</td><td>① バックアップと復元（IaCで作り直す）</td><td>②〜④はDRリージョンで常に動くものがあり、そのぶん費用がかかる</td></tr>
+<tr><td>データはほとんど失えない。サーバーは切り替えのときに起動してよい。費用は抑えたい</td><td>② パイロットライト</td><td>①はRPOがバックアップの間隔で決まる。③は縮小版を常に動かす費用がかかる</td></tr>
+<tr><td>切り替えたらすぐ受け付けたい（最初は少ない容量でよい）</td><td>③ ウォームスタンバイ</td><td>②はサーバーを「点灯」する手間と時間がかかる。④は費用と複雑さが最大</td></tr>
+<tr><td>ほとんどの災害で復旧時間をほぼゼロに。両方のリージョンで受け付けたい</td><td>④ マルチサイトアクティブ/アクティブ</td><td>③は1つのリージョンに通信を集めていて、切り替えと拡大が要る</td></tr>
+</tbody></table></div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> パイロットライト pilot light</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：DRリージョンでデータの複製と中心の基盤だけを動かし、アプリのサーバーは災害のときに「点灯」するDR戦略</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：ガス湯沸かし器の種火。小さな火だけはずっと灯しておき、お湯が要るときに一気に大きな火をつける</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>pilot light は、ガス器具の「種火」のこと。いつも小さく灯っている火から、すぐに本火をつけられる</dd>
+<dt>② 仕組み</dt><dd><span data-src="dr-options">データベースなど複製を支えるものは常に動かし、アプリのサーバーは作らずにおいて、必要なときに作れるようにしておく</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>データは失いたくないが、予備のリージョンで全部を動かし続ける費用は払いたくない、という要件に合わせるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="drs-what">AWS Elastic Disaster Recovery は、データを安いストレージと最小限のコンピューティングの「ステージング領域」に複製し続け、数分で復旧用のインスタンスを起動できる</span></dd>
+<dt>⑤ 会社では</dt><dd>もし受付のシステムをAWSで作るなら、録音や応対記録の複製だけは別リージョンへ常に流す、という形が考えられる。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd><span data-src="dr-options">ウォームスタンバイは縮小版がすでに動いていて、すぐ通信を受けられる。パイロットライトは先に「点灯」が要る</span></dd>
+<dt>⑦ よくある誤解</dt><dd>「バックアップを別リージョンにコピーするだけ」は①バックアップと復元。<span data-src="dr-options">パイロットライトでは、DRリージョンの動いているデータベースへ継続して複製する</span></dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 小さな火だけつけておき、いざという時に大きな火にするそなえ</li><li><strong>中学生</strong> データの写しだけ動かし、災害の時にサーバーを起動するそなえ</li><li><strong>高校生</strong> データ複製と中核基盤のみ常時稼働し、有事にアプリ層を起動する方式</li><li><strong>IT未経験の社会人</strong> 予備の場所はデータだけ常に最新にし、サーバーは災害時に立ち上げる</li><li><strong>専門家</strong> データ層常時複製・計算層停止のDR戦略。低RPOと低コストを両立</li></ol></div>
+<p class="drift">たとえのずれ：種火はつまみ1つで本火になるが、システムの「点灯」は、サーバーを作り、大きくする手順を自動にしておかないと時間がかかる</p>
+</div>
+</div>
+<h3>データをリージョンの間で運ぶ道具</h3>
+<p>パイロットライトから先の戦略では、データをDRリージョンへ続けて複製します。<span data-src="dr-options">ホワイトペーパーは、継続的な複製の手段として、S3 のレプリケーション、RDS のリードレプリカ、Aurora グローバルデータベース、DynamoDB グローバルテーブル、DocumentDB のグローバルクラスター、ElastiCache のグローバルデータストアを挙げています。</span></p>
+<ul>
+<li><span data-src="dr-options"><strong>Aurora グローバルデータベース</strong>：別のリージョンへ、ふつう1秒未満の遅れで複製し、リージョン全体の障害でも1分未満で昇格できる、とされています。最大5つの別のリージョンへ複製できます（2026年12月12日確認）。書き込みを1つのリージョンに集める形に向いています。</span></li>
+<li><span data-src="dr-options"><strong>DynamoDB グローバルテーブル</strong>：どのリージョンでも読み書きでき、同じデータへの書き込みがぶつかったときは「最後に書いたものが勝つ」で決めます。近いリージョンに書き込む形に向いています。</span></li>
+<li><span data-src="dr-options"><strong>RDS のリードレプリカ（Aurora以外）</strong>：切り替えではプライマリに昇格させ、再起動を含めて数分かかります。</span></li>
+<li><span data-src="efs-features"><strong>EFS のレプリケーション</strong>：選んだリージョンに新しいEFSを作って、データを続けて同期します。RPOとRTOが分単位になるよう設計されています。</span></li>
+</ul>
+<h3>切り替えの道具：Route 53・Global Accelerator・CloudFront</h3>
+<p>Amazon Route 53 は、名前（ドメイン名）をつなぎ先に結ぶDNSのサービスで、相手が動いているかを確かめるヘルスチェックもできます（<a href="../vol12/ch05.html">第12巻 第5章</a>）。Route 53 のフェイルオーバーの形は2つです。</p>
+<ul>
+<li><span data-src="r53-failover-types"><strong>アクティブ/パッシブ</strong>：プライマリのリソースをふだん使い、すべてのプライマリが使えなくなったときに備えて、セカンダリを待機させます。Route 53 は正常なプライマリだけを答え、プライマリがすべて異常になると、正常なセカンダリだけを答えます。ルーティングポリシーは「フェイルオーバー」を使います。</span></li>
+<li><span data-src="r53-failover-types"><strong>アクティブ/アクティブ</strong>：すべてのリソースをふだんから使い、異常と分かったものを答えから外します。フェイルオーバー以外のルーティングポリシー（加重、レイテンシーなど）で作ります。</span></li>
+</ul>
+<figure id="fig5-3"><svg viewBox="0 0 380 430" role="img" aria-label="Route 53のアクティブ/パッシブのフェイルオーバー。Route 53がヘルスチェックで本番のリージョンAを見張り、正常ならリージョンAを答える。異常ならDRのリージョンBを答える。データはリージョンAからBへ複製される" style="max-width:100%;height:auto">
+<text x="190" y="22" font-size="15" fill="#1a1a1a" text-anchor="middle">利用者</text>
+<line x1="190" y1="30" x2="190" y2="50" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,48 197,48 190,56" fill="#1a1a1a"/>
+<rect x="40" y="58" width="300" height="66" rx="8" fill="#1f4e9c"/>
+<text x="190" y="84" font-size="16" fill="#fff" text-anchor="middle">Route 53（ポリシー：フェイルオーバー）</text>
+<text x="190" y="108" font-size="14" fill="#fff" text-anchor="middle">ヘルスチェックで本番を見張る</text>
+<line x1="110" y1="124" x2="100" y2="160" stroke="#1a1a1a" stroke-width="3"/><polygon points="92,157 107,159 99,168" fill="#1a1a1a"/>
+<line x1="270" y1="124" x2="280" y2="160" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="6 4"/><polygon points="273,159 288,157 281,168" fill="#1a1a1a"/>
+<text x="62" y="146" font-size="14" fill="#1a1a1a">ふだん</text>
+<text x="292" y="146" font-size="14" fill="#1a1a1a">異常時</text>
+<rect x="14" y="170" width="170" height="190" rx="10" fill="none" stroke="#1f4e9c" stroke-width="2"/>
+<text x="99" y="192" font-size="15" fill="#1f4e9c" text-anchor="middle" font-weight="bold">リージョンA（本番）</text>
+<rect x="28" y="204" width="142" height="40" rx="6" fill="#3d6bb3"/>
+<text x="99" y="230" font-size="14" fill="#fff" text-anchor="middle">ALB＋EC2（複数AZ）</text>
+<rect x="28" y="256" width="142" height="40" rx="6" fill="#1f4e9c"/>
+<text x="99" y="282" font-size="14" fill="#fff" text-anchor="middle">データベース</text>
+<text x="99" y="324" font-size="14" fill="#1a1a1a" text-anchor="middle">プライマリ</text>
+<rect x="196" y="170" width="170" height="190" rx="10" fill="none" stroke="#6b8fc9" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="281" y="192" font-size="15" fill="#3d6bb3" text-anchor="middle" font-weight="bold">リージョンB（DR）</text>
+<rect x="210" y="204" width="142" height="40" rx="6" fill="#a9c0e4"/>
+<text x="281" y="230" font-size="14" fill="#1a1a1a" text-anchor="middle">縮小版 または 消灯</text>
+<rect x="210" y="256" width="142" height="40" rx="6" fill="#6b8fc9"/>
+<text x="281" y="282" font-size="14" fill="#fff" text-anchor="middle">データベースの写し</text>
+<text x="281" y="324" font-size="14" fill="#1a1a1a" text-anchor="middle">セカンダリ</text>
+<line x1="170" y1="276" x2="204" y2="276" stroke="#1a1a1a" stroke-width="2"/><polygon points="202,269 212,276 202,283" fill="#1a1a1a"/>
+<text x="190" y="390" font-size="14" fill="#1a1a1a" text-anchor="middle">データはAからBへ続けて複製する</text>
+<text x="190" y="414" font-size="14" fill="#555" text-anchor="middle">Bのサービスクォータも本番規模まで確かめる</text>
+</svg><figcaption>図5-3 Route 53 のアクティブ/パッシブのフェイルオーバー（リージョンの名前は説明のための例）</figcaption></figure>
+<p>切り替えの道具は、Route 53 だけではありません。<span data-src="dr-options">AWS Global Accelerator は、エニーキャスト（同じIPアドレスを複数の場所から出す方式）のIPアドレスとヘルスチェックで、正常なつなぎ先へ通信を送ります。DNSのキャッシュによる問題を避けられるのが特徴です。Amazon CloudFront のオリジンフェイルオーバーは、主のつなぎ先へのリクエストが失敗すると、そのリクエストを副のつなぎ先へ送ります。切り替えはリクエストごとに行われます。</span></p>
+<h3>自動で切り替えるか、手で始めるか</h3>
+<p><span data-src="dr-options">ホワイトペーパーは、ヘルスチェックやアラームをきっかけにした自動の切り替えは慎重に使うよう書いています。必要のないときに切り替えると（誤報）、その分の損失が出るからです。そのため手動で始める形もよく使われますが、その場合でも切り替えの手順そのものは自動にして、手で始めるのが「ボタンを押すだけ」になるようにします。</span></p>
+<p><span data-src="dr-options">また、最大の回復力のためには、切り替えにはデータプレーン（動いているリソースが日々の仕事をこなす部分）の操作だけを使い、コントロールプレーン（リソースを作る・変える管理の操作）に頼らないよう勧めています。Route 53 のヘルスチェックによるDNSの切り替えはデータプレーンの操作です。手動の切り替えには Amazon Application Recovery Controller（ARC）を使えます。</span></p>
+<p><span data-src="drs-what">サーバーをまるごと守る道具に AWS Elastic Disaster Recovery があります。選んだリージョンのステージング領域へデータを複製し続け、安いストレージと最小限のコンピューティングで費用を抑え、数分で復旧用のインスタンスを起動できます。</span><span data-src="dr-options">ホワイトペーパーは、これをパイロットライトの戦略を使うサービスとして紹介しています。</span></p>
+
+<h2 id="s5-5">5-5 止まらない状態を保ち続ける ― 自動化・イミュータブル・クォータ・可視化</h2>
+<div class="memo"><p><strong>試験ガイドが求める力（このタスクの技能をやさしく言い直すと）</strong></p>
+<p><span data-src="aws-saa-task22">①基盤が正しい状態のまま保たれるように、自動化の戦略を決める。②アプリを書き換えられない古いアプリや、クラウド向けに作られていないアプリの信頼性を、AWSのサービスで上げる。③ワークロードの目的に合わせて作られたAWSのサービスを使う</span>。<span data-src="aws-saa-task22">知識として、イミュータブルインフラストラクチャ、サービスクォータとスロットリング（スタンバイ環境でのサービスクォータの設定のしかたなど）、ワークロードの可視性（AWS X-Ray など）、目的に合うマネージドサービス（Amazon Comprehend、Amazon Polly など）が挙がっています。</span></p></div>
+<h3>同じ環境を何度でも作れるようにする</h3>
+<p>予備の中身が本番とずれていたら、切り替えた後に動きません。IaC と AWS CloudFormation の基本（<a href="../vol12/ch04.html">第12巻 第4章</a>）を、ここでは「ずれを防ぐ道具」として使います。</p>
+<ul>
+<li><span data-src="dr-options">AWS CloudFormation StackSets を使うと、複数のアカウントとリージョンにわたって、スタック（まとめて作るリソースの組）の作成・更新・削除を1回の操作で行えます。</span></li>
+<li><span data-src="dr-options">EC2 Image Builder でサーバーのひな形（AMI：Amazon Machine Image）を作る流れを組み、本番とDRの両方のリージョンにコピーしておけます（「ゴールデンAMI」）。</span></li>
+<li><span data-src="dr-testing">AWS Config は、AWSのリソースの設定を見張って記録し続け、ずれ（ドリフト）を見つけて、AWS Systems Manager Automation で直したり、アラームを出したりできます。CloudFormation も、作ったスタックのずれを見つけられます。</span></li>
+</ul>
+<p><span data-src="dr-testing">AWSのDRのホワイトペーパーは、DRリージョンでの設定のずれを管理し、基盤・データ・設定が必要なとおりになっているか、たとえばAMIやサービスクォータが最新かを確かめるよう書いています。</span></p>
+<h3>イミュータブルインフラストラクチャ ― 直さずに、取り替える</h3>
+<p><span data-src="wa-immutable">Well-Architected の信頼性の柱は、イミュータブルインフラストラクチャを、本番のワークロードに対して、その場での更新・セキュリティパッチ・設定の変更を行わないことを求める形、と説明しています。変更が要るときは、新しい基盤の上に作り直して本番に出します。新しい一式を今のものと並べて作り、自動で確かめ、うまくいけば通信を少しずつ新しいほうへ移します。</span></p>
+<p><span data-src="wa-immutable">よい点として、環境の違いがなくなりテストが簡単になる、前の版を変えていないのですぐ戻せる、設定のずれが減る、が挙げられています。進め方の例は、少数の利用者だけを新しい版に送るカナリアデプロイと、新旧2組を丸ごと並べて切り替えるブルー/グリーンデプロイです。</span></p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> イミュータブルインフラストラクチャ immutable infrastructure</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：動いているサーバーをその場で直さず、変更を入れた新しい一式を作って、まるごと取り替える運用</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：お弁当の中身を詰め替えるのではなく、新しく作ったお弁当と丸ごと取り替える。まずければ、さっきのお弁当に戻せる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>immutable は「変えられない」。一度作った基盤は変えない、という意味</dd>
+<dt>② 仕組み</dt><dd><span data-src="wa-immutable">新しい一式を並べて作り、自動で確かめ、通信を少しずつ移す。問題があれば前の版に戻す</span></dd>
+<dt>③ なぜ生まれたか</dt><dd>手で少しずつ直したサーバーは、1台ずつ中身がずれ、同じものを作り直せなくなるため</dd>
+<dt>④ 世の中では</dt><dd><span data-src="wa-immutable">Well-Architected は、カナリアデプロイやブルー/グリーンデプロイを進め方の例として挙げている</span></dd>
+<dt>⑤ 会社では</dt><dd>サーバーに直接ログインして設定を変えることが多いか、手順書とひな形から作り直しているか。職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>IaCは「基盤をコードで書く」方法。イミュータブルは「書いたコードで作り直して取り替える」運用の決まり</dd>
+<dt>⑦ よくある誤解</dt><dd>「データも捨てて作り直す」は誤解。取り替えるのはサーバーなどの基盤で、データは別の場所（DBやストレージ）に持つ</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> こわれた所を直さず、新しいものとまるごと取りかえること</li><li><strong>中学生</strong> 動いている機械はいじらず、作り直した新しい機械と入れかえる</li><li><strong>高校生</strong> 稼働中の基盤を変更せず、新しい基盤を作って置き換える運用</li><li><strong>IT未経験の社会人</strong> サーバーを直接直さず、作り直した新しいものと交換する決まり</li><li><strong>専門家</strong> 本番の基盤をその場で変えず、再構築と切替で変更し差分を防ぐ方式</li></ol></div>
+<p class="drift">たとえのずれ：お弁当は作り直すとお金がかかるが、クラウドのサーバーはひな形から自動で作れるので、取り替えが現実的になる</p>
+</div>
+</div>
+<h3>サービスクォータとスロットリング ― 予備のリージョンにも「枠」がある</h3>
+<p><span data-src="sq-intro">サービスクォータ（上限）は、AWSアカウントの中のリソース・操作・項目の数の最大値で、アカウント単位のものとリージョン単位のものがあります。調整可能なものは Service Quotas から引き上げを申請できますが、審査に時間がかかり、承認されないこともあります。</span></p>
+<p><span data-src="wa-quotas">Well-Architected の信頼性の柱は、クォータを、うっかり作りすぎないための安全柵であり、APIの呼び出しの頻度を制限して乱用からサービスを守るものでもある、と説明しています。避けたい形として「クォータは自動で上がる」「既定のクォータはどのリージョンでも同じ」という思い込みを挙げています。</span><span data-src="wa-quotas">APIの頻度の制限（スロットリング：決まった速さを超えた要求を断ったり遅らせたりすること）は、Amazon API Gateway では使用量プランで設定できます。</span></p>
+<p>DRで特に大事なのは、予備のリージョンのクォータです。<span data-src="dr-options">ウォームスタンバイについて、ホワイトペーパーは「DR リージョンのサービスクォータが、本番環境の容量へのスケーリングを制限しないように十分に高く設定されていることを確認します」と書いています。</span>切り替えた直後にサーバーを増やそうとして、クォータに引っかかって増やせない、という事故を防ぐためです。</p>
+<h3>見えるようにする ― X-Ray</h3>
+<p><span data-src="xray-what">AWS X-Ray は、アプリが受けたリクエストのデータを集め、その先のAWSのリソース・データベース・Web APIへの呼び出しまで追えるサービスです。つながりを描いたトレースマップで、ボトルネック（詰まっている所）や遅れの急な増加を見つけられます。</span>監視の基本は<a href="../vol6/ch15.html">第6巻 第15章</a>で学びました。</p>
+<h3>書き換えられない古いアプリを守る</h3>
+<p>アプリの中身を変えられないときも、周りにAWSのサービスを置けば信頼性を上げられます。この章で見たものでは、<span data-src="rds-proxy">多くのアプリでコードを変えずに使え、接続を保ったままスタンバイへつなぎ直す RDS Proxy</span>（5-2）、<span data-src="alb-intro">正常なターゲットにだけ通信を送る ALB と、インスタンスが故障しても希望する台数を保つ EC2 Auto Scaling</span>（5-2）、<span data-src="drs-what">オンプレミスやクラウドのサーバーを丸ごと複製し続ける AWS Elastic Disaster Recovery</span>（5-4）がこの目的に使えます。</p>
+<h3>目的別のサービスを使う ― 自分で作らない</h3>
+<p>文章の分析や音声の合成のような仕組みを自分で作って動かすと、それ自体を止まらないように保つ仕事も増えます。目的に合わせて作られたマネージドサービスを使えば、その部分をAWSに任せられます。</p>
+<ul>
+<li><span data-src="comprehend-what">Amazon Comprehend は、自然言語処理（NLP：人の言葉をコンピュータで分析する技術）で、文書の中の実体・キーフレーズ・言語・感情・個人を特定できる情報（PII）などを見つけます。学習済みのモデルがあり、学習用のデータは要りません。</span>応対記録の文章から感情の傾向を見る、といった使い方が考えられます。</li>
+<li><span data-src="polly-docs">Amazon Polly は、文章を自然な話し声に変える音声合成（TTS：Text-to-Speech）のクラウドサービスで、複数の言語と、さまざまな声に対応しています。</span>電話の自動音声の案内を作る場面が考えられます。</li>
+</ul>
+<div class="tip"><p><strong>要件の言葉から答えを選ぶコツ（タスク2.2）</strong></p>
+<ul>
+<li>「AZの障害でも止めない」→ ALB（2つ以上のAZ）＋Auto Scaling、RDSのマルチAZ配置、EFSのリージョン型。1つのAZだけの部品（EBS、1ゾーン型）を残さない。</li>
+<li>「マルチAZで足りる要件」→ マルチリージョンにしない。<span data-src="wa-multiloc">Well-Architected は、マルチAZで足りるのにマルチリージョンにすることを避けたい形に挙げている。</span></li>
+<li>「費用を最小に」「数時間止まってよい」→ バックアップと復元＋IaC。「データはほぼ失えないが費用は抑えたい」→ パイロットライト。</li>
+<li>「切り替えたらすぐ受け付けたい（少ない容量でよい）」→ ウォームスタンバイ。「復旧時間ほぼゼロ」「両方で受け付ける」→ マルチサイトアクティブ/アクティブ。</li>
+<li>「読み取りを分散したい」→ リードレプリカ。<span data-src="rds-multiaz">マルチAZ DBインスタンス配置のスタンバイは読み取りに使えない。</span></li>
+<li>「アプリを変えずに」「接続が多すぎる」「切り替えを速く」→ RDS Proxy。</li>
+<li>「誤って消した・壊したデータからも戻したい」→ 複製だけでなく、ある時点のバックアップやバージョニング。</li>
+<li>「DRリージョンですぐ本番規模に増やしたい」→ <span data-src="dr-options">DRリージョンのサービスクォータを前もって十分に上げておく。</span></li>
+</ul>
+</div>
+<div class="tip"><p><strong>会社の場面：もしコールセンターのシステムをAWSで作るなら（すべて職場で確認）</strong></p>
+<ul>
+<li>電話の受付（CTI：電話とコンピュータの連携）、CRM、通話録音のそれぞれについて、RTO と RPO を業務の責任者と決めているか。繁忙期と閑散期で、止まったときの重みが違うことも話し合う。</li>
+<li>CRMのデータベースやアプリのサーバーが、1つのAZ・1台だけになっていないか。開発用や検証用にまで同じ可用性が要るか（費用とのつり合い）。</li>
+<li>通話録音や応対記録は、複製だけでなく、過去の時点に戻せるバックアップがあるか。実際に戻すテストをしたことがあるか。</li>
+<li>顧客の個人情報を含むデータを、別のリージョンへ複製・コピーしてよいか。委託元との契約や社内の規程で置き場所が決まっていないか。</li>
+<li>拠点とつなぐVPNや回線が1本だけになっていないか（つなぎ方の守りは<a href="ch02.html">第2章</a>）。</li>
+<li>切り替えを誰が判断し、どの手順で行い、どう元に戻すか。予備のリージョンのクォータを確かめる担当は誰か。</li>
+</ul>
+</div>
+
+<h2 id="s5-q">5-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。本試験は択一選択と複数選択（5つ以上から正解2つ以上）ですが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-saa.html">試験の地図：AWS SAA-C03</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　架空のコールセンターで、通話録音のシステムに「障害が起きても、失ってよい録音は障害の直前15分ぶんまで」という要件が出た。この要件が決めている物差しとして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア RTO（目標復旧時間）を15分にする</li><li data-k="イ">イ 可用性の目標を99.99%にする</li><li data-k="ウ">ウ RPO（目標復旧時点）を15分にする</li><li data-k="エ">エ サービスクォータの上限を15分ぶんの容量にする</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　架空のCRMで、Amazon RDS for MySQL をマルチAZ DBインスタンス配置で動かしている。月末に集計の読み取りが増え、プライマリの負荷が高くなった。読み取りを分けたい。最も適切な設計はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア リードレプリカを作り、集計の読み取りをリードレプリカのエンドポイントへ向ける</li><li data-k="イ">イ 集計の読み取りを、マルチAZ配置のスタンバイに向ける</li><li data-k="ウ">ウ マルチAZ配置をやめて、1つのAZだけの配置に変え、書き込みの待ち時間を減らす</li><li data-k="エ">エ Route 53 のフェイルオーバーのルーティングポリシーで、読み取りをスタンバイへ送る</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　架空の受付システムで、AWS Lambda の関数が Amazon RDS のマルチAZ DBインスタンスに短い接続を大量に開き、「接続が多すぎる」というエラーが出ている。アプリのコードはできるだけ変えずに、接続の数を抑え、フェイルオーバーのときの切り替えも短くしたい。最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア DBインスタンスのクラスを大きくして、同時に受けられる接続の数の上限を増やしておく</li><li data-k="イ">イ Lambda の同時実行の数を増やして、処理を早く終わらせる</li><li data-k="ウ">ウ リードレプリカを3つ作り、すべての接続をリードレプリカへ向ける</li><li data-k="エ">エ Amazon RDS Proxy を置き、Lambda からはプロキシへつなぐ</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　2つのAZにまたがる Auto Scaling グループのEC2から、同じファイル（応対マニュアルなど）を読み書きしたい。1つのAZがまるごと使えなくなっても、ファイルを使い続けたい。最も適切なストレージはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 各インスタンスに Amazon EBS のボリュームをつなぎ、それぞれに同じファイルを置く</li><li data-k="イ">イ Amazon EFS のリージョン型のファイルシステムを、両方のAZからマウントする</li><li data-k="ウ">ウ Amazon EFS の1ゾーン型のファイルシステムを、片方のAZに作って両方から使う</li><li data-k="エ">エ 1台のEC2にファイルを置き、ほかのインスタンスからはそのEC2の共有フォルダを使う</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ウ">
+<p class="qz-stem"><strong>問5</strong>　DR戦略のうち、「本番の環境を縮めた、しかし完全に動く写しを別のリージョンで常に動かしておき、災害のときは少ない容量のまますぐに通信を受け、その後で大きくする」ものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア バックアップと復元</li><li data-k="イ">イ パイロットライト</li><li data-k="ウ">ウ ウォームスタンバイ</li><li data-k="エ">エ マルチサイトアクティブ/アクティブ</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　ふだんは本番のリージョンだけで通信を受け、本番がすべて異常になったときだけDRのリージョンへ通信を向けたい。Amazon Route 53 の設定として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 加重ルーティングで、両方のリージョンに50%ずつ通信を送る</li><li data-k="イ">イ レイテンシーのルーティングで、利用者に近いリージョンへ送る</li><li data-k="ウ">ウ シンプルルーティングで、本番のリージョンだけを登録しておき、障害が起きたら手で書き換えることで、ふだんの設定を簡単にしておく</li><li data-k="エ">エ フェイルオーバーのルーティングポリシーで、本番をプライマリ、DRをセカンダリにし、ヘルスチェックで本番を見張る</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ア">
+<p class="qz-stem"><strong>問7</strong>　サーバーに直接ログインしてパッチや設定の変更を当ててきた結果、サーバーごとに中身がずれ、DRのリージョンでも同じものを作れなくなった。イミュータブルインフラストラクチャの考え方に沿った改善として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 変更を入れたひな形（AMI）とIaCから新しい一式を並べて作り、確かめてから通信を移し、古い一式は取り替える</li><li data-k="イ">イ 変更の手順書を細かく書き、全サーバーに同じ順番で手でパッチを当てる</li><li data-k="ウ">ウ サーバーの変更をやめ、パッチも当てずに今の状態を保ち続ける</li><li data-k="エ">エ 本番のサーバーのスナップショットを毎日取り、DRのリージョンではそのスナップショットだけを使うことで、復旧に備える</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　（架空の場面）あるコールセンターは、受付システムを1つのリージョンの複数のAZで動かしている。新たに「リージョン全体の障害でも受付を続けたい。切り替えたら、サーバーの起動を待たずにすぐ受け付けを始めたい。ただし切り替え直後は少ない処理能力でよく、費用は両方のリージョンを本番と同じ規模で動かすより抑えたい」という要件が出た。データの損失はできるだけ小さくしたい。最も適切な設計はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 別のリージョンへデータベースを続けて複製し、アプリのサーバーは作らずにおいて、切り替えのときにIaCで作る。Route 53 のフェイルオーバーで切り替える</li><li data-k="イ">イ 別のリージョンに、本番を縮めた完全に動く環境を常に動かし、データベースを続けて複製する。Route 53 のフェイルオーバーで切り替え、DRのリージョンのサービスクォータを本番の規模まで増やせるよう前もって確かめておく</li><li data-k="ウ">ウ 2つのリージョンで本番と同じ規模の環境を動かし、Route 53 のレイテンシーのルーティングで両方に通信を送る</li><li data-k="エ">エ 今のリージョンの中でAZを3つに増やし、RDSのマルチAZ配置とAuto Scalingの台数を増やす</li></ol>
+</div>
+
+<h2 id="s5-c">5-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>高可用性と耐障害性の違い。可用性の目標（99.9%、99.99%など）と1年に止まってよい時間のおおよその関係。</li>
+<li>直列（固い依存）と並列（独立した予備）で、全体の可用性がどう変わるか。</li>
+<li>RTOとRPOの意味と、業務の影響・障害の確率・費用から決めること。</li>
+<li>単一障害点の見つけ方と、マルチAZで足りる要件にマルチリージョンを選ばない理由。</li>
+<li>ALBに2つ以上のAZが要る理由、ELBのヘルスチェックをAuto Scalingに使う設定の意味。</li>
+<li>RDSのマルチAZ配置・リードレプリカ・Auroraレプリカ・RDS Proxyの役目の違い。</li>
+<li>S3・EBS・EFSが、それぞれどこまで壊れてもデータを保つか。複製とバックアップの違い。</li>
+<li>4つのDR戦略で、DRリージョンにふだん何が動いているか。パイロットライトとウォームスタンバイの違い。</li>
+<li>Route 53 のアクティブ/パッシブとアクティブ/アクティブの違い。自動と手動の切り替えの考え方。</li>
+<li>イミュータブルインフラストラクチャ、DRリージョンのサービスクォータ、X-Rayが、止まらない状態を保つのにどう役立つか。</li>
+<li>今の会社で、どのシステムのRTO・RPO・切り替え手順を、誰に確認すればよいか。</li>
+</ul>
+
+<h2 id="s5-r">出典</h2>
+<ul>
+<li>Amazon Web Services「AWS Certified Solutions Architect - Associate (SAA-C03)」（ウェブページ、試験ガイド。版1.1、2026年10月29日）。https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html 、日本語版 https://docs.aws.amazon.com/ja_jp/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Content Domain 2: Design Resilient Architectures」（ウェブページ、試験ガイドのタスク2.2）。https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain2.html 、日本語版 https://docs.aws.amazon.com/ja_jp/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain2.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Disaster recovery options in the cloud」（ウェブページ、ホワイトペーパー「Disaster Recovery of Workloads on AWS: Recovery in the Cloud」）。https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html 、日本語版 https://docs.aws.amazon.com/ja_jp/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Business Continuity Plan (BCP)」（ウェブページ、同ホワイトペーパー）。https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/business-continuity-plan-bcp.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Testing disaster recovery」（ウェブページ、同ホワイトペーパー）。https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/testing-disaster-recovery.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Availability」（ウェブページ、AWS Well-Architected フレームワーク 信頼性の柱。ページは参照用とされ、現在の指針はフレームワーク本体にあると書かれている）。https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「REL10-BP01 Deploy the workload to multiple locations」（ウェブページ、同 信頼性の柱）。https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_multiaz_region_system.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「REL01-BP01 Aware of service quotas and constraints」（ウェブページ、同 信頼性の柱）。https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_manage_service_limits_aware_quotas_and_constraints.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「REL08-BP04 Deploy using immutable infrastructure」（ウェブページ、同 信頼性の柱）。https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_tracking_change_management_immutable_infrastructure.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「How Elastic Load Balancing works」（ウェブページ、Elastic Load Balancing ユーザーガイド）。https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「What is an Application Load Balancer?」（ウェブページ）。https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「About the health checks for your Auto Scaling group」（ウェブページ、Amazon EC2 Auto Scaling ユーザーガイド）。https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon RDS のマルチ AZ DB インスタンスデプロイ」（ウェブページ、Amazon RDS ユーザーガイド）。https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html 、日本語版 https://docs.aws.amazon.com/ja_jp/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Failing over a Multi-AZ DB instance for Amazon RDS」（ウェブページ）。https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.Failover.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Working with DB instance read replicas」（ウェブページ）。https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「High availability for Amazon Aurora」（ウェブページ、Amazon Aurora ユーザーガイド）。https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.AuroraHighAvailability.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon RDS Proxy」と「Planning where to use RDS Proxy」（ウェブページ）。https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html 、https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-planning.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Active-active and active-passive failover」（ウェブページ、Amazon Route 53 開発者ガイド）。https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-types.html 、日本語版 https://docs.aws.amazon.com/ja_jp/Route53/latest/DeveloperGuide/dns-failover-types.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Data protection in Amazon S3」（ウェブページ、Amazon S3 ユーザーガイド）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/DataDurability.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「What is Amazon Elastic Block Store?」（ウェブページ）。https://docs.aws.amazon.com/ebs/latest/userguide/what-is-ebs.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Features of Amazon EFS」（ウェブページ、Amazon EFS ユーザーガイド）。https://docs.aws.amazon.com/efs/latest/ug/features.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「What is AWS Backup?」（ウェブページ、AWS Backup 開発者ガイド）。https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「What is AWS Elastic Disaster Recovery?」（ウェブページ）。https://docs.aws.amazon.com/drs/latest/userguide/what-is-drs.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「What is Service Quotas?」（ウェブページ、Service Quotas ユーザーガイド）。https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「What is AWS X-Ray?」（ウェブページ、AWS X-Ray 開発者ガイド）。https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「What is Amazon Comprehend?」（ウェブページ）。https://docs.aws.amazon.com/comprehend/latest/dg/what-is.html（2026年12月12日確認）</li>
+<li>Amazon Web Services「Amazon Polly Documentation」（ウェブページ）。https://docs.aws.amazon.com/polly/（2026年12月12日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch05" data-qid="問1"><p>問1 正解 <strong>ウ</strong>　「失ってよいデータの幅」を時間で決めているのはRPO（5-1）。アのRTOは止まっていてよい時間の上限で、データをどこまで失ってよいかは決めていない。イの可用性は使える時間の割合で、データ損失の幅とは別の物差し。エのサービスクォータはアカウントの中のリソースや操作の数の上限で、データ損失の物差しではない。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch05" data-qid="問2"><p>問2 正解 <strong>ア</strong>　読み取りを分けるのはリードレプリカの役目（5-2、表5-2）。イは誤りで、マルチAZ DBインスタンス配置のスタンバイは読み取りの通信を処理できない。ウは読み取りの負荷を分けておらず、AZの障害への備えも失う。エのフェイルオーバーのポリシーは、プライマリが異常のときにセカンダリを答える仕組みで、読み取りを分ける仕組みではなく、スタンバイも読み取りに使えない。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch05" data-qid="問3"><p>問3 正解 <strong>エ</strong>　RDS Proxy は接続をまとめて使い回し、データベースへの接続の数を抑える。多くのアプリではコードを変えずに使え、AWSはマルチAZ DBインスタンスのフェイルオーバーの時間を最大66%短くできるとしている。Lambda の短い接続も使いどころの例に挙がっている（5-2）。アは接続の数の問題を先送りするだけで、切り替えの短縮にもならない。イは接続をさらに増やす。ウは書き込みをリードレプリカに向けられず（読み取り専用）、切り替えも短くならない。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch05" data-qid="問4"><p>問4 正解 <strong>イ</strong>　EFSのリージョン型は複数のAZにデータを重ねて保存し、AZが使えなくなってもデータを使い続けられる。複数のインスタンスから同時に使える（5-3、表5-3）。アのEBSは1つのAZの中で複製されるだけで、インスタンスごとに別のボリュームなので、同じファイルを共有して読み書きできない。ウの1ゾーン型は、そのAZが失われるとデータを失うことがある。エは1台のEC2が単一障害点になる。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch05" data-qid="問5"><p>問5 正解 <strong>ウ</strong>　縮小版が常に動いていて、少ない容量のまますぐ通信を受けられるのがウォームスタンバイ（5-4、図5-2）。アはDRリージョンに前もって何も用意せず、切り替えのときに作り直す。イはサーバーを「消灯」しておき、先に点灯が要るので、すぐには通信を受けられない。エは両方のリージョンでふだんから本番の通信を受けている形で、「災害のときに受け始める」ものではない。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch05" data-qid="問6"><p>問6 正解 <strong>エ</strong>　ふだんはプライマリだけを答え、プライマリがすべて異常のときにセカンダリを答えるのが、フェイルオーバーのルーティングポリシーによるアクティブ/パッシブ（5-4、図5-3）。アとイは両方のリージョンに通信を送るアクティブ/アクティブの形で、「ふだんは本番だけ」に合わない。ウは異常を見つける仕組みがなく、手で書き換えるまで止まったままになる。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch05" data-qid="問7"><p>問7 正解 <strong>ア</strong>　イミュータブルインフラストラクチャは、本番でその場の変更をせず、新しい一式を並べて作って確かめ、通信を移して取り替える（5-5）。ひな形とIaCから作るので、DRのリージョンでも同じものを作れる。イは手作業のままで、ずれは防げない。ウはパッチを当てないので弱点が残り、イミュータブルの考え方（変更は作り直しで入れる）とも違う。エはずれたサーバーの状態をそのまま写すだけで、ずれの原因は残る。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch05" data-qid="ボス"><p>まとめ問題 正解 <strong>イ</strong>　「サーバーの起動を待たずにすぐ受け付ける」「最初は少ない処理能力でよい」「両方を本番規模で動かすより安く」は、縮小版を常に動かすウォームスタンバイに合う（5-4、表5-4）。データベースを続けて複製すれば、データの損失を小さくできる。切り替えた後に本番の規模へ増やすので、DRリージョンのサービスクォータを前もって確かめる（5-5）。アはパイロットライトで、サーバーを作ってから受け付けるので「起動を待たずに」に合わない。ウはマルチサイトアクティブ/アクティブで要件は満たせるが、両方を本番規模で動かすので費用の条件に合わない。エは1つのリージョンの中の備えで、リージョン全体の障害には耐えられない。</p></div></template>
+
+<div class="pager"><span><a href="ch04.html">← 第4章 スケールする疎結合の設計</a></span><span><a href="ch06.html">第6章 ストレージとコンピューティングの性能 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

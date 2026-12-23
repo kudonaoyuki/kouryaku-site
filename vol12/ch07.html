@@ -1,0 +1,513 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第12巻 第7章 料金・請求・サポート | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第12巻 第7章 料金・請求・サポート。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol12/ch07.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第12巻 AWSクラウド入門（CLF-C02）</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 AWSクラウドの価値と設計原則</a><a class="" href="ch02.html">第2章 AWSクラウドへの移行</a><a class="" href="ch03.html">第3章 AWSのセキュリティとアクセス管理</a><a class="" href="ch04.html">第4章 AWSの使い方・世界の拠点・コンピューティング</a><a class="" href="ch05.html">第5章 データベース・ネットワーク・ストレージ</a><a class="" href="ch06.html">第6章 AI・分析とその他のサービス</a><a class="cur" href="ch07.html">第7章 料金・請求・サポート</a></nav><main>
+<h1>第7章 料金・請求・サポート</h1>
+<p class="subtitle">― 買い方を選び、コストを見える化し、困ったら相談する</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 7</p>
+<p>AWSのお金とサポートの話を学びます。サーバー（EC2）の買い方、データ転送の料金、コスト管理の道具、困ったときの相談先（サポートプラン・技術資料・パートナー）を、コールセンターの社内SEの目線で確かめます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>4日　1日目 7-1、2日目 7-2〜7-3、3日目 7-4〜7-5、4日目 7-6〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★☆（この本の目安） コンテンツ分野4「請求、料金、サポート」は、試験の採点対象の12%。「やりたいこと」と「道具の名前」を結びつけて覚える：途中で止まってよい→スポット、使う量を約束→Savings Plans、建てる前の見積もり→料金見積りツール、過去の分析→Cost Explorer、使いすぎの通知→Budgets、部署別に分ける→コスト配分タグ、不正利用の報告→Trust &amp; Safety。</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>EC2の買い方は7つ。「約束するほど安い（Savings Plans・RI）」「止まってよいなら安い（スポット）」「専用にするとライセンスや規制に合う（専有ホスト・ハードウェア専有インスタンス）」「起動枠を確保（キャパシティーの予約）」「約束なし（オンデマンド）」。</li>
+<li>リザーブドインスタンスは「請求の割引」。スタンダードとコンバーティブル、リージョンとゾーンで柔軟さが違い、組織の中では割引を分け合える。</li>
+<li>データ転送：インターネットからの受信は無料、外への送信は有料、リージョン間は送り出す側で有料。</li>
+<li>コスト管理：使う前は料金見積りツール、使っている間は Budgets、使った後は Cost Explorer と Cost and Usage Report。</li>
+<li>AWS Organizations の一括請求で請求書は1つ。コスト配分タグで部署やシステムごとに費用を分ける。</li>
+<li>サポートプランは、ベーシック（全員）、ビジネスサポート+、エンタープライズ、Unified Operations。ベーシックでは技術のケースを作れない。</li>
+<li>相談先：Trusted Advisor（改善の助言）、Health Dashboard（障害とお知らせ）、Trust &amp; Safety（不正利用の報告）、re:Post など（調べもの）、Marketplace・パートナー・プロフェッショナルサービス（買う・頼む）。</li>
+</ul>
+</div>
+<p>範囲は、AWS『AWS Certified Cloud Practitioner (CLF-C02) 試験ガイド』版1.3（2026年10月29日）の、コンテンツ分野4「請求、料金、サポート」のタスク4.1「AWS 料金モデルを比較する。」、タスク4.2「請求、予算、コスト管理のためのリソースを理解する。」、タスク4.3「AWS の技術リソースと AWS サポートオプションを特定する。」です（<span data-src="aws-clf-guide-d4">分野4は試験の採点対象コンテンツの12%</span>）。予算を立てて実績と比べる考え方そのものは<a href="../vol8/ch18.html">第8巻 第18章 予算とコスト管理</a>で、クラウドの「使った分だけ払う」という基本は<a href="../vol6/ch12.html">第6巻 第12章 クラウドとは何か</a>で学びました。この章はその上に積みます。</p>
+
+<h2 id="s7-1">7-1 EC2の買い方を比べる ― コンピューティング購入オプション</h2>
+<h3>「使った分だけ」と「約束して安く」</h3>
+<p>AWSの料金の基本は従量課金（使った量に応じて払う方式）です。ただ、同じサーバーでも「どう買うか」で値段が大きく変わります。購入オプション（purchasing option＝買い方の選択肢）は、「1年か3年の利用を約束するか」「AWSの都合で止められてもよいか」「物理サーバーを自分専用にするか」の3つの軸で考えると整理できます。</p>
+<p>試験ガイドは、購入オプションとして<span data-src="aws-clf-guide-d4">オンデマンドインスタンス、リザーブドインスタンス、スポットインスタンス、AWS Savings Plans、専有ホスト、ハードウェア専有インスタンス、キャパシティーの予約</span>を挙げています。インスタンス（instance）は、EC2で動かす1台1台の仮想サーバーのことです（<a href="ch04.html">第4章</a>）。</p>
+<p class="tabcap">表7-1 EC2の購入オプション7つ</p>
+<div class="tablewrap"><table>
+<thead><tr><th>買い方</th><th>どんなものか</th><th>向いている場面</th></tr></thead>
+<tbody>
+<tr><td>オンデマンドインスタンス</td><td><span data-src="aws-ec2-purchasing">起動したインスタンスに秒単位で払う</span>。長期の約束も前払いもない</td><td>使い方がまだ読めない、短期間だけ、試してみる</td></tr>
+<tr><td>Savings Plans</td><td><span data-src="aws-ec2-purchasing">1時間あたりの利用金額（米ドル）を1年または3年使うと約束して割引を受ける</span></td><td>毎日ずっと動くサーバー。種類やリージョンが変わるかもしれない</td></tr>
+<tr><td>リザーブドインスタンス</td><td><span data-src="aws-ec2-purchasing">インスタンスタイプやリージョンなど決まった構成を1年または3年使うと約束して割引を受ける</span></td><td>構成がずっと変わらないサーバー</td></tr>
+<tr><td>スポットインスタンス</td><td><span data-src="aws-spot">EC2の余っている設備を、オンデマンドより安く使う。AWSが設備を必要とすると中断される</span></td><td>止まってもやり直せる処理（集計のバッチ、分析、テスト）</td></tr>
+<tr><td>専有ホスト</td><td><span data-src="aws-ec2-purchasing">物理サーバー1台をまるごと自分専用にして払う。手持ちのソケット単位・コア単位などのライセンスを持ち込める</span></td><td>ソフトのライセンス条件、規制への対応</td></tr>
+<tr><td>ハードウェア専有インスタンス</td><td><span data-src="aws-ec2-purchasing">1つのお客様専用のハードウェアで動くインスタンス</span></td><td>他のアカウントと物理的に分けたいという規制への対応</td></tr>
+<tr><td>キャパシティーの予約</td><td><span data-src="aws-ec2-purchasing">特定のアベイラビリティーゾーンに、EC2を起動できる枠を確保しておく</span></td><td>大事な日に「起動できない」を避けたい、災害対策</td></tr>
+</tbody></table></div>
+<p>割引の大きさの目安として、AWSの料金ページは、<span data-src="aws-ec2-pricing">Savings Plans はオンデマンドの価格に比べて最大72%、スポットインスタンスは最大90%安くなりうる</span>と書いています（公式ページ、2026年12月確認）。「最大」なので、いつもその割合になるわけではありません。</p>
+<figure id="fig7-1"><svg viewBox="0 0 380 380" role="img" aria-label="EC2の買い方を選ぶ流れ。上から順に質問に答え、はいなら右の買い方へ。最後はオンデマンド" style="max-width:100%;height:auto">
+<rect x="10" y="10" width="220" height="74" rx="8" fill="#1f4e9c"/>
+<text x="20" y="38" font-size="15" fill="#fff">途中で止められても</text>
+<text x="20" y="62" font-size="15" fill="#fff">やり直せる処理？</text>
+<line x1="230" y1="47" x2="256" y2="47" stroke="#1a1a1a" stroke-width="2"/><polygon points="254,40 254,54 262,47" fill="#1a1a1a"/>
+<text x="234" y="38" font-size="14" fill="#1a1a1a">はい</text>
+<rect x="262" y="22" width="110" height="50" rx="8" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="317" y="52" font-size="15" fill="#1f4e9c" text-anchor="middle">スポット</text>
+<line x1="120" y1="84" x2="120" y2="104" stroke="#1a1a1a" stroke-width="2"/><polygon points="113,102 127,102 120,110" fill="#1a1a1a"/>
+<text x="128" y="100" font-size="14" fill="#555">いいえ</text>
+<rect x="10" y="110" width="220" height="74" rx="8" fill="#3d6bb3"/>
+<text x="20" y="138" font-size="15" fill="#fff">物理サーバーを自分専用に</text>
+<text x="20" y="162" font-size="15" fill="#fff">する必要がある？</text>
+<line x1="230" y1="147" x2="256" y2="147" stroke="#1a1a1a" stroke-width="2"/><polygon points="254,140 254,154 262,147" fill="#1a1a1a"/>
+<text x="234" y="138" font-size="14" fill="#1a1a1a">はい</text>
+<rect x="262" y="112" width="110" height="70" rx="8" fill="#fff" stroke="#3d6bb3" stroke-width="2"/>
+<text x="317" y="140" font-size="14" fill="#3d6bb3" text-anchor="middle">専有ホスト</text>
+<text x="317" y="164" font-size="14" fill="#3d6bb3" text-anchor="middle">専有インスタンス</text>
+<line x1="120" y1="184" x2="120" y2="204" stroke="#1a1a1a" stroke-width="2"/><polygon points="113,202 127,202 120,210" fill="#1a1a1a"/>
+<text x="128" y="200" font-size="14" fill="#555">いいえ</text>
+<rect x="10" y="210" width="220" height="74" rx="8" fill="#6b8fc9"/>
+<text x="20" y="238" font-size="15" fill="#fff">1年か3年、ずっと</text>
+<text x="20" y="262" font-size="15" fill="#fff">使い続ける？</text>
+<line x1="230" y1="247" x2="256" y2="247" stroke="#1a1a1a" stroke-width="2"/><polygon points="254,240 254,254 262,247" fill="#1a1a1a"/>
+<text x="234" y="238" font-size="14" fill="#1a1a1a">はい</text>
+<rect x="262" y="212" width="110" height="70" rx="8" fill="#fff" stroke="#6b8fc9" stroke-width="2"/>
+<text x="317" y="240" font-size="14" fill="#1f4e9c" text-anchor="middle">Savings Plans</text>
+<text x="317" y="264" font-size="14" fill="#1f4e9c" text-anchor="middle">（またはRI）</text>
+<line x1="120" y1="284" x2="120" y2="304" stroke="#1a1a1a" stroke-width="2"/><polygon points="113,302 127,302 120,310" fill="#1a1a1a"/>
+<text x="128" y="300" font-size="14" fill="#555">いいえ</text>
+<rect x="10" y="310" width="362" height="60" rx="8" fill="#a9c0e4"/>
+<text x="191" y="346" font-size="16" fill="#1a1a1a" text-anchor="middle">オンデマンド（まずはここから）</text>
+</svg><figcaption>図7-1 EC2の買い方を選ぶ流れ（この本で単純化した整理。キャパシティーの予約は「起動枠」の話で割引とは別の軸なので、図に入れていない。実際は組み合わせて使う。AWSのガイドは、ずっと動く分は約束型、増減する分はオンデマンドやスポット、という組み合わせを勧めている）</figcaption></figure>
+<p>AWSの選び方ガイドも、<span data-src="aws-ec2-decision">いつも動いている土台の分は Savings Plans などの約束型、増えたり減ったりする分はオンデマンドやスポット、どうしても起動枠が必要な大事なシステムはオンデマンドのキャパシティーの予約、という組み合わせ</span>を勧めています。また、<span data-src="aws-ec2-decision">EC2が初めてで使い方が読めないなら、まずオンデマンドから始めること</span>を勧めています。</p>
+
+<h3>リザーブドインスタンスの柔軟性</h3>
+<p>リザーブドインスタンス（Reserved Instances、略してRI）は名前から「予約したサーバー」と思われがちですが、<span data-src="aws-ri">実物のインスタンスではなく、アカウントで動かしているオンデマンドインスタンスにかかる「請求の割引」</span>です。条件（インスタンスタイプやリージョンなど）が合うインスタンスが動いていると、自動で割引が当たります。</p>
+<p><span data-src="aws-ri">期間は1年か3年で、3年のほうが割引が大きい。払い方は、全額前払い（All Upfront）、一部前払い（Partial Upfront）、前払いなし（No Upfront）の3つ</span>です。前払いなしでも、期間中は使っても使わなくても割引後の時間料金がかかります。</p>
+<p>試験ガイドは「リザーブドインスタンスの柔軟性の説明」を求めています。柔軟性（どこまで条件を変えても割引が当たるか）は、次の2つの組み合わせで決まります。</p>
+<p class="tabcap">表7-2 リザーブドインスタンスの種類と柔軟性</p>
+<div class="tablewrap"><table>
+<thead><tr><th>分け方</th><th>種類</th><th>特徴</th></tr></thead>
+<tbody>
+<tr><td rowspan="2">提供クラス（offering class）</td><td>スタンダード</td><td><span data-src="aws-ri-types">割引がより大きい。別のRIに交換はできない。RIマーケットプレイスで売り買いできる</span></td></tr>
+<tr><td>コンバーティブル</td><td><span data-src="aws-ri-types">割引はスタンダードより小さいが、期間中に、インスタンスファミリー・タイプ・プラットフォームなどの違う別のコンバーティブルRIへ交換できる。マーケットプレイスでは売り買いできない</span></td></tr>
+<tr><td rowspan="2">範囲（scope）</td><td>リージョン</td><td><span data-src="aws-ri-scope">そのリージョンのどのアベイラビリティーゾーン（AZ）でも割引が当たる。条件を満たせば同じインスタンスファミリー内でサイズが違っても当たる（インスタンスサイズの柔軟性）。起動枠の確保はしない</span></td></tr>
+<tr><td>ゾーン</td><td><span data-src="aws-ri-scope">指定したAZでだけ割引が当たり、そのAZに起動枠を確保する。サイズの柔軟性はない</span></td></tr>
+</tbody></table></div>
+<p>なお、AWSのドキュメントは<span data-src="aws-ri">リザーブドインスタンスより Savings Plans を勧める</span>と書いています。</p>
+
+<h3>Savings Plans とスポットインスタンス</h3>
+<p>Savings Plans は、「どの構成を使うか」ではなく「1時間あたりいくら分使うか」を約束する割引です。主な種類は次の2つです。</p>
+<ul>
+<li><strong>Compute Savings Plans</strong>：<span data-src="aws-sp">インスタンスファミリー、サイズ、OS、テナンシー、リージョンにかかわらずEC2の利用に割引が当たり、AWS Fargate と AWS Lambda の利用にも当たる</span>。いちばん柔軟。</li>
+<li><strong>EC2 Instance Savings Plans</strong>：<span data-src="aws-ec2-decision">リージョンの中で選んだインスタンスファミリーについて約束する。柔軟さが減る代わりに、Compute Savings Plans より割引が大きい</span>。</li>
+</ul>
+<p>スポットインスタンスの中断と使いどころは、下の用語カードで確かめます。<span data-src="aws-ec2-decision">スポットの利用には Savings Plans の割引は当たりません</span>。</p>
+
+<h3>専有ホストとハードウェア専有インスタンスの違い</h3>
+<p>どちらも他のお客様と物理サーバーを共用しない買い方で、<span data-src="aws-dedicated">性能やセキュリティ、物理的な違いはありません</span>。違いは見える範囲です。<span data-src="aws-dedicated">専有ホストは、物理サーバーのソケット数やコア数が見え、インスタンスを置く物理サーバーも決められ、手持ちのライセンスの持ち込み（BYOL）に対応します。ハードウェア専有インスタンスは、ソケットやコアが見えず、置き場所も決められず、BYOLは一部だけです</span>。ライセンスの条件で迷ったら専有ホスト、と覚えます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> リザーブドインスタンス Reserved Instances（RI）</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：決まった構成のEC2を1年か3年使うと約束する代わりに、オンデマンドの料金が割り引かれる「請求の割引」</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：駐車場の月極め契約。この区画の車種で1年借りると約束すると、1回ずつ払うより安い。車がいない日も料金はかかる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>reserved（予約された）＋instance（仮想サーバー1台）。ただし実際に予約されるのは「割引の権利」で、サーバーそのものではない</dd>
+<dt>② 仕組み</dt><dd>条件（インスタンスタイプ・リージョン・テナンシー・プラットフォーム）が合うオンデマンドインスタンスが動くと、自動で割引が当たる。期間は1年か3年、払い方は全額前払い・一部前払い・前払いなし</dd>
+<dt>③ なぜ生まれたか</dt><dd>ずっと動かすサーバーまで「使った分だけ」の定価で払うのは割高。長く使うと約束してもらえば、AWSも設備の計画を立てやすい</dd>
+<dt>④ 世の中では</dt><dd>AWSのドキュメントは、今はリザーブドインスタンスより Savings Plans を勧めている。試験ガイドは柔軟性と、AWS Organizations での動き方を問う</dd>
+<dt>⑤ 会社では</dt><dd>もし職場でAWSを使っているなら、ずっと動くサーバーにRIや Savings Plans が使われているか、期限がいつ切れるかを確かめる。使っているかどうかも含めて職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Savings Plans は「1時間あたりの金額」を約束し、構成が変わっても当たりやすい。キャパシティーの予約は「起動枠」を確保するもので、割引ではない</dd>
+<dt>⑦ よくある誤解</dt><dd>「RIを買えばサーバーが1台もらえる」は誤解。割引の権利なので、条件に合うインスタンスを自分で動かしていないと、払うだけになる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 長く使うとやくそくすると、サーバーの料金が安くなるけいやく</li><li><strong>中学生</strong> 1年か3年使うと約束して、同じサーバーの料金を割り引いてもらう</li><li><strong>高校生</strong> 構成と期間を約束する代わりに、オンデマンド料金に割引が当たる仕組み</li><li><strong>IT未経験の社会人</strong> 動かし続けるサーバーの定価を、長期契約で下げる割引の権利</li><li><strong>専門家</strong> 属性一致のEC2使用に適用される1年・3年コミットの請求上の割引</li></ol></div>
+<p class="drift">たとえのずれ：月極め駐車場は区画が決まるが、リージョン範囲のRIは場所（AZ）を決めず、起動枠も確保しない。割引だけが当たる</p>
+</div>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> スポットインスタンス Spot Instances</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：EC2の余っている設備を、オンデマンドより安く使える買い方。AWSが設備を必要とすると、2分前の通知のあと中断される</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：飛行機の空席を当日安く売る席。ただし、正規料金のお客様が来たら席を譲らなければならない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>spot は「その場の・即座の」という意味。「スポット価格」はその時々で決まる値段のこと</dd>
+<dt>② 仕組み</dt><dd>使われていない設備を貸し出す。EC2がその設備を必要とすると、中断の通知を出して2分後に、インスタンスを終了・停止・休止させる</dd>
+<dt>③ なぜ生まれたか</dt><dd>大きな設備はどうしても空きが出る。空きを安く使ってもらえば、お客様は安く計算でき、AWSは設備を無駄にしない</dd>
+<dt>④ 世の中では</dt><dd>AWSのドキュメントは、データ分析、バッチ処理、裏で動く処理、なくても困らない処理に向くとしている</dd>
+<dt>⑤ 会社では</dt><dd>例（架空）：夜間に通話記録を集計する処理を、止まったら最初からやり直す作りにしておき、スポットで安く動かす。実際に使えるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>オンデマンドは中断されない。スポットは中断されうる代わりに安い。Savings Plans の割引はスポットの利用には当たらない</dd>
+<dt>⑦ よくある誤解</dt><dd>「安いから何にでも使うべき」は誤解。お客様の電話を受けるシステムのように、止まると困るものには向かない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> あいているサーバーを安くかりる。でも急に返すこともあるよ</li><li><strong>中学生</strong> 余った設備を安く使えるが、AWSの都合で止められることがある</li><li><strong>高校生</strong> 余剰容量を安価に使う代わりに、2分前通知で中断されうる買い方</li><li><strong>IT未経験の社会人</strong> 止まってもやり直せる夜間バッチなどを、安く動かすための買い方</li><li><strong>専門家</strong> 余剰EC2容量を割安で利用し、容量回収時に中断される購入オプション</li></ol></div>
+<p class="drift">たとえのずれ：飛行機の席は乗ったら目的地まで行けるが、スポットは処理の途中でも止められる。途中から再開できる作りが必要</p>
+</div>
+</div>
+
+<h2 id="s7-2">7-2 データ転送とストレージの料金</h2>
+<h3>データを送る向きで料金が変わる</h3>
+<p>AWSでは、サーバーやストレージの料金とは別に、データを送ったり受け取ったりする量（データ転送）にも料金がかかることがあります。試験ガイドは<span data-src="aws-clf-guide-d4">受信データ転送コストと送信データ転送コスト</span>の理解を求めています。AWSの請求データの説明ページによると、次のとおりです。</p>
+<ul>
+<li><strong>インターネット → AWS（受信）</strong>：<span data-src="aws-cur-dt">インターネットからAWSへのデータ転送には料金がかからない</span>。</li>
+<li><strong>AWS → インターネット（送信）</strong>：<span data-src="aws-cur-dt">AWSからインターネットへの転送は料金の対象</span>。</li>
+<li><strong>リージョン → 別のリージョン</strong>：<span data-src="aws-cur-dt">受け取る側のリージョンでは料金がかからず、送り出す側のリージョンから出た量で料金が決まる</span>。</li>
+<li><strong>同じリージョンの中のAZとAZの間</strong>：<span data-src="aws-cur-dt">あるリソースについて、受信と送信の両方に料金がかかる。ただしリージョン内の転送が無料のサービスもあるので、サービスの料金ページで確かめる</span>。</li>
+</ul>
+<figure id="fig7-2"><svg viewBox="0 0 380 470" role="img" aria-label="データ転送の料金の向き。インターネットからAWSへの受信は無料、AWSからインターネットへの送信は有料。リージョン間は送り出す側で有料。同じリージョン内のAZ間は受信と送信の両方が対象" style="max-width:100%;height:auto">
+<rect x="90" y="8" width="200" height="50" rx="25" fill="#a9c0e4"/>
+<text x="190" y="40" font-size="17" fill="#1a1a1a" text-anchor="middle">インターネット</text>
+<line x1="140" y1="58" x2="140" y2="112" stroke="#1a1a1a" stroke-width="2"/><polygon points="133,110 147,110 140,118" fill="#1a1a1a"/>
+<text x="56" y="88" font-size="15" fill="#1f4e9c">受信：無料</text>
+<line x1="240" y1="118" x2="240" y2="64" stroke="#1a1a1a" stroke-width="2"/><polygon points="233,66 247,66 240,58" fill="#1a1a1a"/>
+<text x="250" y="88" font-size="15" fill="#1a1a1a">送信：有料</text>
+<rect x="10" y="118" width="360" height="200" rx="10" fill="#f4f7fc" stroke="#1f4e9c" stroke-width="2"/>
+<text x="22" y="144" font-size="16" fill="#1f4e9c" font-weight="bold">リージョンA（例：東京）</text>
+<rect x="24" y="158" width="140" height="80" rx="8" fill="#3d6bb3"/>
+<text x="94" y="192" font-size="16" fill="#fff" text-anchor="middle">AZ 1</text>
+<text x="94" y="218" font-size="14" fill="#fff" text-anchor="middle">EC2</text>
+<rect x="216" y="158" width="140" height="80" rx="8" fill="#3d6bb3"/>
+<text x="286" y="192" font-size="16" fill="#fff" text-anchor="middle">AZ 2</text>
+<text x="286" y="218" font-size="14" fill="#fff" text-anchor="middle">EC2</text>
+<line x1="168" y1="198" x2="212" y2="198" stroke="#1a1a1a" stroke-width="2"/><polygon points="170,191 170,205 164,198" fill="#1a1a1a"/><polygon points="210,191 210,205 216,198" fill="#1a1a1a"/>
+<text x="190" y="262" font-size="14" fill="#1a1a1a" text-anchor="middle">AZ間：受信と送信の両方が対象</text>
+<text x="190" y="286" font-size="14" fill="#555" text-anchor="middle">（無料のサービスもある）</text>
+<line x1="190" y1="318" x2="190" y2="374" stroke="#1a1a1a" stroke-width="2"/><polygon points="183,372 197,372 190,380" fill="#1a1a1a"/>
+<text x="200" y="342" font-size="15" fill="#1a1a1a">送り出す側で有料</text>
+<text x="200" y="364" font-size="14" fill="#555">（受け取る側は無料）</text>
+<rect x="10" y="380" width="360" height="70" rx="10" fill="#fff" stroke="#6b8fc9" stroke-width="2"/>
+<text x="190" y="422" font-size="16" fill="#1a1a1a" text-anchor="middle">リージョンB（別のリージョン）</text>
+</svg><figcaption>図7-2 データ転送の料金がかかる向き（AWSの請求データの説明ページによる。金額はサービスとリージョンで違うため書かない）</figcaption></figure>
+<p>覚え方は「入るのはタダ、出るのは有料」です。設計の段階で「データがどの向きにどれだけ流れるか」を考えておくのがコスト管理の第一歩です。具体的な単価は、サービスごとの料金ページで確かめます。</p>
+
+<h3>ストレージの料金と階層 ― Amazon S3 の例</h3>
+<p>ストレージ（データの保管場所）の料金も、「どれだけ置くか」だけでは決まりません。<span data-src="aws-s3-pricing">Amazon S3 の料金の要素は、保存の料金、リクエストとデータ取り出しの料金、データ転送、管理と分析の機能、レプリケーション（別の場所への複製）など</span>です。<span data-src="aws-s3-pricing">使った分だけ払い、最低料金はありません</span>。</p>
+<p>データ転送については、<span data-src="aws-s3-pricing">インターネットからS3への受信、同じリージョンのS3バケット同士の転送、S3バケットから同じリージョンのAWSサービスへの転送は、料金の例外として無料</span>と料金ページに書かれています。</p>
+<p>S3 には、取り出す頻度に合わせたストレージクラス（保管の等級）があります。めったに使わないデータほど保存は安いクラスに置けますが、取り出しの料金や最低の保存期間がかかります。</p>
+<p class="tabcap">表7-3 S3 の主なストレージクラス（AWSのドキュメントの「設計の目的」をもとに要約）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>クラス</th><th>向いているデータ</th><th>料金の注意</th></tr></thead>
+<tbody>
+<tr><td>S3 Standard</td><td><span data-src="aws-s3-classes">よく使う（月1回より多い）データ</span></td><td>最低保存期間なし</td></tr>
+<tr><td>S3 Intelligent-Tiering</td><td><span data-src="aws-s3-classes">使い方が読めない・変わるデータ</span></td><td><span data-src="aws-s3-classes">取り出しの料金はないが、オブジェクトごとの監視と自動化の料金がかかる</span></td></tr>
+<tr><td>S3 Standard-IA</td><td><span data-src="aws-s3-classes">長く置くが、あまり使わない（月1回程度）データ</span></td><td><span data-src="aws-s3-classes">GBごとの取り出し料金。最低保存期間30日</span></td></tr>
+<tr><td>S3 One Zone-IA</td><td><span data-src="aws-s3-classes">作り直せる、あまり使わないデータ</span></td><td><span data-src="aws-s3-classes">1つのAZにだけ保存。そのAZを失うとデータも失う。最低保存期間30日</span></td></tr>
+<tr><td>S3 Glacier Instant Retrieval</td><td><span data-src="aws-s3-classes">四半期に1回程度使う、長期保管のデータ</span></td><td><span data-src="aws-s3-classes">取り出し料金。最低保存期間90日</span></td></tr>
+<tr><td>S3 Glacier Flexible Retrieval</td><td><span data-src="aws-s3-classes">年に1回程度使う保管データ（取り出しに数分〜数時間）</span></td><td><span data-src="aws-s3-classes">先に復元が必要。最低保存期間90日</span></td></tr>
+<tr><td>S3 Glacier Deep Archive</td><td><span data-src="aws-s3-classes">年に1回より少ない保管データ（取り出しに数時間）</span></td><td><span data-src="aws-s3-classes">先に復元が必要。最低保存期間180日</span></td></tr>
+</tbody></table></div>
+<p>S3そのものは<a href="ch05.html">第5章</a>で学びました。</p>
+
+<h2 id="s7-3">7-3 請求・予算・コスト管理の道具</h2>
+<h3>使う前・使っている間・使った後</h3>
+<p>AWSの請求とコストを扱う機能は、AWS Billing and Cost Management（請求とコスト管理）にまとまっています。<span data-src="aws-billing">請求の設定、請求書の受け取りと支払い、コストの分析・整理・計画・最適化のための機能のセット</span>です。試験ガイドが名前を挙げる道具を、使う時期で並べると覚えやすくなります。</p>
+<figure id="fig7-3"><svg viewBox="0 0 380 470" role="img" aria-label="コスト管理の道具を時期で並べた図。使う前は料金見積りツール、使っている間はBudgets、使った後はCost ExplorerとCost and Usage Report" style="max-width:100%;height:auto">
+<line x1="40" y1="20" x2="40" y2="440" stroke="#999" stroke-width="3"/>
+<polygon points="32,438 48,438 40,454" fill="#999"/>
+<text x="54" y="462" font-size="14" fill="#555">時間の流れ</text>
+<circle cx="40" cy="70" r="10" fill="#1f4e9c"/>
+<text x="60" y="34" font-size="15" fill="#1f4e9c" font-weight="bold">① 使う前（計画）</text>
+<rect x="60" y="44" width="310" height="70" rx="8" fill="#1f4e9c"/>
+<text x="74" y="72" font-size="16" fill="#fff">AWS 料金見積りツール</text>
+<text x="74" y="98" font-size="14" fill="#fff">月にいくらかかりそうか見積もる</text>
+<circle cx="40" cy="200" r="10" fill="#3d6bb3"/>
+<text x="60" y="164" font-size="15" fill="#3d6bb3" font-weight="bold">② 使っている間（見張り）</text>
+<rect x="60" y="174" width="310" height="70" rx="8" fill="#3d6bb3"/>
+<text x="74" y="202" font-size="16" fill="#fff">AWS Budgets</text>
+<text x="74" y="228" font-size="14" fill="#fff">予算を決め、超えそうならアラート</text>
+<circle cx="40" cy="330" r="10" fill="#6b8fc9"/>
+<text x="60" y="294" font-size="15" fill="#3d6bb3" font-weight="bold">③ 使った後（分析）</text>
+<rect x="60" y="304" width="310" height="70" rx="8" fill="#6b8fc9"/>
+<text x="74" y="332" font-size="16" fill="#fff">AWS Cost Explorer</text>
+<text x="74" y="358" font-size="14" fill="#fff">過去を見て原因を探し、先を予測</text>
+<rect x="60" y="384" width="310" height="50" rx="8" fill="#fff" stroke="#6b8fc9" stroke-width="2"/>
+<text x="74" y="414" font-size="14" fill="#1a1a1a">Cost and Usage Report：細かい明細</text>
+</svg><figcaption>図7-3 コスト管理の道具を「時期」で並べる（この本の整理）</figcaption></figure>
+
+<h3>AWS 料金見積りツール（AWS Pricing Calculator）</h3>
+<p><span data-src="aws-calc">AWSのサービスを使ったときの費用の見積もりを作る、無料のウェブの計画ツール</span>です。<span data-src="aws-calc">作る前に構成を組み立てて試し、前払い・月額・年額の費用の見積もりを出せる</span>ので、「始める前の判断」に使います。<span data-src="aws-calc">見積もりはリンクを保存して共有したり、CSVやPDFに書き出したりできます。見積もりに税金は含まれません</span>。また、<span data-src="aws-calc">リンクで保存した見積もりはAWSの公開サーバーに保存される</span>ので、社内の情報をどこまで入れてよいかは職場のルールに従います。</p>
+
+<h3>AWS Cost Explorer</h3>
+<p><span data-src="aws-ce">過去13か月までの費用と使用量を見て、次の18か月の費用を予測し、どのリザーブドインスタンスを買うとよいかのおすすめも得られる</span>道具です（公式ページ、2026年12月確認）。<span data-src="aws-billing">グラフで見ながら、絞り込みやグループ化（まとめ）をして費用と使用量を分析でき、予測やカスタムのレポートも作れます</span>。「何に、いつから、お金がかかっているか」を探す道具です。<span data-src="aws-ce">画面で見る分には料金はかかりません</span>。</p>
+
+<h3>AWS Budgets</h3>
+<p>予算（budget）を決めて、超えそうなとき・超えたときに知らせてもらう道具です。<span data-src="aws-budgets">予算の種類には、コスト予算、使用量予算、RIの使用率・カバー率の予算、Savings Plans の使用率・カバー率の予算などがあります</span>。<span data-src="aws-budgets">実際の金額が超えたときだけでなく、超えると予測されたときにも通知でき、通知先はメールアドレスや Amazon SNS（通知を送るサービス）</span>です。</p>
+<p>Budgets は「知らせる」のが中心です。<span data-src="aws-budgets">通知と同時に動作（予算アクション）を設定でき、たとえば新しいリソースを作れなくするIAMポリシーを自動で当てる例が公式ドキュメントに挙げられています</span>。また、<span data-src="aws-budgets">費用が発生してから通知が届くまでに時間差があり、通知の前に、しきい値を超える費用が発生していることもあります</span>。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> AWS Budgets</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：コストや使用量の予算を決めて、超えたとき・超えそうなときにメールなどで知らせてくれる道具</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：スマホの「今月のデータ通信量が残り少なくなりました」というお知らせ。使いすぎる前に気づける</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>budget は「予算」。複数の予算を作れるので Budgets と複数形になっている</dd>
+<dt>② 仕組み</dt><dd>コスト・使用量・RIや Savings Plans の使用率とカバー率などの予算を作り、しきい値（例：予算の80%）で、実績または予測にもとづいて通知する。予算アクションも設定できる</dd>
+<dt>③ なぜ生まれたか</dt><dd>従量課金は便利だが、消し忘れや設定ミスで、気づかないうちに費用がふくらむことがある。月末の請求書で初めて気づくのでは遅い</dd>
+<dt>④ 世の中では</dt><dd>試験ガイドは、AWS Budgets と AWS Cost Explorer の適切な用途と機能の理解を、タスク4.2の対象スキルに挙げている</dd>
+<dt>⑤ 会社では</dt><dd>例（架空）：システムごとに月の予算を決め、80%で担当者と上長にメールが届くようにする。予算を誰が決めるかは<a href="../vol8/ch18.html">第8巻第18章</a>の予算の話とつながる。実際の運用は職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Cost Explorer は「何にいくらかかったか」を分析する道具。Budgets は「決めた枠を超えそうか」を見張って知らせる道具</dd>
+<dt>⑦ よくある誤解</dt><dd>「予算を作れば、それ以上は絶対に請求されない」は誤解。通知には時間差があり、基本は知らせる仕組み。止める動きは予算アクションなどで別に設定する</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> お金を使いすぎそうになったら、おしえてくれる見はり番</li><li><strong>中学生</strong> 月の予算を決めて、超えそうになるとメールで知らせてくれる道具</li><li><strong>高校生</strong> 費用や使用量にしきい値を設定し、実績や予測で警告するサービス</li><li><strong>IT未経験の社会人</strong> AWSの月額が予算の8割に来たら、担当者に知らせる仕組み</li><li><strong>専門家</strong> コスト・使用量・コミット利用率の予算と通知・アクションを管理</li></ol></div>
+<p class="drift">たとえのずれ：スマホは上限で通信を遅くしてくれることがあるが、Budgets は設定しない限り使用を止めない。知らせるのが基本</p>
+</div>
+</div>
+
+<h2 id="s7-4">7-4 一括請求とコスト配分 ― AWS Organizations とタグ</h2>
+<h3>AWS Organizations の一括請求</h3>
+<p>会社でAWSを使うと、本番用・開発用・部署ごと、のようにAWSアカウントを分けることがよくあります。AWS Organizations（複数のアカウントをまとめて管理するサービス）では、<span data-src="aws-consolidated">管理アカウントが、すべてのメンバーアカウントの料金を支払います</span>。これを一括請求（コンソリデーティッドビリング、consolidated billing）と呼びます。</p>
+<p>一括請求の利点：</p>
+<ul>
+<li><span data-src="aws-consolidated">複数のアカウントの請求書が1つになる</span>。</li>
+<li><span data-src="aws-consolidated">複数アカウントの料金を追いかけ、まとめた費用と使用量のデータをダウンロードできる</span>。</li>
+<li><span data-src="aws-consolidated">組織内の全アカウントの使用量を合算でき、量による割引、リザーブドインスタンスの割引、Savings Plans を分け合える。その結果、アカウントを別々に持つより安くなることがある</span>。</li>
+<li><span data-src="aws-consolidated">一括請求に追加の料金はかからない</span>。</li>
+</ul>
+<figure id="fig7-4"><svg viewBox="0 0 380 352" role="img" aria-label="AWS Organizationsの一括請求。管理アカウントが1つの請求書でメンバーアカウントの料金を払う。RIやSavings Plansの割引はメンバー間で分け合える" style="max-width:100%;height:auto">
+<rect x="70" y="10" width="240" height="76" rx="8" fill="#1f4e9c"/>
+<text x="190" y="42" font-size="17" fill="#fff" text-anchor="middle">管理アカウント</text>
+<text x="190" y="68" font-size="14" fill="#fff" text-anchor="middle">全員分をまとめて支払う</text>
+<rect x="250" y="96" width="120" height="40" rx="6" fill="#fff" stroke="#1f4e9c" stroke-width="2"/>
+<text x="310" y="122" font-size="15" fill="#1f4e9c" text-anchor="middle">請求書は1つ</text>
+<line x1="190" y1="86" x2="190" y2="150" stroke="#1a1a1a" stroke-width="2"/>
+<polyline points="64,150 316,150" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="64" y1="150" x2="64" y2="170" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="190" y1="150" x2="190" y2="170" stroke="#1a1a1a" stroke-width="2"/>
+<line x1="316" y1="150" x2="316" y2="170" stroke="#1a1a1a" stroke-width="2"/>
+<rect x="8" y="170" width="112" height="86" rx="8" fill="#6b8fc9"/>
+<text x="64" y="200" font-size="15" fill="#fff" text-anchor="middle">メンバー</text>
+<text x="64" y="224" font-size="15" fill="#fff" text-anchor="middle">本番用</text>
+<text x="64" y="246" font-size="13" fill="#fff" text-anchor="middle">RIを持つ</text>
+<rect x="134" y="170" width="112" height="86" rx="8" fill="#6b8fc9"/>
+<text x="190" y="200" font-size="15" fill="#fff" text-anchor="middle">メンバー</text>
+<text x="190" y="224" font-size="15" fill="#fff" text-anchor="middle">開発用</text>
+<rect x="260" y="170" width="112" height="86" rx="8" fill="#6b8fc9"/>
+<text x="316" y="200" font-size="15" fill="#fff" text-anchor="middle">メンバー</text>
+<text x="316" y="224" font-size="15" fill="#fff" text-anchor="middle">分析用</text>
+<path d="M64,256 C64,300 190,300 190,262" fill="none" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="5 4"/>
+<polygon points="183,266 197,266 190,256" fill="#1f4e9c"/>
+<path d="M64,256 C64,320 316,320 316,262" fill="none" stroke="#1f4e9c" stroke-width="2" stroke-dasharray="5 4"/>
+<polygon points="309,266 323,266 316,256" fill="#1f4e9c"/>
+<text x="190" y="342" font-size="14" fill="#1f4e9c" text-anchor="middle">余った割引を分け合える（点線）</text>
+</svg><figcaption>図7-4 一括請求と割引の共有（アカウントの分け方は架空の例。管理アカウントは、アカウントごとに割引の共有を止めることもできる）</figcaption></figure>
+
+<h3>AWS Organizations の中でのリザーブドインスタンス</h3>
+<p>試験ガイドは「AWS Organizations におけるリザーブドインスタンスの動作の説明」を求めています。要点は次の3つです。</p>
+<ul>
+<li><span data-src="aws-ri-sharing">組織の管理アカウントは、組織内のアカウントについて、リザーブドインスタンスと Savings Plans の割引を共有するかどうかを管理できる</span>。</li>
+<li><span data-src="aws-ri-sharing">割引はまず買ったアカウントに当たり、余った分が、共有を有効にしている他のアカウントに当たる。持ち主と受け取る側の両方で共有が有効になっている必要がある</span>。</li>
+<li><span data-src="aws-ri-sharing">メンバーアカウントごとに共有を止めることができる。ただし共有を止めると、月の請求が増えることがある</span>。</li>
+</ul>
+
+<h3>コスト配分タグ</h3>
+<p>請求書が1つになると、今度は「どの部署・どのシステムの費用なのか」を分けたくなります。そこで使うのがタグとコスト配分タグです。<span data-src="aws-cost-tags">タグは、自分またはAWSがAWSのリソースに付けるラベルで、キー（名前）と値の組でできています</span>。例（架空）：キー「部署」、値「コールセンター」。</p>
+<p><span data-src="aws-cost-tags">コスト配分タグには、AWS生成タグとユーザー定義タグの2種類があります。AWS生成タグはAWS（またはAWS Marketplace の販売者）が定義して付け、名前が aws: で始まります。ユーザー定義タグは自分で定義して付け、user: で始まります</span>。</p>
+<p>大事なのは、<span data-src="aws-cost-tags">どちらの種類も、別々に「有効化」しないと Cost Explorer やコスト配分レポートに出てこない</span>ことです。<span data-src="aws-cost-tags">有効化したタグが請求とコスト管理の画面に出るまで、最大24時間かかることがあります</span>。有効化したタグは、<span data-src="aws-cost-tags">Cost Explorer の絞り込みや、AWS Cost and Usage Report で使えます</span>。</p>
+
+<h3>AWS Cost and Usage Report（CUR）</h3>
+<p><span data-src="aws-cur">AWS Cost and Usage Reports は、手に入る中でいちばん詳しい費用と使用量のデータ</span>です。<span data-src="aws-cur">自分の持つ Amazon S3 バケットに届き、時間・日・月ごとに、サービスごと、リソースごと、自分で決めたタグごとに費用を分けて見られます</span>。今は AWS Data Exports（請求データの書き出し機能）の中で扱われていて、<span data-src="aws-data-exports">Cost and Usage Report 2.0（CUR 2.0）が、詳しい費用と使用量のデータを受け取る新しい推奨の方法</span>とされています。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> コスト配分タグ cost allocation tags</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：リソースに付けたタグのうち、請求で費用を分けて見るために有効化したもの。AWS生成タグとユーザー定義タグがある</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：会社の経費精算で、領収書に「部署名」「案件名」を書いておくこと。後から部署別・案件別に集計できる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>cost（費用）＋allocation（割り当て・配分）＋tag（荷札）。費用を部署などに割り当てるための荷札</dd>
+<dt>② 仕組み</dt><dd>リソースにキーと値のタグを付け、請求の画面でコスト配分タグとして有効化する。すると Cost Explorer や CUR で、タグごとに費用を分けて見られる</dd>
+<dt>③ なぜ生まれたか</dt><dd>一括請求で請求書が1つになると、どの部署・どのシステムの費用か分からなくなる。費用を正しく配分し、責任者を決めるため</dd>
+<dt>④ 世の中では</dt><dd>試験ガイドは、コスト配分タグの種類と、請求レポート（AWS Cost and Usage Report など）との関係の理解をタスク4.2に挙げている</dd>
+<dt>⑤ 会社では</dt><dd>例（架空）：「部署」「システム」「環境（本番・開発）」のタグを決めて付けるルールを作る。もし職場でAWSを使っているなら、タグのルールがあるかを職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>AWS生成タグ（aws:）はAWSが付ける。ユーザー定義タグ（user:）は自分で付ける。どちらも有効化が必要</dd>
+<dt>⑦ よくある誤解</dt><dd>「タグを付けたらすぐ請求で分けて見られる」は誤解。コスト配分タグとして有効化が必要で、画面に出るまで最大24時間かかることもある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> だれが使った分かわかるように、つける名ふだ</li><li><strong>中学生</strong> リソースにラベルを付けて、費用を部署ごとに分けて見る仕組み</li><li><strong>高校生</strong> キーと値のタグを有効化し、請求データをタグ別に集計する機能</li><li><strong>IT未経験の社会人</strong> 「この費用はコールセンター分」と分けるための荷札</li><li><strong>専門家</strong> 有効化したタグで費用を分類し、CURやCost Explorerで配分する</li></ol></div>
+<p class="drift">たとえのずれ：経費精算は人が1枚ずつ書くが、タグはリソースに付けておくもの。作るときに付け忘れないよう、付けるルールを先に決めておくことが大事</p>
+</div>
+</div>
+<div class="memo"><p><strong>言葉メモ</strong> 一括請求で請求書が1つになっても、<span data-src="aws-consolidated">管理アカウントは、メンバーアカウントごとの費用のレポートも見られます</span>。</p></div>
+
+<h2 id="s7-5">7-5 サポートプランと、困ったときの道具</h2>
+<h3>AWS サポートプラン</h3>
+<p>試験ガイドは、AWSのお客様向けのサポートの選択肢として<span data-src="aws-clf-guide-d4">カスタマーサービスとコミュニティ、ベーシックサポート、AWS ビジネスサポート+、AWS エンタープライズサポート、AWS Unified Operations</span>を挙げています。AWS Support のドキュメントも、今選べるプランを<span data-src="aws-support-plans-doc">ベーシック、AWS ビジネスサポート+、AWS エンタープライズサポート、AWS Unified Operations</span>の4つとしています（公式ページ、2026年12月確認）。</p>
+<p class="tabcap">表7-4 AWS サポートプラン（公式ページ、2026年12月確認。料金は書かない）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>プラン</th><th>公式ページの位置づけ</th><th>主な中身</th></tr></thead>
+<tbody>
+<tr><td>ベーシックサポート</td><td><span data-src="aws-support-plans">すべてのAWSのお客様に提供</span></td><td><span data-src="aws-support-plans">カスタマーサービスとコミュニティ（ドキュメント、ホワイトペーパー、AWS re:Post）に24時間365日アクセス、Trusted Advisor のコアチェック、AWS Health の自分向けの表示</span>。<span data-src="aws-support-plans-doc">アカウントと請求の質問、サービスクォータの引き上げに対応</span></td></tr>
+<tr><td>AWS ビジネスサポート+</td><td><span data-src="aws-support-plans">本番のワークロード（業務で動かすシステム）の最小推奨プラン</span></td><td><span data-src="aws-support-plans">電話・ウェブ・チャット・メールで24時間365日、Trusted Advisor のすべてのチェック</span>。<span data-src="aws-support-plans">ビジネス・ミッションクリティカルなシステムのダウンには30分未満で対応</span></td></tr>
+<tr><td>AWS エンタープライズサポート</td><td><span data-src="aws-support-plans">専門家のガイダンスを求める組織全体の、ビジネスクリティカルなワークロード向けの推奨プラン</span></td><td><span data-src="aws-support-plans-doc">ビジネスサポート+の内容に加えて、指名のテクニカルアカウントマネージャー（TAM、AWS側の技術の担当者）。本番の重大なケースに最短15分で対応</span></td></tr>
+<tr><td>AWS Unified Operations</td><td><span data-src="aws-support-plans">回復力の強化とアプリケーション固有の専門知識が必要な、ミッションクリティカルなワークロード向けの推奨プラン</span></td><td><span data-src="aws-support-plans-doc">アプリケーションの構成の助言、イベントに向けた支援、指名のTAMとドメインスペシャリストエンジニアなど</span>。<span data-src="aws-support-plans">重大なシステムダウンにはインシデント管理のエンジニアから5分未満</span></td></tr>
+</tbody></table></div>
+<p>対応時間は、<span data-src="aws-support-plans">保証ではなく、できる限り守る目標</span>と公式ページに注記があります。料金は変わりやすいので、この本では書きません。必要なときは公式のサポート料金のページで確かめます。</p>
+<p class="memo"><strong>言葉メモ</strong> 以前は、デベロッパー、ビジネス、エンタープライズ On-Ramp というプランもありました。AWS Support のドキュメントによると、<span data-src="aws-support-plans-doc">デベロッパーサポートとビジネスサポートは2027年1月1日に終了し、それまでは今のプランを続けるか、ビジネスサポート+に切り替えられます。エンタープライズ On-Ramp も2027年1月1日に終了し、2026年の間にエンタープライズサポートへ順に切り替えられます</span>（公式ページ、2026年12月確認）。古い参考書や記事のプラン名とは違うので注意します。ワークロードは「システムが行う仕事」、ミッションクリティカルは「止まると業務が成り立たない」という意味です。</p>
+
+<h3>AWS サポートセンターとサポートケース</h3>
+<p>AWSに質問や依頼をするときは、AWS サポートセンター（Support Center Console）からサポートケース（問い合わせの1件1件）を作ります。<span data-src="aws-cases">ケースの種類は、アカウントと請求、サービスの上限の引き上げ、技術の3つです。アカウントと請求のケースと、上限の引き上げの依頼は、すべてのお客様が使えます。ベーシックサポートでは、技術サポートのケースは作れません</span>。</p>
+<p>「請求の金額がおかしい」はベーシックでも相談できますが、技術の相談をAWSのエンジニアにするには有料のプランが必要です。</p>
+
+<h3>AWS Trusted Advisor</h3>
+<p><span data-src="aws-ta">Trusted Advisor は、多くのお客様を支えてきた経験から得たベストプラクティスにもとづいてAWSの環境を点検し、お金の節約、システムの可用性と性能の改善、セキュリティの穴をふさぐ機会があるときに、おすすめを出します</span>。<span data-src="aws-ta-checks">チェックの分類は、コスト最適化、パフォーマンス、セキュリティ、耐障害性、サービスの制限、運用上の優秀性の6つ</span>です。</p>
+<p>使えるチェックはプランで違います。<span data-src="aws-ta">ベーシックサポートでは、サービスの制限のすべてのチェックと、セキュリティと耐障害性の一部のチェックが使えます。ビジネスサポート+、エンタープライズサポート、Unified Operations では、すべてのチェックと Trusted Advisor の API が使えます</span>。</p>
+
+<h3>AWS Health Dashboard と AWS Health API</h3>
+<p><span data-src="aws-health">AWS Health は、リソースの状態と、AWSのサービスやアカウントの可用性を見えるようにするサービス</span>です。</p>
+<ul>
+<li><strong>AWS Health Dashboard</strong>：<span data-src="aws-health">すべてのお客様が使え、設定なしで、ログインしたユーザーがすぐ使える</span>。<span data-src="aws-support-plans">サービスの状態を自分向けに表示し、自分のリソースに影響があるときに知らせてくれる</span>場所。</li>
+<li><strong>AWS Health API</strong>：<span data-src="aws-health">ビジネスサポート+、エンタープライズサポート、Unified Operations のプランで、社内やほかの会社のシステムとつなぐために使える</span>。</li>
+<li><span data-src="aws-health">すべてのお客様が、Amazon EventBridge（できごとを受け取って次の処理につなぐサービス）で、AWS Health のイベントを追加料金なしで受け取れる</span>。</li>
+</ul>
+
+<h3>AWS Trust &amp; Safety チーム ― 不正利用の報告先</h3>
+<p>自分が攻撃されたように見える通信がAWSのIPアドレスから来た、AWSで動くサイトが迷惑なことをしている、という場合の報告先が AWS Trust &amp; Safety（信頼と安全）チームです。<span data-src="aws-ts-news">AWS Trust &amp; Safety Center は、AWS上の、不正と思われる活動や内容を報告する方法と、AWS Trust &amp; Safety から届いた不正利用の通知への対応の仕方を案内しています</span>。<span data-src="aws-contact">AWSの問い合わせページにも「不正と思われる活動の報告」への案内があります</span>。</p>
+<p>自分のアカウントのリソースについて Trust &amp; Safety から通知が届いたときの対応も、同じ Center で案内されています。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> AWS Trusted Advisor</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：AWSの環境を点検して、コスト・性能・セキュリティ・耐障害性などの改善点を教えてくれる、アドバイス役の仕組み</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：車の定期点検。「タイヤがすり減っています」「この部品を替えると燃費が上がります」と教えてくれる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>trusted（信頼できる）＋advisor（助言する人）。信頼できる相談役という意味</dd>
+<dt>② 仕組み</dt><dd>環境を点検し、6つの分類（コスト最適化・パフォーマンス・セキュリティ・耐障害性・サービスの制限・運用上の優秀性）でおすすめを出す</dd>
+<dt>③ なぜ生まれたか</dt><dd>使っていないのに払い続けているリソースや、うっかり公開した設定は、自分では気づきにくい。多くのお客様の経験から得た「よくある失敗」を自動で見つけるため</dd>
+<dt>④ 世の中では</dt><dd>ベーシックサポートでは、サービスの制限のすべてと、セキュリティと耐障害性の一部のチェック。有料の上位プランでは、すべてのチェックとAPIが使える</dd>
+<dt>⑤ 会社では</dt><dd>もし職場でAWSを使っているなら、Trusted Advisor のおすすめを誰が、どのくらいの間隔で見ているかを職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>AWS Health Dashboard は「AWS側で起きている障害やお知らせ」を教える。Trusted Advisor は「自分の環境の改善点」を教える</dd>
+<dt>⑦ よくある誤解</dt><dd>「おすすめを自動で直してくれる」は誤解。教えてくれるだけで、直すかどうか、どう直すかは自分たちで決める</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> AWSのつかいかたをしらべて、なおすところを教えてくれる係</li><li><strong>中学生</strong> 節約や安全のために、直すとよい点を自動で教えてくれる仕組み</li><li><strong>高校生</strong> 環境を点検し、コストや安全性などの改善点を推奨するサービス</li><li><strong>IT未経験の社会人</strong> 「使っていないサーバーがあります」などを教えてくれる点検役</li><li><strong>専門家</strong> ベストプラクティスに基づく自動チェックで最適化を推奨する機能</li></ol></div>
+<p class="drift">たとえのずれ：車の点検は整備士が直してくれるが、Trusted Advisor は教えるだけで、直すのは自分たち。ベーシックでは自動の更新がなく、手で更新するチェックもある</p>
+</div>
+</div>
+
+<h2 id="s7-6">7-6 調べる・買う・頼む ― 技術資料とパートナー</h2>
+<h3>自分で調べるための公式の資料</h3>
+<p>試験ガイドは、<span data-src="aws-clf-guide-d4">AWS 公式ウェブサイトでの AWS ホワイトペーパー、ブログ、ドキュメントの検索</span>と、<span data-src="aws-clf-guide-d4">AWS 規範ガイダンス、AWS ナレッジセンター、AWS re:Post などの技術リソース</span>を挙げています。</p>
+<ul>
+<li><strong>AWS のドキュメントとホワイトペーパー</strong>：サービスごとの使い方と仕様（この巻の出典の多くもここ）と、テーマごとにまとめた解説の文書。</li>
+<li><strong>AWS re:Post</strong>：<span data-src="aws-repost">コミュニティでの質問と回答のサービス。AWSのお客様、パートナー、社員などの詳しい人が答える。以前の AWS Forums の後継</span>。</li>
+<li><strong>AWS ナレッジセンター</strong>：<span data-src="aws-repost-kc">AWSのチームが作った記事で、AWS Official の印が付く。よくある質問や依頼に答える</span>。re:Post の中で読める。</li>
+<li><strong>AWS 規範ガイダンス（Prescriptive Guidance）</strong>：<span data-src="aws-apg">計画と実装のためのガイド（ベストプラクティスと道具）や、移行・最適化・モダナイズの手順や構成をまとめたパターン</span>。</li>
+</ul>
+
+<h3>AWS パートナーネットワーク（APN）</h3>
+<p><span data-src="aws-apn">AWS パートナーネットワークは、AWSの技術・プログラム・資金・道具を使う組織の世界的なコミュニティ</span>です。試験ガイドは、パートナーの例として<span data-src="aws-clf-guide-d4">独立系ソフトウェアベンダー（ISV）やシステムインテグレーター</span>を挙げています。</p>
+<ul>
+<li><strong>独立系ソフトウェアベンダー（ISV）</strong>：Independent Software Vendor。特定のハードの会社に属さず、ソフトウェアを作って売る会社。AWSの上で動く製品を提供する。</li>
+<li><strong>システムインテグレーター</strong>：お客様のシステムを設計・構築・つなぎ込みまで引き受ける会社。<span data-src="aws-apn">APNのページでは、トレーニング、プロフェッショナル、マネージドの各サービスを提供するパートナーとして紹介されています</span>。</li>
+</ul>
+<p>パートナーになる利点として、試験ガイドは<span data-src="aws-clf-guide-d4">パートナートレーニングと認定、パートナーイベント、パートナーボリュームディスカウントなど</span>を挙げています。APNのページでも、<span data-src="aws-apn">認定でAWSの専門性を高めること、ウェビナー・オンラインのワークショップ・対面のイベントへの参加</span>が紹介されています。</p>
+
+<h3>AWS Marketplace</h3>
+<p><span data-src="aws-mp">AWS Marketplace は、ほかの会社のソフトウェア、データ、サービスを探し、買い、配置し、管理するための、厳選されたデジタルカタログ</span>です。<span data-src="aws-mp">無料トライアル、時間単位、月額、年額、複数年、手持ちライセンスの持ち込み（BYOL）などの価格の形があり、請求と支払いはAWSが行って、料金はAWSの請求書に載ります</span>。</p>
+<p>試験ガイドは、Marketplace が提供する主なものとして<span data-src="aws-clf-guide-d4">コスト管理、ガバナンス、エンタイトルメント</span>を挙げています。AWSのガイドの説明では、次のような機能があります。</p>
+<ul>
+<li><strong>ガバナンス（統制）</strong>：<span data-src="aws-mp-gov">Private Marketplace で、管理者が社内のルールに合った承認済みの製品だけのカタログを作り、利用者はそこから買える</span>。</li>
+<li><strong>エンタイトルメント（利用の権利）</strong>：<span data-src="aws-mp-gov">Marketplace で手に入れたライセンスの権利を、AWS License Manager で、組織内のアカウントへ配って有効にし、追跡できる。承認されたユーザーとワークロードだけがライセンスを使えるようにする</span>。</li>
+<li><strong>コスト管理</strong>：<span data-src="aws-mp">料金がAWSの請求書に一本化される</span>ので、ほかのAWSの費用と同じ道具で見られる。<span data-src="aws-mp-gov">ライセンスを一元管理すると、同じものを重ねて買うことや使いすぎを減らせる</span>。</li>
+</ul>
+
+<h3>AWS に技術支援を頼む</h3>
+<p>試験ガイドは、AWSで使える技術支援として<span data-src="aws-clf-guide-d4">AWS プロフェッショナルサービス、AWS ソリューションアーキテクト</span>を挙げています。</p>
+<ul>
+<li><strong>AWS プロフェッショナルサービス</strong>：<span data-src="aws-proserv">組織がAWSのワークロードとアプリケーションを設計・構築・移行・管理するのを支援する</span>AWSの専門チーム。<span data-src="aws-proserv">APNの中のパートナー企業と組んで支援する形もある</span>。</li>
+<li><strong>AWS ソリューションアーキテクト</strong>：試験ガイドが、プロフェッショナルサービスと並べて技術支援の選択肢に挙げている技術の専門家。どの形で相談できるかは契約やサポートプランによるので、公式ページで確かめる。</li>
+</ul>
+<div class="tip"><p><strong>今の会社では：社内SEとして確認しておくこと</strong></p>
+<ul>
+<li>職場でAWSを使っているか。使っているなら、AWSアカウントがいくつあり、AWS Organizations でまとめているか、請求書は誰に届くか。</li>
+<li>月々の費用を誰が見ているか。AWS Budgets のような予算の通知が、誰に届くようになっているか（<a href="../vol8/ch18.html">第8巻第18章</a>の予算と実績の管理とつながります）。</li>
+<li>費用を部署やシステムごとに分けるタグのルールがあるか。</li>
+<li>どのサポートプランを契約しているか。技術の問い合わせができるか、誰が問い合わせられるか。障害のときに AWS Health Dashboard を見る、ベンダーやパートナーに連絡する、という順番が決まっているか。</li>
+<li>すべて職場で確認します。会社がAWSを使っているとは限りません。</li>
+</ul>
+</div>
+
+<h2 id="s7-q">7-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。本試験は択一選択と複数選択ですが、ここでは4つから1つを選ぶ形にしています。範囲は<a href="../shikaku/map-clf.html">試験の地図：AWS CLF-C02</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　毎晩、通話記録を集計する処理がある。途中で止められても、最初からやり直せば問題ない。この処理のEC2の費用を最も安くしやすい購入オプションはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 専有ホスト</li><li data-k="イ">イ オンデマンドインスタンス</li><li data-k="ウ">ウ スポットインスタンス</li><li data-k="エ">エ キャパシティーの予約</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　インスタンスの種類やリージョンは今後変わるかもしれないが、「1時間あたりこの金額分はEC2などを使う」と1年間約束して割引を受けたい。最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Compute Savings Plans</li><li data-k="イ">イ ゾーンのスタンダードリザーブドインスタンス</li><li data-k="ウ">ウ スポットインスタンス</li><li data-k="エ">エ ハードウェア専有インスタンス</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ウ">
+<p class="qz-stem"><strong>問3</strong>　AWSのデータ転送のうち、料金がかからないものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWSのEC2からインターネットへの送信</li><li data-k="イ">イ あるリージョンから別のリージョンへの送信（送り出す側）</li><li data-k="ウ">ウ インターネットからAWSへの受信</li><li data-k="エ">エ 同じリージョンの別のアベイラビリティーゾーンにあるEC2どうしの転送（一般的な場合）</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ア">
+<p class="qz-stem"><strong>問4</strong>　まだAWSで何も作っていない段階で、考えている構成の月額と年額の費用を見積もり、上司にPDFで渡したい。最も適切な道具はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS 料金見積りツール（AWS Pricing Calculator）</li><li data-k="イ">イ AWS Cost Explorer</li><li data-k="ウ">ウ AWS Budgets</li><li data-k="エ">エ AWS Cost and Usage Report</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="イ">
+<p class="qz-stem"><strong>問5</strong>　AWS Organizations の一括請求で請求書が1つになった。費用を「コールセンター部門」「営業部門」のように部署ごとに分けて Cost Explorer で見たい。最も適切な方法はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS Trusted Advisor のコスト最適化チェックを毎日更新する</li><li data-k="イ">イ リソースに部署を表すユーザー定義タグを付け、コスト配分タグとして有効化する</li><li data-k="ウ">ウ AWS Health Dashboard で部署ごとのお知らせを確認する</li><li data-k="エ">エ AWS Marketplace で部署ごとに別の製品を買う</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="ア">
+<p class="qz-stem"><strong>問6</strong>　ベーシックサポートの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア すべてのAWSのお客様に提供され、アカウントと請求の質問に対応してもらえる</li><li data-k="イ">イ 技術サポートのケースを何件でも作れる</li><li data-k="ウ">ウ Trusted Advisor のすべてのチェックと API が使えるようになる</li><li data-k="エ">エ 指名のテクニカルアカウントマネージャー（TAM）が付く</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="エ">
+<p class="qz-stem"><strong>問7</strong>　会社のサーバーに、AWSのIPアドレスから、不正に侵入しようとしているような通信がくり返し届いている。AWS側への報告先として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS Health Dashboardの問い合わせ窓口</li><li data-k="イ">イ AWS Marketplace</li><li data-k="ウ">ウ AWS プロフェッショナルサービス</li><li data-k="エ">エ AWS Trust &amp; Safety チーム</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ア">
+<p class="qz-stem"><strong>まとめ問題</strong>　（架空の場面）コールセンターの分析用に使っているAWSアカウントの今月の費用が、先月の2倍になっていると上司に言われた。原因はまだ分からない。AWSのアカウントは本番用・開発用・分析用に分かれ、AWS Organizations でまとめている。社内SEとして、最も適切な対応はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AWS Cost Explorer で絞り込みやグループ化を使って費用を見て、いつから何が増えたかを調べる。あわせて AWS Budgets で予算とアラートを設定し、システムや部署を表すコスト配分タグのルールを決めて有効化する</li><li data-k="イ">イ 費用を下げるため、分析用アカウントのインスタンスをすべてスポットインスタンスに切り替える</li><li data-k="ウ">ウ AWS 料金見積りツールで来月の見積もりを作り直し、見積もりどおりになるのを待つ</li><li data-k="エ">エ AWS Trust &amp; Safety チームに、費用が増えたので返金してほしいと報告する</li></ol>
+</div>
+
+<h2 id="s7-c">7-c チェックリスト</h2>
+<p>説明できるようになったこと</p>
+<ul>
+<li>EC2の購入オプション7つ（オンデマンド、リザーブドインスタンス、スポット、Savings Plans、専有ホスト、ハードウェア専有インスタンス、キャパシティーの予約）と、それぞれを使う場面。</li>
+<li>リザーブドインスタンスが「請求の割引」であること、スタンダードとコンバーティブル、リージョンとゾーンの柔軟性の違い。</li>
+<li>AWS Organizations の中で、RIや Savings Plans の割引が分け合われる仕組みと、管理アカウントが共有を止められること。</li>
+<li>データ転送の料金：受信は無料、送信は有料、リージョン間は送り出す側、AZ間は受信と送信の両方が対象。</li>
+<li>S3 の料金の要素と、ストレージクラスを「アクセスの頻度と保存期間」で選ぶこと。</li>
+<li>料金見積りツール（使う前）、Budgets（使っている間）、Cost Explorer と Cost and Usage Report（使った後）の使い分け。</li>
+<li>一括請求の利点と、コスト配分タグの2種類（aws: と user:）と有効化が必要なこと。</li>
+<li>サポートプラン（ベーシック、ビジネスサポート+、エンタープライズ、Unified Operations）の違いと、ベーシックでは技術のケースを作れないこと。</li>
+<li>Trusted Advisor、AWS Health Dashboard と Health API、Trust &amp; Safety、re:Post、ナレッジセンター、規範ガイダンス、Marketplace、パートナー、プロフェッショナルサービスの役割。</li>
+<li>今の会社で、AWSの請求・予算・サポートについて、誰に何を確認すればよいか。</li>
+</ul>
+
+<h2 id="s7-r">出典</h2>
+<ul>
+<li>Amazon Web Services「Content Domain 4: Billing, Pricing, and Support」（AWS Certified Cloud Practitioner (CLF-C02) Exam Guide、ウェブページ）。https://docs.aws.amazon.com/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain4.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「コンテンツ分野 4: 請求、料金、サポート」（AWS Certified Cloud Practitioner (CLF-C02) 試験ガイド 日本語版、ウェブページ）。https://docs.aws.amazon.com/ja_jp/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02-domain4.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Support Plans」（ウェブページ）。https://aws.amazon.com/premiumsupport/plans/（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Support Plans」（AWS Support User Guide、ウェブページ）。https://docs.aws.amazon.com/awssupport/latest/user/aws-support-plans.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「Case management」（AWS Support User Guide、ウェブページ）。https://docs.aws.amazon.com/awssupport/latest/user/case-management.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Trusted Advisor」（AWS Support User Guide、ウェブページ）。https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Trusted Advisor check reference」（AWS Support User Guide、ウェブページ）。https://docs.aws.amazon.com/awssupport/latest/user/trusted-advisor-check-reference.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is AWS Health?」（AWS Health User Guide、ウェブページ）。https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「Amazon EC2 billing and purchasing options」（Amazon EC2 User Guide、ウェブページ）。https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「Choosing a purchasing option for Amazon EC2」（AWS Decision Guides、ウェブページ）。https://docs.aws.amazon.com/decision-guides/latest/decision-guides/ec2-purchasing-options-aws-how-to-choose.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「Amazon EC2 Pricing」（ウェブページ）。https://aws.amazon.com/ec2/pricing/（2026年12月11日確認）</li>
+<li>Amazon Web Services「Reserved Instances for Amazon EC2 overview」（Amazon EC2 User Guide、ウェブページ）。https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「Types of Reserved Instances (offering classes)」（Amazon EC2 User Guide、ウェブページ）。https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/reserved-instances-types.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「Regional and zonal Reserved Instances (scope)」（Amazon EC2 User Guide、ウェブページ）。https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/reserved-instances-scope.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What are Savings Plans?」（Savings Plans User Guide、ウェブページ）。https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「Spot Instances」（Amazon EC2 User Guide、ウェブページ）。https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「Dedicated Instances」（Amazon EC2 User Guide、ウェブページ）。https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-instance.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「Understanding data transfer charges」（AWS Data Exports User Guide、ウェブページ）。https://docs.aws.amazon.com/cur/latest/userguide/cur-data-transfers-charges.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「Amazon S3 Pricing」（ウェブページ）。https://aws.amazon.com/s3/pricing/（2026年12月11日確認）</li>
+<li>Amazon Web Services「Understanding and managing Amazon S3 storage classes」（Amazon S3 User Guide、ウェブページ）。https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is AWS Billing and Cost Management?」（AWS Billing User Guide、ウェブページ）。https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is AWS Pricing Calculator?」（AWS Pricing Calculator User Guide、ウェブページ）。https://docs.aws.amazon.com/pricing-calculator/latest/userguide/what-is-pricing-calculator.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「Analyzing your costs and usage with AWS Cost Explorer」（AWS Cost Management User Guide、ウェブページ）。https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「Managing your costs with AWS Budgets」（AWS Cost Management User Guide、ウェブページ）。https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「Consolidated billing for AWS Organizations」（AWS Billing User Guide、ウェブページ）。https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/consolidated-billing.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「Reserved Instances and Savings Plans discount sharing」（AWS Billing User Guide、ウェブページ）。https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/ri-turn-off.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「Organizing and tracking costs using AWS cost allocation tags」（AWS Billing User Guide、ウェブページ）。https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What are AWS Cost and Usage Reports?」（AWS Data Exports User Guide、ウェブページ）。https://docs.aws.amazon.com/cur/latest/userguide/what-is-cur.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is AWS Data Exports?」（AWS Data Exports User Guide、ウェブページ）。https://docs.aws.amazon.com/cur/latest/userguide/what-is-data-exports.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Trust &amp; Safety Center is now available on AWS re:Post」（What's New、ウェブページ）。https://aws.amazon.com/about-aws/whats-new/2024/10/aws-trust-safety-center-re-post/（2026年12月11日確認）</li>
+<li>Amazon Web Services「Contact Us」（ウェブページ）。https://aws.amazon.com/contact-us/（2026年12月11日確認）</li>
+<li>Amazon Web Services「Introducing AWS re:Post, a new, community-driven, questions-and-answers service」（What's New、ウェブページ）。https://aws.amazon.com/about-aws/whats-new/2021/12/aws-repost-community-question-answer-service/（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS re:Post now includes AWS Knowledge Center articles」（What's New、ウェブページ）。https://aws.amazon.com/about-aws/whats-new/2023/03/aws-re-post-includes-knowledge-center-articles/（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Prescriptive Guidance」（ウェブページ）。https://aws.amazon.com/prescriptive-guidance/（2026年12月11日確認）</li>
+<li>Amazon Web Services「What is AWS Marketplace?」（AWS Marketplace Buyer Guide、ウェブページ）。https://docs.aws.amazon.com/marketplace/latest/buyerguide/what-is-marketplace.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS sourcing and distribution tools」（Management and Governance Cloud Environment Guide、ウェブページ）。https://docs.aws.amazon.com/wellarchitected/latest/management-and-governance-guide/aws-sourcing-and-distribution-tools.html（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Partners」（ウェブページ）。https://aws.amazon.com/partners/（2026年12月11日確認）</li>
+<li>Amazon Web Services「AWS Professional Services」（ウェブページ）。https://aws.amazon.com/professional-services/（2026年12月11日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch07" data-qid="問1"><p>問1 正解 <strong>ウ</strong>　止まってもやり直せる処理は、余った設備を安く使うスポットインスタンスが向く（7-1、表7-1、図7-1）。アの専有ホストは物理サーバーを専用にする買い方で、ライセンスや規制のためのもの。安くするためのものではない。イのオンデマンドは中断されないが、割引はない。エのキャパシティーの予約は起動枠を確保するもので、割引の買い方ではない。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch07" data-qid="問2"><p>問2 正解 <strong>ア</strong>　1時間あたりの金額を約束し、インスタンスファミリー・リージョンが変わっても割引が当たるのは Compute Savings Plans（7-1）。イのゾーンのスタンダードRIは、決まったAZ・ファミリー・サイズにしか当たらず、いちばん柔軟でない。ウのスポットは約束の割引ではなく、中断されうる。エのハードウェア専有インスタンスは物理的に分けるための買い方で、約束による割引ではない。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch07" data-qid="問3"><p>問3 正解 <strong>ウ</strong>　インターネットからAWSへの受信には料金がかからない（7-2、図7-2）。アのインターネットへの送信は料金の対象。イのリージョン間は、送り出す側のリージョンから出た量で料金が決まる。エの同じリージョン内のAZ間は、一般に受信と送信の両方が対象（無料のサービスもあるので、サービスの料金ページで確かめる）。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch07" data-qid="問4"><p>問4 正解 <strong>ア</strong>　作る前に見積もり、CSVやPDFで書き出せるのは AWS 料金見積りツール（7-3、図7-3）。イの Cost Explorer は、使った後の費用を分析し予測する道具で、まだ何も使っていない段階には向かない。ウの Budgets は予算を超えそうなときに知らせる道具。エの Cost and Usage Report は、使った後の細かい明細。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch07" data-qid="問5"><p>問5 正解 <strong>イ</strong>　部署を表すタグを付け、コスト配分タグとして有効化すると、Cost Explorer でタグごとに費用を分けて見られる（7-4）。アの Trusted Advisor は改善点を教える道具で、費用を部署に配分する機能ではない。ウの Health Dashboard はAWS側の障害やお知らせを見る場所。エは製品を分けて買っても、ほかのAWSの費用は部署ごとに分からない。</p></div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch07" data-qid="問6"><p>問6 正解 <strong>ア</strong>　ベーシックサポートはすべてのお客様に提供され、アカウントと請求の質問とサービスクォータの引き上げに対応する（7-5、表7-4）。エの指名のTAMはエンタープライズサポートなど上位のプラン。イの技術サポートのケースは、ベーシックでは作れない。ウの Trusted Advisor のすべてのチェックとAPIは、ビジネスサポート+以上のプラン。ベーシックはサービスの制限のすべてと、セキュリティと耐障害性の一部のチェック。</p></div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch07" data-qid="問7"><p>問7 正解 <strong>エ</strong>　AWS上の不正と思われる活動の報告先は AWS Trust &amp; Safety チーム（7-5）。イの Marketplace はほかの会社の製品を買う場所。ウのプロフェッショナルサービスは、設計・構築・移行などを支援するAWSの専門チームで、不正利用の窓口ではない。アの Health Dashboard は、AWSのサービスや自分のアカウントの状態を見る場所。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch07" data-qid="ボス"><p>まとめ問題 正解 <strong>ア</strong>　まず Cost Explorer で、何がいつから増えたかを調べて原因をつかむ。そのうえで、同じことに早く気づけるよう Budgets で予算とアラートを設定し、コスト配分タグでシステムや部署ごとに費用を分けて見られるようにする（7-3、7-4）。イは原因が分からないまま買い方を変えていて、止まると困る処理まで中断されるおそれがある。ウの料金見積りツールは使う前の見積もりの道具で、今起きている増加の原因は分からず、待っても費用は減らない。エの Trust &amp; Safety は不正利用の報告先で、費用の返金を頼む窓口ではない。請求の問い合わせは、サポートセンターのアカウントと請求のケースで行う。</p></div></template>
+
+<div class="pager"><span><a href="ch06.html">← 第6章 AI・分析とその他のサービス</a></span><span><a href="../shikaku/map-clf.html">試験の地図：AWS CLF-C02 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

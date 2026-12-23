@@ -1,0 +1,105 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第1巻 第15章 職場で確認すること ― 自分の会社のネットワーク図を描く | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第1巻 第15章 職場で確認すること ― 自分の会社のネットワーク図を描く。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol1/ch15.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第1巻 ネットワークの基礎</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 ネットワークとは何か ― 全体像</a><a class="" href="ch02.html">第2章 数の準備 ― ビット・2進数・通信速度</a><a class="" href="ch03.html">第3章 LANの中身 ― ケーブル・スイッチ・無線LAN</a><a class="" href="ch04.html">第4章 通信の「階層」 ― OSI参照モデルとTCP/IP</a><a class="" href="ch05.html">第5章 IPアドレス ― ネットワークの住所</a><a class="" href="ch06.html">第6章 ルーターと住所の変換 ― 外へ出る道</a><a class="" href="ch07.html">第7章 TCP・UDP・ポート番号 ― 届け方と部屋番号</a><a class="" href="ch08.html">第8章 DHCP ― 設定を自動で配る係</a><a class="" href="ch09.html">第9章 DNS ― 名前を住所に変える</a><a class="" href="ch10.html">第10章 Webの仕組み ― ブラウザで何が起きているか</a><a class="" href="ch11.html">第11章 メールの仕組み ― 先輩が聞かれた質問に答える</a><a class="" href="ch12.html">第12章 回線と拠点をつなぐ ― WAN・インターネット回線・VPN・モバイル</a><a class="" href="ch13.html">第13章 ネットワークの入口を守る ― セキュリティへの橋渡し</a><a class="" href="ch14.html">第14章 「ネットが見られない」を切り分ける ― 実践とネットワーク管理</a><a class="cur" href="ch15.html">第15章 職場で確認すること ― 自分の会社のネットワーク図を描く</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録（シラバス対応表・用語集・出典一覧）</a></nav><main><!-- title: 第15章 職場で確認すること ― 自分の会社のネットワーク図を描く -->
+<h1>第15章　職場で確認すること ― 自分の会社のネットワーク図を描く</h1>
+<p>教科書の一般論を、自分の会社の「本物の地図」に描き換える。</p>
+<div class="point">
+<p><strong>この章のポイント</strong></p>
+<p>この巻で「職場で確認」と書いた点を、先輩に聞くことリストにまとめた。答えは下のメモ欄に書く。</p>
+<p>答えをもとに、会社のネットワーク図を自分で描く。描けない部分が、次に聞くこと。</p>
+<p>描いた図は、次の巻（コンピューターとOS、セキュリティ）の土台の地図になる。</p>
+</div>
+<div class="warn">
+<h3>書く前に：情報の扱い</h3>
+<p>社内のIPアドレスの範囲、機器の配置、回線の契約情報は、外に出ると攻撃の手がかりになりえます。パスワードは絶対に書かない。書いた紙の持ち出し・保管・廃棄は会社のルールに従い、まず「こういうメモを作ってよいか、どこに保管すべきか」も先輩に聞いてください。</p>
+</div>
+
+<h2>15-1 先輩に聞くことリスト</h2>
+<ul>
+<li>回線：各拠点の回線の会社とサービス名は？光回線？帯域保証？PPPoE／IPoE？固定IPはある？（第12章）</li>
+<li>拠点のつなぎ方：4拠点はどうつながっている？VPN？閉域網？つながっていない（クラウド中心）？（第1・12章）</li>
+<li>ルーター・ファイアウォール：各拠点の出口の機器は何？管理しているのは社内？業者？（第6・13章）</li>
+<li>IPアドレスの範囲の決め方：拠点ごとの範囲は？固定IPの機器の一覧はどこにある？DHCPサーバーはどの機器？（第5・8章）</li>
+<li>DNS：PCのDNSサーバーは何を向いている？会社のドメインのDNSは誰が管理している？（第9章）</li>
+<li>メールのサービス：会社のメールはどのサービス？受信はブラウザ？アプリ（POP3／IMAP）？なりすまし対策（SPF・DKIM）は設定済み？（第11章）</li>
+<li>Wi-Fiの分け方：社員用と来客用でSSIDは分かれている？暗号化方式は？（第3・13章）</li>
+<li>プロキシ・Webフィルタ：使っている？PCに設定が入っている？（第10章）</li>
+<li>監視と障害対応：死活監視の仕組みはある？障害時の連絡先と順番は？（第14章）</li>
+<li>電話：IP電話・CTIの機器はLANのどこにつながっている？音声用にネットワークを分けている？</li>
+</ul>
+
+<h3>答えのメモ欄</h3>
+<div class="box"><p><strong>回線・ISP（拠点ごと）</strong></p><p>　</p><p>　</p></div>
+<div class="box"><p><strong>拠点のつなぎ方</strong></p><p>　</p><p>　</p></div>
+<div class="box"><p><strong>ルーター・ファイアウォール・管理者</strong></p><p>　</p><p>　</p></div>
+<div class="box"><p><strong>IPアドレスの範囲・DHCP・固定IPの一覧の場所</strong></p><p>　</p><p>　</p></div>
+<div class="box"><p><strong>DNS・ドメイン</strong></p><p>　</p><p>　</p></div>
+<div class="box"><p><strong>メールのサービス・受信方式・なりすまし対策</strong></p><p>　</p><p>　</p></div>
+<div class="box"><p><strong>Wi-Fiの分け方・暗号化</strong></p><p>　</p><p>　</p></div>
+<div class="box"><p><strong>プロキシ・監視・障害時の連絡先</strong></p><p>　</p><p>　</p></div>
+<div class="box"><p><strong>電話（IP電話・CTI）の接続</strong></p><p>　</p><p>　</p></div>
+
+<h2>15-2 自分で会社のネットワーク図を描く手順</h2>
+<ol>
+<li>まず自分の席から：自分のPC → 島のスイッチ → ラックのスイッチ → ルーター → 回線、と実物をたどって描く（第3章の図3-1が見本）。</li>
+<li>住所を書き込む：ipconfigの結果（ワークシート2）から、自分のIP・マスク・ゲートウェイ・DNSを書く。ゲートウェイが図のどの機器かを結ぶ。</li>
+<li>外への線を描く：回線の種類と事業者、ISP、インターネット。</li>
+<li>他の拠点を描く：15-1の答えをもとに、4拠点のつながりを描く（図12-2を清書する）。</li>
+<li>クラウドサービスを描く：チャットツール、グループウェア、連絡用アプリ、クラウドストレージなど、インターネットの先にあるものを並べる。</li>
+<li>分からない所に「？」をつけ、次に聞くことにする。描けた図は先輩に見てもらい、間違いを直す。</li>
+</ol>
+<figure>
+<table>
+<tr><th>PC</th><th>SW</th><th>RT</th><th>FW</th><th>AP</th><th>雲</th><th>LAN</th></tr>
+<tr><td>PC・機器</td><td>スイッチ</td><td>ルーター</td><td>ファイアウォール</td><td>無線AP</td><td>インターネット</td><td>WAN・回線</td></tr>
+</table>
+<p>機器の横に「場所・メーカー/型番・IP・管理者」を小さく書き添える（パスワードは書かない）</p>
+<figcaption>図15-1　ネットワーク図を描くときの記号の凡例。この巻で使った記号。自分の図でも同じ記号を使うと、本の図と見比べやすい</figcaption></figure>
+
+<h2>15-3 次の巻とのつながり</h2>
+<table>
+<tr><th>関係する巻</th><th>この巻とのつながり</th></tr>
+<tr><td>第2巻（コンピューターとOS）</td><td>PCの中で、ネットワークの設定やコマンド（ipconfig・ping）がどう動くか。Windowsの設定画面、Linuxの基本</td></tr>
+
+<tr><td>第3巻（セキュリティ）</td><td>第11章のSPF・DKIM、第13章のファイアウォール・WPA3・IDS／IPS、TLSと暗号の仕組み</td></tr>
+<tr><td>第5巻（データベースとCRM）</td><td>内製CRMにブラウザから届くまでの道（第10章の図10-2）</td></tr>
+</table>
+
+<p>（巻の一覧：<a href="../vol2/ch00.html">第2巻</a>・<a href="../vol3/ch00.html">第3巻</a>・<a href="../vol4/ch00.html">第4巻</a>・<a href="../vol5/ch00.html">第5巻</a>）</p>
+
+<h3>■ 今の会社ではどこで出てくるか</h3>
+<p>この章そのものが、今の会社の話です。描いた図は、ヘルプデスク対応（第14章）、LAN配線・備品購入（第3章）、回線手配（第12章）のすべてで使う「自分の会社の地図」になります。</p>
+
+<h2>確認問題　第15章（ふりかえり）</h2>
+<div class="qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong>　会社のネットワーク図を描くとき、最初に描き始めるのに最も適したものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　自分の席のPCから、実物のケーブルをたどった機器のつながり</li><li data-k="イ">イ　インターネットの先にあるクラウドサービス</li><li data-k="ウ">ウ　他の拠点のルーターの設定</li><li data-k="エ">エ　機器の管理用パスワード</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ウ">
+<p class="qz-stem"><strong>問2</strong>　ipconfigの結果のうち、「この拠点のどの機器が外への出口か」を図に描き込むときに使う項目はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　物理アドレス</li><li data-k="イ">イ　リースの有効期限</li><li data-k="ウ">ウ　デフォルトゲートウェイ</li><li data-k="エ">エ　DHCP有効</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ウ">
+<p class="qz-stem"><strong>問3</strong>　ネットワーク図やワークシートに書いてはいけないものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　機器の設置場所</li><li data-k="イ">イ　機器のメーカーと型番</li><li data-k="ウ">ウ　機器の管理用パスワード</li><li data-k="エ">エ　分からない所の「？」という印</li></ol>
+</div>
+<div class="box ans">
+<h3>答えと解説（第15章）</h3>
+<div class="ans-item" data-qid="問1"><p><strong>問1　ア</strong>　実物を確かめられる自分の席から描くと、確実な部分から地図を広げられます。イ・ウは後で描き足すもの、エは書いてはいけません。</p></div>
+<div class="ans-item" data-qid="問2"><p><strong>問2　ウ</strong>　デフォルトゲートウェイ＝外への最初の渡し先（第6章）。アはそのPCのMACアドレス、イ・エはDHCPの情報です。</p></div>
+<div class="ans-item" data-qid="問3"><p><strong>問3　ウ</strong>　パスワードは絶対に書きません。ア・イ・エは図を役立てるための情報です（ただし保管は会社のルールに従う）。</p></div>
+</div>
+
+<h2>図15-2　会社のネットワーク地図（白地図）</h2>
+<p>記入日：　　　年　　月　　日</p>
+<p>図15-1の記号で描く。分からない所は「？」。パスワードは書かない。保管は会社のルールに従う。巻末のワークシート5と同じ形（コピー用）。</p>
+<figure>
+<table>
+<tr><th colspan="2" style="text-align:center">インターネット／クラウドサービス：</th></tr>
+<tr><th>東京拠点</th><th>千葉拠点</th></tr>
+<tr><td>回線／ISP：<br>IPの範囲：<br><br></td><td>回線／ISP：<br>IPの範囲：<br><br></td></tr>
+<tr><th>栃木拠点</th><th>石川拠点（自分の席）</th></tr>
+<tr><td>回線／ISP：<br>IPの範囲：<br><br></td><td>回線／ISP：<br>IPの範囲：<br><br></td></tr>
+</table>
+<figcaption>図15-2　会社のネットワーク地図（白地図）</figcaption></figure>
+<div class="pager"><span><a href="ch14.html">← 第14章 「ネットが見られない」を切り分ける ― 実践とネットワーク管理</a></span><span><a href="wsheet.html">ワークシート →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

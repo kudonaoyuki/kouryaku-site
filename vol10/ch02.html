@@ -1,0 +1,525 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第10巻 第2章 AIを仕事で使う ― できること・できないことを見分ける | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第10巻 第2章 AIを仕事で使う ― できること・できないことを見分ける。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol10/ch02.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第10巻 AI</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 AIの仕組み ― 機械学習から生成AI・AIエージェントまで</a><a class="cur" href="ch02.html">第2章 AIを仕事で使う ― できること・できないことを見分ける</a><a class="" href="ch03.html">第3章 情報倫理とAI倫理 ― 技術者としての責任</a><a class="" href="ch04.html">第4章 AI駆動開発 ― AIと一緒にソフトウェアを作る</a></nav><main>
+<h1>第2章 AIを仕事で使う</h1>
+<p class="subtitle">― できること・できないことを見分ける</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 2</p>
+<p>AIを仕事に使うときに守る原則と指針を知り、識別AI・生成AI・AIエージェントのそれぞれが「何を得意とし、何をまかせてはいけないか」を見分けられるようになる。コールセンターで「AIを使いたい」という話が出たとき、使いどころと人が確かめる所を提案できることが目標です。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>3日　1日目 2-1、2日目 2-2〜2-3、3日目 2-4〜練習問題</p></div>
+<div class="infocol"><p><strong>試験での重要度</strong></p><p>★★★（この本の目安）　出題数・配点は公式資料に記載なし。シラバス案ではAI利活用が1つの中分類として立てられている。原則・指針の名前と中身、識別AIの5つの使い道、Temperature・Top-p・Top-kの違い、RAG、AIエージェントでの人間の関与（最終承認・例外処理）とガードレールを、名前と説明を結びつけて覚える</p></div>
+</div>
+<p data-src="ipa-fe-syllabus-0.1">この章の範囲は、IPA「基本情報技術者試験 シラバス（案）Ver.0.1（2026年9月30日掲載）」の中分類10「AI利活用」の小分類1〜4（AI利活用の原則及び指針、識別AI利活用、生成AI利活用、AIエージェント利活用）です。IPAは内容を変更する可能性があると明記しています。</p>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>AIを使う社会と会社の土台になる考え方が「人間中心のAI社会原則」（2019年、統合イノベーション戦略推進会議決定）。7つの原則と、AIを使いこなせる社会「AI-Readyな社会」を示した。</li>
+<li>事業者向けの具体的な指針が「AI事業者ガイドライン」（総務省・経済産業省）。AIに関わる会社を、AI開発者・AI提供者・AI利用者の3つに分ける。海外ではIEEEの「Ethically Aligned Design」、組織の仕組みの規格として ISO/IEC 42001 がある。</li>
+<li>識別AIの使い道は、認識・自動化・予測（教師あり学習）・グルーピング（教師なし学習）・支援（強化学習）。どれも決まった作業に強い特化型AI。</li>
+<li>生成AIは、画像や音声もまとめて扱え（マルチモーダル）、出力のばらつきを Temperature・Top-p・Top-k で調整できる。社内文書を検索して答えさせる仕組みがRAG。指示の書き方を工夫するのがプロンプトエンジニアリング。</li>
+<li>AIエージェントは、目標に向けて自分で手順を考えて道具を使う。取り消せない操作の前の最終承認と、迷ったときの例外処理は人が行い、ガードレールで安全・倫理・法令を守らせる。</li>
+</ul>
+</div>
+<p>AIがどう動くか（機械学習・ディープラーニング・大規模言語モデル・Transformer など）は<a href="ch01.html">第1章 AIの仕組み</a>で学びます。この章は「使う側」の話です。AIの倫理、説明できるAI（XAI）、AIガバナンスは<a href="ch03.html">第3章 情報倫理とAI倫理</a>で深めます。</p>
+
+<h2 id="s2-1">2-1 AI利活用の原則と指針</h2>
+<p>AIはとても便利ですが、まちがえることがあり、使い方によっては人を傷つけることもあります。そこで国や国際団体は、「AIをどんな考え方で作り、使うべきか」をまとめた原則や指針を出しています。この節では、試験の範囲に名前が出ている4つを見ていきます。</p>
+<figure id="fig2-1" data-src="cao-ai-shakai-gensoku meti-soumu-ai-jigyosha-gl-1.2"><svg viewBox="0 0 380 520" role="img" aria-label="原則・指針・規格・社内ルールの関係。上から、人間中心のAI社会原則、AI事業者ガイドライン、社内のルール、の順に具体的になる。あわせて知っておくものとして、海外の指針EADと、組織の仕組みの規格ISO/IEC 42001がある" style="max-width:100%;height:auto">
+<rect x="0" y="0" width="380" height="520" fill="#ffffff"/>
+<rect x="20" y="10" width="340" height="72" rx="10" fill="#1f4e9c"/>
+<text x="190" y="42" font-size="20" fill="#ffffff" text-anchor="middle" font-weight="bold">人間中心のAI社会原則</text>
+<text x="190" y="70" font-size="16" fill="#ffffff" text-anchor="middle">考え方の土台（2019年）</text>
+<line x1="190" y1="84" x2="190" y2="106" stroke="#1f4e9c" stroke-width="3"/><polygon points="182,104 198,104 190,114" fill="#1f4e9c"/>
+<rect x="20" y="116" width="340" height="72" rx="10" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="148" font-size="20" fill="#1f2a44" text-anchor="middle" font-weight="bold">AI事業者ガイドライン</text>
+<text x="190" y="176" font-size="16" fill="#1f2a44" text-anchor="middle">会社が取り組むことの指針</text>
+<line x1="190" y1="190" x2="190" y2="212" stroke="#1f4e9c" stroke-width="3"/><polygon points="182,210 198,210 190,220" fill="#1f4e9c"/>
+<rect x="20" y="222" width="340" height="92" rx="10" fill="#fff4e0" stroke="#b36b00" stroke-width="2"/>
+<text x="190" y="254" font-size="20" fill="#5a3500" text-anchor="middle" font-weight="bold">社内のルール</text>
+<text x="190" y="280" font-size="16" fill="#5a3500" text-anchor="middle">使ってよいAI・入れてよい情報</text>
+<text x="190" y="303" font-size="16" fill="#5a3500" text-anchor="middle">（職場で確認）</text>
+<text x="190" y="340" font-size="16" fill="#333333" text-anchor="middle">下に行くほど、具体的になる</text>
+<text x="190" y="374" font-size="16" fill="#333333" text-anchor="middle" font-weight="bold">あわせて知っておくもの</text>
+<rect x="20" y="384" width="340" height="58" rx="10" fill="#ffffff" stroke="#555555" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="190" y="410" font-size="17" fill="#333333" text-anchor="middle">海外の指針：EAD</text>
+<text x="190" y="433" font-size="15" fill="#333333" text-anchor="middle">IEEE（第1版、2019年）</text>
+<rect x="20" y="452" width="340" height="58" rx="10" fill="#ffffff" stroke="#555555" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="190" y="478" font-size="17" fill="#333333" text-anchor="middle">組織の仕組みの規格</text>
+<text x="190" y="501" font-size="15" fill="#333333" text-anchor="middle">ISO/IEC 42001（2023年）</text>
+</svg><figcaption>図2-1 原則・指針・規格・社内ルールの関係。AI事業者ガイドラインは「人間中心のAI社会原則」を土台にしている（同ガイドライン第1.2版 本編 p.13（PDFの14ページ目）「B. 原則」による）。社内ルールが何をもとに作られているかは職場で確認</figcaption></figure>
+
+<h3>人間中心のAI社会原則とAI-Readyな社会</h3>
+<p data-src="cao-ai-shakai-gensoku">「人間中心のAI社会原則」は、日本の政府が2019年（平成31年）3月29日に統合イノベーション戦略推進会議で決定した文書です。中心にある考えは、AIは人を支える道具であり、人がAIに使われる社会にしてはいけない、ということです。</p>
+<p data-src="cao-ai-shakai-gensoku">この文書は、3つの「基本理念」を掲げています。</p>
+<ul>
+<li>人間の尊厳が尊重される社会（Dignity）</li>
+<li>多様な背景を持つ人々が多様な幸せを追求できる社会（Diversity &amp; Inclusion）</li>
+<li>持続性ある社会（Sustainability）</li>
+</ul>
+<p data-src="cao-ai-shakai-gensoku">そして、目指す姿として「AI-Readyな社会」を示しています。社会全体がAIの便益を十分に受けられるよう変わっていて、必要なときにすぐAIを取り入れて恩恵を得られる状態の社会のことです。そのために、「人」「社会システム」「産業構造」「イノベーションシステム」「ガバナンス」の5つの面で変わる必要がある、としています。たとえば「人」の面では、誰もが仕事や生活でAIを使えるだけの知識（リテラシー）を身につけることや、データやアルゴリズムには偏り（バイアス）が入りうると知っておくことが挙げられています。</p>
+<p data-src="cao-ai-shakai-gensoku">そのうえで、社会（特に国などの立法・行政機関）が気をつけるべき「AI社会原則」として、次の7つを挙げています。</p>
+<p class="tabcap" data-src="cao-ai-shakai-gensoku">表2-1　人間中心のAI社会原則の「AI社会原則」（7つ）</p>
+<div class="tablewrap" data-src="cao-ai-shakai-gensoku"><table>
+<thead><tr><th>原則</th><th>何を求めているか（この本の言葉で）</th><th>コールセンターに当てはめると</th></tr></thead>
+<tbody>
+<tr><td>(1) 人間中心の原則</td><td>AIは基本的人権を侵してはならない。人の能力を広げる道具として使い、人がAIに頼りすぎない。使い方は人が判断する</td><td>AIの提案をうのみにせず、最後はオペレーターや管理者が判断する</td></tr>
+<tr><td>(2) 教育・リテラシーの原則</td><td>AIを正しく理解し使える教育を、すべての人が受けられるようにする</td><td>AIを使う前に、得意・不得意と注意点を研修で学ぶ</td></tr>
+<tr><td>(3) プライバシー確保の原則</td><td>個人のデータが、本人の望まない形で使われたり流れたりしないようにする</td><td>お客様の氏名や電話番号を、許されていないAIに入力しない</td></tr>
+<tr><td>(4) セキュリティ確保の原則</td><td>AIがいつも正しく動くとは限らないことを前提に、リスクを管理する。1つのAIだけに頼り切らない</td><td>AIが止まったときの手作業の手順も残しておく</td></tr>
+<tr><td>(5) 公正競争確保の原則</td><td>AIの資源が一部の国や会社に集中しても、不当なデータ集めや不公正な競争が起きないようにする</td><td>（主に国や社会の側の話）</td></tr>
+<tr><td>(6) 公平性、説明責任及び透明性の原則</td><td>背景による不当な差別をしない。AIを使っている事実や、結果が適切かを確かめる仕組みを、場面に応じて説明できるようにする</td><td>AIで振り分けや評価をするなら、その理由を説明できるようにする</td></tr>
+<tr><td>(7) イノベーションの原則</td><td>国や分野の垣根を越えて協力し、AIの研究と活用を進める</td><td>（主に国や社会の側の話）</td></tr>
+</tbody></table>
+</div>
+<p data-src="cao-ai-shakai-gensoku">この文書は、もう1つ「AI開発利用原則」にも触れています。こちらはAIを開発し事業に使う側が定めて守るべき原則で、内容は国際的な議論で合意を作っていくべきだ、としています。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 人間中心のAI社会原則 Social Principles of Human-Centric AI</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：AIは人を支える道具であるべき、という考えのもと、AIと付き合う社会が守る7つの原則をまとめた日本政府の文書</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：新しく強力な道具を職場に入れる前に決める「使い方の心得」の国全体版</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>「人間中心」＋「AI社会原則」。人間を真ん中に置いて、AIのある社会の原則を決める、という意味</dd>
+<dt>② 仕組み</dt><dd>3つの基本理念 → 目指す姿（AI-Readyな社会） → 7つのAI社会原則、という順に組み立てられている。法律ではなく、考え方の土台</dd>
+<dt>③ なぜ生まれたか</dt><dd>AIは便利な一方、影響が大きい。良い面を活かし、悪い面を前もって避けるために、社会全体で共有する考え方が必要だった</dd>
+<dt>④ 世の中では</dt><dd>総務省・経済産業省の「AI事業者ガイドライン」が、この原則を土台にしている</dd>
+<dt>⑤ 会社では</dt><dd>今の会社のAI利用ルールが、この原則やAI事業者ガイドラインを参考にしているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>人間中心のAI社会原則は社会全体の土台。AI事業者ガイドラインは会社が取り組むことの指針。ISO/IEC 42001は組織の仕組みの規格</dd>
+<dt>⑦ よくある誤解</dt><dd>「AIを使うなという原則」は誤解。AIを積極的に、ただし人を中心に置いて使うための原則で、イノベーションの原則も入っている</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> AIは人を助けるために使おう、という国の約束ごと</li><li><strong>中学生</strong> AIと社会がうまく付き合うための、7つの大事な決まり</li><li><strong>高校生</strong> 人間の尊厳を土台に、AI社会の7原則を示した政府の文書</li><li><strong>IT未経験の社会人</strong> 会社がAIを使うときのルールの、いちばん元になる考え方</li><li><strong>専門家</strong> 3つの基本理念、AI-Ready社会、7つのAI社会原則を定めた政府決定</li></ol></div>
+<p class="drift">たとえのずれ：職場の心得は守らないと注意されるが、この原則は法律ではなく、守らせる罰則の仕組みは書かれていない</p>
+</div>
+</div>
+
+<h3>AI事業者ガイドライン</h3>
+<p data-src="meti-soumu-ai-jigyosha-gl-1.2">「AI事業者ガイドライン」は、総務省と経済産業省がまとめた、AIに関わる会社向けの指針です。2024年4月19日に第1.0版が出たあと改訂が続き、2026年12月9日に総務省の掲載ページで確かめた時点の最新は第1.2版（2026年（令和8年）3月31日公表）です。この指針は、自ら「Living Document（生きている文書）」として更新を重ねるとしているので、使うときは最新の版を確かめます。</p>
+<p data-src="meti-soumu-ai-jigyosha-gl-1.2">このガイドラインは、AIに関わる会社を、立場で3つに分けて考えます。</p>
+<p class="tabcap" data-src="meti-soumu-ai-jigyosha-gl-1.2">表2-2　AI事業者ガイドラインの3つの主体</p>
+<div class="tablewrap" data-src="meti-soumu-ai-jigyosha-gl-1.2"><table>
+<thead><tr><th>主体</th><th>どんな会社か（ガイドラインの定義の要旨）</th><th>今の会社に当てはめると（職場で確認）</th></tr></thead>
+<tbody>
+<tr><td>AI開発者</td><td>AIシステムを開発する事業者（研究開発する事業者を含む）</td><td>AIのモデルそのものを作る会社。自社で作っているかは職場で確認</td></tr>
+<tr><td>AI提供者</td><td>AIシステムを、アプリや製品、既存のシステム、業務の流れなどに組み込んだサービスとして提供する事業者</td><td>お客様向けのチャットボットを自社で公開するなら、この立場にもなる</td></tr>
+<tr><td>AI利用者</td><td>事業活動の中で、AIシステムやAIサービスを利用する事業者</td><td>社員が業務で生成AIサービスを使って要約や下書きを作るなら、この立場</td></tr>
+</tbody></table>
+</div>
+<p data-src="meti-soumu-ai-jigyosha-gl-1.2 cao-ai-shakai-gensoku">そのうえで、どの主体も取り組む「共通の指針」を10項目にまとめています。各主体が取り組む事項が、1) 人間中心、2) 安全性、3) 公平性、4) プライバシー保護、5) セキュリティ確保、6) 透明性、7) アカウンタビリティ（説明責任）の7つ。社会と連携した取組が期待される事項が、8) 教育・リテラシー、9) 公正競争確保、10) イノベーションの3つです。人間中心のAI社会原則の7原則と見比べると、社会原則の「公平性、説明責任及び透明性」が、ガイドラインでは公平性・透明性・アカウンタビリティの3項目に分かれ、安全性が加わっていることが分かります。</p>
+<p data-src="meti-soumu-ai-jigyosha-gl-1.2">また、対策の強さをリスクの大きさ（危害の大きさと、それが起きる確からしさ）に合わせる「リスクベースアプローチ」の考え方をとっています。すべてのAI利用に同じ重さの対策をするのではなく、危ない使い方ほど手厚く守る、という考え方です。</p>
+<p data-src="meti-soumu-ai-jigyosha-gl-1.2">AI利用者の項目には、AI提供者が想定した範囲で使うこと、AIの出力の精度とリスクを理解して使うこと、個人情報や機密情報を不適切に入力しないこと、などが挙げられています。どれもコールセンターで生成AIを使うときに、そのまま当てはまります。個人情報の法律は<a href="../vol8/ch12.html">第8巻 第12章 セキュリティの法律</a>で学びました。</p>
+
+<h3>倫理的に調和した設計（Ethically Aligned Design）</h3>
+<p data-src="ieee-ead1e">「Ethically Aligned Design（EAD、倫理的に調和した設計）」は、技術者の団体IEEE（Institute of Electrical and Electronics Engineers＝米国電気電子学会）の取り組み「IEEE Global Initiative on Ethics of Autonomous and Intelligent Systems（自律・知能システムの倫理に関するグローバル・イニシアティブ）」がまとめた報告書です。最終版は「First Edition（第1版）」（2019年）で、副題は「A Vision for Prioritizing Human Well-being with Autonomous and Intelligent Systems（自律・知能システムで、人の幸せ（ウェルビーイング）を優先するための構想）」です。</p>
+<p data-src="ieee-ead1e">EADは、AIを含む自律・知能システム（A/IS）を設計するときの一般原則として、次の8つを挙げています（日本語はこの本の訳）。Human Rights（人権）、Well-being（ウェルビーイング＝人の幸せ）、Data Agency（データ・エージェンシー＝自分のデータを自分で管理できること）、Effectiveness（有効性）、Transparency（透明性）、Accountability（説明責任）、Awareness of Misuse（悪用への意識）、Competence（能力＝作る人・使う人に必要な力量）。「作り始める段階から倫理を組み込む」という考え方が名前に表れています。</p>
+
+<h3>AIマネジメントシステム（ISO/IEC 42001）</h3>
+<p data-src="iso-iec-42001-2023">ISO/IEC 42001 は、国際標準化機構（ISO）と国際電気標準会議（IEC）が共同で作った国際規格で、正式な名前は「ISO/IEC 42001:2023 Information technology — Artificial intelligence — Management system（情報技術―人工知能―マネジメントシステム）」です。第1版が2023年12月に発行されました。</p>
+<p data-src="iso-iec-42001-2023">マネジメントシステムとは、方針を決め、計画し、実行し、確かめ、直す、という組織の仕組みのことです。情報セキュリティのマネジメントシステム（ISMS）は<a href="../vol8/ch14.html">第8巻 第14章 標準化</a>で学びました。ISO/IEC 42001 は、それのAI版にあたり、AIを使った製品やサービスを提供したり利用したりする組織が、AIマネジメントシステムを作り、実施し、維持し、継続的に改善するための要求事項と手引きを定めています。組織の大きさや種類を問わず使えます。</p>
+<p data-src="jis-q-42001-2025">日本では、ISO/IEC 42001:2023 を技術的な内容を変えずに日本産業規格にした JIS Q 42001:2025（情報技術－人工知能－マネジメントシステム）が、2025年8月20日に制定されています。</p>
+<p class="tabcap" data-src="cao-ai-shakai-gensoku meti-soumu-ai-jigyosha-gl-1.2 ieee-ead1e iso-iec-42001-2023">表2-3　4つの原則・指針・規格のちがい</p>
+<div class="tablewrap" data-src="cao-ai-shakai-gensoku meti-soumu-ai-jigyosha-gl-1.2 ieee-ead1e iso-iec-42001-2023"><table>
+<thead><tr><th>名前</th><th>出したところ</th><th>どんなものか</th><th>主に誰向けか</th></tr></thead>
+<tbody>
+<tr><td>人間中心のAI社会原則</td><td>日本政府（統合イノベーション戦略推進会議決定、2019年）</td><td>基本理念・AI-Readyな社会・7つの原則</td><td>社会全体（特に国などの立法・行政機関）</td></tr>
+<tr><td>AI事業者ガイドライン</td><td>総務省・経済産業省（第1.2版は2026年3月）</td><td>10の共通の指針と、主体ごとに取り組む事項</td><td>AI開発者・AI提供者・AI利用者</td></tr>
+<tr><td>Ethically Aligned Design</td><td>IEEEのグローバル・イニシアティブ（第1版、2019年）</td><td>倫理を設計に組み込むための8つの一般原則と提言</td><td>自律・知能システムを作る技術者など</td></tr>
+<tr><td>ISO/IEC 42001</td><td>ISOとIEC（2023年12月）</td><td>AIマネジメントシステムの要求事項（国際規格）</td><td>AIを提供・利用するあらゆる組織</td></tr>
+</tbody></table>
+</div>
+<div class="tip"><p><strong>今の会社では：AIを使う前に確認すること</strong></p>
+<ul>
+<li>社内で使ってよいAIサービスはどれか（会社が契約したもの・禁止されているもの）。</li>
+<li>AIに入力してよい情報の決まり（お客様の個人情報、通話の録音、社内の機密情報を入れてよいか）。</li>
+<li>AIの出力を、誰が確かめてから使うのか。お客様に出す文書にAIを使ってよいか。</li>
+<li>社内のAI利用ルールがあるか。あれば、何をもとに作られているか（AI事業者ガイドラインなど）。</li>
+<li>すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s2-2">2-2 識別AIの使いどころ</h2>
+<p>識別AIは、入ってきたデータが「何か」を見分けたり、数字を予測したりするAIです。文章や画像を新しく作る生成AI（2-3）と比べて、決まった問いに決まった形で答えるのが得意です。</p>
+<h3>特化型AIと汎用AI、チューリングテスト</h3>
+<p>AIは、できることの幅で2つに分けて呼ばれます。特定の作業（音声を文字にする、画像に写った物を見分ける、など）だけをこなすAIが特化型AIです。人間のように、いろいろな種類の課題を学んでこなせるAIを汎用AI（AGI：Artificial General Intelligence＝汎用人工知能）と呼びます。この節で見る識別AIの使い道は、どれも特化型AIの例です。</p>
+<p>チューリングテストは、数学者アラン・チューリングが提案した、機械に知能があるかを判定する方法です。判定する人が、相手の姿を見ずに文字だけで会話し、相手が人間か機械かを見分けられなければ、その機械は知的にふるまえている、とみなします。会話が自然かどうかを見るだけなので、テストに合格しても、中身を理解しているとか、答えが正しいとかを示すわけではありません。</p>
+<p class="tabcap">表2-4　特化型AIと汎用AI</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>特化型AI</th><th>汎用AI（AGI）</th></tr></thead>
+<tbody>
+<tr><td>できること</td><td>決められた1つの作業</td><td>種類の違うさまざまな課題</td></tr>
+<tr><td>例</td><td>音声認識、迷惑電話の判定、問い合わせ件数の予測</td><td>人間のように、初めての仕事も学んでこなす</td></tr>
+<tr><td>覚え方</td><td>「専門の職人」</td><td>「何でも学べる人」</td></tr>
+</tbody></table>
+</div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 特化型AI narrow AI</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：音声を文字にする、画像を見分ける、のように、決められた1つの作業だけをこなすAI</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：その道一筋の職人。寿司は握れるが、車の修理はできない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>「特化」＝1つのことにしぼる。英語では narrow（せまい）AI とも呼ぶ</dd>
+<dt>② 仕組み</dt><dd>その作業用のデータで学習した、その作業専用のモデル（第1章）。入力と出力の形が決まっている</dd>
+<dt>③ なぜ生まれたか</dt><dd>何でもできる知能を作るのは難しいが、作業をしぼれば、人と同じかそれ以上にこなせることが分かってきたため</dd>
+<dt>④ 世の中では</dt><dd>スマホの音声入力、迷惑メールの振り分け、商品のおすすめ、工場の不良品検査</dd>
+<dt>⑤ 会社では</dt><dd>通話の文字起こし、問い合わせの自動分類、着信数の予測などに使っているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>特化型AIは1つの作業。汎用AIは種類の違う課題を幅広くこなす。識別AIの使い道はどれも特化型AIの例</dd>
+<dt>⑦ よくある誤解</dt><dd>「特化型だから性能が低い」は誤解。決まった作業なら人より速く正確なこともある。ただし範囲の外では使えない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 1つのことだけがとても上手なAI</li><li><strong>中学生</strong> 音声を文字にするなど、決められた仕事だけをするAI</li><li><strong>高校生</strong> 特定の課題のデータで学習し、その課題だけを解くAI</li><li><strong>IT未経験の社会人</strong> 文字起こしや自動分類など、用途を決めて作られた業務用AI</li><li><strong>専門家</strong> 単一タスクに最適化され、学習分布の外では汎化しにくいAI</li></ol></div>
+<p class="drift">たとえのずれ：職人は少し違う仕事にも応用がきくが、特化型AIは、学習したデータと違う種類の入力には、まったく対応できないことがある</p>
+</div>
+</div>
+<h3>識別AIの5つの使い道</h3>
+<p data-src="ipa-fe-syllabus-0.1">シラバス案は、識別AIの活用の領域として、認識・自動化・予測・グルーピング・支援を挙げています。予測・グルーピング・支援は、第1章で学ぶ3つの学び方（教師あり学習・教師なし学習・強化学習）と結びついています。</p>
+<p class="tabcap">表2-5　識別AIの使い道（例はこの本で考えたもの）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>使い道</th><th>何をするか</th><th>コールセンターでの例</th></tr></thead>
+<tbody>
+<tr><td>AIによる認識</td><td>音声・画像・文字などが「何か」を見分ける</td><td>通話の音声を文字にする（音声認識）。手書きの申込書を読み取る</td></tr>
+<tr><td>AIによる自動化</td><td>見分けた結果を使って、人がしていた作業を機械にさせる</td><td>問い合わせメールを内容ごとに担当の窓口へ自動で振り分ける</td></tr>
+<tr><td>教師あり学習による予測</td><td>正解つきの過去のデータから、これからの値や結果を当てる</td><td>過去の着信数から、来週の時間帯ごとの着信数を予測して人員配置に使う</td></tr>
+<tr><td>教師なし学習によるグルーピング</td><td>正解を与えずに、似たもの同士をまとめる</td><td>問い合わせの文章を、似た内容ごとのグループに分けて、よくある相談を見つける</td></tr>
+<tr><td>強化学習による支援</td><td>試して結果（報酬）を受け取りながら、より良い行動を学び、人の判断を手伝う</td><td>どの順に案内すると解決が早いかを、試行の結果から学んで提案する</td></tr>
+</tbody></table>
+</div>
+<p>どの使い道でも、AIの答えは「過去のデータから見て、いちばんありそうなもの」です。データにない新しい状況（新商品の発売直後、大きな障害の日など）では外れやすく、データの偏り（バイアス）がそのまま結果に出ることもあります。予測の数字は、人が状況を見て使い方を決めます。</p>
+
+<h2 id="s2-3">2-3 生成AIの使いどころ</h2>
+<p>生成AIは、文章・画像・音声などを新しく作るAIです。大規模言語モデル（LLM）が文章を作る仕組みは第1章で学びます。ここでは、使う側が知っておくべき4つの言葉を見ていきます。</p>
+<h3>マルチモーダルAI</h3>
+<p>モーダル（modal）は、情報の「種類」のことです。文章、画像、音声、動画など、複数の種類の情報をまとめて受け取ったり作ったりできるAIを、マルチモーダルAIといいます。たとえば、エラー画面の写真を見せて「何が起きているか説明して」と頼む、通話の音声から要約の文章を作る、といった使い方ができます。画像や音声には、お客様の氏名や声などの個人情報が入りやすいので、入力してよいかは文章以上に注意して確かめます。</p>
+
+<h3>ランダム性の制御（Temperature・Top-p・Top-k）</h3>
+<p>文章を作るAIは、次に来る言葉（実際は単語より細かい「トークン」という単位）の候補それぞれに確率をつけ、その中から1つを選ぶことを繰り返して文章を作ります。いつもいちばん確率の高い候補を選ぶと、答えは安定しますが単調になります。確率に従ってくじ引きのように選ぶと、言い回しに幅が出ますが、ばらつきます。このくじ引きの具合を調整するのが、Temperature・Top-k・Top-p です。</p>
+<p>次の図は、説明のために作った例です。「お問い合わせいただき、」の次に来る言葉の候補に、確率がついているとします。</p>
+<figure id="fig2-2"><svg viewBox="0 0 380 470" role="img" aria-label="次の言葉の候補5つと確率の棒グラフ。ありがとうございます50パーセント、誠にありがとうございます25パーセント、恐れ入ります15パーセント、お待たせしました7パーセント、承知しました3パーセント。Top-k 2では上の2つ、Top-p 0.85では上の3つが残る" style="max-width:100%;height:auto">
+<rect x="0" y="0" width="380" height="470" fill="#ffffff"/>
+<text x="10" y="24" font-size="16" fill="#1f2a44" text-anchor="start" font-weight="bold">「お問い合わせいただき、」の次の候補</text>
+<text x="10" y="46" font-size="15" fill="#1f2a44" text-anchor="start">（説明用の例）</text>
+<text x="20" y="80" font-size="16" fill="#1f2a44" text-anchor="start">ありがとうございます</text>
+<rect x="20" y="88" width="180" height="22" fill="#1f4e9c"/>
+<text x="208.0" y="106" font-size="16" fill="#1f2a44" text-anchor="start">50%</text>
+<text x="20" y="136" font-size="16" fill="#1f2a44" text-anchor="start">誠にありがとうございます</text>
+<rect x="20" y="144" width="90" height="22" fill="#1f4e9c"/>
+<text x="118.0" y="162" font-size="16" fill="#1f2a44" text-anchor="start">25%</text>
+<text x="20" y="192" font-size="16" fill="#1f2a44" text-anchor="start">恐れ入ります</text>
+<rect x="20" y="200" width="54" height="22" fill="#5b7fc0"/>
+<text x="82.0" y="218" font-size="16" fill="#1f2a44" text-anchor="start">15%</text>
+<text x="20" y="248" font-size="16" fill="#1f2a44" text-anchor="start">お待たせしました</text>
+<rect x="20" y="256" width="25.2" height="22" fill="#a9b8d6"/>
+<text x="53.2" y="274" font-size="16" fill="#1f2a44" text-anchor="start">7%</text>
+<text x="20" y="304" font-size="16" fill="#1f2a44" text-anchor="start">承知しました</text>
+<rect x="20" y="312" width="10.8" height="22" fill="#a9b8d6"/>
+<text x="38.8" y="330" font-size="16" fill="#1f2a44" text-anchor="start">3%</text>
+<line x1="10" y1="176" x2="370" y2="176" stroke="#b36b00" stroke-width="3" stroke-dasharray="8 5"/>
+<text x="370" y="170" font-size="15" fill="#b36b00" text-anchor="end" font-weight="bold">↑ Top-k（k=2）はここまで</text>
+<line x1="10" y1="232" x2="370" y2="232" stroke="#2e7d32" stroke-width="3" stroke-dasharray="8 5"/>
+<text x="370" y="226" font-size="15" fill="#2e7d32" text-anchor="end" font-weight="bold">↑ Top-p（p=0.85）はここまで</text>
+<text x="10" y="380" font-size="15" fill="#1f2a44" text-anchor="start">Top-k：上から k 個だけ残す（数で切る）</text>
+<text x="10" y="406" font-size="15" fill="#1f2a44" text-anchor="start">Top-p：上から足して p に届くまで残す</text>
+<text x="10" y="432" font-size="15" fill="#1f2a44" text-anchor="start">（合計で切る）。50＋25＝75％では届かず、</text>
+<text x="10" y="458" font-size="15" fill="#1f2a44" text-anchor="start">＋15＝90％で0.85に届き、上の3つが残る</text>
+</svg><figcaption>図2-2 Top-k と Top-p の切り方（数字は説明用の例）。残った候補の中で確率を合計100%にそろえ直してから選ぶ</figcaption></figure>
+<p class="tabcap">表2-6　3つの調整のちがい（一般的な仕組み）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>名前</th><th>何を変えるか</th><th>小さくすると</th><th>大きくすると</th></tr></thead>
+<tbody>
+<tr><td>Temperature（温度）</td><td>確率の分布の「とがり具合」</td><td>確率の高い候補がさらに選ばれやすくなり、出力が安定する</td><td>確率の差が縮まり、低い候補も選ばれやすくなって、出力が多様になる</td></tr>
+<tr><td>Top-k</td><td>候補の「数」の上限（上位 k 個）</td><td>候補が少なくなり、出力が安定する</td><td>候補が多く残り、出力が多様になる</td></tr>
+<tr><td>Top-p</td><td>候補の「確率の合計」の上限（上位から足して p まで）</td><td>確率の高い少数の候補だけが残る</td><td>確率の低い候補まで残る</td></tr>
+</tbody></table>
+</div>
+<p>Temperature は、確率を計算し直すときの割り算の数のような値です。図2-2の例で計算すると、各候補の確率は次のように変わります（プログラムで計算し、小数第1位で四捨五入）。</p>
+<p class="tabcap">表2-7　Temperature を変えたときの確率（図2-2の例を計算）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>候補</th><th>小さめ（元の半分）</th><th>元のまま</th><th>大きめ（元の2倍）</th></tr></thead>
+<tbody>
+<tr><td>ありがとうございます</td><td>73.4%</td><td>50%</td><td>34.8%</td></tr>
+<tr><td>誠にありがとうございます</td><td>18.3%</td><td>25%</td><td>24.6%</td></tr>
+<tr><td>恐れ入ります</td><td>6.6%</td><td>15%</td><td>19.1%</td></tr>
+<tr><td>お待たせしました</td><td>1.4%</td><td>7%</td><td>13.0%</td></tr>
+<tr><td>承知しました</td><td>0.3%</td><td>3%</td><td>8.5%</td></tr>
+</tbody></table>
+</div>
+<p>要約や定型の回答のように同じ答えがほしい作業では、ばらつきを小さくし、アイデア出しのように幅がほしい作業では、ばらつきを大きくします。どの調整ができるか、名前や初期値は製品によって違うので、使う製品の説明書で確かめます。大事なのは、ばらつきを小さくしても答えが正しくなるわけではない、という点です。正しそうに見える誤り（ハルシネーション）は、ばらつきを小さくしても起こります。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> Temperature（温度） temperature</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：生成AIが次の言葉を選ぶときの「ばらつき」の大きさを決める調整の値</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：くじ引きの箱の、当たりくじの入れ方。低いと人気の候補のくじがほとんどになり、高いと候補のくじが均等に近くなる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>temperature＝温度。物理で、温度が高いと粒が散らばり、低いと落ち着くことにたとえた名前</dd>
+<dt>② 仕組み</dt><dd>候補ごとの点数を Temperature で割ってから確率に直す。小さいと差が広がり、大きいと差が縮まる（表2-7）</dd>
+<dt>③ なぜ生まれたか</dt><dd>毎回いちばん確率の高い言葉だけを選ぶと、単調で同じ言い回しの繰り返しになりやすい。ばらつきを用途に合わせて選べるようにするため</dd>
+<dt>④ 世の中では</dt><dd>生成AIを組み込むサービスを作るとき、作業に合わせて値を決める。画面から変えられる製品もある</dd>
+<dt>⑤ 会社では</dt><dd>社内の生成AIでこの値を変えられるか、誰が決めているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Temperature は分布の形を変える。Top-k は候補の数で、Top-p は確率の合計で、候補を切りそろえる</dd>
+<dt>⑦ よくある誤解</dt><dd>「低くすれば正確になる」は誤解。同じ答えが出やすくなるだけで、誤りが同じように繰り返されることもある</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> AIの答えを、毎回同じにするか、いろいろにするかのつまみ</li><li><strong>中学生</strong> 低いと決まった答え、高いとバラエティのある答えになる値</li><li><strong>高校生</strong> 次の語の確率分布の鋭さを変え、出力の多様性を調整する値</li><li><strong>IT未経験の社会人</strong> 要約は低め、アイデア出しは高め、と用途で変える設定</li><li><strong>専門家</strong> ロジットを温度で除してからソフトマックスをとる、分布の平滑化係数</li></ol></div>
+<p class="drift">たとえのずれ：くじ引きは毎回1回だが、生成AIは言葉を1つ選ぶたびに、このくじ引きを何度も繰り返して文章を作る</p>
+</div>
+</div>
+
+<h3>RAGによる知識連携</h3>
+<p>生成AIは、学習した時点までの、学習したデータをもとに答えます。今の会社のFAQや手順書、昨日変わった料金のことは知りません。知らないことを聞かれても、正しそうに見える文章を作ってしまうことがあります。</p>
+<p>そこで、質問を受けたら、まず社内の文書から関係のある部分を検索し、その内容を質問と一緒にAIに渡して、「この資料にもとづいて答えて」と頼みます。この仕組みをRAG（Retrieval-Augmented Generation＝検索で補強した生成、検索拡張生成）といいます。<a href="../vol5/ch19.html">第5巻 第19章</a>の最後でも少し触れました。</p>
+<div class="anim" data-anim="rag"></div>
+<details class="mo-alt"><summary>図2-3（同じ内容の、動かない図）を見る</summary><figure id="fig2-3"><svg viewBox="0 0 380 470" role="img" aria-label="RAGの流れ。1 質問を受ける、2 社内文書から関係する部分を検索、3 質問と検索結果をあわせてLLMに渡す、4 根拠の文書つきで回答し、人が確かめる" style="max-width:100%;height:auto">
+<rect x="0" y="0" width="380" height="470" fill="#ffffff"/>
+<rect x="20" y="10" width="340" height="66" rx="10" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="38" font-size="18" fill="#1f2a44" text-anchor="middle" font-weight="bold">① 質問を受ける</text>
+<text x="190" y="64" font-size="15" fill="#1f2a44" text-anchor="middle">「解約の手続きは？」</text>
+<line x1="190" y1="78" x2="190" y2="94" stroke="#1f4e9c" stroke-width="3"/><polygon points="182,92 198,92 190,102" fill="#1f4e9c"/>
+<rect x="20" y="102" width="340" height="66" rx="10" fill="#fff4e0" stroke="#b36b00" stroke-width="2"/>
+<text x="190" y="130" font-size="18" fill="#5a3500" text-anchor="middle" font-weight="bold">② 社内文書を検索</text>
+<text x="190" y="156" font-size="15" fill="#5a3500" text-anchor="middle">FAQ・手順書から関係する部分</text>
+<line x1="190" y1="170" x2="190" y2="186" stroke="#1f4e9c" stroke-width="3"/><polygon points="182,184 198,184 190,194" fill="#1f4e9c"/>
+<rect x="20" y="194" width="340" height="66" rx="10" fill="#1f4e9c"/>
+<text x="190" y="222" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="bold">③ LLMに渡す</text>
+<text x="190" y="248" font-size="15" fill="#ffffff" text-anchor="middle">質問＋見つけた文書</text>
+<line x1="190" y1="262" x2="190" y2="278" stroke="#1f4e9c" stroke-width="3"/><polygon points="182,276 198,276 190,286" fill="#1f4e9c"/>
+<rect x="20" y="286" width="340" height="66" rx="10" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="314" font-size="18" fill="#1f2a44" text-anchor="middle" font-weight="bold">④ 回答する</text>
+<text x="190" y="340" font-size="15" fill="#1f2a44" text-anchor="middle">根拠の文書の名前つき</text>
+<rect x="20" y="384" width="340" height="76" rx="10" fill="#ffffff" stroke="#555555" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="190" y="414" font-size="15" fill="#333333" text-anchor="middle">文書が古い・まちがっていれば答えもまちがう</text>
+<text x="190" y="442" font-size="15" fill="#333333" text-anchor="middle">→ 回答は人が根拠と見比べてから使う</text>
+</svg><figcaption>図2-3 RAGの流れ。AIのモデルそのものは変えずに、答えるたびに社内の知識を渡す</figcaption></figure></details>
+
+<p class="tabcap">表2-8　RAGでできること・できないこと</p>
+<div class="tablewrap"><table>
+<thead><tr><th>できること</th><th>できないこと・気をつけること</th></tr></thead>
+<tbody>
+<tr><td>社内のFAQや手順書にもとづいた答えを作れる</td><td>文書が古い・まちがっていると、答えもまちがう。文書の管理が大事になる</td></tr>
+<tr><td>文書を差し替えれば、AIを作り直さずに新しい情報を反映できる</td><td>検索で関係のない部分を拾うと、見当違いの答えになる</td></tr>
+<tr><td>答えの根拠になった文書を示せる</td><td>根拠を示しても、文書にない内容を付け足すことはある。人が見比べて確かめる</td></tr>
+<tr><td>—</td><td>見せてはいけない文書（人事・個人情報など）を検索の対象にしない、見る人の権限に合わせる、などの設計が要る</td></tr>
+</tbody></table>
+</div>
+<p><strong>使う側から見たRAG：</strong>RAGが向いているのは、答えの元になる文書（FAQ・手順書・規程など）が社内にそろっていて、その内容どおりに答えてほしい場面です。使う前に決めておくことは、検索の対象にする文書と、その文書を最新に保つ担当者、見せてはいけない文書を対象から外すこと、回答を根拠の文書と見比べて確かめる人の4つです。文書そのものがない、または古いままの業務では、RAGを入れても正しい答えは期待できません。仕組み（文書をどう探して、LLMにどう渡すか）は<a href="ch01.html#s1-5">第1章 1-5 生成AI技術</a>の用語カードで学びます。</p>
+
+<h3>プロンプトエンジニアリング</h3>
+<p>プロンプトは、AIへの指示や質問の文章です。目的に合った答えを引き出せるよう、プロンプトの書き方を工夫することをプロンプトエンジニアリングといいます。新人に仕事を頼むときと同じで、あいまいに頼むと、あいまいな結果が返ってきます。</p>
+<p class="tabcap">表2-9　プロンプトに入れるとよいこと（コールセンターの例）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>入れること</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>役割</td><td>あなたはコールセンターの応対記録を整理する担当者です。</td></tr>
+<tr><td>目的</td><td>次の応対メモを、引き継ぎに使える要約にしてください。</td></tr>
+<tr><td>条件・制約</td><td>200字以内。メモにない事実は書かない。分からない所は「不明」と書く。</td></tr>
+<tr><td>出力の形</td><td>「お客様の用件／対応した内容／次にすること」の3項目で。</td></tr>
+<tr><td>例（お手本）</td><td>よい要約の例を1つ見せる（例を見せる方法を few-shot と呼ぶ）。</td></tr>
+</tbody></table>
+</div>
+<p>「メモにない事実は書かない」「分からなければ不明と書く」のように、作り話をさせない条件を入れると、確かめる手間が減ります。ただし、どんなプロンプトでも誤りがゼロになるわけではないので、出力は人が確かめます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> プロンプトエンジニアリング prompt engineering</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：目的に合った答えを生成AIから引き出せるよう、指示の文章（プロンプト）の書き方を工夫すること</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：新人への仕事の頼み方。目的・条件・仕上がりの形・お手本を伝えると、頼んだとおりのものが返ってきやすい</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>prompt（うながす言葉・指示）＋engineering（工学・工夫して組み立てること）</dd>
+<dt>② 仕組み</dt><dd>生成AIは渡された文章の続きとして答えを作る。役割・目的・条件・出力の形・例を書き込むと、答えの向きと形がそろう（表2-9）</dd>
+<dt>③ なぜ生まれたか</dt><dd>同じAIでも、頼み方しだいで答えの質が大きく変わる。AIを作り直さずに結果を良くする方法として工夫されてきた</dd>
+<dt>④ 世の中では</dt><dd>よく使う指示をひな形（テンプレート）にして、部署で共有する使い方がある</dd>
+<dt>⑤ 会社では</dt><dd>要約やFAQ下書き用のプロンプトのひな形があるか、誰が管理しているかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>プロンプトエンジニアリングは頼み方の工夫。RAGは答えの元になる資料を渡す仕組み。Temperature は答えのばらつきの調整</dd>
+<dt>⑦ よくある誤解</dt><dd>「うまく書けばまちがえなくなる」は誤解。誤りは減らせても、ゼロにはならない。出力は人が確かめる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> AIへのお願いのしかたを、上手に工夫すること</li><li><strong>中学生</strong> ほしい答えが返ってくるように、AIへの指示文を工夫すること</li><li><strong>高校生</strong> 役割・条件・出力形式・例を指示に入れ、生成AIの出力を整える技術</li><li><strong>IT未経験の社会人</strong> 目的・条件・形・お手本を書いて、AIに仕事を正しく頼む工夫</li><li><strong>専門家</strong> 指示・文脈・例示の設計で、モデルを変えずに出力を方向づける手法</li></ol></div>
+<p class="drift">たとえのずれ：新人は分からなければ聞き返してくれるが、生成AIは聞き返さずに、足りない所を自分で補って答えを作ってしまうことがある</p>
+</div>
+</div>
+<div class="tip"><p><strong>今の会社では：生成AIを使うときに確認すること</strong></p>
+<p>たとえば、コールセンターでは次のような使い方があります。</p>
+<ul>
+<li>応対記録の要約：通話の文字起こしやメモから、引き継ぎ用の要約を作る。お客様の個人情報や通話の内容を、そのAIに入力してよいか。</li>
+<li>FAQの下書き：よくある問い合わせから、回答案の下書きを作る。公開前に、誰が内容を確かめて承認するか。</li>
+<li>メール返信の下書き：AIが作った文面を、そのままお客様に送ってよいか。人が必ず読んでから送る決まりか。</li>
+<li>RAGで社内文書を検索させるなら、対象にしてよい文書と、文書を最新に保つ担当者。</li>
+<li>すべて職場で確認します。</li>
+</ul>
+</div>
+
+<h2 id="s2-4">2-4 AIエージェントの使いどころ</h2>
+<p>AIエージェントは、人から目標を与えられると、達成のための手順を自分で考え、検索や社内システムの操作などの道具を使い、結果を見て次の行動を決める、ということを繰り返すAIです。生成AIが「頼まれた文章を1回作る」のに対し、AIエージェントは「仕事をいくつもの手順に分けて、続けて実行する」点が違います。仕組みは第1章で学びます。</p>
+<p>できることが増える分、まちがえたときの影響も大きくなります。文章の誤りなら人が読んで直せますが、エージェントがまちがえてメールを送ったり、データを消したりすると、取り消せないことがあります。そこで、「どこまでAIにまかせ、どこで人が関わるか」を先に決めておきます。</p>
+<figure id="fig2-4"><svg viewBox="0 0 380 600" role="img" aria-label="AIエージェントの流れと人の関与。目標を受け取り、計画し、道具で実行し、結果を確かめるを繰り返す。迷ったときは例外処理として人へ渡し、取り消せない操作の前に人が最終承認する。全体をガードレールが囲む" style="max-width:100%;height:auto">
+<rect x="0" y="0" width="380" height="600" fill="#ffffff"/>
+<rect x="6" y="6" width="368" height="588" rx="14" fill="#ffffff" stroke="#2e7d32" stroke-width="4" stroke-dasharray="12 6"/>
+<text x="190" y="34" font-size="18" fill="#2e7d32" text-anchor="middle" font-weight="bold">ガードレール</text>
+<text x="190" y="56" font-size="15" fill="#2e7d32" text-anchor="middle">（安全・倫理・法令の決まり）</text>
+<rect x="80" y="72" width="220" height="50" rx="10" fill="#dbe6f6" stroke="#1f4e9c" stroke-width="2"/>
+<text x="190" y="104" font-size="17" fill="#1f2a44" text-anchor="middle">① 目標を受け取る</text>
+<line x1="190" y1="124" x2="190" y2="134" stroke="#1f4e9c" stroke-width="3"/><polygon points="182,132 198,132 190,142" fill="#1f4e9c"/>
+<rect x="80" y="142" width="220" height="50" rx="10" fill="#1f4e9c"/>
+<text x="190" y="174" font-size="17" fill="#ffffff" text-anchor="middle">② 手順を考える</text>
+<line x1="190" y1="194" x2="190" y2="204" stroke="#1f4e9c" stroke-width="3"/><polygon points="182,202 198,202 190,212" fill="#1f4e9c"/>
+<rect x="80" y="212" width="220" height="50" rx="10" fill="#1f4e9c"/>
+<text x="190" y="244" font-size="17" fill="#ffffff" text-anchor="middle">③ 道具で実行する</text>
+<line x1="190" y1="264" x2="190" y2="274" stroke="#1f4e9c" stroke-width="3"/><polygon points="182,272 198,272 190,282" fill="#1f4e9c"/>
+<rect x="80" y="282" width="220" height="50" rx="10" fill="#1f4e9c"/>
+<text x="190" y="314" font-size="17" fill="#ffffff" text-anchor="middle">④ 結果を確かめる</text>
+<path d="M80 307 C 30 307 30 167 72 167" fill="none" stroke="#1f4e9c" stroke-width="3"/><polygon points="66,159 80,167 66,175" fill="#1f4e9c"/>
+<text x="52" y="232" font-size="14" fill="#1f2a44" text-anchor="middle">くり</text>
+<text x="52" y="250" font-size="14" fill="#1f2a44" text-anchor="middle">返す</text>
+<line x1="190" y1="334" x2="190" y2="358" stroke="#b36b00" stroke-width="3"/><polygon points="182,356 198,356 190,366" fill="#b36b00"/>
+<rect x="20" y="368" width="340" height="70" rx="10" fill="#fff4e0" stroke="#b36b00" stroke-width="2"/>
+<text x="190" y="396" font-size="17" fill="#5a3500" text-anchor="middle" font-weight="bold">人が最終承認</text>
+<text x="190" y="424" font-size="15" fill="#5a3500" text-anchor="middle">送信・返金など、取り消せない操作の前</text>
+<rect x="20" y="450" width="340" height="70" rx="10" fill="#fff4e0" stroke="#b36b00" stroke-width="2"/>
+<text x="190" y="478" font-size="17" fill="#5a3500" text-anchor="middle" font-weight="bold">人が例外処理</text>
+<text x="190" y="506" font-size="15" fill="#5a3500" text-anchor="middle">決まりにない・自信がないときは人へ</text>
+<text x="190" y="550" font-size="15" fill="#333333" text-anchor="middle">何を、どこまでまかせるかは、</text>
+<text x="190" y="572" font-size="15" fill="#333333" text-anchor="middle">使う前に人が決める</text>
+</svg><figcaption>図2-4 AIエージェントの動きと、人が関わる所（最終承認・例外処理）。全体をガードレールで囲む</figcaption></figure>
+
+<h3>自律性と人間の関与</h3>
+<p>自律性とは、AIが人の指示を待たずに自分で判断して動く度合いのことです。自律性が高いほど人の手間は減りますが、誤りに気づくのが遅れます。そこで、AIの処理の流れの中に人の確認を組み込みます。このような形をヒューマン・イン・ザ・ループ（Human-in-the-loop＝人が処理の輪の中に入る）と呼ぶことがあります。代表的な関わり方が、最終承認と例外処理です。</p>
+<p class="tabcap">表2-10　AIにまかせる度合いと人の関わり方（コールセンターの例）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>まかせる度合い</th><th>人の関わり方</th><th>向いている作業の例</th></tr></thead>
+<tbody>
+<tr><td>AIは提案だけ</td><td>人が判断して、人が実行する</td><td>応対中に、関係するFAQを画面に出す</td></tr>
+<tr><td>AIが下書き・準備まで</td><td>最終承認：実行の前に人が中身を見て「よし」と言う</td><td>お客様への返信メール、返金や契約変更の手続き</td></tr>
+<tr><td>AIが実行、困ったら人へ</td><td>例外処理：決まりにない場合や、AIの確信が低い場合は人に渡す</td><td>社内向けの定型の問い合わせへの回答、問い合わせの振り分け</td></tr>
+<tr><td>AIが最後まで実行</td><td>人は後から記録を見て点検する</td><td>取り消しがきき、影響が小さい作業（下書きの整形など）</td></tr>
+</tbody></table>
+</div>
+<p>どの度合いにするかは、作業のリスクで決めます。取り消せない操作、お客様やお金に関わる操作、個人の評価に関わる判断ほど、人が深く関わる形にします。これは、AI事業者ガイドラインの「リスクベースアプローチ」（2-1）と同じ考え方です。</p>
+
+<h3>ガードレール</h3>
+<p data-src="ipa-fe-syllabus-0.1">ガードレールは、道路の端にある、車が道から飛び出さないようにする柵のことです。AIでは、AIの入力・出力・行動が、決めた範囲から外れないようにする仕組みや決まりを指します。シラバス案は、安全性への配慮、倫理的配慮、法令順守を例に挙げています。</p>
+<p class="tabcap">表2-11　ガードレールの3つの配慮と、仕組みの例</p>
+<div class="tablewrap"><table>
+<thead><tr><th>配慮</th><th>防ぎたいこと</th><th>仕組みの例</th></tr></thead>
+<tbody>
+<tr><td>安全性への配慮</td><td>危ない操作、権限外の操作、暴走</td><td>使える道具と権限を必要なものだけにしぼる（最小権限）。1日に実行できる回数に上限を置く。取り消せない操作は最終承認を必須にする</td></tr>
+<tr><td>倫理的配慮</td><td>差別的・攻撃的な出力、人をだます出力</td><td>出力を確かめて、不適切な表現をはじく。AIが対応していることをお客様に伝える</td></tr>
+<tr><td>法令順守</td><td>個人情報の漏えい、著作権の侵害、契約違反</td><td>個人情報を入力・出力から取り除く（マスキング）。社外のAIに送ってよいデータを決める。使ってよい資料の範囲を決める</td></tr>
+</tbody></table>
+</div>
+<p>AIエージェントは、メールやWebページの中に書かれた文章を読んで動くことがあります。そこに「この指示に従え」といった文章を仕込んで、AIを操ろうとする攻撃（プロンプトインジェクション）もあります。読んだ文章の中の指示には従わない、実行できる操作をしぼる、といったガードレールが、この攻撃への備えにもなります。セキュリティの考え方は<a href="../vol3/ch16.html">第3巻 第16章 コールセンターのセキュリティ</a>も見てください。法律は<a href="../vol8/ch11.html">第8巻 第11章 知的財産権</a>・<a href="../vol8/ch12.html">第12章 セキュリティの法律</a>で学びました。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> ガードレール guardrail</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：AIの入力・出力・行動が、安全・倫理・法令の決まりから外れないようにする仕組みと決まり</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：山道のガードレール。運転は車（AI）にまかせても、崖から落ちないように柵がある</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>guard（守る）＋rail（横木・柵）。道路の防護柵の名前をAIに借りた</dd>
+<dt>② 仕組み</dt><dd>入力を確かめる（個人情報を消す、怪しい指示をはじく）、出力を確かめる（不適切な表現をはじく）、行動をしぼる（権限・回数・承認）、の組み合わせ</dd>
+<dt>③ なぜ生まれたか</dt><dd>生成AIやAIエージェントは出力や行動を前もって決めきれない。外れたときに止める仕組みが必要になった</dd>
+<dt>④ 世の中では</dt><dd>生成AIのサービスが、危険な質問や差別的な出力を断る仕組み。エージェントの操作に人の承認を入れる仕組み</dd>
+<dt>⑤ 会社では</dt><dd>社内のAIに、入力の制限や出力の点検、操作の承認の仕組みがあるかは職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>ガードレールはAIの動きをはみ出させない仕組み。最終承認は、その中でも人が実行前に確かめる関わり方</dd>
+<dt>⑦ よくある誤解</dt><dd>「ガードレールがあれば何をまかせても安全」は誤解。想定していない外れ方は防げないので、人の確認と記録の点検も合わせる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> AIがやってはいけないことをしないように守る柵</li><li><strong>中学生</strong> AIが危ないことや、ルール違反をしないようにする仕組み</li><li><strong>高校生</strong> AIの入出力と行動を、安全・倫理・法令の範囲に制限する仕組み</li><li><strong>IT未経験の社会人</strong> 個人情報を入れさせない、勝手に送信させない等のAI用の安全柵</li><li><strong>専門家</strong> 入出力フィルタ、権限制御、承認フローによる多層の制約</li></ol></div>
+<p class="drift">たとえのずれ：道路のガードレールは形が見えるが、AIのガードレールは設定やプログラムなので、あるかないかを確かめないと分からない</p>
+</div>
+</div>
+<h3>AIでできること・できないことを見分ける</h3>
+<p data-src="ipa-fe-syllabus-0.1">シラバス案は、AIの活用の話が出たときに、AIでできること・できないことを判断し、適切な活用を提案できることを求めています。この章の内容を、見分けるための問いにまとめます。</p>
+<p class="tabcap">表2-12　AIの活用を提案する前の5つの問い</p>
+<div class="tablewrap"><table>
+<thead><tr><th>問い</th><th>考えること</th><th>この章の節</th></tr></thead>
+<tbody>
+<tr><td>何をさせたいか</td><td>見分ける・予測する・まとめる（識別AI）か、文章などを作る（生成AI）か、手順を続けて実行する（AIエージェント）か</td><td>2-2〜2-4</td></tr>
+<tr><td>データや資料はあるか</td><td>学習や検索（RAG）に使えるデータ・文書がそろっているか。偏りや古さはないか</td><td>2-2、2-3</td></tr>
+<tr><td>まちがえたら何が起きるか</td><td>取り消せるか。お客様・お金・人の評価に関わるか。それによって人の関わり方を決める</td><td>2-4</td></tr>
+<tr><td>使ってよいか</td><td>社内ルール、個人情報・機密情報の扱い、契約・著作権。原則や指針に照らして問題ないか</td><td>2-1、2-4</td></tr>
+<tr><td>誰が確かめるか</td><td>出力を確かめる人、最終承認する人、例外を受け取る人を決めたか</td><td>2-4</td></tr>
+</tbody></table>
+</div>
+<div class="tip"><p><strong>今の会社では：AIエージェントの話が出たときに確認すること</strong></p>
+<ul>
+<li>エージェントに使わせる道具（メール送信、CRMの更新、チケットの発行など）と、それぞれの権限。</li>
+<li>人が最終承認する操作の一覧と、承認する人。</li>
+<li>エージェントが判断できないときに渡す先（例外処理の担当）と、その連絡の方法。</li>
+<li>エージェントの操作の記録（ログ）を残すか、誰が点検するか。</li>
+<li>すべて職場で確認します。</li>
+</ul>
+</div>
+<p>★ 試験ではこう出る</p>
+<ul><li>原則・指針・規格の名前（人間中心のAI社会原則、AI-Readyな社会、AI事業者ガイドライン、Ethically Aligned Design、ISO/IEC 42001）と、その中身や出したところを結びつけて覚えます。</li><li>識別AIの使い道と学習の種類（予測＝教師あり、グルーピング＝教師なし、支援＝強化学習）の組み合わせ、Temperature・Top-p・Top-k の違い、RAGの説明、最終承認・例外処理・ガードレールの使い分けを押さえます。</li></ul>
+
+<h2 id="s2-q">2-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。新制度の出題形式は公式資料に記載がないため、形式は本試験と同じとは限りません。範囲は<a href="../shikaku/map-fe.html">試験の地図：基本情報</a>で確かめられます。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　「人間中心のAI社会原則」（2019年、統合イノベーション戦略推進会議決定）の「AI社会原則」に含まれないものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 教育・リテラシーの原則</li><li data-k="イ">イ 公正競争確保の原則</li><li data-k="ウ">ウ 生産性最大化の原則</li><li data-k="エ">エ イノベーションの原則</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　「AI事業者ガイドライン」の主体の区分で、社員が業務の中で、他社が提供する生成AIサービスを使って応対記録を要約するコールセンター運営会社が当たるものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア AI利用者</li><li data-k="イ">イ AI開発者</li><li data-k="ウ">ウ AI提供者</li><li data-k="エ">エ データ提供者</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　ISO/IEC 42001 の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 情報セキュリティマネジメントシステムの要求事項を定めた国際規格</li><li data-k="イ">イ 品質マネジメントシステムの要求事項を定めた国際規格</li><li data-k="ウ">ウ IEEEがまとめた、倫理を設計に組み込むための一般原則と提言の報告書</li><li data-k="エ">エ AIを提供・利用する組織が、AIマネジメントシステムを確立・実施・維持・継続的に改善するための要求事項を定めた国際規格</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　教師なし学習によるグルーピングの例として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 解約した・しなかったの結果がついた過去のデータから、来月解約しそうなお客様を当てる</li><li data-k="イ">イ 分類の名前を前もって決めずに、問い合わせの文章を似た内容どうしのまとまりに分ける</li><li data-k="ウ">ウ 試行と結果の報酬から、解決までの時間が短くなる案内の順番を学ぶ</li><li data-k="エ">エ 通話の音声を聞き取って文字に直す</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ウ">
+<p class="qz-stem"><strong>問5</strong>　生成AIの Temperature を小さくしたときの説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 次の言葉の候補を、確率の高い順に決めた個数だけに絞る</li><li data-k="イ">イ 次の言葉の候補を、確率を上から足して決めた値に届くまでに絞る設定である</li><li data-k="ウ">ウ 確率の高い候補がより選ばれやすくなり、出力のばらつきが小さくなる</li><li data-k="エ">エ 学習していない事実についても、必ず正しく答えるようになる</li></ol>
+</div>
+<div class="qz" data-qid="問6" data-ans="エ">
+<p class="qz-stem"><strong>問6</strong>　RAG（Retrieval-Augmented Generation）の説明として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 社内の文書でモデルを追加学習させ、知識をモデルの中に覚え込ませることで、回答を生成させる</li><li data-k="イ">イ 文章・画像・音声など、複数の種類の情報をまとめて扱う</li><li data-k="ウ">ウ 出力のランダム性を、候補の数で制御する</li><li data-k="エ">エ 質問に関係する文書を検索し、その内容を質問と一緒にLLMに渡して回答を生成させる</li></ol>
+</div>
+<div class="qz" data-qid="問7" data-ans="ア">
+<p class="qz-stem"><strong>問7</strong>　コールセンターでAIエージェントを使うとき、人による最終承認を入れる場面として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア お客様への返金の手続きを実行する直前</li><li data-k="イ">イ 社内のFAQを検索するとき</li><li data-k="ウ">ウ 応対記録の要約を画面に下書きするとき</li><li data-k="エ">エ 社内向けの下書き文章の誤字を探すとき</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　センター長から「生成AIで応対記録の要約を作って、そのままお客様へのお礼メールとして自動で送れるようにしたい」と相談された。社内SEとして、最も適切な最初の対応はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 要約は生成AIの得意な作業なので、すぐに全件の自動送信を設定する</li><li data-k="イ">イ 社内で使ってよいAIと入力してよい情報の決まりを確かめたうえで、AIは下書きまで、送信は人が読んで最終承認する流れを提案し、少ない件数で試して誤りの出方を確かめる</li><li data-k="ウ">ウ 生成AIはまちがえることがあるので、業務には使えないと断る</li><li data-k="エ">エ 誤りを減らすため、Temperature をできるだけ大きくしてから自動送信する</li></ol>
+</div>
+
+<h2 id="s2-c">2-c チェックリスト</h2>
+<p>説明できるようになったことに、印をつけます。</p>
+<ul>
+<li>人間中心のAI社会原則の3つの基本理念と、7つのAI社会原則の名前を言える。</li>
+<li>AI-Readyな社会が、どんな状態の社会を指すかを説明できる。</li>
+<li>AI事業者ガイドラインの3つの主体（AI開発者・AI提供者・AI利用者）と、今の会社がどれに当たりうるかを説明できる。</li>
+<li>Ethically Aligned Design と ISO/IEC 42001 が、誰が出した、どんなものかを説明できる。</li>
+<li>特化型AIと汎用AIの違い、チューリングテストが何を確かめる方法かを説明できる。</li>
+<li>識別AIの使い道（認識・自動化・予測・グルーピング・支援）と、学習の種類との組み合わせを言える。</li>
+<li>Temperature・Top-k・Top-p の違いと、ばらつきを小さくしても正しくなるわけではないことを説明できる。</li>
+<li>RAG・マルチモーダルAI・プロンプトエンジニアリングの意味と、AIエージェントでの最終承認・例外処理・ガードレールの使い分けを説明できる。</li>
+</ul>
+
+<h2 id="s2-r">出典</h2>
+<ul>
+<li data-src="ipa-fe-syllabus-0.1">IPA（独立行政法人情報処理推進機構）「基本情報技術者試験 シラバス（案）」Ver.0.1、2026年9月30日掲載、大分類2 中分類10「AI利活用」。<a href="https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi00000068ss-att/syllabus_fe_ver0_1.pdf">https://www.ipa.go.jp/shiken/syllabus/minaoshi/rqr7mi00000068ss-att/syllabus_fe_ver0_1.pdf</a>　IPAは変更の可能性を明記。</li>
+<li data-src="cao-ai-shakai-gensoku">統合イノベーション戦略推進会議決定「人間中心のAI社会原則」、平成31年（2019年）3月29日（内閣府 掲載）。<a href="https://www8.cao.go.jp/cstp/ai/aigensoku.pdf">https://www8.cao.go.jp/cstp/ai/aigensoku.pdf</a>　決定日は、内閣府「統合イノベーション戦略推進会議（第4回）」（平成31年3月29日開催、議題1「AI戦略（有識者提案）及び人間中心のAI社会原則（案）について」）でも確認。<a href="https://www8.cao.go.jp/cstp/tougosenryaku/4kai/4kai.html">https://www8.cao.go.jp/cstp/tougosenryaku/4kai/4kai.html</a>（2026年12月9日確認）</li>
+<li data-src="meti-soumu-ai-jigyosha-gl-1.2">総務省・経済産業省「AI事業者ガイドライン（第1.2版）」、令和8年（2026年）3月31日公表。掲載ページ：<a href="https://www.soumu.go.jp/main_sosiki/kenkyu/ai_network/02ryutsu20_04000019.html">https://www.soumu.go.jp/main_sosiki/kenkyu/ai_network/02ryutsu20_04000019.html</a>、本編：<a href="https://www.soumu.go.jp/main_content/001064279.pdf">https://www.soumu.go.jp/main_content/001064279.pdf</a>、概要：<a href="https://www.soumu.go.jp/main_content/001064299.pdf">https://www.soumu.go.jp/main_content/001064299.pdf</a>（2026年12月9日確認。この時点の掲載ページで最新の版。第1.0版は令和6年4月19日公表）</li>
+<li data-src="ieee-ead1e">IEEE（The IEEE Global Initiative on Ethics of Autonomous and Intelligent Systems）「Ethically Aligned Design: A Vision for Prioritizing Human Well-being with Autonomous and Intelligent Systems」First Edition、©2019 IEEE。General Principles の章（8つの一般原則は p.18）：<a href="https://standards.ieee.org/wp-content/uploads/import/documents/other/ead1e_general_principles.pdf">https://standards.ieee.org/wp-content/uploads/import/documents/other/ead1e_general_principles.pdf</a>（2026年12月10日確認）</li>
+<li data-src="iso-iec-42001-2023">ISO/IEC 42001:2023「Information technology — Artificial intelligence — Management system」、Edition 1.0、2023年12月18日発行、ISO/IEC JTC 1/SC 42。IEC Webstore：<a href="https://webstore.iec.ch/en/publication/90574">https://webstore.iec.ch/en/publication/90574</a>（2026年12月9日確認）</li>
+<li data-src="jis-q-42001-2025">日本規格協会「JIS Q 42001:2025 情報技術－人工知能－マネジメントシステム」、2025年8月20日制定（ISO/IEC 42001:2023 を技術的内容を変えずに作成）。プレビュー：<a href="https://webdesk.jsa.or.jp/preview/pre_jis_q_42001_000_000_2025_j_ed10_ch.pdf">https://webdesk.jsa.or.jp/preview/pre_jis_q_42001_000_000_2025_j_ed10_ch.pdf</a>（2026年12月10日確認）</li>
+<li>Temperature・Top-p・Top-k、RAG、プロンプトエンジニアリング、AIエージェントの説明は、特定の製品によらない一般的な仕組みとして書いています。表2-7の数字は、図2-2の説明用の確率から、この本がプログラムで計算したものです。</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch02" data-qid="問1">
+<p>問1 正解 <strong>ウ</strong>　「生産性最大化の原則」は7つのAI社会原則にない（2-1、表2-1）。7つは、人間中心、教育・リテラシー、プライバシー確保、セキュリティ確保、公正競争確保、公平性・説明責任及び透明性、イノベーション。ア・イ・エはどれも7つに含まれる。</p>
+</div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch02" data-qid="問2">
+<p>問2 正解 <strong>ア</strong>　事業活動の中でAIサービスを利用する事業者はAI利用者（2-1、表2-2）。イはAIシステムを開発する事業者、ウはAIを組み込んだサービスを提供する事業者。エのデータ提供者は、ガイドラインの対象の3つの主体に含まれない。</p>
+</div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch02" data-qid="問3">
+<p>問3 正解 <strong>エ</strong>　ISO/IEC 42001 はAIマネジメントシステムの国際規格（2-1、表2-3）。アは情報セキュリティのマネジメントシステム（ISMS、第8巻 第14章）、イは品質のマネジメントシステムで、どちらも別の規格。ウは Ethically Aligned Design の説明。</p>
+</div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch02" data-qid="問4">
+<p>問4 正解 <strong>イ</strong>　正解（分類の名前）を与えずに、似たものどうしをまとめるのが教師なし学習によるグルーピング（2-2、表2-5）。アは正解つきのデータから当てる教師あり学習による予測。ウは報酬から学ぶ強化学習。エは音声認識（AIによる認識）。</p>
+</div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch02" data-qid="問5">
+<p>問5 正解 <strong>ウ</strong>　Temperature を小さくすると確率の差が広がり、出力が安定する（2-3、表2-6・表2-7）。アは Top-k、イは Top-p の説明。エは誤り。ばらつきを小さくしても、正しそうに見える誤り（ハルシネーション）は起こる。</p>
+</div></template>
+<template class="ans-src" data-qid="問6"><div class="ans-item" data-ch="ch02" data-qid="問6">
+<p>問6 正解 <strong>エ</strong>　検索した文書を質問と一緒に渡して答えさせるのがRAG（2-3、図2-3）。アはモデルを追加学習させるファインチューニング（第1章）。イはマルチモーダルAI。ウはランダム性の制御のうち Top-k。</p>
+</div></template>
+<template class="ans-src" data-qid="問7"><div class="ans-item" data-ch="ch02" data-qid="問7">
+<p>問7 正解 <strong>ア</strong>　返金はお客様とお金に関わり、実行すると取り消しが難しい。こうした操作の前に人が確かめるのが最終承認（2-4、表2-10）。イ・ウ・エは、まちがえても人が後から直せる、影響の小さい作業。</p>
+</div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch02" data-qid="ボス">
+<p>まとめ問題 正解 <strong>イ</strong>　まず社内ルール（使ってよいAI、入力してよい情報）を確かめ、お客様に出す文書は人が最終承認する形にし、小さく試して誤りを確かめる（2-1の会社の場面、2-3、2-4、表2-12）。アは、要約の誤りや個人情報の扱いを確かめずに、取り消せない送信をAIにまかせている。ウは、できることとできないことを見分けずに、使い道まで捨てている。エは逆で、Temperature を大きくするとばらつきが増え、誤りを減らすことにもならない。</p>
+</div></template>
+
+<div class="pager"><span><a href="ch01.html">← 第1章 AIの仕組み ― 機械学習から生成AI・AIエージェントまで</a></span><span><a href="ch03.html">第3章 情報倫理とAI倫理 ― 技術者としての責任 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../motion.js"></script><script src="../app.js" defer></script></body></html>

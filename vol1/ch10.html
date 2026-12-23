@@ -1,0 +1,147 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第1巻 第10章 Webの仕組み ― ブラウザで何が起きているか | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第1巻 第10章 Webの仕組み ― ブラウザで何が起きているか。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol1/ch10.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第1巻 ネットワークの基礎</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><a class="" href="ch01.html">第1章 ネットワークとは何か ― 全体像</a><a class="" href="ch02.html">第2章 数の準備 ― ビット・2進数・通信速度</a><a class="" href="ch03.html">第3章 LANの中身 ― ケーブル・スイッチ・無線LAN</a><a class="" href="ch04.html">第4章 通信の「階層」 ― OSI参照モデルとTCP/IP</a><a class="" href="ch05.html">第5章 IPアドレス ― ネットワークの住所</a><a class="" href="ch06.html">第6章 ルーターと住所の変換 ― 外へ出る道</a><a class="" href="ch07.html">第7章 TCP・UDP・ポート番号 ― 届け方と部屋番号</a><a class="" href="ch08.html">第8章 DHCP ― 設定を自動で配る係</a><a class="" href="ch09.html">第9章 DNS ― 名前を住所に変える</a><a class="cur" href="ch10.html">第10章 Webの仕組み ― ブラウザで何が起きているか</a><a class="" href="ch11.html">第11章 メールの仕組み ― 先輩が聞かれた質問に答える</a><a class="" href="ch12.html">第12章 回線と拠点をつなぐ ― WAN・インターネット回線・VPN・モバイル</a><a class="" href="ch13.html">第13章 ネットワークの入口を守る ― セキュリティへの橋渡し</a><a class="" href="ch14.html">第14章 「ネットが見られない」を切り分ける ― 実践とネットワーク管理</a><a class="" href="ch15.html">第15章 職場で確認すること ― 自分の会社のネットワーク図を描く</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録（シラバス対応表・用語集・出典一覧）</a></nav><main><!-- title: 第10章 Webの仕組み ― ブラウザで何が起きているか -->
+<h1>第10章　Webの仕組み ― ブラウザで何が起きているか</h1>
+<p>URLを打ってからページが出るまでの1秒に、第5〜9章が全部詰まっている。</p>
+<div class="point">
+<p><strong>この章のポイント</strong></p>
+<p>URLは「どの方法で・どのサーバーの・どのファイルを」の住所書き。</p>
+<p>WebはHTTPで「お願い（リクエスト）→返事（レスポンス）」をやり取りする。HTTPSはそれをTLSで暗号化し、相手が本物か確かめたもの。</p>
+<p>cookieはサイトがブラウザに預ける小さなメモ（ログイン状態など）。プロキシは社内PCの代わりにWebにアクセスする中継役。</p>
+</div>
+
+<h2>10-1 URLの読み方</h2>
+<p>URL（Uniform Resource Locator＝資源の場所を示す統一された書き方）は、Web上の情報の住所です。</p>
+<style>
+.urlfig{font-family:Consolas,monospace;line-height:1.4;overflow-x:auto}
+.urlfig .row{display:flex;white-space:nowrap}
+.urlfig .seg{display:block;padding:0 0 .2rem;margin-right:0}
+.urlfig .u{font-size:1.1rem;font-weight:700;border-bottom:4px solid #234;padding-bottom:.15rem}
+.urlfig .u1{border-bottom-style:solid;border-color:#1d3557}
+.urlfig .u2{border-bottom-style:dashed;border-color:#2a5d9f}
+.urlfig .u3{border-bottom-style:solid;border-color:#c26a11}
+.urlfig .u4{border-bottom-style:dotted;border-color:#1a8f7a}
+.urlfig .u5{border-bottom-style:solid;border-color:#667}
+.urlfig .lab{font-family:"Yu Gothic UI","Meiryo",sans-serif;font-size:.8rem;text-align:left;margin-top:.3rem;white-space:normal;line-height:1.35}
+.urlfig .col{display:inline-block;vertical-align:top;margin-right:3px}
+</style>
+<figure class="urlfig">
+<div class="row">
+<div class="col"><span class="u u1 seg">https</span><div class="lab"><b>スキーム</b><br>通信の方法<br>（HTTPS）</div></div>
+<div class="col"><span class="u seg" style="border:0">://</span></div>
+<div class="col"><span class="u u2 seg">www.example.jp</span><div class="lab"><b>ホスト名（FQDN）</b><br>どのサーバーか<br>→ DNSでIPに変換</div></div>
+<div class="col"><span class="u u3 seg">:443</span><div class="lab"><b>ポート</b><br>省略すると<br>443（https）</div></div>
+<div class="col"><span class="u u4 seg">/news/list.html</span><div class="lab"><b>パス</b><br>サーバーの中の<br>どのファイルか</div></div>
+<div class="col"><span class="u u5 seg">?page=2</span><div class="lab"><b>クエリ</b><br>追加の条件<br>（2ページ目）</div></div>
+</div>
+<p style="font-family:'Yu Gothic UI','Meiryo',sans-serif">ふだんはポート（:443）は省略されて表示される。http なら80番が使われる （RFC 9110）</p>
+<figcaption>図10-1　URLの読み方（下線の種類で部分を区別）。example.jp は説明用の名前。</figcaption>
+</figure>
+<p>httpの既定ポートは80、httpsの既定ポートは443。</p>
+
+<h2>10-2 HTTPとHTTPS</h2>
+<p>HTTP（HyperText Transfer Protocol）は、ブラウザとWebサーバーがやり取りするための決まりです。ブラウザ（クライアント）が「お願い」を送り、サーバーが「返事」を返す形です。</p>
+<table>
+<tr><th colspan="2">リクエスト（お願い）の主な種類</th><th colspan="2">レスポンス（返事）の主な番号</th></tr>
+<tr><th>メソッド</th><th>意味</th><th>番号</th><th>意味</th></tr>
+<tr><td>GET</td><td>ページやデータをください</td><td>200</td><td>OK（成功）</td></tr>
+<tr><td>POST</td><td>入力したデータを送ります（フォーム送信など）</td><td>301・302</td><td>別の場所に移動した</td></tr>
+<tr><td></td><td></td><td>404</td><td>見つからない</td></tr>
+<tr><td></td><td></td><td>500・503</td><td>サーバー側のエラー・混雑</td></tr>
+</table>
+<p>メソッドとステータスコードは教科書的な内容です。400番台は「お願い側（クライアント）の問題」、500番台は「サーバー側の問題」と覚えると、トラブルの切り分けに使えます。</p>
+<h3>HTTPS＝HTTP over TLS</h3>
+<p>HTTPは中身が暗号化されないので、途中で盗み見られたり書き換えられたりする危険があります。そこで、HTTPの通信をTLS（Transport Layer Security）で包んだものがHTTPSです。シラバスでは「HTTP over TLS（HTTPS）」と書かれています。TLSは主に3つのことをします。</p>
+<ol>
+<li>暗号化：途中で見られても中身が分からない（盗聴対策）</li>
+<li>改ざんの検知：途中で書き換えられたら分かる</li>
+<li>相手の確認：サーバー証明書（第三者の認証局が「このサーバーは本物の example.jp です」と発行した電子的な証明書）で、偽物のサイトでないか確かめる</li>
+</ol>
+<p>以前は鍵のマークで示すのが一般的でした（Chromeは2023年から別のアイコンに変更）。URLがhttpsか、アドレス欄左のアイコンから開く接続情報で確認します。鍵のマークは「TLSで通信していて、証明書が確認できた」という意味で、「そのサイトが安全・正しい会社だ」という意味ではありません（詐欺サイトでもHTTPSは使える）。</p>
+<h3>HTTPのバージョン（触れる程度）</h3>
+<table>
+<tr><th>バージョン</th><th>特徴</th><th>下の層</th></tr>
+<tr><td>HTTP/1.1</td><td>1つの接続で、お願いを基本的に1つずつ順番に処理する</td><td>TCP</td></tr>
+<tr><td>HTTP/2</td><td>1つの接続の中で、複数のお願いを同時並行で送れる（多重化）</td><td>TCP</td></tr>
+<tr><td>HTTP/3</td><td>QUIC（第7章）を使い、接続の開始が速く、途中の欠けの影響を受けにくい</td><td>UDP上のQUIC</td></tr>
+</table>
+<p>バージョンの特徴は概要です。3つともシラバスの用語例にあります。</p>
+
+<h2>10-3 cookie</h2>
+<p>HTTPは、1回のお願いと返事で完結し、前のやり取りを覚えていない決まりです（ステートレス）。それでは、ページを移るたびにログインし直しになってしまいます。</p>
+<p>そこで、サーバーが返事と一緒に小さなメモ（cookie＝クッキー）をブラウザに渡し、ブラウザは次から同じサイトへのお願いにそのメモを添えて送ります。サーバーはメモを見て「さっきログインした人だ」と分かります。</p>
+<p>使い道：ログイン状態の維持、カートの中身、表示設定の記憶、アクセス解析や広告。</p>
+<div class="warn"><p>注意：cookieが盗まれると、パスワードなしでそのサイトにログインした状態を乗っ取られることがある。共用PCではログアウトし、ブラウザを閉じる。</p></div>
+<p>ヘルプデスクの定番：「サイトの表示がおかしい」とき、そのサイトのcookieとキャッシュを削除すると直ることがある（ただしログインし直しが必要になる）。</p>
+
+<h2>10-4 プロキシサーバー</h2>
+<p>プロキシ（proxy＝代理人）サーバーは、社内のPCの代わりにWebサイトへアクセスし、結果をPCに渡す中継役です。</p>
+<ul>
+<li>見てよいサイトの制限（業務に関係ないサイトや危険なサイトを止める）</li>
+<li>記録（ログ）：誰がいつどこを見たかを残す</li>
+<li>キャッシュ：よく見られるページを覚えておき、速く返す</li>
+</ul>
+<p>逆に、サーバーの手前に立って、外からのアクセスを代わりに受ける役をリバースプロキシといいます（第6章）。攻撃からサーバーを守る、負荷を分ける、などに使います。</p>
+<p>会社でプロキシを使っている場合、PCやブラウザに「プロキシの設定」が入っています。設定がずれていると「社内のWebは見られるのに、外のサイトだけ見られない」などが起きます。</p>
+
+<h2>10-5 補足：ファイル転送（FTP）のアクティブモードとパッシブモード</h2>
+<p>FTPは、ファイルを送受信する古くからのプロトコルで、命令用の通り道（制御：21番）とデータ用の通り道（データ転送）を別々に作るのが特徴です。データ用の通り道の作り方に2つの方式があります。</p>
+<table>
+<tr><th>方式</th><th>データ用の通り道を始めるのは</th><th>特徴</th></tr>
+<tr><td>アクティブモード</td><td>サーバー側から、クライアントへつなぎに行く（サーバーは20番を使う）</td><td>クライアント側のファイアウォールやNATに止められやすい</td></tr>
+<tr><td>パッシブモード</td><td>クライアント側から、サーバーが指定した番号へつなぎに行く</td><td>社内からでも通りやすく、今はこちらが主流</td></tr>
+</table>
+<p>FTPはパスワードも暗号化せずに流すため、今はSFTP（SSHを使ったファイル転送）やFTPS（TLSで暗号化したFTP）、クラウドのファイル共有を使うのが一般的です。</p>
+
+<h2>まとめ図：URLを打ってからページが出るまで</h2>
+<figure><svg class="redrawn" viewBox="0 0 380 812" role="img" aria-label="図10-2 URLを打ってからページが出るまでの全工程" style="max-width:100%;height:auto"><g data-step="1"><rect x="8" y="8" width="364" height="54" rx="8" fill="#e6f5f2" stroke="#1e8a7a" stroke-width="2"/><text x="20" y="29.7" font-size="14" fill="#1e8a7a" font-weight="700">⓪ 準備：PCに住所がある（第8章 DHCP）</text><text x="20" y="49.7" font-size="12" fill="#555">IP・マスク・ゲートウェイ・DNSサーバーを受け取り済み</text></g><g data-step="2"><path d="M190,62 L190.0,73.4" fill="none" stroke="#1f4e9c" stroke-width="3" stroke-linejoin="round"/><polygon points="190,82 184.2,72.4 195.8,72.4" fill="#1f4e9c"/><rect x="8" y="82" width="364" height="54" rx="8" fill="#eaf0fa" stroke="#2f5ea8" stroke-width="2"/><text x="20" y="103.7" font-size="14" fill="#1f4e9c" font-weight="700">① URLを読む（10-1）</text><text x="20" y="123.7" font-size="12" fill="#555">https → 443番、ホスト名 www.example.jp</text></g><g data-step="3"><path d="M190,136 L190.0,147.4" fill="none" stroke="#1f4e9c" stroke-width="3" stroke-linejoin="round"/><polygon points="190,156 184.2,146.4 195.8,146.4" fill="#1f4e9c"/><rect x="8" y="156" width="364" height="54" rx="8" fill="#eaf0fa" stroke="#2f5ea8" stroke-width="2"/><text x="20" y="177.7" font-size="14" fill="#1f4e9c" font-weight="700">② 名前を住所に（第9章 DNS）</text><text x="20" y="197.7" font-size="12" fill="#555">キャッシュ→フルリゾルバ→権威サーバー → 192.0.2.10</text></g><g data-step="4"><path d="M190,210 L190.0,221.4" fill="none" stroke="#1f4e9c" stroke-width="3" stroke-linejoin="round"/><polygon points="190,230 184.2,220.4 195.8,220.4" fill="#1f4e9c"/><rect x="8" y="230" width="364" height="54" rx="8" fill="#fff" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="6 4"/><text x="20" y="251.7" font-size="14" fill="#1a1a1a" font-weight="700">③ 外か内かを判断（第5・6章）</text><text x="20" y="271.7" font-size="12" fill="#555">マスクで比べて「外」→ デフォルトゲートウェイへ</text></g><g data-step="5"><path d="M190,284 L190.0,295.4" fill="none" stroke="#1f4e9c" stroke-width="3" stroke-linejoin="round"/><polygon points="190,304 184.2,294.4 195.8,294.4" fill="#1f4e9c"/><rect x="8" y="304" width="364" height="54" rx="8" fill="#fff" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="6 4"/><text x="20" y="325.7" font-size="14" fill="#1a1a1a" font-weight="700">④ ゲートウェイのMACを調べる（6-4 ARP）</text><text x="20" y="345.7" font-size="12" fill="#555">LANの中はMACアドレスで渡す（第3章 スイッチ）</text></g><g data-step="6"><path d="M190,358 L190.0,369.4" fill="none" stroke="#1f4e9c" stroke-width="3" stroke-linejoin="round"/><polygon points="190,378 184.2,368.4 195.8,368.4" fill="#1f4e9c"/><rect x="8" y="378" width="364" height="54" rx="8" fill="#fdf1e4" stroke="#c96a12" stroke-width="2"/><text x="20" y="399.7" font-size="14" fill="#c96a12" font-weight="700">⑤ 外へ出る（第6章 ルーター・NAPT）</text><text x="20" y="419.7" font-size="12" fill="#555">社内IP→会社のグローバルIPに変換、ルーターを乗り継ぐ</text></g><g data-step="7"><path d="M190,432 L190.0,443.4" fill="none" stroke="#1f4e9c" stroke-width="3" stroke-linejoin="round"/><polygon points="190,452 184.2,442.4 195.8,442.4" fill="#1f4e9c"/><rect x="8" y="452" width="364" height="54" rx="8" fill="#eaf0fa" stroke="#2f5ea8" stroke-width="2"/><text x="20" y="473.7" font-size="14" fill="#1f4e9c" font-weight="700">⑥ 接続のあいさつ（第7章 TCP）</text><text x="20" y="493.7" font-size="12" fill="#555">3ウェイハンドシェイク（HTTP/3ならQUIC）</text></g><g data-step="8"><path d="M190,506 L190.0,517.4" fill="none" stroke="#1f4e9c" stroke-width="3" stroke-linejoin="round"/><polygon points="190,526 184.2,516.4 195.8,516.4" fill="#1f4e9c"/><rect x="8" y="526" width="364" height="54" rx="8" fill="#eaf0fa" stroke="#2f5ea8" stroke-width="2"/><text x="20" y="547.7" font-size="14" fill="#1f4e9c" font-weight="700">⑦ 暗号化の準備（10-2 TLS）</text><text x="20" y="567.7" font-size="12" fill="#555">サーバー証明書で本物か確認、暗号化の鍵を決める</text></g><g data-step="9"><path d="M190,580 L190.0,591.4" fill="none" stroke="#1f4e9c" stroke-width="3" stroke-linejoin="round"/><polygon points="190,600 184.2,590.4 195.8,590.4" fill="#1f4e9c"/><rect x="8" y="600" width="364" height="54" rx="8" fill="#e6f5f2" stroke="#1e8a7a" stroke-width="2"/><text x="20" y="621.7" font-size="14" fill="#1e8a7a" font-weight="700">⑧ お願いと返事（10-2 HTTP）</text><text x="20" y="641.7" font-size="12" fill="#555">GET /news/list.html → 200 OK ＋ HTML・画像</text></g><g data-step="10"><path d="M190,654 L190.0,665.4" fill="none" stroke="#1f4e9c" stroke-width="3" stroke-linejoin="round"/><polygon points="190,674 184.2,664.4 195.8,664.4" fill="#1f4e9c"/><rect x="8" y="674" width="364" height="54" rx="8" fill="#4a5a7a"/><text x="20" y="695.7" font-size="14" fill="#fff" font-weight="700">⑨ ブラウザが組み立てて表示</text><text x="20" y="715.7" font-size="12" fill="#e5e7eb">画像などは⑧を何度も繰り返して集める</text></g><g data-step="11"><text x="190" y="750" font-size="11.5" fill="#6b7280" text-anchor="middle">枠の線の種類：実線（太）＝アプリに近い処理、</text><text x="190" y="768" font-size="11.5" fill="#6b7280" text-anchor="middle">点線＝PCの中の判断、オレンジ＝ネットワークの外</text><text x="190" y="792" font-size="11.5" fill="#6b7280" text-anchor="middle">この順番は、第14章の切り分けの順番</text><text x="190" y="810" font-size="11.5" fill="#6b7280" text-anchor="middle">（どこで止まっているか）とほぼ同じ</text></g></svg><figcaption>図10-2　URLを打ってからページが出るまでの全工程（第5〜9章の総まとめ図）。蛇行する矢印の順に読む。通信の順では名前解決が先ですが、第14章の切り分けでは、IPアドレスで外まで届くことを確かめてから名前解決を調べます（図の中身：⓪準備：PCに住所がある（第8章 DHCP）　① URLを読む（10-1）https → 443番、ホスト名 www.example.jp　② 名前を住所に（第9章 DNS）キャッシュ→フルリゾルバ→権威サーバー → 192.0.2.10　③ 外か内かを判断（第5・6章）マスクで比べて「外」→ デフォルトゲートウェイへ　④ ゲートウェイのMACを調べる（6-4 ARP）　⑤ 外へ出る（第6章 ルーター・NAPT）　⑥ 接続のあいさつ（第7章 TCP）3ウェイハンドシェイク（HTTP/3ならQUIC）　⑦ 暗号化の準備（10-2 TLS）サーバー証明書で本物か確認、暗号化の鍵を決める　⑧ お願いと返事（10-2 HTTP）GET /news/list.html → 200 OK ＋ HTML・画像　⑨ ブラウザが組み立てて表示（画像などは⑧を何度も繰り返して集める））</figcaption></figure>
+
+<div class="tc">
+<h3 class="tc-name">重要用語　HTTPS　HTTP over TLS（Hypertext Transfer Protocol Secure）</h3>
+<div class="tc-body">
+<p class="tc-one"><strong>① 一言で</strong>Webのやり取りを暗号化し、相手のサーバーが本物か確かめる方式</p>
+<p class="tc-ana"><strong>② たとえ</strong>中身の見えない封筒に入れ、相手の身分証を確認してから渡す書留</p>
+<dl class="tc-seven"><dt>③ 仕組み</dt><dd>TCP（HTTP/3ならQUIC）でつないだ後、TLSでサーバー証明書を確認し、暗号化の鍵を決めてからHTTPのやり取りをする。既定ポートは443</dd><dt>④ なぜ必要か</dt><dd>パスワードや個人情報を盗み見・改ざんされないため、偽物のサイトにだまされないため</dd><dt>⑤ 現場では</dt><dd>クラウドサービスはほぼ全部HTTPS。「証明書のエラー」の表示、プロキシでの扱い</dd><dt>⑥ 関連用語</dt><dd>HTTP、TLS、サーバー証明書、認証局、ポート443、QUIC</dd></dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong>ネットの手紙に「カギ」をかけて、ほかの人に読まれないようにする方法。</li><li><strong>中学生</strong>URLが「https」で始まるサイトは、通信が暗号になっている。途中で誰かがのぞいても読めない。</li><li><strong>高校生</strong>HTTPをTLSで包んだもの。暗号化・改ざん検知・証明書による相手確認の3つをする。</li><li><strong>IT未経験の社会人</strong>鍵マーク（Chromeでは2023年から別のアイコン。鍵がなくても、URLがhttpsなら暗号化されています）＝通信が暗号化されている印。ただし「安全な会社」の印ではないので、URLのドメイン名も確認する。</li><li><strong>専門家</strong>TLSハンドシェイクで証明書チェーンを検証し、鍵交換で共通鍵を確立してからHTTPメッセージを暗号化して送受信する。HTTP/3ではQUICにTLS 1.3が統合されている。</li></ol></div>
+<h4>たとえの「ずれ」</h4>
+<p>書留は郵便局が中身を見ませんが、会社のプロキシやセキュリティ製品の中には、HTTPSを途中で一度開いて検査する（TLSの復号）ものがあります。その場合、社内では会社の機器が中身を見られます。会社がそうしているかは職場で確認。</p>
+</div>
+</div>
+
+<h3>■ 今の会社ではどこで出てくるか</h3>
+<ul>
+<li>グループウェア・チャットツール・連絡用アプリ・クラウドストレージなどのクラウドサービスは、ブラウザ（または専用アプリ）からインターネット越しに使う。ブラウザで開いたとき、アドレス欄をクリックして出てくるURLが https:// で始まっていれば、HTTPSで通信している。これらが使えないときは図10-2のどこで止まっているかを考えればよい。</li>
+<li>「このサービスだけ見られない」→ サービス側の障害（公式の障害情報ページ）か、会社のプロキシ・フィルタの設定かを疑う。プロキシやWebフィルタを使っているかは職場で確認。</li>
+<li>「表示がおかしい」→ そのサイトのcookie・キャッシュの削除を試す（ログインし直しになると伝えてから）。</li>
+</ul>
+
+<h2>確認問題　第10章</h2>
+<div class="qz" data-qid="問1" data-ans="エ">
+<p class="qz-stem"><strong>問1</strong>　URL「https://www.example.jp/docs/a.html」のうち、DNSで名前解決される部分はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　https</li><li data-k="イ">イ　a.html</li><li data-k="ウ">ウ　/docs</li><li data-k="エ">エ　www.example.jp</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　cookieの説明として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　Webサーバーの負荷を複数台に分散する装置</li><li data-k="イ">イ　Webページを暗号化するための鍵</li><li data-k="ウ">ウ　ドメイン名をIPアドレスに変換するための表</li><li data-k="エ">エ　Webサーバーがブラウザに保存させ、次のアクセス時に送り返させる小さな情報</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="イ">
+<p class="qz-stem"><strong>問3</strong>　HTTPSで用いられ、通信の暗号化とサーバーの認証を行うプロトコルはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　SMTP</li><li data-k="イ">イ　TLS</li><li data-k="ウ">ウ　DHCP</li><li data-k="エ">エ　ARP</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　社内のPCの代わりにインターネット上のWebサーバーへアクセスし、アクセスの制限や記録を行うサーバーはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　リバースプロキシサーバー</li><li data-k="イ">イ　プロキシサーバー</li><li data-k="ウ">ウ　DNSサーバー</li><li data-k="エ">エ　メールサーバー</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ウ">
+<p class="qz-stem"><strong>問5</strong>　FTPのパッシブモードの説明として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア　データ転送用の接続を、サーバー側からクライアントに向けて開始する</li><li data-k="イ">イ　制御とデータ転送を1つの接続で行う</li><li data-k="ウ">ウ　データ転送用の接続を、クライアント側からサーバーに向けて開始する</li><li data-k="エ">エ　通信内容を必ず暗号化する</li></ol>
+</div>
+<div class="box ans">
+<h3>答えと解説（第10章）</h3>
+<div class="ans-item" data-qid="問1"><p><strong>問1　エ</strong>　ホスト名がDNSでIPアドレスに変わります。アは通信方法（スキーム）、ウ・イはサーバーの中の場所（パス）で、サーバーに届いた後に使われます。</p></div>
+<div class="ans-item" data-qid="問2"><p><strong>問2　エ</strong>　イは暗号化の鍵（TLSの話）、ウはDNSの役割、アはロードバランサーです。</p></div>
+<div class="ans-item" data-qid="問3"><p><strong>問3　イ</strong>　アはメールの送信、ウは設定の自動配布、エはIP→MACの変換です。</p></div>
+<div class="ans-item" data-qid="問4"><p><strong>問4　イ</strong>　アはサーバーの手前で外からのアクセスを受ける役で、社内PCの代理ではありません。ウ・エは中継の役割ではありません。</p></div>
+<div class="ans-item" data-qid="問5"><p><strong>問5　ウ</strong>　アはアクティブモード。イのように1つの接続にはならず、FTPは制御とデータの接続が別々です。エ：FTP自体は暗号化しません。</p></div>
+</div>
+<div class="pager"><span><a href="ch09.html">← 第9章 DNS ― 名前を住所に変える</a></span><span><a href="ch11.html">第11章 メールの仕組み ― 先輩が聞かれた質問に答える →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../fit/vol1.js"></script><script src="../figfit.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>

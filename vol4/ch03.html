@@ -1,0 +1,446 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第4巻 第3章　演算と式 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第4巻 第3章　演算と式。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"></head><body data-p="vol4/ch03.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap"><nav class="side"><h4>第4巻 プログラミングとアルゴリズム</h4><a class="" href="ch00.html">はじめに　この巻の使い方</a><a class="" href="ch01.html">第1章　プログラムとは何か</a><a class="" href="ch02.html">第2章　変数とデータ型</a><a class="cur" href="ch03.html">第3章　演算と式</a><a class="" href="ch04.html">第4章　選択と繰返し</a><a class="" href="ch05.html">第5章　関数</a><a class="" href="ch06.html">第6章　擬似言語とトレース</a><a class="" href="ch07.html">第7章　配列と文字列</a><a class="" href="ch08.html">第8章　データ構造（1）</a><a class="" href="ch09.html">第9章　データ構造（2）</a><a class="" href="ch10.html">第10章　再帰と分割統治</a><a class="" href="ch11.html">第11章　整列と探索</a><a class="" href="ch12.html">第12章　計算量</a><a class="" href="ch13.html">第13章　グラフとアルゴリズム</a><a class="" href="ch14.html">第14章　論理と言語の数学</a><a class="" href="ch15.html">第15章　プログラムで計算する</a><a class="" href="ch16.html">第16章　オブジェクト指向とプログラミングパラダイム</a><a class="" href="ch17.html">第17章　読みやすく、直しやすいコード</a><a class="" href="ch18.html">第18章　データの書き方とプログラム言語の地図</a><a class="" href="ch19.html">第19章　社内CRMのコードを読む入口</a><a class="" href="ch19a.html">補章 数理・データサイエンス・AIを題材にしたプログラム</a><a class="" href="ch20.html">第20章　職場で確認すること</a><a class="" href="ch21.html">解答・解説編</a><a class="" href="wsheet.html">ワークシート</a><a class="" href="appendix.html">付録　シラバス対応表・用語集・出典一覧</a></nav><main><!-- title: 第3章　演算と式 -->
+<h1>第3章　演算と式</h1>
+<p>― 計算と比べる</p>
+<p><strong>足す・割る・比べる・組み合わせる。式が「どの順番で、何の型の答えになるか」を読めるようにする。</strong></p>
+<h3>この章でできるようになること</h3>
+<ul>
+<li>整数除算と剰余を使って、秒を「分と秒」に直せる</li>
+<li>比較演算・論理演算の結果が真か偽かを言える</li>
+<li>優先順位と評価順序に沿って、式の値を手で計算できる</li>
+</ul>
+<table>
+<tr><th><strong>目安日数（1日30分の場合）</strong><strong>2日</strong><br>1日目 3-1〜3-3、2日目 3-4〜確認問題</th><th><strong>試験での重要度</strong><strong>★★★</strong><br>出題数・配点は公式資料に記載なし。科目Bの「算術・比較・論理演算」そのもの。剰余（mod）はとくによく使う</th></tr>
+</table>
+<div class="point">
+<p><strong>■ この章のポイント</strong></p>
+<ul>
+<li><strong>算術演算</strong>は計算。割り算には、ふつうの割り算（<strong>/</strong>）のほかに、<strong>整数除算</strong>（商だけ。Python <strong>//</strong>）と<strong>剰余</strong>（あまり。Python <strong>%</strong>、擬似言語 <strong>mod</strong>）がある。</li>
+<li><strong>比較演算</strong>（<strong>==</strong>・<strong>&lt;</strong> など）の答えは<strong>論理型</strong>（真か偽）。それを<strong>論理演算</strong>（<strong>and</strong>・<strong>or</strong>・<strong>not</strong>）で組み合わせて、複雑な条件を作る。</li>
+<li>1つの式に演算子が複数あるときは、<strong>優先順位</strong>の高いものから計算する。迷ったら <strong>( )</strong> をつける。</li>
+<li><strong>and</strong>・<strong>or</strong> は、左だけで答えが決まると右を計算しない（<strong>短絡評価</strong>）。</li>
+<li>型が違う値どうしの計算では、<strong>型の変換</strong>が起きる（または、エラーになる）。言語によって違う。</li>
+</ul>
+</div>
+<h2>3-1 算術演算 ― 足す・引く・掛ける・割る</h2>
+<p><strong>演算</strong>（operation）とは計算のこと、<strong>演算子</strong>（operator）とは計算の記号のこと、<strong>式</strong>（expression）とは値と演算子を組み合わせたもの（ <code>price * 2</code> など）です。式を計算して値を出すことを<strong>評価する</strong>（evaluate）と言います。</p>
+<table>
+<tr><th><strong>演算</strong></th><th><strong>擬似言語</strong></th><th><strong>Python</strong></th><th><strong>TypeScript</strong></th><th><strong>例（Python）</strong></th></tr>
+<tr><td>足し算</td><td>＋</td><td><code>+</code></td><td><code>+</code></td><td><code>7 + 2</code> → 9</td></tr>
+<tr><td>引き算</td><td>−</td><td><code>-</code></td><td><code>-</code></td><td><code>7 - 2</code> → 5</td></tr>
+<tr><td>掛け算</td><td>×</td><td><code>*</code></td><td><code>*</code></td><td><code>7 * 2</code> → 14</td></tr>
+<tr><td>割り算</td><td>÷</td><td><code>/</code></td><td><code>/</code></td><td><code>7 / 2</code> → 3.5</td></tr>
+<tr><td>整数除算（商）</td><td>÷（整数どうしのとき。問題文で確認）</td><td><code>//</code></td><td><code>Math.floor(7 /</code> <code>2)</code></td><td><code>7 // 2</code> → 3</td></tr>
+<tr><td>剰余（あまり）</td><td>mod</td><td><code>%</code></td><td><code>%</code></td><td><code>7 % 2</code> → 1</td></tr>
+<tr><td>べき乗</td><td>（なし）</td><td><code>**</code></td><td><code>**</code></td><td><code>2 ** 10</code> → 1024</td></tr>
+</table>
+<p><strong>整数除算</strong>は「割り算の答えの整数部分（商）」、<strong>剰余</strong>は「割ったあまり」です。小学校の「7 ÷ 2 ＝ 3 あまり 1」の、3が整数除算、1が剰余です。</p>
+<p><strong>コード3-1 商とあまりで、秒を「分と秒」に直す</strong> <small>（Python）</small></p>
+<pre><code>wait = 3725
+minutes = wait // 60
+seconds = wait % 60
+print(minutes, "分", seconds, "秒")
+print(wait / 60)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>62 分 5 秒
+62.083333333333336</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>待ち時間 3725 秒を wait に入れる</td><td>コールセンターの「お客様が待った秒数」のつもり</td></tr>
+<tr><td><strong>2</strong></td><td>60 で割った商（62）を minutes に入れる</td><td><code>//</code> は整数除算。何分かは商で分かる</td></tr>
+<tr><td><strong>3</strong></td><td>60 で割ったあまり（5）を seconds に入れる</td><td><code>%</code> は剰余。分に入りきらなかった秒があまり</td></tr>
+<tr><td><strong>4</strong></td><td>「62 分 5 秒」と表示する</td><td>62×60＋5＝3725 で、元に戻ることも確かめられる</td></tr>
+<tr><td><strong>5</strong></td><td>ふつうの割り算の結果を表示する</td><td><code>/</code> は小数になる（62.083…）。「分と秒」にはならないので、ここでは使わない</td></tr>
+</table>
+<h3>■ 剰余の使いみち</h3>
+<p>剰余は、プログラムの中でとてもよく使います。</p>
+<ul>
+<li><strong>偶数か奇数か</strong>： <code>n % 2</code> が 0 なら偶数、1 なら奇数。</li>
+<li><strong>何番目ごとに</strong>： <code>i % 3 == 0</code> なら「3の倍数番目」。3件ごとに区切り線を出す、など。</li>
+<li><strong>ぐるぐる回る番号</strong>：オペレーターが5人いて、着信を順番に割り振るなら、<code>件数 % 5</code> で 0〜4 の番号が順にくり返される（第8章のキュー、第9章のハッシュでも使う）。</li>
+</ul>
+<div class="warn">
+<p><strong>▲ 注意：負の数の整数除算は、言語によって答えが違う</strong></p>
+<p><code>-7 // 2</code> は、Pythonでは <strong>−4</strong> です。Pythonの <code>//</code> は「数直線で小さい方へ切り捨てる（<strong>床関数</strong> floor）」からです。一方、「0の方へ切り捨てる（<strong>切り捨て</strong> truncate）」言語では −3 になります。剰余も、Pythonの <code>-7</code> <code>% 2</code> は 1、TypeScript（JavaScript）の <code>-7 % 2</code> は −1 です。<strong>負の数の割り算が出てきたら、その言語の決まりを確かめます</strong>。</p>
+</div>
+<p><strong>コード3-2 負の数の割り算の違い（わざと違う結果になる例）</strong> <small>（同じ意味の行を横にそろえて並べています）</small></p>
+<table>
+<tr><th>Python</th><th>TypeScript</th></tr>
+<tr><td><code style="white-space:pre">print(-7 // 2)</code></td><td><code style="white-space:pre">console.log(Math.floor(-7 / 2));</code></td></tr>
+<tr><td><code style="white-space:pre">print(int(-7 / 2))</code></td><td><code style="white-space:pre">console.log(Math.trunc(-7 / 2));</code></td></tr>
+<tr><td><code style="white-space:pre">print(-7 % 2)</code></td><td><code style="white-space:pre">console.log(-7 % 2);</code></td></tr>
+</table>
+<p><strong>▶ Python列の実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>-4
+-3
+1</code></pre>
+<p><strong>▶ TypeScript列の実行結果（TypeScript 7.0＋Node.jsで動作確認済み）</strong></p>
+<pre><code>-4
+-3
+-1</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>読み方</strong></th></tr>
+<tr><td>1</td><td>どちらも「小さい方へ切り捨て」なので −4。TypeScriptの <code>Math.floor</code> は床関数（floor＝床。下へ落とす）</td></tr>
+<tr><td>2</td><td>どちらも「0の方へ切り捨て」なので −3。Pythonの <code>int()</code> に小数を渡すと0の方へ切り捨てる。 <code>Math.trunc</code>（truncate＝切り詰める）も同じ</td></tr>
+<tr><td>3</td><td>ここだけ違う。Pythonは 1（割る数と同じ符号）、TypeScriptは −1（割られる数と同じ符号）</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">剰余<small>　remainder / modulo</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>割り算のあまり。Pythonは %、擬似言語は mod </p>
+<p class="tc-ana"><strong>たとえ：</strong>箱に6個ずつ詰めたときの、詰めきれずに残ったお菓子の数</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>剰（あまる）＋余（あまり）。英語の remainder＝残り、modulo（mod）＝ラテン語の「基準によって」。数学の合同式から</dd>
+<dt><strong>② 仕組み</strong></dt><dd>a を b で割ったとき、a ＝ b×商＋あまりとなるあまり。 <code>17 % 5</code> は 2（17＝5×3＋2）。負の数のときの符号は言語で違う</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>時計（12で一周）や曜日（7で一周）のような「くり返し」や、割り切れるかの判定を、簡単に計算するために使われてきた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>曜日の計算、偶数・奇数の判定、カレンダーの表示、チェックディジット（番号の打ち間違いを見つける数字）の計算</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>着信をオペレーターに順番に割り振る、件数を「〇件ごと」に区切る、秒を「分と秒」に直す、などで使える</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>剰余</strong>はあまり。<strong>整数除算</strong>は商。<strong>割り算</strong> <code>/</code> は小数まで出す。<strong>mod</strong> は擬似言語での剰余の書き方</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「 <code>%</code> はパーセント」は誤解。プログラムの <code>%</code> は剰余で、百分率とは関係ない</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　わり算をして、のこった数</li>
+<li><strong>中学生</strong>　割り算のあまり。偶数か奇数かを調べるのにも使う</li>
+<li><strong>高校生</strong>　a＝bq＋r を満たす r。プログラムでは % や mod で求める</li>
+<li><strong>IT未経験の社会人</strong>　「〇個ずつ分けたら何個残るか」を出す計算</li>
+<li><strong>専門家</strong>　剰余演算。負数の符号の扱いは言語の定義（床除算か切捨てか）に依存</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：お菓子は負の数にならないが、プログラムの剰余は負の数でも計算でき、言語によって符号が違う</p>
+</div>
+</div>
+</div>
+<h2>3-2 比較演算 ― 比べて、真か偽かを出す</h2>
+<p><strong>比較演算</strong>は、2つの値を比べて、<strong>真（True）か偽（False）か</strong>を答える演算です。答えは必ず論理型です。</p>
+<table>
+<tr><th><strong>意味</strong></th><th><strong>擬似言語</strong></th><th><strong>Python</strong></th><th><strong>TypeScript</strong></th><th><strong>例（Python）→答え</strong></th></tr>
+<tr><td>等しい</td><td>＝</td><td><code>==</code></td><td><code>===</code></td><td><code>3 == 3</code> → True</td></tr>
+<tr><td>等しくない</td><td>≠</td><td><code>!=</code></td><td><code>!==</code></td><td><code>3 != 3</code> → False</td></tr>
+<tr><td>より小さい</td><td>＜</td><td><code>&lt;</code></td><td><code>&lt;</code></td><td><code>2 &lt; 5</code> → True</td></tr>
+<tr><td>以下</td><td>≦</td><td><code>&lt;=</code></td><td><code>&lt;=</code></td><td><code>5 &lt;= 5</code> → True</td></tr>
+<tr><td>より大きい</td><td>＞</td><td><code>&gt;</code></td><td><code>&gt;</code></td><td><code>2 &gt; 5</code> → False</td></tr>
+<tr><td>以上</td><td>≧</td><td><code>&gt;=</code></td><td><code>&gt;=</code></td><td><code>6 &gt;= 5</code> → True</td></tr>
+</table>
+<p>「以下」「以上」は、その数を<strong>含みます</strong>（5以下は5を含む）。「より小さい」「より大きい」は含みません。限界値のテスト（第17章）で、この違いが大事になります。</p>
+<p><strong>コード3-3 TypeScriptでは === を使う</strong> <small>（TypeScript）</small></p>
+<pre><code>console.log(5 === 5);
+console.log(5 === "5" as unknown);
+console.log(5 == ("5" as unknown as number));</code></pre>
+<p><strong>▶ 実行結果（TypeScript 7.0＋Node.jsで動作確認済み）</strong></p>
+<pre><code>true
+false
+true</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>数の5と数の5が等しいか</td><td>型も値も同じなので true</td></tr>
+<tr><td><strong>2</strong></td><td>数の5と文字の"5"が等しいか（ <code>===</code> ）</td><td><code>===</code> は<strong>型も値も同じ</strong>ときだけ true。型が違うのでfalse。 <code>as unknown</code> は型チェックを通すための書き方で、ここでは読み飛ばしてよい</td></tr>
+<tr><td><strong>3</strong></td><td>同じものを <code>==</code> で比べる</td><td><code>==</code> は型を自動で合わせてから比べるので true になってしまう。思わぬ一致を防ぐため、ふつうは <code>===</code> を使う</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">比較演算子<small>　comparison operator</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>2つの値を比べて、真か偽かを答える記号</p>
+<p class="tc-ana"><strong>たとえ：</strong>天びん。どちらが重いか、つり合うかを見て「はい／いいえ」で答える</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>comparison＝比較、operator＝演算子（operate＝操作する）。関係演算子（relational operator）とも呼ぶ</dd>
+<dt><strong>② 仕組み</strong></dt><dd>左右の値を比べ、論理型（True／False）を返す。この結果を if や while の条件（第4章）に使う</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>「〇〇なら△△する」という判断をプログラムに書くには、比べた結果を真偽で表す必要があった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>ログインのパスワード照合（ハッシュ値の一致）、「送料無料は3000円以上」の判定、年齢制限の確認</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>「待ち時間が60秒を超えたら警告を出す」「同意フラグがTrueなら架電リストに入れる」といった判定の部品</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>比較演算子</strong>は値を比べる（==）。<strong>代入演算子</strong>は値を入れる（=）。TypeScriptの <code>===</code> は型も比べ、 <code>==</code>は型を合わせてから比べる</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「 <code>=</code> で比べられる」は誤解（Pythonでは文法エラー）。また、小数どうしの <code>==</code> は誤差で False になることがある（ <code>0.1 + 0.2 == 0.3</code> は False）</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　2つをくらべて「そう」か「ちがう」かを答える記号</li>
+<li><strong>中学生</strong>　大小や等しさを比べ、正しければ真、違えば偽を返す記号</li>
+<li><strong>高校生</strong>　値の大小・等価を判定し、真理値を返す二項演算子</li>
+<li><strong>IT未経験の社会人</strong>　「〇以上か」「同じか」を判定して、はい・いいえで答える仕組み</li>
+<li><strong>専門家</strong>　順序関係・等価関係を判定し、bool値を返す演算子</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：天びんは重さしか比べないが、比較演算子は文字列の辞書順なども比べ、型が違うと結果が言語ごとに変わる</p>
+</div>
+</div>
+</div>
+<h2>3-3 論理演算 ― 条件を組み合わせる</h2>
+<p>「平日で、かつ、9時以降」のように、条件を組み合わせるのが<strong>論理演算</strong>です。AND・OR・NOT・XORの真理値表とベン図は、第2巻（コンピューターとOS）2-5で学びました。ここでは、プログラムでの書き方を確かめます。</p>
+<table>
+<tr><th><strong>意味</strong></th><th><strong>擬似言語</strong></th><th><strong>Python</strong></th><th><strong>TypeScript</strong></th></tr>
+<tr><td>かつ（両方が真なら真）</td><td>and</td><td><code>and</code></td><td><code>&amp;&amp;</code></td></tr>
+<tr><td>または（どちらかが真なら真）</td><td>or</td><td><code>or</code></td><td><code>||</code></td></tr>
+<tr><td>でない（真偽を反対にする）</td><td>not</td><td><code>not</code></td><td><code>!</code></td></tr>
+</table>
+<p><strong>コード3-4 条件を組み合わせる</strong> <small>（Python）</small></p>
+<pre><code>hour = 10
+is_weekday = True
+print(is_weekday and hour &gt;= 9)
+print(hour &lt; 9 or hour &gt;= 18)
+print(not is_weekday)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>True
+False
+False</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>今の時刻（時）を hour に入れる</td><td>10時のつもり</td></tr>
+<tr><td><strong>2</strong></td><td>平日かどうかを is_weekday に入れる</td><td>論理型の変数は「is_〇〇（〇〇か）」と名づけると読みやすい</td></tr>
+<tr><td><strong>3</strong></td><td>「平日かつ 9時以降」かを表示する</td><td>True and True なので True。受付時間内の判定</td></tr>
+<tr><td><strong>4</strong></td><td>「9時より前または 18時以降」かを表示する</td><td>False or False なので False。時間外の判定</td></tr>
+<tr><td><strong>5</strong></td><td>「平日でない」かを表示する</td><td>not True なので False</td></tr>
+</table>
+<div class="warn">
+<p><strong>▲ 注意：Pythonの and・or は「最後に見た値」を返す</strong></p>
+<p>Pythonの <code>and</code> ・ <code>or</code> は、True／False ではなく「最後に評価した値」をそのまま返します。たとえば<code>"" or "未入力"</code> は "未入力" になります（空の文字列は偽として扱われるため）。条件に論理型の値だけを使っていれば、結果は True／False になります。AIが書いたコードで <code>name = input_name or "名無し"</code> のような行を見たら、「左が空なら右を使う」という意味です。</p>
+</div>
+<h2>3-4 演算子の優先順位</h2>
+<p><code>2 + 3 * 4</code> は、20ではなく14です。掛け算は足し算より先に計算する、という<strong>優先順位</strong>（precedence）があるからです。算数と同じです。</p>
+<table>
+<tr><th><strong>順</strong></th><th><strong>Python（高い順・主なもの）</strong></th><th><strong>擬似言語（IPA）</strong></th><th><strong>覚え方</strong></th></tr>
+<tr><td>1</td><td><code>( )</code></td><td><code>( ) .</code></td><td>かっこが最優先</td></tr>
+<tr><td>2</td><td><code>**</code></td><td>（なし）</td><td>べき乗</td></tr>
+<tr><td>3</td><td>単項の <code>-</code> （−5の−）</td><td><code>not ＋ −</code> （単項）</td><td>1つの値につく記号</td></tr>
+<tr><td>4</td><td><code>* / // %</code></td><td><code>mod × ÷</code></td><td>掛け算・割り算の仲間</td></tr>
+<tr><td>5</td><td><code>+ -</code></td><td><code>＋ −</code></td><td>足し算・引き算</td></tr>
+<tr><td>6</td><td><code>== != &lt; &lt;= &gt; &gt;=</code></td><td><code>≠ ≦ ≧ ＜＝＞</code></td><td>比べる</td></tr>
+<tr><td>7</td><td><code>not</code></td><td>（3で済み）</td><td>否定</td></tr>
+<tr><td>8</td><td><code>and</code></td><td><code>and</code></td><td>かつ</td></tr>
+<tr><td>9</td><td><code>or</code></td><td><code>or</code></td><td>または（いちばん低い）</td></tr>
+</table>
+<p>擬似言語の優先順位はIPAの記述形式で決まっています。Pythonの順位は公式ドキュメントの表を、主なものだけ抜き出しました。<strong>Pythonでは</strong> <code>not</code> <strong>が比較より低く、擬似言語では</strong> <code>not</code> <strong>が掛け算より高い</strong>という違いがあります。迷ったら、 <code>( )</code> をつけて意味をはっきりさせるのがいちばんです。</p>
+<p><strong>コード3-5 優先順位を確かめる</strong> <small>（Python）</small></p>
+<pre><code>print(2 + 3 * 4)
+print((2 + 3) * 4)
+print(10 - 4 - 3)
+print(2 ** 3 ** 2)
+print(1 + 2 &gt; 2 and 3 % 2 == 1)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>14
+20
+3
+512
+True</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>掛け算が先。2＋12＝14</td><td>優先順位の基本</td></tr>
+<tr><td><strong>2</strong></td><td>かっこが先。5×4＝20</td><td>かっこで順番を変えられる</td></tr>
+<tr><td><strong>3</strong></td><td>同じ順位の引き算は<strong>左から</strong>。(10−4)−3＝3</td><td>左から計算する決まりを「左結合」と呼ぶ</td></tr>
+<tr><td><strong>4</strong></td><td>べき乗は<strong>右から</strong>。2 <strong>(3</strong> 2) ＝ 2の9乗＝512</td><td><code>**</code> だけは右結合。(2<strong>3)</strong>2＝64 ではない</td></tr>
+<tr><td><strong>5</strong></td><td>算術→比較→and の順。(3 &gt; 2) and (1 == 1) → True</td><td>優先順位が低いものほど、あとで計算される</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">演算子の優先順位<small>　operator precedence</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>1つの式に演算子がいくつもあるとき、どれから計算するかの決まり</p>
+<p class="tc-ana"><strong>たとえ：</strong>算数の「掛け算・割り算は、足し算・引き算より先」</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>precedence＝先に来ること（precede＝先行する）。同じ順位どうしの向きの決まりを結合規則（associativity）と呼ぶ</dd>
+<dt><strong>② 仕組み</strong></dt><dd>優先順位の高い演算子から計算し、同じ順位なら結合規則（ふつう左から）に従う。かっこがあれば中が最優先</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>決まりがないと、 <code>2 + 3 * 4</code> が人によって14にも20にもなる。誰が読んでも同じ答えになるように決めた</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>Excelの数式（ <code>=A1+B1*C1</code> ）も、電卓アプリの多くも、同じ優先順位で計算する</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>CRMの「税込み金額＝価格＋価格×税率」のような計算式も、優先順位で正しく計算される。読みにくければかっこをつける</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>優先順位</strong>はどの演算子から計算するか。<strong>評価順序</strong>（3-5）は、値（式の部品）をどの順で求めるか。<strong>結合規則</strong>は同じ順位の並び方</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「全部左から計算する」は誤解。また、言語によって順位が少し違う（ <code>not</code> の位置など）</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　どの計算から先にするかの、きまり</li>
+<li><strong>中学生</strong>　掛け算を足し算より先にするような、計算の順番のきまり</li>
+<li><strong>高校生</strong>　演算子の強さの順。同順位は結合規則に従い、括弧が最優先</li>
+<li><strong>IT未経験の社会人</strong>　数式をどの順に計算するかのルール。迷ったらかっこで明示する</li>
+<li><strong>専門家</strong>　構文解析時の演算子の結合強度。結合性とあわせ構文木を決める</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：算数は四則演算だけだが、プログラムは比較や論理も含めて10段以上あり、言語によって少しずつ違う</p>
+</div>
+</div>
+</div>
+<h2>3-5 評価順序と短絡評価</h2>
+<p><strong>評価順序</strong>は、式の部品（値や関数の呼出し）を、どの順番で求めるかです。Pythonは、ほとんどの式を<strong>左から右へ</strong>評価します。</p>
+<p>特に大事なのが <code>and</code> と <code>or</code> です。</p>
+<ul>
+<li><code>A and B</code> ：A が偽なら、B を見なくても答えは偽。だから <strong>B を計算しない</strong>。</li>
+<li><code>A or B</code> ：A が真なら、B を見なくても答えは真。だから <strong>B を計算しない</strong>。</li>
+</ul>
+<p>この「左だけで答えが決まったら、右を計算しない」動きを、<strong>短絡評価</strong>（short-circuit evaluation）と呼びます。電気の回路がショート（近道）するのにたとえた名前です。</p>
+<p><strong>コード3-6 短絡評価で、0での割り算を防ぐ</strong> <small>（Python）</small></p>
+<pre><code>total = 0
+count = 0
+print(count &gt; 0 and total / count &gt; 5)
+count = 4
+total = 30
+print(count &gt; 0 and total / count &gt; 5)</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>False
+True</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>合計を total に 0 で入れる</td><td>まだ1件もない状態</td></tr>
+<tr><td><strong>2</strong></td><td>件数を count に 0 で入れる</td><td>件数0で平均を計算すると「0で割る」エラーになる</td></tr>
+<tr><td><strong>3</strong></td><td>「件数が1以上かつ平均が5より大きい」を表示する</td><td><code>count &gt; 0</code> が False なので、右の <code>total / count</code> は<strong>計算</strong><strong>されない</strong>。だからエラーにならず False</td></tr>
+<tr><td><strong>4</strong></td><td>件数を 4 にする</td><td></td></tr>
+<tr><td><strong>5</strong></td><td>合計を 30 にする</td><td>平均は 7.5</td></tr>
+<tr><td><strong>6</strong></td><td>同じ式をもう一度表示する</td><td>左が True なので右も計算し、7.5 &gt; 5 で True</td></tr>
+</table>
+<div class="tc">
+<h3 class="term tc-name">短絡評価<small>　short-circuit evaluation</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>and・or で、左だけで答えが決まったら、右を計算しないこと</p>
+<p class="tc-ana"><strong>たとえ：</strong>「財布を持っていて、かつ、店が開いている」なら買い物。財布がなければ、店を調べに行かない</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>short-circuit＝電気回路の短絡（ショート）。電流が近道するように、評価が途中で終わる</dd>
+<dt><strong>② 仕組み</strong></dt><dd><code>A and B</code> は A が偽なら B を飛ばす。 <code>A or B</code> は A が真なら B を飛ばす。左から評価するので、「安全確認」を左に書く</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>むだな計算を減らすため、また「確認してから使う」を1つの式で安全に書くために広まった</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>「会員でない、または、ポイントが0」なら割引なし、のような判定で、重い処理（ポイントの照会）を後ろにして速くする</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>「Noneでないかつ空でない」（ <code>memo is not None and memo != ""</code> ）のように、値がないときのエラーを防ぐ書き方でよく見る</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>短絡評価</strong>は and・or の右を飛ばす。<strong>優先順位</strong>は演算子の計算の順。Excelの AND() 関数は、短絡評価をしない</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「and の左右を入れ替えても同じ」は誤解。答えの真偽は同じでも、右にエラーになる式があると、順番で止まるかどうかが変わる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　「だめ」と分かったら、そのあとは調べないこと</li>
+<li><strong>中学生</strong>　左だけで答えが決まったら、右の計算をしないしくみ</li>
+<li><strong>高校生</strong>　論理積・論理和で、左辺で結果が確定すると右辺を評価しない方式</li>
+<li><strong>IT未経験の社会人</strong>　最初の条件で不合格なら、残りの確認を省く手順</li>
+<li><strong>専門家</strong>　非正格な論理演算。右辺の副作用や例外の有無が左辺の値に依存する</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：買い物は人が判断して止めるが、短絡評価は書いた順番だけで決まる。順番を逆に書くと、店を調べに行って止まることもある</p>
+</div>
+</div>
+</div>
+<h2>3-6 型の変換</h2>
+<p>型の違う値どうしを計算するとき、言語は<strong>型の変換</strong>（type conversion）をします。自動でするものを<strong>暗黙の型変換</strong>、自分で書くものを<strong>明示的な型変換</strong>（キャスト）と呼びます。</p>
+<p><strong>コード3-7 Pythonの型変換</strong> <small>（Python）</small></p>
+<pre><code>print(3 + 0.5)
+print(int("42") + 1)
+print(str(42) + "件")
+print(int(3.99))
+print(round(2.5), round(3.5))</code></pre>
+<p><strong>▶ 実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>3.5
+43
+42件
+3
+2 4</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>何をしているか</strong></th><th><strong>なぜそう書くか</strong></th></tr>
+<tr><td><strong>1</strong></td><td>整数3と実数0.5を足す</td><td>整数は自動で実数に変換され、3.5 になる（暗黙の型変換）</td></tr>
+<tr><td><strong>2</strong></td><td>文字列"42"を整数に変換してから1を足す</td><td>画面の入力欄の値は文字列なので、計算前に <code>int()</code> で変換する</td></tr>
+<tr><td><strong>3</strong></td><td>整数42を文字列に変換して"件"とつなぐ</td><td><code>str()</code> で文字列にすると、文字列どうしの連結になる</td></tr>
+<tr><td><strong>4</strong></td><td>3.99 を整数に変換する</td><td><code>int()</code> は四捨五入ではなく、0の方へ切り捨てるので 3</td></tr>
+<tr><td><strong>5</strong></td><td>2.5 と 3.5 を丸める</td><td>Pythonの <code>round()</code> は「ちょうど半分なら偶数の方へ」丸める（偶数丸め・銀行丸め）。2 と 4 になる</td></tr>
+</table>
+<p><strong>コード3-8 文字と数を「+」でつなぐと（わざと違う結果になる例）</strong> <small>（同じ意味の行を横にそろえて並べています）</small></p>
+<table>
+<tr><th>Python</th><th>TypeScript</th></tr>
+<tr><td><code style="white-space:pre">print("5" + str(3))</code></td><td><code style="white-space:pre">console.log("5" + 3);</code></td></tr>
+<tr><td><code style="white-space:pre">print(int("5") + 3)</code></td><td><code style="white-space:pre">console.log(Number("5") + 3);</code></td></tr>
+</table>
+<p><strong>▶ Python列の実行結果（Python 3.14で動作確認済み）</strong></p>
+<pre><code>53
+8</code></pre>
+<p><strong>▶ TypeScript列の実行結果（TypeScript 7.0＋Node.jsで動作確認済み）</strong></p>
+<pre><code>53
+8</code></pre>
+<table>
+<tr><th><strong>行</strong></th><th><strong>読み方</strong></th></tr>
+<tr><td>1</td><td>Pythonは文字列と数を <code>+</code> できないので、 <code>str(3)</code> で文字にしてから連結し "53"。TypeScriptは、数を<strong>自動で文</strong><strong>字列に変換して</strong>連結し "53"。結果は同じでも、Pythonは自分で変換を書く必要がある</td></tr>
+<tr><td>2</td><td>どちらも、文字列を数に変換してから足すので 8。TypeScriptの <code>Number()</code> は文字列を数に変える</td></tr>
+</table>
+<div class="warn">
+<p><strong>▲ 注意：「四捨五入」のつもりで round を使わない</strong></p>
+<p>金額の計算でPythonの <code>round()</code> を使うと、 <code>round(2.5)</code> が 2 になります。また、小数は2進数で正確に表せないことがあるため（第2巻（コンピューターとOS）2-4）、お金の計算では、整数（円）で計算するか、 <code>decimal</code> という標準ライブラリを使います。内製CRMで金額をどう計算しているかは<strong>職場で確認</strong>してください。</p>
+</div>
+<div class="tc">
+<h3 class="term tc-name">型変換<small>　type conversion</small></h3>
+<div class="tc-body">
+<p class="tc-one"><strong>一言で：</strong>値を、別の型の値に変えること</p>
+<p class="tc-ana"><strong>たとえ：</strong>両替。1000円札を100円玉10枚にするように、同じ価値を別の形にする</p>
+<dl class="tc-seven">
+<dt><strong>① 言葉の成り立ち</strong></dt><dd>type（型）＋conversion（変換）。自分で書く変換をキャスト（cast＝鋳型に流し込む）と呼ぶ</dd>
+<dt><strong>② 仕組み</strong></dt><dd><code>int("42")</code> は文字列→整数、 <code>str(42)</code> は整数→文字列。整数と実数の計算では、自動で実数にそろえる（暗黙の変換）</dd>
+<dt><strong>③ なぜ生まれたか</strong></dt><dd>画面やファイルから来る値はたいてい文字列。計算するには数に、表示するには文字列に変える必要がある</dd>
+<dt><strong>④ 世の中では</strong></dt><dd>通販サイトで入力した「数量」は文字列で届き、サーバーで整数に変換してから合計を計算している</dd>
+<dt><strong>⑤ 会社では</strong></dt><dd>CSV（第18章）から読んだ「応対時間」は文字列なので、集計の前に数に変換する。変換できない値（空欄など）があるとエラーになる</dd>
+<dt><strong>⑥ 似た言葉との違い</strong></dt><dd><strong>明示的な変換</strong>は自分で書く。<strong>暗黙の変換</strong>は言語が自動でする。<strong>丸め</strong>（round）は桁を減らすことで、型を変えるとは限らない</dd>
+<dt><strong>⑦ よくある誤解</strong></dt><dd>「 <code>int()</code> は四捨五入」は誤解。0の方への切り捨て。「 <code>round()</code> は四捨五入」も誤解で、偶数丸めになる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5>
+<ol>
+<li><strong>小学生</strong>　文字の「5」を、数の5にかえるようなこと</li>
+<li><strong>中学生</strong>　文字を数に、数を文字に、と値の種類を変えること</li>
+<li><strong>高校生</strong>　ある型の値を別の型で表すこと。明示的変換と暗黙の変換がある</li>
+<li><strong>IT未経験の社会人</strong>　入力された文字を計算用の数に直すような、形式の置き換え</li>
+<li><strong>専門家</strong>　型強制（coercion）とキャスト。情報の欠落（小数部の切捨て等）に注意</li>
+</ol>
+</div>
+<div class="warn">
+<p>たとえのずれ：両替は価値が変わらないが、型変換では 3.99→3 のように情報が消えたり、"abc" のように変換できずエラーになったりする</p>
+</div>
+</div>
+</div>
+<div class="tip">
+<p><strong>● 今の会社では：応対件数や待ち時間の計算で使う</strong></p>
+<ul>
+<li>電話システムの記録で、待ち時間が「秒」で出ていたら、 <code>// 60</code> と <code>% 60</code> で「分：秒」に直せる。</li>
+<li>「1件あたりの平均応対時間」は、件数が0の日に0で割らないよう、<code>件数 &gt; 0 and …</code> の順で書く（短絡評価）。</li>
+<li>電話システムの出力する時間の形式（秒か、「時:分:秒」の文字列か）は<strong>職場で確認</strong>。</li>
+</ul>
+</div>
+<div class="box">
+<p><strong>★ 試験ではこう出る</strong></p>
+<ul>
+<li>科目Bでは、 <code>mod</code> を使った「割り切れるか」「何番目か」の判定や、 <code>and</code> ・ <code>or</code> を含む条件式の真偽を問う問題が多い。擬似言語の優先順位表（3-4）は問題冊子に載っているので、覚えるより「表を読める」ことが大事。</li>
+</ul>
+</div>
+<p><strong>確認問題</strong>　答えを選ぶと、その場で正解と解説が出ます</p>
+<div class="qz" data-qid="問1" data-ans="エ">
+<p class="qz-stem"><strong>問1</strong> Pythonで <code>17 // 5</code> と <code>17 % 5</code> の値の組合せとして、正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 3 と 0.4</li><li data-k="イ"><strong>イ</strong> 3.4 と 2</li><li data-k="ウ"><strong>ウ</strong> 2 と 3</li><li data-k="エ"><strong>エ</strong> 3 と 2</li></ol>
+</div>
+
+<pre><code>print(2 + 3 * 4 - 6 // 4)</code></pre>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong> 次の式の値はどれか（Python）。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 13</li><li data-k="イ"><strong>イ</strong> 12.5</li><li data-k="ウ"><strong>ウ</strong> 19</li><li data-k="エ"><strong>エ</strong> 3</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="イ">
+<p class="qz-stem"><strong>問3</strong> 次のコードの3行目を実行したときの説明として、正しいものはどれか。</p>
+<div class="box">
+
+<pre><code>count = 0
+total = 10
+print(count != 0 and total / count &gt; 1)</code></pre>
+</div>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 0で割るのでエラーになる</li><li data-k="イ"><strong>イ</strong> False と表示される</li><li data-k="ウ"><strong>ウ</strong> True と表示される</li><li data-k="エ"><strong>エ</strong> 0 と表示される</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong> Pythonで <code>round(4.5)</code> の値はどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> 5</li><li data-k="イ"><strong>イ</strong> 4</li><li data-k="ウ"><strong>ウ</strong> 4.5</li><li data-k="エ"><strong>エ</strong> エラーになる</li></ol>
+</div>
+<div class="box">
+<div class="qz" data-qid="ボス" data-ans="ア">
+<p class="qz-stem"><strong>まとめ問題</strong> CRMで「平日の9時から18時まで（18時ちょうどは時間外）」を受付時間とする。曜日の番号 <code>day</code> （月曜0〜日曜6）と時刻 <code>hour</code> （0〜23の整数）で、受付時間内なら True になる式として、正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア"><strong>ア</strong> <code>day &lt; 5 and 9 &lt;= hour and hour &lt; 18</code></li><li data-k="イ"><strong>イ</strong> <code>day &lt; 5 or 9 &lt;= hour and hour &lt; 18</code></li><li data-k="ウ"><strong>ウ</strong> <code>day &lt;= 5 and 9 &lt; hour and hour &lt;= 18</code></li><li data-k="エ"><strong>エ</strong> <code>not day &lt; 5 and 9 &lt;= hour and hour &lt; 18</code></li></ol>
+</div>
+</div>
+<div class="pager"><span><a href="ch02.html">← 第2章　変数とデータ型</a></span><span><a href="ch04.html">第4章　選択と繰返し →</a></span></div></main></div><template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch03" data-qid="問1">
+<p><strong>問1 答え エ</strong> 17＝5×3＋2 なので、整数除算（商）は 3、剰余（あまり）は 2（3-1）。検算：Python 3.14で <code>print(17 // 5,</code> <code>17 % 5)</code> を実行し「3 2」を確認。イの 3.4 は <code>/</code> の答え。ウは商とあまりが逆。アの 0.4 は小数部分で、あまりではない。</p>
+</div></template><template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch03" data-qid="問2">
+<p><strong>問2 答え ア</strong>優先順位どおり、3*4＝12 と 6//4＝1 を先に計算し、2＋12−1＝13（3-4）。検算：Python 3.14で実行し 13 を確認。イは 6/4＝1.5 を引いた 12.5 で、 <code>//</code> を <code>/</code> と取り違えた誤り。ウは (2+3)*4−1 と足し算を先にした誤り。エは優先順位を無視して左から順に (((2+3)*4)−6)//4 と計算した誤り。</p>
+</div></template><template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch03" data-qid="問3">
+<p><strong>問3 答え イ</strong></p>
+<p><code>count != 0</code> が False なので、短絡評価で右の <code>total / count</code> は計算されず、全体は False（3-5）。検算：</p>
+<p>Python 3.14で実行し False を確認。アは短絡評価を知らない誤り。ウは and の左が偽なら全体も偽。エは and の結果は（ここでは）論理型の False。</p>
+</div></template><template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch03" data-qid="問4">
+<p><strong>問4 答え イ</strong> Pythonの <code>round()</code> は、ちょうど半分のとき偶数の方へ丸める（偶数丸め）ので 4（3-6）。検算：Python 3.14で実行し 4 を確認。アは四捨五入と考えた誤り。ウは丸めていない。エはエラーにはならない。</p>
+</div></template><template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch03" data-qid="ボス">
+<p><strong>まとめ問題 答え ア</strong>平日は月〜金で 0〜4 なので <code>day &lt; 5</code> 。9時を含み18時を含まないので <code>9 &lt;= hour and hour &lt; 18</code> 。全部「かつ」でつなぐ（3-2・3-3）。検算：Pythonで全7曜日×24時間の168通りを調べ、アだけが仕様と一致することを確認。イは <code>or</code> のため土日でも9〜17時なら True、さらに優先順位で <code>and</code> が先に計算されるので、平日なら夜中でもTrue になる。ウは土曜（5）を含み、9時を含まず18時を含んでしまう。エは <code>not</code> で平日と休日が逆になる。</p>
+</div></template><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../app.js" defer></script></body></html>
