@@ -1,0 +1,159 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第16巻 第5章 Linuxサーバーを立てる | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第16巻 第5章 Linuxサーバーを立てる。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"><link rel="stylesheet" href="../lab.css"></head><body data-p="vol16/ch05.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第16巻 実践編</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><h4>コンピュータに命令する</h4><a class="" href="ch01.html">第1章 ターミナルの基本</a><h4>Git・GitHub</h4><a class="" href="ch02.html">第2章 Gitで記録を残す</a><a class="" href="ch03.html">第3章 枝分かれと、失敗の直し方</a><a class="" href="ch04.html">第4章 GitHubで共有し、公開する</a><h4>サーバーとネットワーク</h4><a class="cur" href="ch05.html">第5章 Linuxサーバーを立てる</a><a class="" href="ch06.html">第6章 ネットワーク機器の設定（VLAN）</a><h4>速く動く</h4><a class="" href="ch07.html">第7章 ショートカットとターミナルの技</a></nav><main>
+<h1>第5章 Linuxサーバーを立てる</h1>
+<p class="subtitle">― サーバーを立てて、守って、直す</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 5</p>
+<p>遠くにあるLinuxのサーバーに入った、という設定で、調べる・ホームページを立てる・故障を直す、を通しで行います。この学習サイトでは、いくら壊しても「最初からやり直す」で元に戻ります。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>5日　1日目 5-1、2〜3日目 5-2、4日目 5-3、5日目 練習問題</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>作業の前に、<code>hostname</code> で今いるサーバーを確かめる。</li>
+<li>管理者の力は、<code>sudo</code> で要るときだけ使う。</li>
+<li>ページが見えるまでに、壁・サービス・設定・権限の4つの関門がある。</li>
+<li>壁（ufw）は、自分が入る口を許可してから動かす。</li>
+<li>動かす前に設定を調べ、直すときは1つずつ確かめる。</li>
+</ul>
+</div>
+<h2 id="s5-1">5-1 サーバーに入って、ようすを見る</h2>
+<p>サーバーは、離れた所にあることがほとんどです。ふつうは <strong>SSH</strong>（遠くのコンピュータを、暗号で守って操作する方法。<a href="../vol6/ch14.html">第6巻第14章</a>）で入ります。</p>
+<div class="cmdx"><code>ssh sato@203.0.113.10</code><dl><dt>ssh</dt><dd>遠くのコンピュータに入る</dd><dt>sato</dt><dd>向こうでの自分の名前</dd><dt>@203.0.113.10</dt><dd>入る相手の住所（IPアドレス）</dd></dl></div>
+
+<p>入ったら、作業の前に「どこにいるか・元気か」を見ます。</p>
+<p class="tabcap">表5-1 最初に見る4つ</p>
+<div class="tablewrap"><table>
+<thead><tr><th>命令</th><th>分かること</th><th>気を付ける目安</th></tr></thead>
+<tbody>
+<tr><td><code>hostname</code></td><td>今いるサーバーの名前</td><td>まちがったサーバーで作業しない</td></tr>
+<tr><td><code>df -h</code></td><td>ディスクの空き</td><td>80%を超えたら、増え方を調べる（目安。会社の決まりに従う）</td></tr>
+<tr><td><code>free -h</code></td><td>メモリの空き</td><td>空きがほとんどない状態が続くなら調べる</td></tr>
+<tr><td><code>ip a</code></td><td>自分のIPアドレス</td><td>手順書の住所と合っているか</td></tr>
+</tbody></table></div>
+
+<h3>管理者の力は、要るときだけ</h3>
+<p>サーバー全体に関わる作業には、管理者（root）の力が要ります。ずっと管理者のまま作業すると、打ち間違い1つで全体を壊せてしまいます。そこで、ふだんは普通の利用者で入り、必要な命令の前にだけ <code>sudo</code>（スードゥ）を付けます。だれが何をしたかも記録に残ります。</p>
+<div class="lab" id="lab-s1" data-lab="s1"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<h2 id="s5-2">5-2 ホームページのサーバーを立てる</h2>
+<p>ページが見えるまでに、頼みは次の4つを通ります。<strong>どこか1つでも閉じていると、見えません</strong>。</p>
+<figure id="fig5-1"><svg viewBox="0 0 380 330" role="img" aria-label="上から、ブラウザ、守りの壁、nginxのサービス、設定ファイル、index.html の順に矢印でつながる" style="max-width:100%;height:auto">
+<rect x="90" y="10" width="200" height="42" rx="9" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="1.6"/><text x="190.0" y="36" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">利用者のブラウザ</text><line x1="190" y1="52" x2="190.0" y2="65.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="184.5,65.0 190,74 195.5,65.0" fill="#1a1a1a"/><text x="204" y="68" text-anchor="start" font-size="12" fill="#1a1a1a">http://203.0.113.10/</text><rect x="60" y="74" width="260" height="48" rx="9" fill="#fdecea" stroke="#b91c1c" stroke-width="1.6"/><text x="190.0" y="94" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">① 守りの壁（ufw）</text><text x="190.0" y="113" text-anchor="middle" font-size="13" fill="#1a1a1a">80番を通すか</text><line x1="190" y1="122" x2="190.0" y2="135.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="184.5,135.0 190,144 195.5,135.0" fill="#1a1a1a"/><rect x="60" y="144" width="260" height="48" rx="9" fill="#e8f5ec" stroke="#15803d" stroke-width="1.6"/><text x="190.0" y="164" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">② サービス（nginx）</text><text x="190.0" y="183" text-anchor="middle" font-size="13" fill="#1a1a1a">動いているか</text><line x1="190" y1="192" x2="190.0" y2="205.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="184.5,205.0 190,214 195.5,205.0" fill="#1a1a1a"/><rect x="60" y="214" width="260" height="48" rx="9" fill="#fff3d6" stroke="#b45309" stroke-width="1.6"/><text x="190.0" y="234" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">③ 設定ファイル</text><text x="190.0" y="253" text-anchor="middle" font-size="13" fill="#1a1a1a">どのフォルダを見せるか</text><line x1="190" y1="262" x2="190.0" y2="275.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="184.5,275.0 190,284 195.5,275.0" fill="#1a1a1a"/><rect x="60" y="284" width="260" height="40" rx="9" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="1.6"/><text x="190.0" y="309" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">④ index.html　読む権限はあるか</text>
+</svg>
+<figcaption>図5-1 ページが見えるまでの4つの関門</figcaption></figure>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> nginx エンジンエックス</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：頼まれたページを返す、ホームページ用のサーバーソフト</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：受付の人。「このページをください」と言われると、決められた棚から紙を出して渡す</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>engine x（エンジン・エックス）を縮めた名前</dd>
+<dt>② 仕組み</dt><dd>80番の口で待ち、頼まれた住所を設定ファイルに照らして、決められたフォルダのファイルを返す。複数の働き手（ワーカー）が分担する</dd>
+<dt>③ なぜ生まれたか</dt><dd>同時に来る大勢の利用者を、少ないメモリでさばくため</dd>
+<dt>④ 世の中では</dt><dd>Apache（アパッチ）と並んで、広く使われているWebサーバー</dd>
+<dt>⑤ 会社では</dt><dd>社内のページや、開発したシステムの入口に置かれていることが多い。どのサーバーで動いているかは、職場で確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>Webサーバーは役割の名前。nginx は、その役割をするソフトの名前の1つ</dd>
+<dt>⑦ よくある誤解</dt><dd>「入れたら全部が公開される」は誤解。見せるのは、設定ファイルで決めたフォルダの中だけ</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> ホームページを見せてくれる係</li><li><strong>中学生</strong> ページをくださいと言われたら、渡すプログラム</li><li><strong>高校生</strong> 決めた場所のファイルを、ブラウザに返すサーバーソフト</li><li><strong>IT未経験の社会人</strong> 会社のホームページの受付係</li><li><strong>専門家</strong> イベント駆動型のHTTPサーバー兼リバースプロキシ</li></ol></div>
+<p class="drift">たとえのずれ：受付の人は1人ずつ相手をするが、nginx は何千もの頼みを同時に受け持つ</p>
+</div>
+</div>
+
+<p>入れるのは2行です。</p>
+<div class="cmdx"><code>sudo apt update
+sudo apt install nginx -y</code><dl><dt>sudo</dt><dd>管理者の力で</dd><dt>apt update</dt><dd>ソフトの一覧を新しくする。先にしないと、古い物が入ることがある</dd><dt>apt install nginx</dt><dd>nginx を入れる。Ubuntu では、入れるとすぐ動き始める</dd><dt>-y</dt><dd>確認に「はい」と答える</dd></dl></div>
+<p class="tabcap">表5-2 サービスを扱う命令（systemctl）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>命令</th><th>すること</th></tr></thead>
+<tbody>
+<tr><td><code>systemctl status nginx</code></td><td>状態を見る</td></tr>
+<tr><td><code>sudo systemctl start nginx</code></td><td>動かす</td></tr>
+<tr><td><code>sudo systemctl stop nginx</code></td><td>止める</td></tr>
+<tr><td><code>sudo systemctl reload nginx</code></td><td>止めずに、設定だけ読み直す</td></tr>
+<tr><td><code>sudo systemctl restart nginx</code></td><td>止めて、動かし直す（少しの間、見えなくなる）</td></tr>
+<tr><td><code>sudo systemctl enable nginx</code></td><td>電源を入れ直しても、自動で動くようにする</td></tr>
+</tbody></table></div>
+
+<p><code>start</code> は「今、動かす」、<code>enable</code> は「次に電源が入ったときも動く」。別のことなので、両方を確かめます。</p>
+<h3>守りの壁は、順番を間違えない</h3>
+<p><span data-src="ubuntu-ufw">Ubuntuの標準の壁は <code>ufw</code> で、入れたばかりのときは止まっています。</span>動かすと、許可していない口は全部閉まります。<strong>自分が入る口（SSH）を先に許可してから</strong>、動かします。</p>
+<div class="cmdx"><code>sudo ufw allow OpenSSH
+sudo ufw allow 80/tcp
+sudo ufw enable</code><dl><dt>ufw allow OpenSSH</dt><dd>自分が入る口（22番）を通す。いちばん先に</dd><dt>ufw allow 80/tcp</dt><dd>ホームページの口を通す</dd><dt>ufw enable</dt><dd>壁を動かす</dd></dl></div>
+<div class="lab" id="lab-s2" data-lab="s2"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<div class="memo"><p><strong>本物で公開するなら、もう1つ要ります</strong></p><p>この練習は <code>http://</code> のままです。本物では、通信を暗号で守る <code>https://</code> にするため、証明書を入れて443番の口も通します（しくみは<a href="../vol3/ch09.html">第3巻第9章</a>）。クラウドのサーバーなら、クラウド側の壁（セキュリティグループなど）の設定も別に要ります。</p></div>
+<h2 id="s5-3">5-3 止まったサーバーを直す</h2>
+<p>「見えない」と言われたら、<strong>出方</strong>を見ると、どこを疑うかが決まります。</p>
+<p class="tabcap">表5-3 出方と、最初に疑う所</p>
+<div class="tablewrap"><table>
+<thead><tr><th>ブラウザの出方</th><th>意味</th><th>最初に見る所</th></tr></thead>
+<tbody>
+<tr><td>ずっと待たされて、時間切れ</td><td>途中で止められている</td><td>守りの壁、ネットワーク</td></tr>
+<tr><td>すぐに「接続が拒否された」</td><td>届いたが、返事をする人がいない</td><td>サービスが動いているか</td></tr>
+<tr><td>403 Forbidden</td><td>返事は来たが、見せてもらえない</td><td>ファイルの権限、入口のファイルの有無</td></tr>
+<tr><td>404 Not Found</td><td>返事は来たが、そのファイルがない</td><td>住所のつづり、置いた場所</td></tr>
+<tr><td>500 番台</td><td>中のプログラムが失敗した</td><td>エラーの記録、最近の変更</td></tr>
+</tbody></table></div>
+<figure id="fig5-2"><svg viewBox="0 0 380 290" role="img" aria-label="上から順に、症状を確かめる、状態を見る、設定を調べる、記録を読む、1つ直して確かめる" style="max-width:100%;height:auto">
+<rect x="60" y="10" width="260" height="42" rx="9" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="1.6"/><text x="190.0" y="36" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">① 同じ症状を、自分で確かめる</text><line x1="190" y1="52" x2="190.0" y2="57.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="184.5,57.0 190,66 195.5,57.0" fill="#1a1a1a"/><rect x="60" y="66" width="260" height="42" rx="9" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="1.6"/><text x="190.0" y="92" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">② 状態を見る（systemctl status）</text><line x1="190" y1="108" x2="190.0" y2="113.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="184.5,113.0 190,122 195.5,113.0" fill="#1a1a1a"/><rect x="60" y="122" width="260" height="42" rx="9" fill="#fff3d6" stroke="#b45309" stroke-width="1.6"/><text x="190.0" y="148" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">③ 設定を調べる（nginx -t）</text><line x1="190" y1="164" x2="190.0" y2="169.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="184.5,169.0 190,178 195.5,169.0" fill="#1a1a1a"/><rect x="60" y="178" width="260" height="42" rx="9" fill="#fff3d6" stroke="#b45309" stroke-width="1.6"/><text x="190.0" y="204" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">④ 記録を読む（error.log）</text><line x1="190" y1="220" x2="190.0" y2="225.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="184.5,225.0 190,234 195.5,225.0" fill="#1a1a1a"/><rect x="60" y="234" width="260" height="42" rx="9" fill="#e8f5ec" stroke="#15803d" stroke-width="1.6"/><text x="190.0" y="260" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">⑤ 1つ直して、また確かめる</text>
+</svg>
+<figcaption>図5-2 直すときの順番。1つ直すごとに①に戻る</figcaption></figure>
+<div class="lab" id="lab-s3" data-lab="s3"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<div class="tip"><p><strong>会社の場面：直した後にすること</strong></p><p>「いつ・何が起きたか」「原因」「どう直したか」「次に防ぐ方法」の4つを残します。設定ファイルを第2章のGitで記録しておくと、「昨日、だれが、どの行を変えたか」がすぐ分かり、前の形にも戻せます。</p></div>
+
+<h2 id="s5-q">5-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　<code>sudo</code> を使う理由として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 命令を、ふつうより速く実行するため</li><li data-k="イ">イ パスワードを打たずに、だれでもサーバーに入れるようにするため</li><li data-k="ウ">ウ 必要な命令だけを管理者の力で実行し、ふだんの間違いの被害を小さくするため</li><li data-k="エ">エ 実行した命令を記録に残さず、だれが作業したのかを、ほかの人に知られないようにするため</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　新しいサーバーで守りの壁（ufw）を動かすとき、遠くから作業している人が最初にすることはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 自分が入る口（SSH）を通す許可を入れる</li><li data-k="イ">イ <code>ufw enable</code> で、先に壁を動かす</li><li data-k="ウ">ウ 80番の口を閉じる</li><li data-k="エ">エ サーバーの電源を入れ直す</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　<code>systemctl enable nginx</code> の説明として、正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア nginx を、今すぐ止める</li><li data-k="イ">イ nginx の設定ファイルに書き間違いがないか、動かす前に調べる</li><li data-k="ウ">ウ nginx を、最新の版に入れ替える</li><li data-k="エ">エ 電源を入れ直した後も、nginx が自動で動くようにする</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　ブラウザでサーバーを開くと、長く待たされて時間切れになる。サーバーの中で <code>curl localhost</code> を打つと、すぐにページが返ってくる。最も疑わしいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 見せるページのファイルが、間違って消されている</li><li data-k="イ">イ 守りの壁で、外からの80番が止められている</li><li data-k="ウ">ウ nginx が止まっている</li><li data-k="エ">エ 設定ファイルに、書き間違いがある</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ア">
+<p class="qz-stem"><strong>問5</strong>　<code>ls -l</code> で見たページのファイルが <code>-rw------- 1 root root</code> だった。ブラウザには 403 と出る。直し方として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア <code>sudo chmod 644</code> で、ほかの人も読めるようにする</li><li data-k="イ">イ <code>sudo chmod 777</code> で、だれでも何でもできるようにする</li><li data-k="ウ">ウ <code>sudo rm</code> で、そのファイルを消す</li><li data-k="エ">エ nginx を入れ直す</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong>　（架空の場面）朝、「社内のページが見えない」と連絡が来た。昨日の夕方に、担当者が nginx の設定を1行変えて、確かめずに帰ったという。最も適切な進め方はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 急いでいるので、サーバーの電源を入れ直し、直らなければもう一度入れ直す</li><li data-k="イ">イ 変えた行が分からないので、設定ファイルを全部消す。インターネットで見つけた、よく使われているという設定に丸ごと入れ替えてから動かす</li><li data-k="ウ">ウ 症状を自分で確かめ、サービスの状態を見て、<code>nginx -t</code> で書き間違いの行を調べ、直してもう一度調べてから動かす</li><li data-k="エ">エ 思い当たる所を5か所まとめて直し、見えるようになったら終わりにする</li></ol>
+</div>
+
+<h2 id="s5-c">5-c チェックリスト</h2>
+<p>できるようになったこと</p>
+<ul>
+<li>サーバーに入って最初に見る4つを言える。</li>
+<li>ホームページのサーバーを立てて、外から見えるようにできる。</li>
+<li>守りの壁を動かす順番と、その理由を言える。</li>
+<li>「時間切れ・拒否・403・404」から、どこを疑うかを言える。</li>
+<li>動かす前に設定を調べる習慣が付いた。</li>
+</ul>
+
+<h2 id="s5-r">出典</h2>
+<ul>
+<li>Ubuntu Server documentation「Firewalls」（ufw の説明）。https://documentation.ubuntu.com/server/how-to/security/firewalls（2026年12月24日確認）</li>
+<li>nginx「Beginner’s Guide」（設定ファイルの形と、読み直し方）。https://nginx.org/docs/beginners_guide.html（2026年12月24日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch05" data-qid="問1"><p>問1 正解 <strong>ウ</strong>　ずっと管理者のままでいるより、間違いの被害が小さい。使った記録も残るので、エは逆。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch05" data-qid="問2"><p>問2 正解 <strong>ア</strong>　許可する前に動かすと、自分も入れなくなる。離れた所にあると、直しに行くこともできない。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch05" data-qid="問3"><p>問3 正解 <strong>エ</strong>　今動かすのは <code>start</code>。両方を一度にするなら <code>enable --now</code>。イは <code>nginx -t</code>。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch05" data-qid="問4"><p>問4 正解 <strong>イ</strong>　中では正しく返せているので、サービス・設定・ファイルは問題ない。外から届く途中で止められている。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch05" data-qid="問5"><p>問5 正解 <strong>ア</strong>　nginx は <code>www-data</code> という利用者で動くので、「ほかの人が読む」の許可が要る。イでも見えるが、だれでも書き換えられるようになり危険。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch05" data-qid="ボス"><p>まとめ問題 正解 <strong>ウ</strong>　確かめる → 絞る → 1つ直す → また確かめる。アは設定が間違ったままなので直らない。イは元の設定を失う。エは、何が原因だったのか分からなくなる（5-3）。</p></div></template>
+
+<div class="pager"><span><a href="ch04.html">← 第4章 GitHubで共有し、公開する</a></span><span><a href="ch06.html">第6章 ネットワーク機器の設定（VLAN） →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../lab.js"></script><script src="../app.js" defer></script></body></html>

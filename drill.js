@@ -8,8 +8,8 @@ var $=function(id){return document.getElementById(id);};
 var rec=P.load();
 function save(){ P.save(rec); }
 /* ---- 範囲 ---- */
-var VN=['','ネットワーク','コンピューター','セキュリティ','プログラミング','データベース','Linux・クラウド','システム開発','経営・法務','データ分析','AI','デザイン','AWS入門','支援士','AWS設計','高度試験'];
-var SETS=[['all','全部','第1〜15巻',function(){return true;}],['fe','基本情報だけ','第1〜11巻',function(v){return v<=11;}]];
+var VN=['','ネットワーク','コンピューター','セキュリティ','プログラミング','データベース','Linux・クラウド','システム開発','経営・法務','データ分析','AI','デザイン','AWS入門','支援士','AWS設計','高度試験','実践編'];
+var SETS=[['all','全部','第1〜16巻',function(){return true;}],['fe','基本情報だけ','第1〜11巻',function(v){return v<=11;}]];
 var scope='all'; try{ scope=localStorage.getItem('kb-scope')||'all'; }catch(e){}
 function inScope(d){ for(var k=0;k<SETS.length;k++) if(SETS[k][0]===scope) return SETS[k][3](d.v); return String(d.v)===scope; }
 function scopeName(){ for(var k=0;k<SETS.length;k++) if(SETS[k][0]===scope) return SETS[k][1]+'（'+SETS[k][2]+'）'; return '第'+scope+'巻 '+VN[+scope]; }

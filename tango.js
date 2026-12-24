@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 var D=window.TANGO||[], P=window.PLAYER;
-var VN=['','ネットワーク','コンピューター','セキュリティ','プログラミング','データベース','Linux・クラウド','システム開発','経営・法務','データ分析','AI','デザイン','AWS入門','支援士','AWS設計','高度試験'];
+var VN=['','ネットワーク','コンピューター','セキュリティ','プログラミング','データベース','Linux・クラウド','システム開発','経営・法務','データ分析','AI','デザイン','AWS入門','支援士','AWS設計','高度試験','実践編'];
 function $(id){ return document.getElementById(id); }
 function esc(t){ return String(t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
@@ -28,7 +28,7 @@ function buildVols(){
   var box=$('vols'), per={};
   D.forEach(function(r){ per[r[2]]=(per[r[2]]||0)+1; });
   var h='<button role="radio" class="all" data-v="0" aria-checked="true"><b>全巻</b><small>'+D.length+'語</small></button>';
-  for(var v=1;v<=15;v++){ if(per[v]) h+='<button role="radio" data-v="'+v+'" aria-checked="false"><b>第'+v+'巻</b><small>'+esc(VN[v])+'</small><small>'+per[v]+'語</small></button>'; }
+  for(var v=1;v<=16;v++){ if(per[v]) h+='<button role="radio" data-v="'+v+'" aria-checked="false"><b>第'+v+'巻</b><small>'+esc(VN[v])+'</small><small>'+per[v]+'語</small></button>'; }
   box.innerHTML=h;
   box.querySelectorAll('button').forEach(function(b){
     b.addEventListener('click',function(){ vol=+b.dataset.v; box.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-checked',x===b?'true':'false'); }); refresh(); });

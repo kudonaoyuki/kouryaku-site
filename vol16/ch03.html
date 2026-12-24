@@ -1,0 +1,133 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第16巻 第3章 枝分かれと、失敗の直し方 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第16巻 第3章 枝分かれと、失敗の直し方。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"><link rel="stylesheet" href="../lab.css"></head><body data-p="vol16/ch03.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第16巻 実践編</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><h4>コンピュータに命令する</h4><a class="" href="ch01.html">第1章 ターミナルの基本</a><h4>Git・GitHub</h4><a class="" href="ch02.html">第2章 Gitで記録を残す</a><a class="cur" href="ch03.html">第3章 枝分かれと、失敗の直し方</a><a class="" href="ch04.html">第4章 GitHubで共有し、公開する</a><h4>サーバーとネットワーク</h4><a class="" href="ch05.html">第5章 Linuxサーバーを立てる</a><a class="" href="ch06.html">第6章 ネットワーク機器の設定（VLAN）</a><h4>速く動く</h4><a class="" href="ch07.html">第7章 ショートカットとターミナルの技</a></nav><main>
+<h1>第3章 枝分かれと、失敗の直し方</h1>
+<p class="subtitle">― 本流を壊さずに試し、失敗しても戻れる</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 3</p>
+<p>Gitのよさは「安心して試せる」ことです。枝を作って合わせる、ぶつかりを直す、5つの場面で元に戻す、を練習します。ここまでできれば、チームの開発に入る準備ができます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>4日　1日目 3-1、2日目 3-2、3日目 3-3、4日目 練習問題</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>枝を分けると、本流（<code>main</code>）をそのままにして試せる。</li>
+<li><code>git merge</code> は「今いる枝」に取り込む。先に <code>main</code> に戻る。</li>
+<li>コンフリクトは故障ではない。人が決めて、印を消し、<code>add</code> して <code>commit</code> する。</li>
+<li>送った後の取り消しは <code>revert</code>、送る前なら <code>reset</code> も使える。</li>
+<li><code>--hard</code> と <code>restore</code> は、書きかけを消す。打つ前に確かめる。</li>
+</ul>
+</div>
+<h2 id="s3-1">3-1 枝を作る ― 本流を壊さずに試す</h2>
+<p>公開中のページを直しながら、新しいページも作りたい。1つのフォルダで両方を進めると、作りかけが混ざります。<strong>ブランチ</strong>（枝）を作ると、本流（<code>main</code>）をそのままにして、別の流れで作業できます。</p>
+<figure id="fig3-1"><svg viewBox="0 0 380 230" role="img" aria-label="本流 main の線から menu の枝が分かれ、2つ記録したあと、main に取り込まれる。その間に main でも急ぎの直しが1つ記録されている" style="max-width:100%;height:auto">
+<path d="M30 70H350" stroke="#0a6fd6" stroke-width="4"/><path d="M110 70Q130 150 160 150H230Q260 150 290 70" stroke="#c2410c" stroke-width="4" fill="none"/><circle cx="50" cy="70" r="11" fill="#fff" stroke="#0a6fd6" stroke-width="4"/><circle cx="110" cy="70" r="11" fill="#fff" stroke="#0a6fd6" stroke-width="4"/><circle cx="200" cy="70" r="11" fill="#fff" stroke="#0a6fd6" stroke-width="4"/><circle cx="290" cy="70" r="11" fill="#fff" stroke="#0a6fd6" stroke-width="4"/><circle cx="165" cy="150" r="11" fill="#fff" stroke="#c2410c" stroke-width="4"/><circle cx="225" cy="150" r="11" fill="#fff" stroke="#c2410c" stroke-width="4"/><text x="50" y="40" text-anchor="middle" font-size="13" fill="#1a1a1a">最初</text><text x="200" y="40" text-anchor="middle" font-size="13" fill="#1a1a1a">急ぎの直し</text><text x="290" y="40" text-anchor="middle" font-size="13" fill="#1a1a1a">合わせた</text><text x="340" y="100" text-anchor="middle" font-size="15" fill="#0a5bc4" font-weight="bold">main</text><text x="195" y="182" text-anchor="middle" font-size="14" fill="#c2410c" font-weight="bold">menu の枝で、新しいページ作り</text><text x="105" y="120" text-anchor="end" font-size="13" fill="#1a1a1a">分ける</text><text x="290" y="120" text-anchor="start" font-size="13" fill="#1a1a1a">取り込む</text><text x="190" y="216" text-anchor="middle" font-size="13" fill="#1a1a1a">枝の間は、お互いに影響しない</text>
+</svg>
+<figcaption>図3-1 枝を分けて、できあがったら本流に取り込む</figcaption></figure>
+<div class="cmdx"><code>git switch -c menu</code><dl><dt>git switch</dt><dd>枝を移る</dd><dt>-c</dt><dd>新しく作って（create）</dd><dt>menu</dt><dd>枝の名前。何をする枝か分かる言葉にする</dd></dl></div>
+<div class="cmdx"><code>git merge menu</code><dl><dt>git merge</dt><dd>合わせる</dd><dt>menu</dt><dd>取り込む枝。今いる枝のほうに入るので、先に main に戻っておく</dd></dl></div>
+
+<p>前からある <code>git checkout -b menu</code> も、同じ働きです。古い手順書ではこちらをよく見ます。</p>
+<div class="lab" id="lab-g3" data-lab="g3"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<h2 id="s3-2">3-2 ぶつかったとき（コンフリクト）</h2>
+<p>2つの枝で<strong>同じ所</strong>を別々に直していると、Gitはどちらが正しいか決められず、人に任せます。ファイルの中に、こんな印が入ります。</p>
+<div class="cmdx"><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+&lt;p&gt;Open 9:30&lt;/p&gt;
+=======
+&lt;p&gt;Open 10:00 - 21:00&lt;/p&gt;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; yoru</code><dl><dt>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</dt><dd>ここから、今いる枝の中身</dd><dt>=======</dt><dd>境目</dd><dt>&gt;&gt;&gt;&gt;&gt;&gt;&gt; yoru</dt><dd>ここまでが、取り込もうとした枝（yoru）の中身</dd></dl></div>
+
+<ol><li>ファイルを開き、残す形に直す。印の3行は全部消す。</li><li><code>git add</code> で「直し終わった」と伝える。</li><li><code>git commit</code> で、合わせた記録を残す。</li></ol>
+<p>同じファイルでも、離れた行を直しただけなら、自動で合わさります。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> コンフリクト conflict</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：同じ所を別々に直していて、自動では合わせられない状態</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：2人が同じ会議室を、同じ時間に予約しようとした状態。係の人が話を聞いて、どうするか決める</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>conflict＝衝突、食い違い</dd>
+<dt>② 仕組み</dt><dd>分かれる前・自分・相手の3つを見比べ、片方だけが直した所は自動で採り、両方が違う直し方をした所だけに印を付けて止まる</dd>
+<dt>③ なぜ生まれたか</dt><dd>だまってどちらかを選ぶと、だれかの直しが知らないうちに消えるため</dd>
+<dt>④ 世の中では</dt><dd>大勢で作るソフトでは、毎日のように起きる。こまめに取り込むほど、小さくて済む</dd>
+<dt>⑤ 会社では</dt><dd>枝を長く放っておかない。朝に受け取り、同じファイルを触る人とは先に声をかけ合う</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>エラー（失敗）とは違う。Gitは正しく動いていて、決めるのを人に頼んでいるだけ</dd>
+<dt>⑦ よくある誤解</dt><dd>「コンフリクトが出たら壊れた」は誤解。<code>git merge --abort</code> で、合わせる前にいつでも戻れる</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 同じ所を2人が違うふうに直して、どっちにするか決めていないこと</li><li><strong>中学生</strong> 別々の直しがぶつかって、人が選ぶ必要があること</li><li><strong>高校生</strong> 自動で合わせられない変更が、同じ場所にあること</li><li><strong>IT未経験の社会人</strong> 2人の直しが重なったときに出る「決めてください」の知らせ</li><li><strong>専門家</strong> 3方向マージで両側の差分が同じ領域に重なった状態</li></ol></div>
+<p class="drift">たとえのずれ：会議室はどちらか片方しか使えないが、コンフリクトは両方のよい所を合わせた形に直すこともできる</p>
+</div>
+</div>
+<div class="lab" id="lab-g4" data-lab="g4"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<h2 id="s3-3">3-3 失敗から戻す</h2>
+<p>戻し方は、<strong>「どこまで進んでいたか」</strong>で選びます。とくに、人に送った後かどうかが分かれ目です。</p>
+<p class="tabcap">表3-1 どの場面で、何を使うか</p>
+<div class="tablewrap"><table>
+<thead><tr><th>場面</th><th>使う命令</th><th>書きかけは</th><th>記録は</th></tr></thead>
+<tbody>
+<tr><td>書きかけを捨てたい</td><td><code>git restore ファイル</code></td><td>消える</td><td>そのまま</td></tr>
+<tr><td>ステージから降ろしたい</td><td><code>git restore --staged ファイル</code></td><td>残る</td><td>そのまま</td></tr>
+<tr><td>書きかけを、いったんよけたい</td><td><code>git stash</code> → <code>git stash pop</code></td><td>よけて、後で戻る</td><td>そのまま</td></tr>
+<tr><td>最後の記録のメモを直したい（送る前）</td><td><code>git commit --amend -m "…"</code></td><td>残る</td><td>作り直す</td></tr>
+<tr><td>記録を取り消したい（<strong>送った後</strong>）</td><td><code>git revert 番号</code></td><td>残る</td><td>打ち消す記録が増える</td></tr>
+<tr><td>記録をなかったことにしたい（送る前）</td><td><code>git reset --soft HEAD~1</code></td><td>残る（ステージに乗った形）</td><td>1つ減る</td></tr>
+<tr><td>書きかけごと前に戻りたい（送る前）</td><td><code>git reset --hard HEAD~1</code></td><td><strong>消える</strong></td><td>1つ減る</td></tr>
+</tbody></table></div>
+
+<p><code>HEAD</code>（ヘッド）は「今いる記録」、<code>HEAD~1</code> は「その1つ前」です。</p>
+<div class="warn"><p><strong>送った記録は、書き換えない</strong></p><p><code>--amend</code> や <code>reset</code> は、前の記録を別の物に置き換えます。人に送った後に行うと、相手の手元の記録と食い違い、混乱します。送った後は、打ち消す記録を足す <code>revert</code> を使います。</p></div>
+<div class="lab" id="lab-g5" data-lab="g5"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<div class="tip"><p><strong>reset しすぎたとき</strong></p><p>本物のGitには、いた場所の履歴を出す <code>git reflog</code> があります。消えたように見える記録も、しばらくは番号が残っているので、そこから戻せることがあります。一度も記録していない書きかけは戻せないので、<strong>迷ったら、先に記録</strong>しておきます。</p></div>
+
+<h2 id="s3-q">3-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。</p>
+<div class="qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong>　<code>menu</code> の枝の変更を <code>main</code> に取り込みたい。今は <code>menu</code> にいる。正しい順番はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア <code>git merge main</code> のあと、<code>git switch main</code></li><li data-k="イ">イ <code>git switch main</code> のあと、<code>git merge menu</code></li><li data-k="ウ">ウ <code>git merge menu</code> のあと、<code>git switch main</code></li><li data-k="エ">エ <code>git branch -d menu</code> のあと、<code>git merge menu</code></li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ウ">
+<p class="qz-stem"><strong>問2</strong>　枝を作る利点として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 作業中のファイルが自動でGitHubに送られ、ほかの人も続きを書けるようになる</li><li data-k="イ">イ ファイルの大きさが小さくなり、パソコンの空きが増える</li><li data-k="ウ">ウ <code>main</code> をいつでも使える状態に保ったまま、別の作業を進められる</li><li data-k="エ">エ コンフリクトが、絶対に起こらなくなる</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong>　コンフリクトの印が入ったファイルを開き、残す形に直して保存した。次に行うことはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア <code>git add</code> で直し終わったことを伝え、<code>git commit</code> で記録する</li><li data-k="イ">イ <code>git merge</code> を、もう一度最初から実行する</li><li data-k="ウ">ウ <code>git init</code> で、このフォルダの記録を最初から始め直して、合わせる作業をなかったことにする</li><li data-k="エ">エ 印は自動で消えるので、このまま <code>main</code> に戻る</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="エ">
+<p class="qz-stem"><strong>問4</strong>　昨日GitHubに送った記録の中に、間違った変更があった。ほかの人も、すでに受け取っている。取り消し方として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア <code>git reset --hard</code> で前に戻し、むりやり送る（<code>--force</code>）</li><li data-k="イ">イ ほかの人に、置き場を消して最初から写し直してもらう</li><li data-k="ウ">ウ <code>git commit --amend</code> で、昨日の記録を作り直す</li><li data-k="エ">エ <code>git revert</code> で打ち消す記録を作って、送る</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="イ">
+<p class="qz-stem"><strong>問5</strong>　<code>git restore index.html</code> を打つ前に確かめることとして、最も大事なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア GitHubにサインインしているか</li><li data-k="イ">イ まだ記録していない書きかけが消えてよいか</li><li data-k="ウ">ウ 枝の名前が英語になっているか</li><li data-k="エ">エ ファイルの大きさが、決められた量を超えていないか</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong>　（架空の場面）料金表のページを直している途中で、「トップページの電話番号が違う。すぐ直して」と連絡が来た。料金表はまだ半分で、公開できない。最も適切な進め方はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 料金表の書きかけと電話番号の直しを、まとめて1つの記録にして公開する</li><li data-k="イ">イ 料金表の書きかけは、公開できないので全部消す。電話番号を直して公開してから、料金表のページを、もう一度最初から作り直す</li><li data-k="ウ">ウ 書きかけを <code>git stash</code> でよけ、電話番号だけを直して記録・公開し、<code>git stash pop</code> で料金表の続きに戻る</li><li data-k="エ">エ 電話番号の直しは料金表が終わるまで待ってもらい、2つを一緒に公開する</li></ol>
+</div>
+
+<h2 id="s3-c">3-c チェックリスト</h2>
+<p>できるようになったこと</p>
+<ul>
+<li>枝を作る・移る・合わせる・消すができる。</li>
+<li>コンフリクトの印を読んで、直して、記録できる。</li>
+<li>書きかけを捨てる・よける・降ろす、を使い分けられる。</li>
+<li>送る前と送った後で、取り消し方が違う理由を言える。</li>
+</ul>
+
+<h2 id="s3-r">出典</h2>
+<ul>
+<li>Scott Chacon、Ben Straub「Pro Git」第2版 日本語訳（2.4 作業のやり直し、3.2 ブランチとマージの基本、7.7 リセットコマンド詳説）。https://git-scm.com/book/ja/v2（2026年12月24日確認）</li>
+<li>Git 公式文書 git-reset（reset・restore・revert の違いの案内）。https://code.googlesource.com/git/+/HEAD/Documentation/git-reset.txt（2026年12月24日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch03" data-qid="問1"><p>問1 正解 <strong>イ</strong>　取り込み先は「今いる枝」。main に移ってから menu を合わせる。アは、menu のほうに main を取り込むことになる。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch03" data-qid="問2"><p>問2 正解 <strong>ウ</strong>　本流を壊さずに試せる。枝は手元に作られるだけで、自動では送られない。合わせるときにコンフリクトは起こりうる。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch03" data-qid="問3"><p>問3 正解 <strong>ア</strong>　<code>add</code> が「解決した」の合図になる。印の3行は自動では消えないので、自分で消してから保存する。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch03" data-qid="問4"><p>問4 正解 <strong>エ</strong>　前の記録を残したまま打ち消すので、ほかの人の手元と食い違わない。アとウは、送った記録を書き換えることになる。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch03" data-qid="問5"><p>問5 正解 <strong>イ</strong>　最後に記録（またはステージに乗せた）中身に戻るので、書きかけは消える。迷うなら、先に <code>git stash</code> でよけるか、記録しておく。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch03" data-qid="ボス"><p>まとめ問題 正解 <strong>ウ</strong>　急ぎの直しだけを、小さく出せる。最初から料金表を別の枝で作っておけば、<code>main</code> に移るだけで済み、もっとよい。アは作りかけが公開される。</p></div></template>
+
+<div class="pager"><span><a href="ch02.html">← 第2章 Gitで記録を残す</a></span><span><a href="ch04.html">第4章 GitHubで共有し、公開する →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../lab.js"></script><script src="../app.js" defer></script></body></html>

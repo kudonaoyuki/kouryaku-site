@@ -1,0 +1,145 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第16巻 第4章 GitHubで共有し、公開する | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第16巻 第4章 GitHubで共有し、公開する。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"><link rel="stylesheet" href="../lab.css"></head><body data-p="vol16/ch04.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第16巻 実践編</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><h4>コンピュータに命令する</h4><a class="" href="ch01.html">第1章 ターミナルの基本</a><h4>Git・GitHub</h4><a class="" href="ch02.html">第2章 Gitで記録を残す</a><a class="" href="ch03.html">第3章 枝分かれと、失敗の直し方</a><a class="cur" href="ch04.html">第4章 GitHubで共有し、公開する</a><h4>サーバーとネットワーク</h4><a class="" href="ch05.html">第5章 Linuxサーバーを立てる</a><a class="" href="ch06.html">第6章 ネットワーク機器の設定（VLAN）</a><h4>速く動く</h4><a class="" href="ch07.html">第7章 ショートカットとターミナルの技</a></nav><main>
+<h1>第4章 GitHubで共有し、公開する</h1>
+<p class="subtitle">― 送る・受け取る・提案する・公開する</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 4</p>
+<p>手元の記録をGitHubに送り、ほかの人と一緒に進める方法と、ホームページとして公開する方法を練習します。本物のGitHubに登録しなくても、同じ流れをこのページの中で体験できます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>4日　1日目 4-1・4-2、2日目 4-3、3日目 4-4、4日目 練習問題</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>Gitは手元の道具、GitHubは置き場と共有のサービス。</li>
+<li>始めるときに <code>pull</code>、区切りで <code>push</code>。</li>
+<li><code>rejected</code> と出たら、先に受け取る。<code>--force</code> で押し込まない。</li>
+<li>プルリクエストは、<code>main</code> に入る前に見てもらう場所。</li>
+<li>公開する前に、前の記録の中まで確かめる。</li>
+</ul>
+</div>
+<h2 id="s4-1">4-1 GitとGitHubは、別の物</h2>
+<p><strong>Git</strong>は、手元で記録する道具です。<strong>GitHub</strong>（ギットハブ）は、その記録をインターネットに置いて、人と共有するサービスです。Gitだけでも使えますし、GitHubのほかに、GitLab（ギットラボ）のような似たサービスもあります。</p>
+<figure id="fig4-1"><svg viewBox="0 0 380 250" role="img" aria-label="上にGitHub、下に2人の手元。push で送り、pull で受け取る矢印" style="max-width:100%;height:auto">
+<rect x="120" y="14" width="140" height="62" rx="9" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.6"/><text x="190.0" y="41" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">GitHub</text><text x="190.0" y="60" text-anchor="middle" font-size="13" fill="#1a1a1a">みんなの置き場</text><rect x="14" y="160" width="150" height="64" rx="9" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="1.6"/><text x="89.0" y="188" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">佐藤さんの手元</text><text x="89.0" y="207" text-anchor="middle" font-size="13" fill="#1a1a1a">Gitの記録</text><rect x="216" y="160" width="150" height="64" rx="9" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="1.6"/><text x="291.0" y="188" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">中村さんの手元</text><text x="291.0" y="207" text-anchor="middle" font-size="13" fill="#1a1a1a">Gitの記録</text><line x1="76" y1="158" x2="134.3" y2="87.0" stroke="#0a5bc4" stroke-width="3"/><polygon points="138.5,90.4 140,80 130.0,83.5" fill="#0a5bc4"/><line x1="166" y1="80" x2="115.2" y2="150.7" stroke="#15803d" stroke-width="3"/><polygon points="110.8,147.5 110,158 119.7,153.9" fill="#15803d"/><line x1="304" y1="158" x2="245.7" y2="87.0" stroke="#0a5bc4" stroke-width="3"/><polygon points="250.0,83.5 240,80 241.5,90.4" fill="#0a5bc4"/><line x1="214" y1="80" x2="264.8" y2="150.7" stroke="#15803d" stroke-width="3"/><polygon points="260.3,153.9 270,158 269.2,147.5" fill="#15803d"/><text x="56" y="108" text-anchor="middle" font-size="13" fill="#0a5bc4" font-weight="bold">push 送る</text><text x="330" y="108" text-anchor="middle" font-size="13" fill="#15803d" font-weight="bold">pull 受け取る</text><text x="190" y="244" text-anchor="middle" font-size="13" fill="#1a1a1a">手元にも、全部の記録がある</text>
+</svg>
+<figcaption>図4-1 手元で記録して、GitHubを通して共有する</figcaption></figure>
+<p class="tabcap">表4-1 GitHubとのやり取り</p>
+<div class="tablewrap"><table>
+<thead><tr><th>命令</th><th>すること</th><th>いつ使うか</th></tr></thead>
+<tbody>
+<tr><td><code>git clone 住所</code></td><td>置き場を、記録ごと手元に写す</td><td>はじめて参加するとき。1回だけ</td></tr>
+<tr><td><code>git remote add origin 住所</code></td><td>送り先を登録する</td><td>手元で先に始めたとき。1回だけ</td></tr>
+<tr><td><code>git push</code></td><td>手元の記録を送る</td><td>区切りがついたとき</td></tr>
+<tr><td><code>git pull</code></td><td>新しい記録を受け取って、手元に合わせる</td><td>仕事を始めるとき</td></tr>
+<tr><td><code>git fetch</code></td><td>受け取るだけで、まだ合わせない</td><td>中身を見てから決めたいとき</td></tr>
+</tbody></table></div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> リモートリポジトリ remote repository</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：インターネットなど、手元とは別の所にある、記録の置き場</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：みんなで使う本棚。自分の机（手元）で書いたものを、できあがったら本棚に入れる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>remote（離れた）＋repository（置き場）。手元の置き場は「ローカルリポジトリ」</dd>
+<dt>② 仕組み</dt><dd>住所（URL）に <code>origin</code> のような短い名前を付けて登録し、<code>push</code> と <code>pull</code> でやり取りする。前の記録との違いだけを送る</dd>
+<dt>③ なぜ生まれたか</dt><dd>手元だけだと、パソコンが壊れたときに記録ごと失い、人と一緒に作業もできないため</dd>
+<dt>④ 世の中では</dt><dd>GitHub・GitLab のほか、会社の中のサーバーに置くこともある</dd>
+<dt>⑤ 会社では</dt><dd>会社の置き場は、だれが見られるか（Public か Private か、招いた人はだれか）を、最初に確かめる</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>共有フォルダは、同じファイルを直接書き換える。リモートリポジトリは、手元で作ってから記録単位で送る</dd>
+<dt>⑦ よくある誤解</dt><dd>「GitHubに置けば自動で同じになる」は誤解。<code>push</code> と <code>pull</code> をしない限り、中身は別々のまま</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> みんなで使う、記録の置き場所</li><li><strong>中学生</strong> インターネットの上にある、記録をしまう場所</li><li><strong>高校生</strong> 手元の記録を送ったり受け取ったりする相手</li><li><strong>IT未経験の社会人</strong> チームで共有する、記録の本棚</li><li><strong>専門家</strong> ローカルと参照・オブジェクトを同期する別のリポジトリ</li></ol></div>
+<p class="drift">たとえのずれ：本棚の本は1冊しかないが、Gitでは全員の手元に、最初からの記録がまるごとある。本棚が燃えても、だれかの手元から作り直せる</p>
+</div>
+</div>
+
+<h2 id="s4-2">4-2 送る・受け取る</h2>
+<div class="cmdx"><code>git push -u origin main</code><dl><dt>git push</dt><dd>手元の記録を送る</dd><dt>-u</dt><dd>送り先を覚えさせる。次からは git push だけでよい</dd><dt>origin</dt><dd>送り先に付けた名前</dd><dt>main</dt><dd>送る枝</dd></dl></div>
+
+<p>本物では、はじめて送るときに「だれが送るのか」の確認があります。<span data-src="gh-auth">GitHubは、サインインのパスワードを使った <code>push</code> を受け付けません。代わりに、専用の合言葉（パーソナルアクセストークン）か、SSHの鍵を使います。</span>ふつうは、最初に開くブラウザの画面でサインインすれば、道具が覚えてくれます。合言葉や鍵は、パスワードと同じように扱います。</p>
+<p>では、GitHubに送り、ほかの人の変更を受け取るところまでを通します。</p>
+<div class="lab" id="lab-h1" data-lab="h1"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<h2 id="s4-3">4-3 「変更の提案」で、確かめてもらう</h2>
+<p>チームでは、<code>main</code> に直接送らずに、枝を送って「取り込んでください」とお願いします。<span data-src="gh-pr">これが<strong>プルリクエスト</strong>（Pull Request）で、合わせる前に、変更について話し合い、見直すための場所です。</span></p>
+<figure id="fig4-2"><svg viewBox="0 0 380 300" role="img" aria-label="上から順に、枝を作る、直して記録する、枝をpush、プルリクエストを出す、見てもらってmainに取り込む。取り込んだら最初に戻る。直しの依頼があれば記録に戻る" style="max-width:100%;height:auto">
+<rect x="115" y="10" width="150" height="42" rx="9" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="1.6"/><text x="190.0" y="36" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">① 枝を作る</text><line x1="190" y1="52" x2="190.0" y2="57.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="184.5,57.0 190,66 195.5,57.0" fill="#1a1a1a"/><rect x="115" y="66" width="150" height="42" rx="9" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="1.6"/><text x="190.0" y="92" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">② 直して記録する</text><line x1="190" y1="108" x2="190.0" y2="113.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="184.5,113.0 190,122 195.5,113.0" fill="#1a1a1a"/><rect x="115" y="122" width="150" height="42" rx="9" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="1.6"/><text x="190.0" y="148" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">③ 枝を push</text><line x1="190" y1="164" x2="190.0" y2="169.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="184.5,169.0 190,178 195.5,169.0" fill="#1a1a1a"/><rect x="95" y="178" width="190" height="42" rx="9" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.6"/><text x="190.0" y="204" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">④ プルリクエストを出す</text><line x1="190" y1="220" x2="190.0" y2="225.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="184.5,225.0 190,234 195.5,225.0" fill="#1a1a1a"/><rect x="95" y="234" width="190" height="54" rx="9" fill="#e8f5ec" stroke="#15803d" stroke-width="1.6"/><text x="190.0" y="257" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">⑤ 見てもらって</text><text x="190.0" y="276" text-anchor="middle" font-size="13" fill="#1a1a1a">main に取り込む</text><path d="M95 261H40V31H105" fill="none" stroke="#6b7280" stroke-width="2.5"/><polygon points="105,25 115,31 105,37" fill="#6b7280"/><text x="46" y="146" text-anchor="start" font-size="12" fill="#1a1a1a">次の作業へ</text><path d="M285 199H338V87H275" fill="none" stroke="#b45309" stroke-width="2.5" stroke-dasharray="5 4"/><polygon points="275,81 265,87 275,93" fill="#b45309"/><text x="334" y="146" text-anchor="end" font-size="12" fill="#b45309">直しの依頼</text>
+</svg>
+<figcaption>図4-2 変更の提案の輪。見てもらって直す所があれば②に戻る</figcaption></figure>
+
+<p>見る人は、「まちがいがないか」に加えて「書いた人以外にも読めるか」を確かめます。お願いする側は、<strong>小さく出す</strong>（1つの目的だけ）、<strong>何のための変更かを書く</strong>、の2つを守ると、早く見てもらえます。</p>
+<div class="lab" id="lab-h2" data-lab="h2"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<h2 id="s4-4">4-4 ホームページとして公開する</h2>
+<p><strong>GitHub Pages</strong>（ギットハブ ページズ）を使うと、置き場の中のHTMLなどのファイルを、そのままホームページとして公開できます。<span data-src="gh-pages">無料の契約では、Public（だれでも見られる）の置き場で使えます。</span></p>
+<h3>実例：この学習サイトの作り</h3>
+<p>「ITのしくみ」も、この方法で公開しています。</p>
+<p class="tabcap">表4-2 この学習サイトの部品</p>
+<div class="tablewrap"><table>
+<thead><tr><th>部品</th><th>役割</th></tr></thead>
+<tbody>
+<tr><td>HTMLのファイル</td><td>1章で1ページ。文章・図・問題が入っている</td></tr>
+<tr><td>CSSのファイル</td><td>文字の大きさ・色・暗い画面など、見た目を決める</td></tr>
+<tr><td>JavaScriptのファイル</td><td>問題の答え合わせ、検索、動く図、この練習画面を動かす</td></tr>
+<tr><td>ブラウザの中の保存場所</td><td>読んだ章や、解いた問題の記録。GitHubには送られない</td></tr>
+<tr><td>GitHubの置き場</td><td>上のファイルを、Gitで記録して置いてある</td></tr>
+<tr><td>GitHub Pages</td><td><code>main</code> に送ると、新しい中身をホームページに出す</td></tr>
+</tbody></table></div>
+
+<p>裏でデータベースや計算のサーバーは動いていません。置いてあるファイルを配るだけの作りを<strong>静的サイト</strong>といいます。安く、速く、壊れにくい代わりに、利用者ごとにサーバー側で中身を変えることはできません。</p>
+<div class="warn"><p><strong>公開する前に、必ず確かめる</strong></p><ul><li>パスワード・鍵・社内の住所や機器の名前がないか。<strong>今のファイルだけでなく、前の記録の中も</strong>見る。</li><li>自分や同僚の名前、メールアドレスがないか。記録に残る <code>user.name</code> と <code>user.email</code> も見える。GitHubには、本物のアドレスを隠すための専用のアドレスがある。</li><li>写真や文章を、公開してよい許可があるか。</li><li>会社の物は、会社の許可なく公開しない。Private でも、個人の置き場に入れてよいかを先に確かめる。</li></ul></div>
+<div class="lab" id="lab-h3" data-lab="h3"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<h2 id="s4-q">4-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。</p>
+<div class="qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong>　GitとGitHubの説明として、正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Gitは記録する道具で、GitHubはその記録を置いて共有するサービス</li><li data-k="イ">イ Gitは有料版、GitHubは無料版の、同じソフト</li><li data-k="ウ">ウ GitはGitHubの中で動いているので、GitHubがないと記録できない</li><li data-k="エ">エ Gitは文章用、GitHubはプログラム用の道具</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ウ">
+<p class="qz-stem"><strong>問2</strong>　<code>git push</code> で <code>rejected … (fetch first)</code> と出た。最初に行うこととして適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア <code>git push --force</code> で、むりやり送る</li><li data-k="イ">イ <code>git init</code> で、記録を始め直す</li><li data-k="ウ">ウ <code>git pull</code> で新しい記録を受け取って合わせてから、もう一度送る</li><li data-k="エ">エ GitHubの置き場を消して、同じ名前で新しく作り直してから送る</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="イ">
+<p class="qz-stem"><strong>問3</strong>　プルリクエストの役割として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア GitHubの記録を、自動で毎朝、手元に受け取るための予約</li><li data-k="イ">イ 枝の変更を取り込む前に、中身を見て話し合うための場所</li><li data-k="ウ">ウ 間違えた記録を、だれにも知られずに消すための機能</li><li data-k="エ">エ 置き場の住所（URL）を、別の名前に変えるための申請</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="エ">
+<p class="qz-stem"><strong>問4</strong>　GitHubの画面でプルリクエストを <code>main</code> に取り込んだ。自分の手元の <code>main</code> について、正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 取り込んだ瞬間に、手元の <code>main</code> も自動で新しくなる</li><li data-k="イ">イ 手元の <code>main</code> は、消えてなくなる</li><li data-k="ウ">ウ 手元の <code>main</code> は、以後は使えなくなるので、作り直す</li><li data-k="エ">エ 手元で <code>git pull</code> をするまでは、前のまま</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="ア">
+<p class="qz-stem"><strong>問5</strong>　GitHub Pagesで公開できるものとして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア HTML・CSS・JavaScriptのファイルで作った、会社の案内のページ</li><li data-k="イ">イ 自分で書いたプログラムがサーバーで動き、注文をデータベースに書き込む通販サイト</li><li data-k="ウ">ウ 社員の勤怠をサーバー側で計算して、一人ずつ違う画面を返すシステム</li><li data-k="エ">エ 社外に出してはいけない、顧客の一覧を置くための社内用の共有フォルダ</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="エ">
+<p class="qz-stem"><strong>まとめ問題</strong>　（架空の場面）Privateで使ってきた個人の置き場を、作品として公開したい。今のファイルに問題はないが、半年前の記録に、社内のサーバーの住所とパスワードを書いたメモが入っていたことを思い出した。最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 今のファイルには入っていないので、そのままPublicに変える</li><li data-k="イ">イ メモを消した記録を1つ足してから、Publicに変える</li><li data-k="ウ">ウ 先にPublicに変え、だれも見ていない夜のうちに、半年前の記録だけを探して消す。パスワードは、見られていなければそのままでよい</li><li data-k="エ">エ パスワードを変え、問題のない今のファイルだけで新しい置き場を作って記録を最初から始め、そちらを公開する</li></ol>
+</div>
+
+<h2 id="s4-c">4-c チェックリスト</h2>
+<p>できるようになったこと</p>
+<ul>
+<li>GitとGitHubの違いを、人に説明できる。</li>
+<li>送る・受け取る・断られたときの直し方が分かる。</li>
+<li>プルリクエストを出して、取り込むまでの流れを言える。</li>
+<li>この学習サイトが、どんな部品でできているかを説明できる。</li>
+<li>公開する前に、どこを確かめるかを言える。</li>
+</ul>
+
+<h2 id="s4-r">出典</h2>
+<ul>
+<li>GitHub Docs「pull request について」。https://docs.github.com/ja/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests（2026年12月24日確認）</li>
+<li>GitHub Docs「GitHub への認証方法について」。https://docs.github.com/ja/authentication/keeping-your-account-and-data-secure/about-authentication-to-github（2026年12月24日確認）</li>
+<li>GitHub Docs「GitHub Pages サイトの発行ソースの構成」。https://docs.github.com/ja/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site（2026年12月24日確認）</li>
+<li>GitHub Docs「リポジトリからの機微なデータの削除」。https://docs.github.com/ja/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository（2026年12月24日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch04" data-qid="問1"><p>問1 正解 <strong>ア</strong>　Gitは手元だけでも使える。GitHubは置き場と、提案・見直しなどの機能を足したサービス。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch04" data-qid="問2"><p>問2 正解 <strong>ウ</strong>　手元にない記録がGitHubにある、という意味。アは、ほかの人の記録を消してしまうおそれがある。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch04" data-qid="問3"><p>問3 正解 <strong>イ</strong>　変更の中身（差分）を見ながら、質問や直しの依頼ができる。取り込むと <code>main</code> に入る。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch04" data-qid="問4"><p>問4 正解 <strong>エ</strong>　手元とGitHubは別々。<code>git switch main</code> で移り、<code>git pull</code> で受け取る。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch04" data-qid="問5"><p>問5 正解 <strong>ア</strong>　置いてあるファイルをそのまま配る仕組みなので、サーバー側で計算したり保存したりする物には向かない。だれでも見られるので、エは絶対に置かない。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch04" data-qid="ボス"><p>まとめ問題 正解 <strong>エ</strong>　前の記録も一緒に公開されるので、アとイでは見える。ウは、消す前に写されるかもしれない。会社の情報を個人の置き場に入れていたこと自体も、担当者に相談する（4-4）。</p></div></template>
+
+<div class="pager"><span><a href="ch03.html">← 第3章 枝分かれと、失敗の直し方</a></span><span><a href="ch05.html">第5章 Linuxサーバーを立てる →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../lab.js"></script><script src="../app.js" defer></script></body></html>

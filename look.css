@@ -208,3 +208,6 @@ header.top{background:#fafafc}[data-kb=dark] header.top{background:#161618}
 @media print{.fv{display:none}}
 /* 動く図の下の「動かない図」 */
 .mo:has(+.mo-alt){margin-bottom:.5rem}.mo-alt{margin:0 0 1.8rem}.mo-alt>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:0 .4rem;font-size:.9rem;color:var(--ac);-webkit-tap-highlight-color:transparent}.mo-alt>summary::-webkit-details-marker{display:none}.mo-alt>summary::before{content:"";width:.45em;height:.45em;border-right:2px solid;border-bottom:2px solid;transform:rotate(-45deg);transition:transform .2s}.mo-alt[open]>summary::before{transform:rotate(45deg)}.mo-alt>summary:active{opacity:.6}.mo-alt>figure{margin-top:.3rem}
+
+.tiles a.wide{grid-column:1/-1}
+.try{margin:1rem 0}.try a{display:block;background:var(--tint);border-radius:var(--r-m,12px);padding:.7rem 1rem;font-weight:600;line-height:1.5}

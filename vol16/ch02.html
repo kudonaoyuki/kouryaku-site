@@ -1,0 +1,145 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第16巻 第2章 Gitで記録を残す | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第16巻 第2章 Gitで記録を残す。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"><link rel="stylesheet" href="../lab.css"></head><body data-p="vol16/ch02.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第16巻 実践編</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><h4>コンピュータに命令する</h4><a class="" href="ch01.html">第1章 ターミナルの基本</a><h4>Git・GitHub</h4><a class="cur" href="ch02.html">第2章 Gitで記録を残す</a><a class="" href="ch03.html">第3章 枝分かれと、失敗の直し方</a><a class="" href="ch04.html">第4章 GitHubで共有し、公開する</a><h4>サーバーとネットワーク</h4><a class="" href="ch05.html">第5章 Linuxサーバーを立てる</a><a class="" href="ch06.html">第6章 ネットワーク機器の設定（VLAN）</a><h4>速く動く</h4><a class="" href="ch07.html">第7章 ショートカットとターミナルの技</a></nav><main>
+<h1>第2章 Gitで記録を残す</h1>
+<p class="subtitle">― 変更を、いつ・だれが・なぜと一緒に残す</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 2</p>
+<p>「最新」「最新2」「本当に最新」と名前を変えて残すやり方を卒業します。Gitの3つの場所を目で見ながら、記録する・違いを見る・入れてはいけない物を外す、までを自分の手で行います。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>3日　1日目 2-1・2-2、2日目 2-3、3日目 2-4〜練習問題</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>変更は「作業フォルダ → ステージ → 記録」の順に進む。</li>
+<li><code>git status</code> で今の状態、<code>git diff</code> で変わった行を見てから記録する。</li>
+<li>メモは「何を、どう変えたか」が後で分かる言葉にする。</li>
+<li>コミットは手元に残るだけ。送るのは別の命令（第4章）。</li>
+<li>鍵・個人の情報は、最初から記録しない。<code>.gitignore</code> に書いておく。</li>
+</ul>
+</div>
+<h2 id="s2-1">2-1 Gitは、何をしてくれるのか</h2>
+<p><code>報告書_最新.xlsx</code>、<code>報告書_最新2.xlsx</code>、<code>報告書_本当に最新.xlsx</code>。どれが新しいのか、何を変えたのか、後から分からなくなります。<strong>Git</strong>（ギット）は、ファイルの変更を「いつ・だれが・何を・なぜ」と一緒に記録する道具です。</p>
+<p class="tabcap">表2-1 名前で分けるやり方と、Gitの違い</p>
+<div class="tablewrap"><table>
+<thead><tr><th>知りたいこと</th><th>名前で分ける</th><th>Gitで記録する</th></tr></thead>
+<tbody>
+<tr><td>どれが新しいか</td><td>名前と日付から想像する</td><td>いつも1つだけ。前の中身は記録の中にある</td></tr>
+<tr><td>何を変えたか</td><td>2つを開いて見比べる</td><td><code>git diff</code> で、変わった行だけ出る</td></tr>
+<tr><td>なぜ変えたか</td><td>本人に聞く</td><td>記録に付けたメモを読む</td></tr>
+<tr><td>前に戻す</td><td>残していれば戻せる</td><td>記録した所なら、いつでも戻せる</td></tr>
+</tbody></table></div>
+
+<p>開発の仕事だけでなく、サーバーの設定ファイル、手順書、この学習サイトのようなホームページにも使えます。開発の流れの中での役割は、<a href="../vol7/ch11.html">第7巻第11章</a>で学びました。この章では、実際に手で動かします。</p>
+<h2 id="s2-2">2-2 3つの場所を、変更が進んでいく</h2>
+<figure id="fig2-1"><svg viewBox="0 0 380 250" role="img" aria-label="左から作業フォルダ、ステージ、記録の3つの箱。git add でステージへ、git commit で記録へ進む。git restore で左へ戻す" style="max-width:100%;height:auto">
+<rect x="12" y="20" width="104" height="86" rx="9" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="1.6"/><text x="64.0" y="49" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">作業フォルダ</text><text x="64.0" y="68" text-anchor="middle" font-size="13" fill="#1a1a1a">ふだん触る</text><text x="64.0" y="87" text-anchor="middle" font-size="13" fill="#1a1a1a">ファイル</text><rect x="138" y="20" width="104" height="86" rx="9" fill="#fff3d6" stroke="#b45309" stroke-width="1.6"/><text x="190.0" y="49" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">ステージ</text><text x="190.0" y="68" text-anchor="middle" font-size="13" fill="#1a1a1a">次に記録</text><text x="190.0" y="87" text-anchor="middle" font-size="13" fill="#1a1a1a">するもの</text><rect x="264" y="20" width="104" height="86" rx="9" fill="#e8f5ec" stroke="#15803d" stroke-width="1.6"/><text x="316.0" y="49" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">記録</text><text x="316.0" y="68" text-anchor="middle" font-size="13" fill="#1a1a1a">コミットの</text><text x="316.0" y="87" text-anchor="middle" font-size="13" fill="#1a1a1a">積み重ね</text><line x1="116" y1="50" x2="129.0" y2="50.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="129.0,55.5 138,50 129.0,44.5" fill="#1a1a1a"/><line x1="242" y1="50" x2="255.0" y2="50.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="255.0,55.5 264,50 255.0,44.5" fill="#1a1a1a"/><text x="127" y="130" text-anchor="middle" font-size="14" fill="#b45309" font-weight="bold">git add</text><text x="253" y="130" text-anchor="middle" font-size="14" fill="#15803d" font-weight="bold">git commit</text><line x1="190" y1="176" x2="73.0" y2="176.0" stroke="#6b7280" stroke-width="2"/><polygon points="73.0,170.5 64,176 73.0,181.5" fill="#6b7280"/><text x="127" y="166" text-anchor="middle" font-size="12" fill="#1a1a1a">git restore --staged</text><line x1="316" y1="214" x2="73.0" y2="214.0" stroke="#6b7280" stroke-width="2"/><polygon points="73.0,208.5 64,214 73.0,219.5" fill="#6b7280"/><text x="190" y="204" text-anchor="middle" font-size="12" fill="#1a1a1a">git restore（書きかけを捨てる）</text><text x="190" y="240" text-anchor="middle" font-size="13" fill="#1a1a1a">右へ進むと記録、左へ進むと元に戻す</text>
+</svg>
+<figcaption>図2-1 変更は、作業フォルダ → ステージ → 記録 の順に進む</figcaption></figure>
+
+<p>間に<strong>ステージ</strong>があるのは、変えたものの中から「今回の記録に入れるもの」を選ぶためです。直した文と、試しに変えた設定が混ざっていても、別々の記録に分けられます。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> コミット commit</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：ステージに乗せた変更に、メモと番号を付けて残した1つの記録</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：登山の途中で、写真を撮って日付と一言を書いておくこと。いつでもその地点の様子を見返せる</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>commit＝（責任を持って）確定する、預ける</dd>
+<dt>② 仕組み</dt><dd>ステージの中身・メモ・名前・日時・1つ前の記録の番号をまとめ、その全体から計算した番号（ハッシュ値）を付けて残す</dd>
+<dt>③ なぜ生まれたか</dt><dd>ファイル全体を何度も写して残すと、何を変えたのか、なぜ変えたのかが分からなくなるため</dd>
+<dt>④ 世の中では</dt><dd>GitHubで公開されているソフトは、最初から今までのコミットを、だれでも読める</dd>
+<dt>⑤ 会社では</dt><dd>「1つの目的で1つのコミット」が読みやすい。メモは「直した」ではなく「開店時間を10時に直した」のように、後で読む人に向けて書く</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>データベースの「コミット」は、一連の変更を確定すること。Gitのコミットは、記録を1つ増やすこと。「確定する」という感じは同じ</dd>
+<dt>⑦ よくある誤解</dt><dd>「コミットすればGitHubにも入る」は誤解。手元に残るだけで、送るには <code>git push</code> が要る</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 変えたところに、メモを付けてしまっておくこと</li><li><strong>中学生</strong> いつ・何を変えたかを、1つの記録にすること</li><li><strong>高校生</strong> 選んだ変更に説明と番号を付けて残す操作</li><li><strong>IT未経験の社会人</strong> 仕事の区切りごとに残す、作業の記録</li><li><strong>専門家</strong> ステージのスナップショットに親の参照と属性を付けたオブジェクト。IDは内容のハッシュ</li></ol></div>
+<p class="drift">たとえのずれ：写真は撮り直しても前の写真と関係がないが、コミットは「1つ前の記録」とつながっていて、途中だけを抜くと、後ろの記録の番号も変わる</p>
+</div>
+</div>
+
+<h2 id="s2-3">2-3 はじめての記録</h2>
+<p>毎日の流れは、この4つの繰り返しです。</p>
+<div class="cmdx"><code>git status
+git diff
+git add index.html
+git commit -m &quot;開店時間を直した&quot;</code><dl><dt>git status</dt><dd>今どうなっているかを見る。迷ったらこれ</dd><dt>git diff</dt><dd>前の記録から変わった行を見る</dd><dt>git add index.html</dt><dd>index.html をステージに乗せる</dd><dt>git commit -m &quot;…&quot;</dt><dd>メモを付けて記録する</dd></dl></div>
+<div class="lab" id="lab-g1" data-lab="g1"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<h3>diff の読み方</h3>
+<div class="cmdx"><code>@@ -1,2 +1,2 @@
+ &lt;h1&gt;Kaisha no goannai&lt;/h1&gt;
+-&lt;p&gt;Open 9:00&lt;/p&gt;
++&lt;p&gt;Open 10:00&lt;/p&gt;</code><dl><dt>@@ -1,2 +1,2 @@</dt><dd>前の1行目から2行分が、今の1行目から2行分に当たる、という位置の印</dd><dt>先頭が空白</dt><dd>変わっていない行（前後の文脈）</dd><dt>先頭が -</dt><dd>前にあって、なくなった行</dd><dt>先頭が +</dt><dd>新しく入った行</dd></dl></div>
+
+<p>1行を直すと、「前の行が消えて、新しい行が入った」と、2行で出ます。</p>
+<h2 id="s2-4">2-4 記録してはいけない物</h2>
+<p>Gitは、一度記録した中身をずっと覚えています。後の記録でファイルを消しても、前の記録をたどれば見えます。だから、<strong>最初から入れない</strong>ことが大切です。</p>
+<p class="tabcap">表2-2 Gitに入れない物</p>
+<div class="tablewrap"><table>
+<thead><tr><th>種類</th><th>例</th><th>理由</th></tr></thead>
+<tbody>
+<tr><td>鍵・パスワード</td><td><code>.env</code>、鍵のファイル</td><td>見た人が、本人のふりをして使える</td></tr>
+<tr><td>個人・社内の情報</td><td>顧客の一覧、社内の住所の一覧</td><td>公開や共有の範囲が広がったときに漏れる</td></tr>
+<tr><td>自動で作られる物</td><td><code>.log</code>、部品をためるフォルダ</td><td>作り直せる。変更が多くて、大事な変更が埋もれる</td></tr>
+<tr><td>大きすぎる物</td><td>動画、データのまるごとの控え</td><td>置き場が重くなり、写すのに時間がかかる</td></tr>
+</tbody></table></div>
+
+<p>入れない物の名前は、<code>.gitignore</code>（ギットイグノア）というファイルに書いておきます。1行に1つずつ書きます。</p>
+<div class="cmdx"><code>.env
+*.log
+node_modules/</code><dl><dt>.env</dt><dd>この名前のファイルを無視する</dd><dt>*.log</dt><dd>.log で終わるもの全部。* は「何でもよい」の意味</dd><dt>node_modules/</dt><dd>最後が / なら、フォルダごと無視する</dd></dl></div>
+<div class="lab" id="lab-g2" data-lab="g2"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<div class="warn"><p><strong>まちがえて鍵を送ってしまったら</strong></p><p>記録から消すより先に、<strong>その鍵を使えなくして、新しく作り直します</strong>。<span data-src="gh-sensitive">GitHubの案内でも、最初にすることは鍵の取り消しか作り直しで、記録を書き換えても、写し（クローンやフォーク）や、番号を直接たどった画面に前の記録が残ることがある、と説明されています。</span>会社の鍵なら、すぐに上司とセキュリティの担当者に知らせます。</p></div>
+
+<h2 id="s2-q">2-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。</p>
+<div class="qz" data-qid="問1" data-ans="ウ">
+<p class="qz-stem"><strong>問1</strong>　<code>index.html</code> を直して保存した。次の記録に入れるために、続けて打つ命令はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア <code>git status index.html</code></li><li data-k="イ">イ <code>git log index.html</code></li><li data-k="ウ">ウ <code>git add index.html</code></li><li data-k="エ">エ <code>git init index.html</code></li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ア">
+<p class="qz-stem"><strong>問2</strong>　Gitに「ステージ」という段階がある理由として、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 変えた物の中から、今回の記録に入れる物を選べるようにするため</li><li data-k="イ">イ 記録の文字数を少なくして、ディスクの使う量を半分にするため</li><li data-k="ウ">ウ 記録する前に、必ず上司の許可をもらう決まりになっているため</li><li data-k="エ">エ ほかの人が、自分の書きかけのファイルを見られるようにするため</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="エ">
+<p class="qz-stem"><strong>問3</strong>　次のうち、コミットに付けるメモとして最も役に立つものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア <code>修正</code></li><li data-k="イ">イ <code>12月24日の作業分をまとめて記録、いろいろ直した</code></li><li data-k="ウ">ウ <code>aaa</code></li><li data-k="エ">エ <code>問い合わせ先の電話番号を新しい番号に直した</code></li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="イ">
+<p class="qz-stem"><strong>問4</strong>　<code>git diff</code> の結果に <code>-port 80</code> と <code>+port 8080</code> の2行が出た。意味として正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 80 と 8080 の両方が、今のファイルに書かれている</li><li data-k="イ">イ <code>port 80</code> の行が、<code>port 8080</code> に変わった</li><li data-k="ウ">ウ ファイルの80行目が消えて、8080行目が増えた</li><li data-k="エ">エ 80番は記録済みで、8080番はステージに乗っている</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="エ">
+<p class="qz-stem"><strong>問5</strong>　<code>.gitignore</code> に <code>.env</code> と書いた。その結果として正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア <code>.env</code> が、フォルダから消える</li><li data-k="イ">イ <code>.env</code> の中身が、暗号になる</li><li data-k="ウ">ウ すでに記録した <code>.env</code> も、前の記録を含めて全部の記録から自動で消える</li><li data-k="エ">エ まだ記録していない <code>.env</code> が、<code>git add .</code> でも乗らなくなる</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong>　（架空の場面）新人が、外部サービスの鍵が書かれた設定ファイルを、公開の置き場に送ってしまったと気づいた。送ったのは10分前である。最初に行うこととして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 次の記録でそのファイルを消してもう一度送り、公開の画面からファイルが見えなくなったことを自分の目で確かめて、作業を終わりにする</li><li data-k="イ">イ <code>.gitignore</code> にファイルの名前を書き足して、今後は記録されないようにする</li><li data-k="ウ">ウ 担当者に知らせ、その鍵を使えなくして新しい鍵を作る。そのあとで、記録に残った分の片付けを考える</li><li data-k="エ">エ 10分しかたっていないので、だれも見ていないと考えて、ようすを見る</li></ol>
+</div>
+
+<h2 id="s2-c">2-c チェックリスト</h2>
+<p>できるようになったこと</p>
+<ul>
+<li>Gitを使うと何がよいのかを、名前で分けるやり方と比べて言える。</li>
+<li>3つの場所と、<code>add</code>・<code>commit</code> の役割を言える。</li>
+<li><code>git diff</code> の <code>+</code> と <code>-</code> を読める。</li>
+<li>後で分かるメモを書ける。</li>
+<li>入れてはいけない物を選び、<code>.gitignore</code> に書ける。</li>
+</ul>
+
+<h2 id="s2-r">出典</h2>
+<ul>
+<li>Scott Chacon、Ben Straub「Pro Git」第2版 日本語訳（1.3 Gitの基本、2.2 変更内容のリポジトリへの記録）。https://git-scm.com/book/ja/v2（2026年12月24日確認）</li>
+<li>GitHub Docs「リポジトリからの機微なデータの削除」。https://docs.github.com/ja/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository（2026年12月24日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch02" data-qid="問1"><p>問1 正解 <strong>ウ</strong>　保存しただけでは、作業フォルダの変更のまま。<code>git add</code> でステージに乗せると、次の <code>git commit</code> に入る。アは状態、イは記録を見るだけ。エはGitを始める命令。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch02" data-qid="問2"><p>問2 正解 <strong>ア</strong>　目的の違う変更を、別々の記録に分けられる。ステージは手元の中にあり、人には見えないし、許可の仕組みでもない。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch02" data-qid="問3"><p>問3 正解 <strong>エ</strong>　後で読む人が、開かなくても中身が分かる。日付は自動で残るので、イのように書かなくてよい。イは何を変えたのかが分からない。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch02" data-qid="問4"><p>問4 正解 <strong>イ</strong>　<code>-</code> は前にあって消えた行、<code>+</code> は新しく入った行。行の番号は <code>@@</code> の行に出る。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch02" data-qid="問5"><p>問5 正解 <strong>エ</strong>　無視するだけで、ファイルは残る。すでに記録した物には効かず、前の記録からも消えない。だから、最初に書いておく。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch02" data-qid="ボス"><p>まとめ問題 正解 <strong>ウ</strong>　送った時点で写されたかもしれないので、鍵そのものを使えなくするのが先。アは前の記録から見える。イはこれからの防止だけ。エは、公開の置き場を自動で見て回る仕組みもあるので危険（2-4）。</p></div></template>
+
+<div class="pager"><span><a href="ch01.html">← 第1章 ターミナルの基本</a></span><span><a href="ch03.html">第3章 枝分かれと、失敗の直し方 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../lab.js"></script><script src="../app.js" defer></script></body></html>

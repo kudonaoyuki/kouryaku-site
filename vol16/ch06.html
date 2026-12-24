@@ -1,0 +1,165 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第16巻 第6章 ネットワーク機器の設定（VLAN） | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第16巻 第6章 ネットワーク機器の設定（VLAN）。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"><link rel="stylesheet" href="../lab.css"></head><body data-p="vol16/ch06.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第16巻 実践編</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><h4>コンピュータに命令する</h4><a class="" href="ch01.html">第1章 ターミナルの基本</a><h4>Git・GitHub</h4><a class="" href="ch02.html">第2章 Gitで記録を残す</a><a class="" href="ch03.html">第3章 枝分かれと、失敗の直し方</a><a class="" href="ch04.html">第4章 GitHubで共有し、公開する</a><h4>サーバーとネットワーク</h4><a class="" href="ch05.html">第5章 Linuxサーバーを立てる</a><a class="cur" href="ch06.html">第6章 ネットワーク機器の設定（VLAN）</a><h4>速く動く</h4><a class="" href="ch07.html">第7章 ショートカットとターミナルの技</a></nav><main>
+<h1>第6章 ネットワーク機器の設定（VLAN）</h1>
+<p class="subtitle">― スイッチを部屋に分け、つなぎ、直す</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 6</p>
+<p>会社のネットワークを部署ごとに分ける、VLANの設定をします。本物の機器がなくても、図の色と「届くか確かめる」ボタンで、命令の結果がすぐ目に見えます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>5日　1日目 6-1・6-2、2日目 6-3、3日目 6-4、4日目 6-5、5日目 練習問題</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>左の文字（<code>&gt;</code>・<code>#</code>・<code>(config)#</code>）で、今いる階が分かる。</li>
+<li>アクセスポートは1つのVLAN、トランクポートはいくつものVLANを通す。</li>
+<li>トランクは、線の両端を同じ設定にそろえる。足すときは <code>add</code>。</li>
+<li>別の部屋へは、出口（デフォルトゲートウェイ）とルーティングが要る。</li>
+<li>変えた → 確かめた → 保存した、で1セット。</li>
+</ul>
+</div>
+<h2 id="s6-1">6-1 スイッチの設定画面に慣れる</h2>
+<p>スイッチは、有線のLANで機器どうしをつなぐ箱です（<a href="../vol1/ch03.html">第1巻第3章</a>）。会社で使うスイッチには、文字で設定できるものがあります。この章の練習画面は、広く使われているシスコ社の命令に似せています。</p>
+<p>設定画面には「階」があり、上がるほど強い操作ができます。<strong>今どの階にいるかは、左の文字で分かります。</strong></p>
+<figure id="fig6-1"><svg viewBox="0 0 380 270" role="img" aria-label="下から、見るだけの画面、管理者の画面、機器全体の設定、選んだ口の設定、と階段のように上がる" style="max-width:100%;height:auto">
+<rect x="20" y="200" width="170" height="54" rx="9" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="1.6"/><text x="105.0" y="223" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">SW1&gt;</text><text x="105.0" y="242" text-anchor="middle" font-size="13" fill="#1a1a1a">見るだけ</text><rect x="60" y="136" width="200" height="54" rx="9" fill="#d7e8ff" stroke="#1f4e9c" stroke-width="1.6"/><text x="160.0" y="159" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">SW1#</text><text x="160.0" y="178" text-anchor="middle" font-size="13" fill="#1a1a1a">管理者（見る・保存）</text><rect x="96" y="72" width="208" height="54" rx="9" fill="#fff3d6" stroke="#b45309" stroke-width="1.6"/><text x="200.0" y="95" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">SW1(config)#</text><text x="200.0" y="114" text-anchor="middle" font-size="13" fill="#1a1a1a">機器全体の設定</text><rect x="140" y="8" width="226" height="54" rx="9" fill="#fdecea" stroke="#b91c1c" stroke-width="1.6"/><text x="253.0" y="31" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">SW1(config-if)#</text><text x="253.0" y="50" text-anchor="middle" font-size="13" fill="#1a1a1a">選んだ口の設定</text><text x="204" y="232" text-anchor="start" font-size="13" fill="#1a1a1a">enable で上へ</text><text x="274" y="168" text-anchor="start" font-size="13" fill="#1a1a1a">configure</text><text x="274" y="184" text-anchor="start" font-size="13" fill="#1a1a1a">terminal</text><text x="312" y="104" text-anchor="start" font-size="13" fill="#1a1a1a">interface</text><text x="14" y="40" text-anchor="start" font-size="13" fill="#1a1a1a">exit で1段下へ</text><text x="14" y="58" text-anchor="start" font-size="13" fill="#1a1a1a">end で # まで</text>
+</svg>
+<figcaption>図6-1 設定画面の4つの階。左の文字が変わる</figcaption></figure>
+<p class="tabcap">表6-1 覚えておくと楽な4つ</p>
+<div class="tablewrap"><table>
+<thead><tr><th>操作</th><th>働き</th></tr></thead>
+<tbody>
+<tr><td><code>?</code></td><td>今使える命令や、続きの候補を出す</td></tr>
+<tr><td>Tab</td><td>続きを補う</td></tr>
+<tr><td>短く打つ</td><td>ほかと区別できる所まで打てばよい。<code>configure terminal</code> は <code>conf t</code>、<code>interface</code> は <code>int</code></td></tr>
+<tr><td><code>no</code> を前に付ける</td><td>その設定を取り消す。<code>no shutdown</code> は「止める、を取り消す」＝使えるようにする</td></tr>
+</tbody></table></div>
+
+<h2 id="s6-2">6-2 部屋に分ける ― VLAN</h2>
+<p>1台のスイッチにつないだPCは、ふつう、全部が同じ部屋にいます。総務のPCから営業のPCへ、直接届いてしまいます。<strong>VLAN</strong>（ブイラン）を使うと、1台のスイッチを、つながりのない何台かに分けたように使えます。</p>
+<figure id="fig6-2"><svg viewBox="0 0 380 220" role="img" aria-label="1台のスイッチの左半分がVLAN 10で総務のPC2台、右半分がVLAN 20で営業のPC2台。間に壁がある" style="max-width:100%;height:auto">
+<rect x="20" y="20" width="340" height="60" rx="9" fill="#f1f1f4" stroke="#4b5563" stroke-width="1.6"/><text x="190.0" y="55" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold"></text><text x="190" y="44" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">1台のスイッチ</text><rect x="50" y="62" width="44" height="26" rx="4" fill="#0a6fd6"/><rect x="120" y="62" width="44" height="26" rx="4" fill="#0a6fd6"/><rect x="216" y="62" width="44" height="26" rx="4" fill="#c2410c"/><rect x="286" y="62" width="44" height="26" rx="4" fill="#c2410c"/><path d="M72 88V130" stroke="#0a6fd6" stroke-width="4"/><path d="M142 88V130" stroke="#0a6fd6" stroke-width="4"/><path d="M238 88V130" stroke="#c2410c" stroke-width="4"/><path d="M308 88V130" stroke="#c2410c" stroke-width="4"/><rect x="42" y="130" width="60" height="38" rx="9" fill="#fff" stroke="#0a6fd6" stroke-width="1.6"/><text x="72.0" y="154" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">総務</text><rect x="112" y="130" width="60" height="38" rx="9" fill="#fff" stroke="#0a6fd6" stroke-width="1.6"/><text x="142.0" y="154" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">総務</text><rect x="208" y="130" width="60" height="38" rx="9" fill="#fff" stroke="#c2410c" stroke-width="1.6"/><text x="238.0" y="154" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">営業</text><rect x="278" y="130" width="60" height="38" rx="9" fill="#fff" stroke="#c2410c" stroke-width="1.6"/><text x="308.0" y="154" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">営業</text><path d="M190 54V176" stroke="#b91c1c" stroke-width="3" stroke-dasharray="6 5"/><text x="107" y="196" text-anchor="middle" font-size="15" fill="#0a5bc4" font-weight="bold">VLAN 10</text><text x="273" y="196" text-anchor="middle" font-size="15" fill="#b03a0c" font-weight="bold">VLAN 20</text><text x="190" y="216" text-anchor="middle" font-size="13" fill="#1a1a1a">壁の向こうへは、直接は届かない</text>
+</svg>
+<figcaption>図6-2 1台のスイッチを、VLANで2つの部屋に分ける</figcaption></figure>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> VLAN Virtual Local Area Network</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：1台のスイッチを、設定で、つながりのない何台かに分けて使う仕組み</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：大きな部屋に、動かせる間仕切りを立てて、別々の会議室にすること</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>Virtual（仮の）＋LAN（建物の中のネットワーク）</dd>
+<dt>② 仕組み</dt><dd>口ごとに部屋の番号を決めておき、同じ番号の口の間だけでデータを渡す。スイッチの間では、番号札（タグ）を付けて区別する</dd>
+<dt>③ なぜ生まれたか</dt><dd>部署ごとにスイッチと線を別に用意すると、お金も手間もかかるため</dd>
+<dt>④ 世の中では</dt><dd>電話用・来客用の無線・監視カメラなどを、社内のPCと分けるのによく使う</dd>
+<dt>⑤ 会社では</dt><dd>電話とPCを別のVLANに分けると、通話の品質と安全を守りやすい。自分の職場でどう分けているかは、担当の人に確認</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>サブネットは、IPアドレスの範囲の分け方。VLANは、スイッチの中の分け方。ふつうは1つずつ組にして使う</dd>
+<dt>⑦ よくある誤解</dt><dd>「VLANで分ければ安全」は誤解。部屋どうしを渡す設定をすると届くので、通す相手を決める設定も要る</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 1つの箱の中を、見えない壁で分けること</li><li><strong>中学生</strong> 1台の機械を、いくつかのネットワークに分けて使う方法</li><li><strong>高校生</strong> 口ごとに番号を付けて、同じ番号どうしだけをつなぐ仕組み</li><li><strong>IT未経験の社会人</strong> 部署ごとに、LANの部屋を分ける設定</li><li><strong>専門家</strong> L2のブロードキャストドメインを論理的に分割する仕組み（IEEE 802.1Q）</li></ol></div>
+<p class="drift">たとえのずれ：間仕切りは手で動かすが、VLANは命令だけで変えられる。1台の故障で全部の部屋が止まる点も、別々の部屋とは違う</p>
+</div>
+</div>
+
+<p>口の使い方は2種類あります。</p>
+<p class="tabcap">表6-2 口の2つの種類</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>アクセスポート</th><th>トランクポート</th></tr></thead>
+<tbody>
+<tr><td>つなぐ相手</td><td>PC・プリンターなど</td><td>別のスイッチなど</td></tr>
+<tr><td>通すVLAN</td><td>1つだけ</td><td>いくつも、まとめて</td></tr>
+<tr><td>番号札（タグ）</td><td>付けない</td><td>付ける</td></tr>
+<tr><td>主な命令</td><td><code>switchport mode access</code><br><code>switchport access vlan 10</code></td><td><code>switchport mode trunk</code><br><code>switchport trunk allowed vlan 10,20</code></td></tr>
+</tbody></table></div>
+<div class="lab" id="lab-n1" data-lab="n1"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<div class="warn"><p><strong>変えた設定は、保存するまで仮のもの</strong></p><p>設定は、打った瞬間に効きます。でも、動いているだけの設定（running-config）なので、電源が切れると消えます。確かめてから、保存用（startup-config）に写します。逆に、遠くから作業していて失敗したときは、<strong>保存していなければ、電源の入れ直しで元に戻せる</strong>、という使い方もあります。</p><p>この練習画面では、保存しないと全部消えます。本物の機種には、VLANの番号と名前だけは別の所に自動で残るものがあります。</p></div>
+<h2 id="s6-3">6-3 2台をつなぐ ― トランク</h2>
+<p>部屋が2つの階にまたがるときは、スイッチの間の1本の線に、いくつものVLANをまとめて通します。混ざらないように、データに部屋の番号札（<strong>タグ</strong>）を付けます。</p>
+<figure id="fig6-3"><svg viewBox="0 0 380 190" role="img" aria-label="2台のスイッチの間の1本の線を、VLAN 10の札が付いたデータと、VLAN 20の札が付いたデータが通る" style="max-width:100%;height:auto">
+<rect x="10" y="50" width="90" height="70" rx="9" fill="#e5e7eb" stroke="#4b5563" stroke-width="1.6"/><text x="55.0" y="90" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">SW1</text><rect x="280" y="50" width="90" height="70" rx="9" fill="#e5e7eb" stroke="#4b5563" stroke-width="1.6"/><text x="325.0" y="90" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">SW2</text><path d="M100 85H280" stroke="#9ca3af" stroke-width="34" opacity=".35"/><rect x="112" y="71" width="70" height="28" rx="9" fill="#d7e8ff" stroke="#0a6fd6" stroke-width="1.6"/><text x="147.0" y="90" text-anchor="middle" font-size="13" fill="#1a1a1a" font-weight="bold">10 データ</text><rect x="194" y="71" width="70" height="28" rx="9" fill="#fde3d3" stroke="#c2410c" stroke-width="1.6"/><text x="229.0" y="90" text-anchor="middle" font-size="13" fill="#1a1a1a" font-weight="bold">20 データ</text><text x="190" y="36" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">1本の線に、番号札を付けて通す</text><text x="190" y="146" text-anchor="middle" font-size="14" fill="#1a1a1a">両端を、同じ設定にそろえる</text><text x="190" y="170" text-anchor="middle" font-size="14" fill="#1a1a1a">通す番号も、両方で許可する</text>
+</svg>
+<figcaption>図6-3 トランク。番号札（タグ）で、どの部屋のデータか見分ける</figcaption></figure>
+<div class="cmdx"><code>switchport trunk allowed vlan 10,20
+switchport trunk allowed vlan add 30</code><dl><dt>1行目</dt><dd>通す部屋を「10と20だけ」に決める</dd><dt>2行目 add</dt><dd>今の一覧を残して、30を足す。add を忘れると「30だけ」に入れ替わり、10と20が止まる</dd></dl></div>
+<div class="lab" id="lab-n2" data-lab="n2"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<h2 id="s6-4">6-4 部屋どうしを通す ― VLAN間ルーティング</h2>
+<p>部屋を分けると直接は届きません。営業から総務のプリンターを使いたい、のように必要なときは、<strong>部屋の出口</strong>（デフォルトゲートウェイ）を作り、渡す係を通します。渡す働きも持つスイッチを、<strong>L3スイッチ</strong>といいます。</p>
+<figure id="fig6-4"><svg viewBox="0 0 380 240" role="img" aria-label="PC-Aから部屋の出口へ、L3スイッチが受け取って、もう一方の部屋の出口からPC-Bへ届ける" style="max-width:100%;height:auto">
+<rect x="110" y="14" width="160" height="66" rx="9" fill="#1f3a5f" stroke="#1f3a5f" stroke-width="1.6"/><text x="190.0" y="43" text-anchor="middle" font-size="14" fill="#ffffff" font-weight="bold">L3スイッチ</text><text x="190.0" y="62" text-anchor="middle" font-size="13" fill="#ffffff">ip routing</text><rect x="20" y="112" width="150" height="42" rx="9" fill="#d7e8ff" stroke="#0a6fd6" stroke-width="1.6"/><text x="95.0" y="138" text-anchor="middle" font-size="13" fill="#1a1a1a" font-weight="bold">出口 192.168.10.1</text><rect x="210" y="112" width="150" height="42" rx="9" fill="#fde3d3" stroke="#c2410c" stroke-width="1.6"/><text x="285.0" y="138" text-anchor="middle" font-size="13" fill="#1a1a1a" font-weight="bold">出口 192.168.20.1</text><rect x="35" y="186" width="120" height="42" rx="9" fill="#fff" stroke="#0a6fd6" stroke-width="1.6"/><text x="95.0" y="203" text-anchor="middle" font-size="13" fill="#1a1a1a" font-weight="bold">PC-A</text><text x="95.0" y="221" text-anchor="middle" font-size="12" fill="#1a1a1a">192.168.10.11</text><rect x="225" y="186" width="120" height="42" rx="9" fill="#fff" stroke="#c2410c" stroke-width="1.6"/><text x="285.0" y="203" text-anchor="middle" font-size="13" fill="#1a1a1a" font-weight="bold">PC-B</text><text x="285.0" y="221" text-anchor="middle" font-size="12" fill="#1a1a1a">192.168.20.12</text><line x1="95" y1="184" x2="95.0" y2="165.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="100.5,165.0 95,156 89.5,165.0" fill="#1a1a1a"/><line x1="120" y1="110" x2="143.4" y2="88.1" stroke="#1a1a1a" stroke-width="2"/><polygon points="147.2,92.2 150,82 139.7,84.1" fill="#1a1a1a"/><line x1="230" y1="82" x2="253.4" y2="103.9" stroke="#1a1a1a" stroke-width="2"/><polygon points="249.7,107.9 260,110 257.2,99.8" fill="#1a1a1a"/><line x1="285" y1="156" x2="285.0" y2="175.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="279.5,175.0 285,184 290.5,175.0" fill="#1a1a1a"/>
+</svg>
+<figcaption>図6-4 別の部屋へは、いったん出口に渡して、向こうの出口から届ける</figcaption></figure>
+<div class="cmdx"><code>interface vlan 10
+ip address 192.168.10.1 255.255.255.0
+ip routing</code><dl><dt>interface vlan 10</dt><dd>10番の部屋の中に、このスイッチの入口を作る（SVIという）</dd><dt>ip address …</dt><dd>その入口に住所を付ける。PC側の「デフォルトゲートウェイ」に書く番号になる</dd><dt>255.255.255.0</dt><dd>サブネットマスク。前の3つの数字が、部屋の番号という意味</dd><dt>ip routing</dt><dd>部屋から部屋へ渡す働きを動かす</dd></dl></div>
+<div class="lab" id="lab-n3" data-lab="n3"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<h2 id="s6-5">6-5 届かないときの探し方</h2>
+<p class="tabcap">表6-3 下から順に確かめる</p>
+<div class="tablewrap"><table>
+<thead><tr><th>順番</th><th>見ること</th><th>命令</th></tr></thead>
+<tbody>
+<tr><td>1 つながり</td><td>線がささっているか、口が止められていないか</td><td><code>show interfaces status</code></td></tr>
+<tr><td>2 部屋</td><td>口が、正しいVLANに入っているか</td><td><code>show vlan brief</code></td></tr>
+<tr><td>3 スイッチの間</td><td>両端がトランクか、その番号を通しているか</td><td><code>show interfaces trunk</code></td></tr>
+<tr><td>4 出口</td><td>出口の住所があり、動いているか</td><td><code>show ip interface brief</code></td></tr>
+<tr><td>5 渡す働き</td><td>部屋どうしの道があるか</td><td><code>show ip route</code></td></tr>
+<tr><td>6 PC側</td><td>IPアドレスとデフォルトゲートウェイが正しいか</td><td>（PCで）<code>ipconfig</code></td></tr>
+</tbody></table></div>
+
+<p>同じ部屋の中で届かなければ1〜3、別の部屋にだけ届かなければ4〜6を疑います。</p>
+<div class="lab" id="lab-n4" data-lab="n4"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<div class="tip"><p><strong>会社の場面：触る前に、今の設定を残す</strong></p><p>作業の前に <code>show running-config</code> の結果を控えておくと、失敗しても見比べて戻せます。機器の設定は、影響が大きいので、許可された時間に、2人で確かめながら行います。</p></div>
+
+<h2 id="s6-q">6-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。</p>
+<div class="qz" data-qid="問1" data-ans="エ">
+<p class="qz-stem"><strong>問1</strong>　スイッチの画面の左に <code>SW1(config-if)#</code> と出ている。今の状態として正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 見るだけの画面にいる</li><li data-k="イ">イ 電源を入れ直している途中で、命令を受け付けない</li><li data-k="ウ">ウ 機器全体の設定が、保存された</li><li data-k="エ">エ 選んだ口（インタフェース）の設定をしている</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="イ">
+<p class="qz-stem"><strong>問2</strong>　PCをつなぐ口を、VLAN 10 だけに入れたい。必要な命令の組合せはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア <code>switchport mode trunk</code> と <code>switchport trunk native vlan 10</code></li><li data-k="イ">イ <code>switchport mode access</code> と <code>switchport access vlan 10</code></li><li data-k="ウ">ウ <code>interface vlan 10</code> と <code>shutdown</code></li><li data-k="エ">エ <code>ip routing</code> と <code>vlan 10</code></li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ウ">
+<p class="qz-stem"><strong>問3</strong>　トランクで今 VLAN 10 と 20 を通している。30 も通したい。適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア <code>switchport trunk allowed vlan 30</code></li><li data-k="イ">イ <code>no switchport trunk allowed vlan 30</code></li><li data-k="ウ">ウ <code>switchport trunk allowed vlan add 30</code></li><li data-k="エ">エ <code>switchport access vlan 30</code></li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ア">
+<p class="qz-stem"><strong>問4</strong>　同じVLANのPCどうしは届くが、別のVLANのPCには届かない。必要な通信なので、通したい。確かめる所として最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 部屋の出口の住所と、部屋どうしを渡す働き（<code>ip routing</code>）</li><li data-k="イ">イ LANケーブルの色と長さ</li><li data-k="ウ">ウ PCの画面の明るさと、キーボードの種類</li><li data-k="エ">エ 2台のスイッチに付けた名前（<code>hostname</code>）が、同じつづりになっているか</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="エ">
+<p class="qz-stem"><strong>問5</strong>　設定を変えて、うまく動くことを確かめた。続けて <code>copy running-config startup-config</code> を行う理由はどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 設定を、ほかのスイッチに自動で配るため</li><li data-k="イ">イ 今の設定を、買ったときの状態に戻すため</li><li data-k="ウ">ウ 打った設定に間違いがないか、機器に調べてもらうため</li><li data-k="エ">エ 電源が切れても、同じ設定で動き始めるようにするため</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="イ">
+<p class="qz-stem"><strong>まとめ問題</strong>　（架空の場面）3階の総務のPCだけが、1階の総務のサーバーにつながらなくなった。3階の営業のPCは、1階の営業のPCと問題なく通信できる。総務は VLAN 10、営業は VLAN 20 で、昨夜、3階のスイッチの設定を変えたという。最も先に確かめることはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 3階と1階のスイッチの間をつなぐ線が、途中で切れていないか</li><li data-k="イ">イ 間のトランクで、VLAN 10 が通す一覧から外れていないか</li><li data-k="ウ">ウ 1階のスイッチが、部屋どうしを渡す働きを持っているか</li><li data-k="エ">エ 営業のPCの、IPアドレスとデフォルトゲートウェイ</li></ol>
+</div>
+
+<h2 id="s6-c">6-c チェックリスト</h2>
+<p>できるようになったこと</p>
+<ul>
+<li>左の文字を見て、今どの階にいるか言える。</li>
+<li>口をVLANに入れて、一覧で確かめられる。</li>
+<li>2台のスイッチの間を、トランクでつなげる。</li>
+<li>部屋の出口を作り、別の部屋へ通せる。</li>
+<li>届かないとき、下から順に原因を絞れる。</li>
+</ul>
+
+<h2 id="s6-r">出典</h2>
+<ul>
+<li>Cisco「Configure Inter VLAN Routing with Catalyst Switches」。https://www.cisco.com/c/en/us/support/docs/lan-switching/inter-vlan-routing/41260-189.html（2026年12月24日確認）</li>
+<li>Cisco「Configure InterVLAN Routing with the Use of an External Router」（アクセスポートとトランクの設定例）。https://bxin.cisco.com/c/en/us/support/docs/lan-switching/inter-vlan-routing/14976-50.pdf（2026年12月24日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch06" data-qid="問1"><p>問1 正解 <strong>エ</strong>　<code>if</code> は interface（口）の略。<code>&gt;</code> が見るだけ、<code>#</code> が管理者、<code>(config)#</code> が機器全体の設定。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch06" data-qid="問2"><p>問2 正解 <strong>イ</strong>　PCをつなぐ口はアクセスポートにして、入れる部屋を1つ決める。アは、スイッチどうしをつなぐ口の設定。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch06" data-qid="問3"><p>問3 正解 <strong>ウ</strong>　<code>add</code> を付けないアだと、一覧が「30だけ」に入れ替わり、10と20が止まる。実際の事故でも多い間違い。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch06" data-qid="問4"><p>問4 正解 <strong>ア</strong>　別の部屋へは出口を通る。同じ部屋の中は届いているので、線や口は問題ない。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch06" data-qid="問5"><p>問5 正解 <strong>エ</strong>　今動いている設定は、そのままでは電源が切れると消える。保存用に写しておく。<code>write memory</code> でも同じ。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch06" data-qid="ボス"><p>まとめ問題 正解 <strong>イ</strong>　営業（VLAN 20）は同じ線で通っているので、線は切れていない。同じ部屋の中の通信なので、渡す働きは関係ない。VLAN 10 だけが止まる理由として、通す一覧から外れたことが最も疑わしい（6-3、6-5）。</p></div></template>
+
+<div class="pager"><span><a href="ch05.html">← 第5章 Linuxサーバーを立てる</a></span><span><a href="ch07.html">第7章 ショートカットとターミナルの技 →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../lab.js"></script><script src="../app.js" defer></script></body></html>

@@ -1,0 +1,144 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第16巻 第7章 ショートカットとターミナルの技 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第16巻 第7章 ショートカットとターミナルの技。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"><link rel="stylesheet" href="../lab.css"></head><body data-p="vol16/ch07.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第16巻 実践編</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><h4>コンピュータに命令する</h4><a class="" href="ch01.html">第1章 ターミナルの基本</a><h4>Git・GitHub</h4><a class="" href="ch02.html">第2章 Gitで記録を残す</a><a class="" href="ch03.html">第3章 枝分かれと、失敗の直し方</a><a class="" href="ch04.html">第4章 GitHubで共有し、公開する</a><h4>サーバーとネットワーク</h4><a class="" href="ch05.html">第5章 Linuxサーバーを立てる</a><a class="" href="ch06.html">第6章 ネットワーク機器の設定（VLAN）</a><h4>速く動く</h4><a class="cur" href="ch07.html">第7章 ショートカットとターミナルの技</a></nav><main>
+<h1>第7章 ショートカットとターミナルの技</h1>
+<p class="subtitle">― マウスを使わずに動き、長い命令を打たずに済ませる</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 7</p>
+<p>毎日の操作を速くする章です。画面のキーボードを押す練習と、ターミナルの練習で、手に覚えさせます。ヘルプデスクで人に教えるときにも、そのまま使えます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>3日　1日目 7-1・7-2、2日目 7-3、3日目 7-4〜練習問題</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li><kbd>Ctrl</kbd> はアプリの中、<kbd>Win</kbd> はWindows全体、と役割で覚える。</li>
+<li>席を離れるときは、必ず <kbd>Win</kbd> ＋ <kbd>L</kbd>。</li>
+<li>ターミナルでは、打つ前に <kbd>Tab</kbd>、もう一度なら <kbd>↑</kbd>。</li>
+<li>ターミナルの <kbd>Ctrl</kbd> ＋ <kbd>C</kbd> は「止める」。コピーではない。</li>
+<li>貼る前に、命令の意味を確かめる。</li>
+</ul>
+</div>
+<h2 id="s7-1">7-1 なぜ、キーで動くと速いのか</h2>
+<p>マウスに手を伸ばして、探して、押して、また戻る。1回は数秒でも、1日に何百回も繰り返します。<strong>ショートカットキー</strong>は、いくつかのキーを一緒に押して、操作を一発で呼び出す方法です。速いだけでなく、画面を共有しながら教えるときや、マウスが動かなくなったときにも役立ちます。</p>
+<p class="tabcap">表7-1 押すキーには、役割がある</p>
+<div class="tablewrap"><table>
+<thead><tr><th>キー</th><th>だいたいの役割</th><th>例</th></tr></thead>
+<tbody>
+<tr><td><kbd>Ctrl</kbd></td><td>今のアプリの中の操作</td><td><kbd>Ctrl</kbd> ＋ <kbd>S</kbd> 保存</td></tr>
+<tr><td><kbd>Shift</kbd></td><td>範囲を広げる・逆にする</td><td><kbd>Ctrl</kbd> ＋ <kbd>Shift</kbd> ＋ <kbd>T</kbd> 閉じたタブを戻す</td></tr>
+<tr><td><kbd>Alt</kbd></td><td>画面の切り替えや、メニュー</td><td><kbd>Alt</kbd> ＋ <kbd>Tab</kbd> 別の画面へ</td></tr>
+<tr><td><kbd>Win</kbd></td><td>Windows全体の操作</td><td><kbd>Win</kbd> ＋ <kbd>L</kbd> 画面に鍵</td></tr>
+</tbody></table></div>
+
+<p>一度に全部は覚えられません。<strong>1週間に2つ</strong>だけ決めて、その操作は必ずキーでする。これがいちばん続きます。最初の2つは、<kbd>Win</kbd> ＋ <kbd>L</kbd>（席を離れるとき）と <kbd>Ctrl</kbd> ＋ <kbd>Z</kbd>（間違えたとき）がおすすめです。</p>
+<h2 id="s7-2">7-2 Windowsの操作</h2>
+<p>下のキーボードを押して答えます。<strong>Ctrl・Shift・Alt・Win を先に押して</strong>（色が付きます）、最後に文字のキーを押します。本物のキーボードは使わないので、画面が閉じたりする心配はありません。</p>
+<div class="lab" id="lab-k1" data-lab="k1"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+<p class="tabcap">表7-2 ほかにもよく使うもの（Windows）</p>
+<div class="tablewrap"><table>
+<thead><tr><th>押すキー</th><th>すること</th></tr></thead>
+<tbody>
+<tr><td><kbd>Win</kbd> ＋ <kbd>D</kbd></td><td>全部の画面を隠して、デスクトップを出す。もう一度で戻る</td></tr>
+<tr><td><kbd>Win</kbd> ＋ <kbd>I</kbd></td><td>「設定」を開く</td></tr>
+<tr><td><kbd>Ctrl</kbd> ＋ <kbd>A</kbd></td><td>全部を選ぶ</td></tr>
+<tr><td><kbd>Alt</kbd> ＋ <kbd>F4</kbd></td><td>今の画面を閉じる</td></tr>
+<tr><td><kbd>Win</kbd> ＋ <kbd>Ctrl</kbd> ＋ <kbd>Shift</kbd> ＋ <kbd>B</kbd></td><td>画面が真っ黒なときに、表示を起こし直す</td></tr>
+<tr><td><kbd>Win</kbd> ＋ <kbd>Ctrl</kbd> ＋ <kbd>Q</kbd></td><td>「クイック アシスト」を開く（離れた人のPCを、許可をもらって手伝う）</td></tr>
+</tbody></table></div>
+
+<h2 id="s7-3">7-3 ブラウザとExcelの操作</h2>
+<div class="lab" id="lab-k2" data-lab="k2"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 開発者ツール developer tools</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：ブラウザに入っている、ページの作りと通信のようすを調べる画面</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：車のボンネットを開けて、中を見ること。運転する人には要らないが、直す人には欠かせない</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>ページを作る人（開発者）のための道具</dd>
+<dt>② 仕組み</dt><dd>ページのHTML・見た目の指定・出たエラー・送り受けした通信を、種類ごとに並べて見せる</dd>
+<dt>③ なぜ生まれたか</dt><dd>画面だけを見ても、どこで失敗しているのか分からないため</dd>
+<dt>④ 世の中では</dt><dd>主なブラウザには、最初から入っている。<kbd>F12</kbd> で開く</dd>
+<dt>⑤ 会社では</dt><dd>「ボタンが動かない」と言われたら、Console（出たエラー）と Network（通信の成否）を見て、赤い所を開発の担当に伝える</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>「ページのソースを表示」は、届いたときの文字だけ。開発者ツールは、今の状態と通信まで見える</dd>
+<dt>⑦ よくある誤解</dt><dd>「ここで書き換えたらホームページが変わる」は誤解。自分の画面だけが変わり、読み直すと元に戻る</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> ホームページの裏側を見る画面</li><li><strong>中学生</strong> ページがどう作られているかを調べる道具</li><li><strong>高校生</strong> エラーや通信を見て、原因を探すための画面</li><li><strong>IT未経験の社会人</strong> 「動かない」の理由を、裏側から探す道具</li><li><strong>専門家</strong> DOM・スタイル・コンソール・ネットワークを検査するブラウザ内蔵のデバッガ</li></ol></div>
+<p class="drift">たとえのずれ：ボンネットの中を変えると車が変わるが、開発者ツールでの変更は自分の画面の中だけ</p>
+</div>
+</div>
+
+<h2 id="s7-4">7-4 ターミナルの技</h2>
+<p>長い名前や、前に打った命令を、もう一度打つことはありません。</p>
+<p class="tabcap">表7-3 ターミナルで効くもの</p>
+<div class="tablewrap"><table>
+<thead><tr><th>操作</th><th>すること</th></tr></thead>
+<tbody>
+<tr><td><kbd>Tab</kbd></td><td>続きを補う。候補が多いときは一覧を出す</td></tr>
+<tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>前に打った命令を出す</td></tr>
+<tr><td><kbd>Ctrl</kbd> ＋ <kbd>C</kbd></td><td>動いている命令を止める。<strong>コピーではない</strong></td></tr>
+<tr><td><kbd>Ctrl</kbd> ＋ <kbd>R</kbd></td><td>前に打った命令を、文字で探す</td></tr>
+<tr><td><kbd>Ctrl</kbd> ＋ <kbd>A</kbd> <kbd>Ctrl</kbd> ＋ <kbd>E</kbd></td><td>行の先頭へ・最後へ移る</td></tr>
+<tr><td><kbd>Ctrl</kbd> ＋ <kbd>U</kbd></td><td>カーソルより前を、まとめて消す</td></tr>
+<tr><td><kbd>Ctrl</kbd> ＋ <kbd>L</kbd></td><td>画面をきれいにする（命令の <code>clear</code> と同じ）</td></tr>
+<tr><td><code>!!</code></td><td>1つ前の命令に置き換わる。<code>sudo !!</code> がよく使われる</td></tr>
+<tr><td><code>cd -</code></td><td>1つ前にいた場所へ戻る</td></tr>
+</tbody></table></div>
+
+<p>この章の練習画面でも、PCなら <kbd>Ctrl</kbd> ＋ <kbd>C</kbd>・<kbd>Ctrl</kbd> ＋ <kbd>A</kbd>・<kbd>Ctrl</kbd> ＋ <kbd>E</kbd>・<kbd>Ctrl</kbd> ＋ <kbd>U</kbd>・<kbd>Ctrl</kbd> ＋ <kbd>L</kbd> が本物と同じように動きます。スマホでは、下の助けのキーを使います。</p>
+<div class="lab" id="lab-t4" data-lab="t4"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<div class="warn"><p><strong>コピーした命令を、そのまま貼らない</strong></p><p>インターネットの命令には、見えない改行が入っていることがあり、貼った瞬間に実行されることもあります。まずメモ帳に貼り、1つずつ意味を確かめてから使います。<code>rm</code>・<code>sudo</code>・<code>| bash</code> が入っていたら、特に慎重にします。</p></div>
+<h2 id="s7-5">7-5 自分用の表を作る</h2>
+<p>よく使う操作を10個だけ選んで、紙に書いて画面の横に貼ります。使わなくても手が動くようになったら、新しい操作に入れ替えます。ヘルプデスクで人に教えるときは、相手の使っている物（Windowsか、Macか）を先に聞きます。Macでは、<kbd>Ctrl</kbd> の代わりに <kbd>⌘</kbd>（コマンド）を使うことが多く、表の組合せがそのままでは使えません。</p>
+
+<h2 id="s7-q">7-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。</p>
+<div class="qz" data-qid="問1" data-ans="ア">
+<p class="qz-stem"><strong>問1</strong>　席を離れるときに、画面に鍵をかけるキーはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Win ＋ L</li><li data-k="イ">イ Win ＋ E</li><li data-k="ウ">ウ Ctrl ＋ L</li><li data-k="エ">エ Alt ＋ Tab</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="ウ">
+<p class="qz-stem"><strong>問2</strong>　アプリが「応答なし」になり、マウスでも閉じられない。タスク マネージャーを直接開くキーはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Ctrl ＋ Shift ＋ T</li><li data-k="イ">イ Win ＋ Shift ＋ S</li><li data-k="ウ">ウ Ctrl ＋ Shift ＋ Esc</li><li data-k="エ">エ Ctrl ＋ Alt ＋ PrtSc</li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="イ">
+<p class="qz-stem"><strong>問3</strong>　ホームページを直したのに、利用者から「前のままだ」と言われた。最初に試してもらうこととして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア パソコンを買い替えてもらう</li><li data-k="イ">イ Ctrl ＋ F5 で、ためてある部品を使わずに読み直してもらう</li><li data-k="ウ">ウ F12 で開発者ツールを開き、自分で書き換えてもらう</li><li data-k="エ">エ Ctrl ＋ F で、直した所を探してもらう</li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="エ">
+<p class="qz-stem"><strong>問4</strong>　ターミナルで、間違えて長い時間のかかる命令を動かしてしまった。止めるために押すキーはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア Ctrl ＋ Z を押して、取り消す</li><li data-k="イ">イ ↑ を押して、前の命令に戻る</li><li data-k="ウ">ウ Tab を2回押して、続きの候補を出す</li><li data-k="エ">エ Ctrl ＋ C を押して、命令を止める</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="イ">
+<p class="qz-stem"><strong>問5</strong>　ターミナルで <code>touch /etc/test.conf</code> を打ったら、許可がないと断られた。続けて <code>sudo !!</code> と打つと、何が起きるか。</p>
+<ol class="qz-ch"><li data-k="ア">ア <code>!!</code> という名前の命令が見つからない、と出る</li><li data-k="イ">イ 1つ前の命令が、管理者の力でもう一度実行される</li><li data-k="ウ">ウ これまでに打った命令の一覧が、番号付きで全部出る</li><li data-k="エ">エ 断られた命令が、履歴から消える</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong>　（架空の場面）社内の人から「申請のページで、送信のボタンを押しても何も起きない」と連絡が来た。画面にはエラーが出ていない。開発の担当に伝える前に、ヘルプデスクとして行うこととして、最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 「動かないそうです」とだけ、すぐに開発の担当に伝える</li><li data-k="イ">イ パソコンの電源を何度か入れ直してもらう。直らなければ、原因はパソコンにあると考えて、別のパソコンに交換する手続きを進め、開発の担当には伝えない</li><li data-k="ウ">ウ まず Ctrl ＋ F5 で読み直してもらい、直らなければ F12 の Console と Network を見て、赤い文字と、起きた時刻・使っているブラウザを一緒に伝える</li><li data-k="エ">エ 開発者ツールで、送信のボタンの色と文字を変えてから、もう一度押してもらう</li></ol>
+</div>
+
+<h2 id="s7-c">7-c チェックリスト</h2>
+<p>できるようになったこと</p>
+<ul>
+<li>よく使う操作を、キーだけでできる。</li>
+<li>席を離れるときに、画面に鍵をかける習慣が付いた。</li>
+<li>ターミナルで、Tab・↑・Ctrl ＋ C を使える。</li>
+<li>開発者ツールで、エラーと通信を見る場所が分かる。</li>
+<li>貼る前に、命令の意味を確かめられる。</li>
+</ul>
+
+<h2 id="s7-r">出典</h2>
+<ul>
+<li>Microsoft サポート「Keyboard shortcuts in Windows」。https://support.microsoft.com/en-us/help/12445/windows-keyboard-shortcuts（2026年12月24日確認）</li>
+<li>Bash Reference Manual（履歴の置き換えと、行の編集）。https://tiswww.case.edu/php/chet/bash/bashref.html（2026年12月24日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch07" data-qid="問1"><p>問1 正解 <strong>ア</strong>　L は Lock（鍵）の L。Win ＋ E はフォルダを見る画面、ブラウザの Ctrl ＋ L は住所の欄、Alt ＋ Tab は画面の切り替え。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch07" data-qid="問2"><p>問2 正解 <strong>ウ</strong>　アはブラウザで閉じたタブを戻す、イは画面の一部を写真に撮る。終わらせると、保存していない分は消える。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch07" data-qid="問3"><p>問3 正解 <strong>イ</strong>　ブラウザが前の部品（キャッシュ）を使っていることが多い。ウは自分の画面が変わるだけで、直したことにはならない。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch07" data-qid="問4"><p>問4 正解 <strong>エ</strong>　ターミナルの Ctrl ＋ C は「止める」。Ctrl ＋ Z は取り消しではなく、いったん休ませる働きで、命令は残ったままになる。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch07" data-qid="問5"><p>問5 正解 <strong>イ</strong>　<code>!!</code> は1つ前の命令に置き換わる。便利だが、消す命令の後などでは、何に置き換わるかを確かめてから使う。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch07" data-qid="ボス"><p>まとめ問題 正解 <strong>ウ</strong>　よくある原因を先に消し、残ったときは、原因を探す手がかりをそろえて渡す。アは、開発の担当が一から聞き直すことになる。</p></div></template>
+
+<div class="pager"><span><a href="ch06.html">← 第6章 ネットワーク機器の設定（VLAN）</a></span><span></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../lab.js"></script><script src="../app.js" defer></script></body></html>

@@ -1,0 +1,173 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第16巻 第1章 ターミナルの基本 | ITのしくみ</title><meta name="claude:search" content="IT初心者向け学習サイト『ITのしくみ』の1ページ。第16巻 第1章 ターミナルの基本。"><script src="../theme.js"></script><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../learn.css"><link rel="stylesheet" href="../look.css"><link rel="stylesheet" href="../lab.css"></head><body data-p="vol16/ch01.html">
+<div id="prog"></div><header class="top"><a href="../index.html">ITのしくみ</a><input id="q" placeholder="全巻から検索" autocomplete="off"><button id="tgfix" title="修正箇所のハイライトを切替">修正ハイライト</button><button id="tgopen" title="隠れている答えや説明をすべて開く">全部開く</button><button id="tgcalm" title="動きを止めて、すべて開いた状態にする">動きを減らす</button><div id="res"></div></header>
+<div class="wrap">
+<nav class="side"><h4>第16巻 実践編</h4><a class="" href="ch00.html">はじめに この巻の使い方</a><h4>コンピュータに命令する</h4><a class="cur" href="ch01.html">第1章 ターミナルの基本</a><h4>Git・GitHub</h4><a class="" href="ch02.html">第2章 Gitで記録を残す</a><a class="" href="ch03.html">第3章 枝分かれと、失敗の直し方</a><a class="" href="ch04.html">第4章 GitHubで共有し、公開する</a><h4>サーバーとネットワーク</h4><a class="" href="ch05.html">第5章 Linuxサーバーを立てる</a><a class="" href="ch06.html">第6章 ネットワーク機器の設定（VLAN）</a><h4>速く動く</h4><a class="" href="ch07.html">第7章 ショートカットとターミナルの技</a></nav><main>
+<h1>第1章 ターミナルの基本</h1>
+<p class="subtitle">― 文字で命令して、ファイルを扱う</p>
+<div class="stagehead">
+<p class="stage">CHAPTER 1</p>
+<p>マウスの代わりに文字で命令する画面を、一から使います。ファイルを扱う、記録から探す、権限を変える、の3つの練習を通すと、あとの章のGitもサーバーも、同じ画面のまま進められます。</p>
+</div>
+<div class="box stageinfo">
+<div class="infocol"><p><strong>目安日数（1日30分の場合）</strong></p><p>3日　1日目 1-1・1-2、2日目 1-3、3日目 1-4〜練習問題</p></div>
+</div>
+<div class="point"><h3>この章のポイント</h3>
+<ul>
+<li>命令は「何を・どうやって・何に」の順に、半角の空白で区切って書く。</li>
+<li><code>pwd</code>・<code>ls</code> で今の場所と中身を確かめてから動く。</li>
+<li><code>|</code> は次の命令へ、<code>&gt;</code> はファイルへ、結果の出口を変える。</li>
+<li>権限は r=4、w=2、x=1 の足し算。自分・仲間・ほかの人の順に3つ並べる。</li>
+<li><code>rm</code> で消したものは、ごみ箱に入らない。先に <code>ls</code> で見る。</li>
+</ul>
+</div>
+<p>パソコンは、ふだんマウスや指で操作します。<strong>ターミナル</strong>は、代わりに文字で命令する画面です（ターミナルとは何かは<a href="../vol6/ch07.html">第6巻第7章</a>で学びました）。サーバーやネットワーク機器には、画面もマウスもないことが多く、文字での操作が基本になります。</p>
+
+<h2 id="s1-1">1-1 命令の形と、今いる場所</h2>
+<p>命令は「<strong>何を</strong>・<strong>どうやって</strong>・<strong>何に</strong>」の順に、半角の空白で区切って書きます。</p>
+<div class="cmdx"><code>ls -l memo</code><dl><dt>ls</dt><dd>何を：一覧を出す（list の略）</dd><dt>-l</dt><dd>どうやって：くわしく（long の l）。- で始まる付け足しを「オプション」という</dd><dt>memo</dt><dd>何に：memo というフォルダの</dd></dl></div>
+
+<p>打つ欄の左に出ている文字は、<strong>プロンプト</strong>（命令を待っている印）です。</p>
+<div class="cmdx"><code>sato@renshu:~/memo$</code><dl><dt>sato</dt><dd>使っている人</dd><dt>renshu</dt><dd>コンピュータの名前</dd><dt>~/memo</dt><dd>今いる場所。~ は自分の家（ホームディレクトリ）</dd><dt>$</dt><dd>ふつうの利用者。管理者なら # になる</dd></dl></div>
+
+<h3>場所の書き方は2通り</h3>
+<p>フォルダは、木の枝のように中へ中へと入っていきます。場所を書いた文字を<strong>パス</strong>（道順）といい、書き方が2つあります。</p>
+<figure id="fig1-1"><svg viewBox="0 0 380 300" role="img" aria-label="フォルダの木。いちばん上のスラッシュの下に home、その下に sato、その下に memo と shashin がある。今いる場所は memo" style="max-width:100%;height:auto">
+<rect x="150" y="8" width="80" height="34" rx="9" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="1.6"/><text x="190.0" y="30" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">/</text><text x="300" y="30" text-anchor="middle" font-size="13" fill="#1a1a1a">いちばん上</text><line x1="190" y1="42" x2="190.0" y2="53.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="184.5,53.0 190,62 195.5,53.0" fill="#1a1a1a"/><rect x="150" y="62" width="80" height="34" rx="9" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="1.6"/><text x="190.0" y="84" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">home</text><line x1="190" y1="96" x2="190.0" y2="107.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="184.5,107.0 190,116 195.5,107.0" fill="#1a1a1a"/><rect x="150" y="116" width="80" height="34" rx="9" fill="#fff3d6" stroke="#b45309" stroke-width="1.6"/><text x="190.0" y="138" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">sato</text><text x="300" y="138" text-anchor="middle" font-size="13" fill="#1a1a1a">~（自分の家）</text><line x1="170" y1="150" x2="113.4" y2="172.7" stroke="#1a1a1a" stroke-width="2"/><polygon points="111.3,167.6 105,176 115.4,177.8" fill="#1a1a1a"/><line x1="210" y1="150" x2="266.6" y2="172.7" stroke="#1a1a1a" stroke-width="2"/><polygon points="264.6,177.8 275,176 268.7,167.6" fill="#1a1a1a"/><rect x="60" y="176" width="90" height="34" rx="9" fill="#d7e8ff" stroke="#1f4e9c" stroke-width="1.6"/><text x="105.0" y="198" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">memo</text><text x="52" y="170" text-anchor="middle" font-size="13" fill="#0a5bc4" font-weight="bold">今ここ</text><rect x="230" y="176" width="90" height="34" rx="9" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="1.6"/><text x="275.0" y="198" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">shashin</text><line x1="105" y1="210" x2="105.0" y2="221.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="99.5,221.0 105,230 110.5,221.0" fill="#1a1a1a"/><rect x="40" y="230" width="130" height="34" rx="9" fill="#ffffff" stroke="#1f4e9c" stroke-width="1.6"/><text x="105.0" y="252" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">kaimono.txt</text><line x1="275" y1="210" x2="275.0" y2="221.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="269.5,221.0 275,230 280.5,221.0" fill="#1a1a1a"/><rect x="215" y="230" width="120" height="34" rx="9" fill="#ffffff" stroke="#1f4e9c" stroke-width="1.6"/><text x="275.0" y="252" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">umi.txt</text><text x="190" y="288" text-anchor="middle" font-size="13" fill="#1a1a1a">今ここから umi.txt までは ../shashin/umi.txt</text>
+</svg>
+<figcaption>図1-1 フォルダの木と、今いる場所</figcaption></figure>
+<p class="tabcap">表1-1 絶対パスと相対パス</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th>絶対パス</th><th>相対パス</th></tr></thead>
+<tbody>
+<tr><td>始まり</td><td>いちばん上の <code>/</code> から</td><td>今いる場所から</td></tr>
+<tr><td>例</td><td><code>/home/sato/shashin/umi.txt</code></td><td><code>../shashin/umi.txt</code></td></tr>
+<tr><td>向いている場面</td><td>手順書・設定ファイル。どこにいても同じ場所を指す</td><td>自分で打つとき。短くて済む</td></tr>
+</tbody></table></div>
+
+<p><code>.</code> は「今いる場所」、<code>..</code> は「1つ上」です。</p>
+<div class="tc termcard"><h4 class="term tc-name"><span class="tlabel">重要用語</span> 絶対パスと相対パス absolute path / relative path</h4>
+<div class="tc-body">
+<p class="tc-one oneliner"><strong>一言で</strong>：いちばん上からの道順か、今いる場所からの道順か、という場所の書き方の違い</p>
+<p class="tc-ana analogy"><strong>たとえ</strong>：「熊本県熊本市…」と書く住所が絶対パス。「そこの角を右」が相対パス</p>
+<dl class="tc-seven seven">
+<dt>① 言葉の成り立ち</dt><dd>絶対（どこから見ても変わらない）＋パス（path＝道）／相対（自分の位置によって変わる）＋パス</dd>
+<dt>② 仕組み</dt><dd><code>/</code> で始まれば絶対パス。それ以外は、今いる場所を先頭に足して読む。<code>~</code> で始まるものは、自分の家の絶対パスに置き換わる</dd>
+<dt>③ なぜ生まれたか</dt><dd>ファイルが増えると、同じ名前が別のフォルダにあることも多く、場所まで書かないと区別できないため</dd>
+<dt>④ 世の中では</dt><dd>ホームページの住所（URL）の後ろの部分や、プログラムの中のファイルの指定でも同じ考え方を使う</dd>
+<dt>⑤ 会社では</dt><dd>手順書には、どこにいる人が読んでもよいように絶対パスで書く。Windowsでは <code>C:\Users\sato\memo</code> のように、区切りが <code>\</code>（画面によっては ¥）になる</dd>
+<dt>⑥ 似た言葉との違い</dt><dd>「カレントディレクトリ」は今いる場所そのもの。相対パスは、そこからの道順</dd>
+<dt>⑦ よくある誤解</dt><dd>「相対パスのほうが間違い」ではない。いる場所が決まっているなら、短い相対パスで十分</dd>
+</dl>
+<div class="tc-five"><h5>5段階の説明</h5><ol><li><strong>小学生</strong> 「日本の、熊本の…」と全部言うか、「ここから右」と言うか</li><li><strong>中学生</strong> いちばん上から書く住所と、今の場所から書く道順</li><li><strong>高校生</strong> <code>/</code> から書くか、今いるフォルダから書くか</li><li><strong>IT未経験の社会人</strong> 手順書には全部の住所、自分用には近道</li><li><strong>専門家</strong> 先頭が <code>/</code> かどうかで、解決の起点がルートかカレントかに分かれる</li></ol></div>
+<p class="drift">たとえのずれ：道案内は建物が動かないが、コンピュータでは自分のいる場所が <code>cd</code> のたびに変わるので、同じ相対パスが別の物を指す</p>
+</div>
+</div>
+
+<h2 id="s1-2">1-2 ファイルとフォルダを扱う</h2>
+<p>次の8つで、毎日の作業のほとんどができます。</p>
+<p class="tabcap">表1-2 ファイルとフォルダの基本の命令</p>
+<div class="tablewrap"><table>
+<thead><tr><th>命令</th><th>すること</th><th>例</th></tr></thead>
+<tbody>
+<tr><td><code>pwd</code></td><td>今いる場所を出す</td><td><code>pwd</code></td></tr>
+<tr><td><code>ls</code></td><td>中身の一覧を出す</td><td><code>ls -l</code></td></tr>
+<tr><td><code>cd</code></td><td>場所を移る</td><td><code>cd memo</code></td></tr>
+<tr><td><code>mkdir</code></td><td>フォルダを作る</td><td><code>mkdir backup</code></td></tr>
+<tr><td><code>cp</code></td><td>写す（元は残る）</td><td><code>cp a.txt b.txt</code></td></tr>
+<tr><td><code>mv</code></td><td>動かす・名前を変える</td><td><code>mv a.txt old.txt</code></td></tr>
+<tr><td><code>cat</code></td><td>中身を出す</td><td><code>cat a.txt</code></td></tr>
+<tr><td><code>rm</code></td><td>消す（ごみ箱に入らない）</td><td><code>rm a.txt</code></td></tr>
+</tbody></table></div>
+
+<div class="warn"><p><strong>消す前に、必ず見る</strong></p><p><code>rm</code> で消したものは、ごみ箱に入らず、すぐなくなります。同じ指定で先に <code>ls</code> を打ち、消える物を目で確かめてから <code>rm</code> に変えます。</p></div>
+<p>では、手を動かします。</p>
+<div class="lab" id="lab-t1" data-lab="t1"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<h2 id="s1-3">1-3 つないで使う ― パイプと、ファイルへの書き込み</h2>
+<p>命令の結果は、ふつうは画面に出ます。この出口を<strong>標準出力</strong>といいます。出口は、つなぎ替えられます。</p>
+<figure id="fig1-2"><svg viewBox="0 0 380 230" role="img" aria-label="上の列は grep の結果をパイプで wc に渡して、画面に6と出す。下の列は grep の結果を大なり記号でファイルに書く" style="max-width:100%;height:auto">
+<rect x="10" y="20" width="108" height="58" rx="9" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="1.6"/><text x="64.0" y="45" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">grep ERROR</text><text x="64.0" y="64" text-anchor="middle" font-size="13" fill="#1a1a1a">6行だけ選ぶ</text><line x1="118" y1="49" x2="137.0" y2="49.0" stroke="#0a5bc4" stroke-width="3"/><polygon points="137.0,54.5 146,49 137.0,43.5" fill="#0a5bc4"/><text x="132" y="38" text-anchor="middle" font-size="18" fill="#0a5bc4" font-weight="bold">|</text><rect x="146" y="20" width="92" height="58" rx="9" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="1.6"/><text x="192.0" y="45" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">wc -l</text><text x="192.0" y="64" text-anchor="middle" font-size="13" fill="#1a1a1a">数える</text><line x1="238" y1="49" x2="257.0" y2="49.0" stroke="#1a1a1a" stroke-width="2"/><polygon points="257.0,54.5 266,49 257.0,43.5" fill="#1a1a1a"/><rect x="266" y="20" width="104" height="58" rx="9" fill="#16181d" stroke="#16181d" stroke-width="1.6"/><text x="318.0" y="54" text-anchor="middle" font-size="14" fill="#ffffff" font-weight="bold">画面に「6」</text><rect x="10" y="130" width="108" height="58" rx="9" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="1.6"/><text x="64.0" y="155" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">grep ERROR</text><text x="64.0" y="174" text-anchor="middle" font-size="13" fill="#1a1a1a">6行だけ選ぶ</text><line x1="118" y1="159" x2="137.0" y2="159.0" stroke="#b45309" stroke-width="3"/><polygon points="137.0,164.5 146,159 137.0,153.5" fill="#b45309"/><text x="132" y="148" text-anchor="middle" font-size="18" fill="#b45309" font-weight="bold">&gt;</text><rect x="146" y="130" width="142" height="58" rx="9" fill="#fff3d6" stroke="#b45309" stroke-width="1.6"/><text x="217.0" y="155" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">error.txt</text><text x="217.0" y="174" text-anchor="middle" font-size="13" fill="#1a1a1a">ファイルに書く</text><text x="10" y="216" text-anchor="start" font-size="13" fill="#1a1a1a">&gt;&gt; なら、前の中身を残して最後に足す</text>
+</svg>
+<figcaption>図1-2 ｜ は次の命令へ、＞ はファイルへ</figcaption></figure>
+<p class="tabcap">表1-3 出口を変える記号</p>
+<div class="tablewrap"><table>
+<thead><tr><th>記号</th><th>読み方</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td><code>|</code></td><td>パイプ</td><td>左の結果を、右の命令に渡す</td></tr>
+<tr><td><code>&gt;</code></td><td>リダイレクト</td><td>ファイルに書く。<strong>前の中身は消える</strong></td></tr>
+<tr><td><code>&gt;&gt;</code></td><td>追記のリダイレクト</td><td>ファイルの最後に足す</td></tr>
+<tr><td><code>&amp;&amp;</code></td><td>アンド</td><td>左がうまくいったときだけ、右もする</td></tr>
+<tr><td><code>;</code></td><td>セミコロン</td><td>左の結果に関係なく、右もする</td></tr>
+</tbody></table></div>
+
+<p>記録（ログ）は、何が起きたかを時刻と一緒に書き残したものです。トラブルのときは、次の3つを組み合わせて絞り込みます。</p>
+<div class="cmdx"><code>grep ERROR app.log | tail -n 3</code><dl><dt>grep ERROR app.log</dt><dd>app.log から ERROR を含む行だけ選ぶ</dd><dt>|</dt><dd>それを次に渡す</dd><dt>tail -n 3</dt><dd>最後の3行だけ出す</dd></dl></div>
+<div class="lab" id="lab-t2" data-lab="t2"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<h2 id="s1-4">1-4 権限と、命令をまとめたファイル</h2>
+<p>ファイルには「だれが・何をしてよいか」の<strong>権限</strong>（パーミッション）が付いています（くわしくは<a href="../vol6/ch06.html">第6巻第6章</a>）。<code>ls -l</code> の左端に出ます。</p>
+<figure id="fig1-3"><svg viewBox="0 0 380 200" role="img" aria-label="権限の読み方。先頭は種類、次の3文字が自分、次の3文字が仲間、最後の3文字がほかの人。この例は644" style="max-width:100%;height:auto">
+<rect x="20" y="20" width="32" height="40" rx="9" fill="#f1f1f4" stroke="#8a8a94" stroke-width="1.6"/><text x="36.0" y="46" text-anchor="middle" font-size="17" fill="#1a1a1a" font-weight="bold">-</text><rect x="54" y="20" width="32" height="40" rx="9" fill="#d7e8ff" stroke="#0a5bc4" stroke-width="1.6"/><text x="70.0" y="46" text-anchor="middle" font-size="17" fill="#1a1a1a" font-weight="bold">r</text><rect x="88" y="20" width="32" height="40" rx="9" fill="#d7e8ff" stroke="#0a5bc4" stroke-width="1.6"/><text x="104.0" y="46" text-anchor="middle" font-size="17" fill="#1a1a1a" font-weight="bold">w</text><rect x="122" y="20" width="32" height="40" rx="9" fill="#d7e8ff" stroke="#0a5bc4" stroke-width="1.6"/><text x="138.0" y="46" text-anchor="middle" font-size="17" fill="#1a1a1a" font-weight="bold">-</text><rect x="156" y="20" width="32" height="40" rx="9" fill="#e8f5ec" stroke="#15803d" stroke-width="1.6"/><text x="172.0" y="46" text-anchor="middle" font-size="17" fill="#1a1a1a" font-weight="bold">r</text><rect x="190" y="20" width="32" height="40" rx="9" fill="#e8f5ec" stroke="#15803d" stroke-width="1.6"/><text x="206.0" y="46" text-anchor="middle" font-size="17" fill="#1a1a1a" font-weight="bold">-</text><rect x="224" y="20" width="32" height="40" rx="9" fill="#e8f5ec" stroke="#15803d" stroke-width="1.6"/><text x="240.0" y="46" text-anchor="middle" font-size="17" fill="#1a1a1a" font-weight="bold">-</text><rect x="258" y="20" width="32" height="40" rx="9" fill="#fff3d6" stroke="#b45309" stroke-width="1.6"/><text x="274.0" y="46" text-anchor="middle" font-size="17" fill="#1a1a1a" font-weight="bold">r</text><rect x="292" y="20" width="32" height="40" rx="9" fill="#fff3d6" stroke="#b45309" stroke-width="1.6"/><text x="308.0" y="46" text-anchor="middle" font-size="17" fill="#1a1a1a" font-weight="bold">-</text><rect x="326" y="20" width="32" height="40" rx="9" fill="#fff3d6" stroke="#b45309" stroke-width="1.6"/><text x="342.0" y="46" text-anchor="middle" font-size="17" fill="#1a1a1a" font-weight="bold">-</text><text x="36" y="84" text-anchor="middle" font-size="13" fill="#1a1a1a">種類</text><text x="104" y="84" text-anchor="middle" font-size="14" fill="#0a5bc4" font-weight="bold">自分</text><text x="206" y="84" text-anchor="middle" font-size="14" fill="#15803d" font-weight="bold">仲間</text><text x="308" y="84" text-anchor="middle" font-size="14" fill="#b45309" font-weight="bold">ほかの人</text><text x="104" y="112" text-anchor="middle" font-size="14" fill="#1a1a1a">4+2+0 = 6</text><text x="206" y="112" text-anchor="middle" font-size="14" fill="#1a1a1a">4+0+0 = 4</text><text x="308" y="112" text-anchor="middle" font-size="14" fill="#1a1a1a">4+0+0 = 4</text><rect x="20" y="130" width="340" height="56" rx="9" fill="#ffffff" stroke="#1f4e9c" stroke-width="1.6"/><text x="190.0" y="154" text-anchor="middle" font-size="14" fill="#1a1a1a" font-weight="bold">r 読む=4　w 書く=2　x 実行する=1</text><text x="190.0" y="173" text-anchor="middle" font-size="13" fill="#1a1a1a">足した数を並べて 644 と書く</text>
+</svg>
+<figcaption>図1-3 -rw-r--r-- の読み方。3文字ずつ区切り、数を足す</figcaption></figure>
+
+<p>同じ命令を何度も打つなら、1つのファイルにまとめておけます。これを<strong>シェルスクリプト</strong>といいます。</p>
+<div class="cmdx"><code>#!/bin/bash
+echo &quot;start&quot;
+date
+echo &quot;end&quot;</code><dl><dt>#!/bin/bash</dt><dd>1行目の決まり文句。「この先は bash に読ませる」という印</dd><dt>echo &quot;start&quot;</dt><dd>start と画面に出す</dd><dt>date</dt><dd>今の日付と時刻を出す</dd><dt>echo &quot;end&quot;</dt><dd>end と画面に出す</dd></dl></div>
+
+<p>作ったばかりのファイルには「実行してよい」の印（x）がありません。<code>chmod</code> で付けてから、<code>./</code>（今いる場所の、という意味）を付けて動かします。</p>
+<div class="lab" id="lab-t3" data-lab="t3"><noscript>この練習画面は、JavaScriptを使える設定で動きます。</noscript></div>
+
+<div class="tip"><p><strong>会社の場面：手順を1つのファイルにする</strong></p><p>毎朝の確認のように、決まった命令を何度も打つ作業は、スクリプトにすると打ち間違いがなくなります。何をするファイルかを、先頭に <code>#</code> で始まるメモで書いておくと、次の人が困りません。</p></div>
+
+<h2 id="s1-q">1-q 練習問題</h2>
+<p class="note">オリジナル問題（本試験の問題ではありません）。</p>
+<div class="qz" data-qid="問1" data-ans="イ">
+<p class="qz-stem"><strong>問1</strong>　<code>cp a.txt backup/</code> を実行した結果として、正しいものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア <code>a.txt</code> が消え、<code>backup</code> の中に移る</li><li data-k="イ">イ <code>a.txt</code> はそのまま残り、<code>backup</code> の中にも同じものができる</li><li data-k="ウ">ウ <code>backup</code> というファイルの中身が、<code>a.txt</code> の中身に書き換わる</li><li data-k="エ">エ <code>a.txt</code> の名前が <code>backup</code> に変わる</li></ol>
+</div>
+<div class="qz" data-qid="問2" data-ans="エ">
+<p class="qz-stem"><strong>問2</strong>　今いる場所が <code>/home/sato/memo</code> のとき、<code>/home/sato/shashin/umi.txt</code> を相対パスで書いたものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア <code>shashin/umi.txt</code></li><li data-k="イ">イ <code>./shashin/umi.txt</code></li><li data-k="ウ">ウ <code>/shashin/umi.txt</code></li><li data-k="エ">エ <code>../shashin/umi.txt</code></li></ol>
+</div>
+<div class="qz" data-qid="問3" data-ans="ア">
+<p class="qz-stem"><strong>問3</strong>　大事な記録が入った <code>log.txt</code> の最後に、1行足したい。適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア <code>echo "memo" &gt;&gt; log.txt</code></li><li data-k="イ">イ <code>echo "memo" &gt; log.txt</code></li><li data-k="ウ">ウ <code>echo "memo" | log.txt</code></li><li data-k="エ">エ <code>cat "memo" log.txt &gt; log.txt</code></li></ol>
+</div>
+<div class="qz" data-qid="問4" data-ans="ウ">
+<p class="qz-stem"><strong>問4</strong>　<code>chmod 640 kyuyo.txt</code> で、仲間（グループ）ができることはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア 読む・書く</li><li data-k="イ">イ 何もできない</li><li data-k="ウ">ウ 読むだけ</li><li data-k="エ">エ 読む・実行する</li></ol>
+</div>
+<div class="qz" data-qid="問5" data-ans="イ">
+<p class="qz-stem"><strong>問5</strong>　自分で作った <code>check.sh</code> を <code>./check.sh</code> で動かしたら <code>Permission denied</code> と出た。まず行うこととして適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア <code>rm check.sh</code> で消して、同じ名前で作り直す</li><li data-k="イ">イ <code>chmod u+x check.sh</code> で、自分が実行してよい印を付ける</li><li data-k="ウ">ウ <code>cd check.sh</code> で、そのファイルの中に移る</li><li data-k="エ">エ <code>chmod 777 check.sh</code> で、だれでも何でもできるようにする</li></ol>
+</div>
+<div class="qz" data-qid="ボス" data-ans="ウ">
+<p class="qz-stem"><strong>まとめ問題</strong>　（架空の場面）夜の間に、サーバーで何回エラーが出たかを知りたい。記録 <code>app.log</code> は約5万行ある。最も適切なものはどれか。</p>
+<ol class="qz-ch"><li data-k="ア">ア <code>cat app.log</code> で全部出し、画面を見ながら <code>ERROR</code> の行を指で数える</li><li data-k="イ">イ <code>wc -l app.log</code> で、記録全体の行数を数える</li><li data-k="ウ">ウ <code>grep ERROR app.log | wc -l</code> で、<code>ERROR</code> を含む行だけを数える</li><li data-k="エ">エ <code>grep ERROR app.log &gt; app.log</code> で、記録を <code>ERROR</code> の行だけに入れ替える</li></ol>
+</div>
+
+<h2 id="s1-c">1-c チェックリスト</h2>
+<p>できるようになったこと</p>
+<ul>
+<li>今いる場所を確かめて、フォルダを移れる。</li>
+<li>ファイルを写す・動かす・名前を変える・消すができ、消す前に確かめる理由を言える。</li>
+<li><code>grep</code> と <code>|</code> で、記録から必要な行だけを選んで数えられる。</li>
+<li><code>&gt;</code> と <code>&gt;&gt;</code> の違いを言える。</li>
+<li><code>-rw-r--r--</code> と 644 を読み替えられる。</li>
+</ul>
+
+<h2 id="s1-r">出典</h2>
+<ul>
+<li>Bash Reference Manual（パイプと、出口を変える書き方）。https://tiswww.case.edu/php/chet/bash/bashref.html（2026年12月24日確認）</li>
+</ul>
+<template class="ans-src" data-qid="問1"><div class="ans-item" data-ch="ch01" data-qid="問1"><p>問1 正解 <strong>イ</strong>　<code>cp</code> は写す（copy）ので、元は残る。アは <code>mv</code>。最後の <code>/</code> は「フォルダの中へ」という意味になる。</p></div></template>
+<template class="ans-src" data-qid="問2"><div class="ans-item" data-ch="ch01" data-qid="問2"><p>問2 正解 <strong>エ</strong>　1つ上（<code>..</code>）の <code>sato</code> に上がってから <code>shashin</code> に入る。アとイは「memo の中の shashin」、ウは「いちばん上の shashin」を指す。</p></div></template>
+<template class="ans-src" data-qid="問3"><div class="ans-item" data-ch="ch01" data-qid="問3"><p>問3 正解 <strong>ア</strong>　<code>&gt;&gt;</code> は最後に足す。イの <code>&gt;</code> は前の中身が消える。ウのパイプの右には、ファイルではなく命令を書く。エも <code>&gt;</code> なので、読む前に中身が消える。</p></div></template>
+<template class="ans-src" data-qid="問4"><div class="ans-item" data-ch="ch01" data-qid="問4"><p>問4 正解 <strong>ウ</strong>　2つ目の数字が仲間。4 は「読む」だけ。1つ目の 6（4＋2）が自分で読み書き、3つ目の 0 がほかの人で、何もできない。</p></div></template>
+<template class="ans-src" data-qid="問5"><div class="ans-item" data-ch="ch01" data-qid="問5"><p>問5 正解 <strong>イ</strong>　実行の許可（x）がないだけなので、自分に x を足す。エでも動くが、ほかの人が中身を書き換えられるようになり危険。</p></div></template>
+<template class="ans-src" data-qid="ボス"><div class="ans-item" data-ch="ch01" data-qid="ボス"><p>まとめ問題 正解 <strong>ウ</strong>　選んでから数える。イは全部の行数になる。エは読む前にファイルが空になり、大事な記録そのものが消える。元の記録は書き換えない。</p></div></template>
+
+<div class="pager"><span><a href="ch00.html">← はじめに この巻の使い方</a></span><span><a href="ch02.html">第2章 Gitで記録を残す →</a></span></div></main></div><script>var ROOT="../"</script><script src="../player.js"></script><script src="../learn.js"></script><script src="../site.js"></script><script src="../lab.js"></script><script src="../app.js" defer></script></body></html>
